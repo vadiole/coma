@@ -30,7 +30,7 @@ ANDROID_SERIAL=emulator-5554 ./gradlew installDebug && adb -s emulator-5554 shel
 
 ## Git
 
-- `develop` is the integration branch; never commit to it directly. Branch from an up-to-date `develop`, one branch per scope, named after the request; agree on the name with the user first.
+- Work on `develop` and commit to it directly; `master` only receives releases.
 - Commit finished, verified work, scoped so the history reads like a changelog. Messages are one line, lowercase, high-level outcome, e.g. `add the settings screen`, `fix crash on rotation`.
 - Stage explicit paths; never `git add .` or `git add -A`; don't commit unrelated changes.
 - Push or open PRs only on explicit request, or with an explicit ok when it's the only step left.
