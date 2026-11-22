@@ -9,10 +9,10 @@ object Presets {
     const val HOLD_MS = 3_000L
 
     val all = listOf(
-        Preset("open", R.string.preset_open, PresetRules(Tuning.OPEN_PAUSE_MS, Allowance.Any)),
-        Preset("hourly", R.string.preset_hourly, PresetRules(Tuning.HOURLY_PAUSE_MS, Allowance.PerWindow(Tuning.HOUR_MS))),
-        Preset("three", R.string.preset_three, PresetRules(Tuning.THREE_PAUSE_MS, Allowance.Total(3))),
-        Preset("sealed", R.string.preset_sealed, PresetRules(0L, Allowance.None)),
+        Preset("any", R.string.preset_any, PresetRules(Tuning.LONG_PAUSE_MS)),
+        Preset("hourly", R.string.preset_hourly, PresetRules(Tuning.SHORT_PAUSE_MS, windowMs = Tuning.HOUR_MS)),
+        Preset("three", R.string.preset_three, PresetRules(Tuning.SHORT_PAUSE_MS, windowMs = Tuning.HOUR_MS, cap = 3)),
+        Preset("none", R.string.preset_none, PresetRules(0L, cap = 0)),
     )
 
     val default: Preset get() = all.first()

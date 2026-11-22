@@ -2,20 +2,12 @@ package vadiole.brick.session
 
 import vadiole.brick.Tuning
 
-sealed interface Allowance {
-    data object Any : Allowance
-    data class PerWindow(val windowMs: Long) : Allowance
-    data class Total(val count: Int) : Allowance
-    data object None : Allowance
-}
+class PresetRules(val pauseMs: Long, val windowMs: Long? = null, val cap: Int? = null) {
+    val hasPauses: Boolean get() = cap != 0
 
-class PresetRules(val pauseMs: Long, val allowance: Allowance) {
-    fun pauseCount(durationMs: Long): Int? = when (allowance) {
-        Allowance.Any -> null
-        is Allowance.PerWindow -> ((durationMs + allowance.windowMs - 1) / allowance.windowMs).toInt()
-        is Allowance.Total -> allowance.count
-        Allowance.None -> 0
-    }
+    fun windows(durationMs: Long): Int? = windowMs?.let { ((durationMs + it - 1) / it).toInt() }
+
+    fun pauseCount(durationMs: Long): Int? = listOfNotNull(windows(durationMs), cap).minOrNull()
 }
 
 class Clock(val wall: Long, val elapsed: Long, val bootCount: Int)
@@ -138,23 +130,20 @@ class Resolved(val session: Session, now: Clock, private val rules: PresetRules,
         }
     }
 
-    private fun pause(now: Clock): Pause = when (val allowance = rules.allowance) {
-        Allowance.Any -> Pause.Available(available(), null, null)
-        Allowance.None -> Pause.NoPauses
-        is Allowance.Total -> if (session.usedPauses < allowance.count) {
-            Pause.Available(available(), allowance.count - session.usedPauses, allowance.count)
-        } else {
-            Pause.NoneLeft
+    private fun pause(now: Clock): Pause {
+        val cap = rules.cap
+        if (cap == 0) return Pause.NoPauses
+        val used = session.usedPauses
+        if (cap != null && used >= cap) return Pause.NoneLeft
+        val windowMs = rules.windowMs ?: return Pause.Available(available(), cap?.minus(used), cap)
+        val window = offset / windowMs
+        if (session.lastHold != Session.NONE && session.lastHold / windowMs >= window) {
+            val next = (window + 1) * windowMs
+            return if (next >= session.durationMs) Pause.NoneLeft else Pause.NotYet(now.wall + next - offset, next - offset)
         }
-        is Allowance.PerWindow -> {
-            val window = offset / allowance.windowMs
-            if (session.lastHold == Session.NONE || session.lastHold / allowance.windowMs < window) {
-                Pause.Available(available(), null, null)
-            } else {
-                val next = (window + 1) * allowance.windowMs
-                if (next >= session.durationMs) Pause.NoneLeft else Pause.NotYet(now.wall + next - offset, next - offset)
-            }
-        }
+        if (cap == null) return Pause.Available(available(), null, null)
+        val windowsLeft = rules.windows(session.durationMs)!! - window.toInt()
+        return Pause.Available(available(), minOf(cap - used, windowsLeft), rules.pauseCount(session.durationMs))
     }
 
     private fun available() = minOf(rules.pauseMs, left)
