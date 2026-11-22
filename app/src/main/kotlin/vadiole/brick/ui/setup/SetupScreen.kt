@@ -50,7 +50,7 @@ class SetupScreen(context: Context, palette: Palette, private val onAction: (Set
         first.show(context.getString(next.body, name), animate)
         val more = if (next.next != 0) context.getString(next.next, name) else ""
         second.show(more, animate)
-        second.visibility = if (more.isEmpty() && !animate) GONE else VISIBLE
+        second.visibility = if (more.isEmpty()) GONE else VISIBLE
         button.title = context.getString(next.button)
         accessibilityPaneTitle = heading.text
     }

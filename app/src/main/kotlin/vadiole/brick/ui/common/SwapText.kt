@@ -110,7 +110,7 @@ class SwapText(context: Context, style: TextView.() -> Unit) : FrameLayout(conte
         fun show(value: Float) {
             presence = value
             view.alpha = value
-            view.visibility = if (value == 0f) View.INVISIBLE else View.VISIBLE
+            view.visibility = if (value == 0f) View.GONE else View.VISIBLE
             val scale = 1f - SHRINK * (1f - value)
             view.pivotX = if (isRtl) view.width - view.paddingRight.toFloat() else view.paddingLeft.toFloat()
             view.pivotY = view.height / 2f
