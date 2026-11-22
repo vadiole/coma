@@ -154,9 +154,9 @@ The only duration control: a horizontal ruler under a fixed centre line. The fin
 - Labels sit at least the widest label + 16dp apart, and never closer than 48dp; where they don't fit (large fonts), every other label is dropped, never a stop's.
 
 **Release**
-- A fling needs both: the tier at release is Coarse or Fast, and the release speed is 600 dp/s or more in the direction of the last step. Otherwise, including a release against the last step, the ruler springs to the current value's tick and the value doesn't change. A Fine release never flings.
-- Coarse fling: projected travel is v × 0.12 s, capped at one view width, walked in steps as a Coarse drag would take them (range gates included) and clamped to 5 min and 24 h. If the target is within one Coarse step of a stop, either side, it lands on the stop.
-- Fast fling: the same projection walked in Fast steps gives a target; the fling lands on the stop nearest that target among the stops 2 h, 4 h, 8 h and 24 h that lie beyond the current value in the fling direction. If there is none (flinging up at 24 h, or down at 2 h or below), it snaps instead. A fast fling gets roughly there; a slow drag adjusts.
+- A fling needs all of: the tier at release is Coarse or Fast, the last step was made in Coarse or Fast, and the release speed is 600 dp/s or more in the direction of the last step. Otherwise, including a release against the last step, the ruler springs to the current value's tick and the value doesn't change. A Fine release never flings.
+- Coarse fling: projected travel is v × 0.06 s, capped at one view width, walked in steps as a Coarse drag would take them (range gates included) and clamped to 5 min and 24 h. If the target is within one Coarse step of a stop, either side, it lands on the stop.
+- Fast fling: the same projection walked in Fast steps gives a target; the fling lands on the stop nearest that target among the stops 2 h, 4 h, 8 h and 24 h that lie beyond the current value in the fling direction. If there is none (flinging down at 2 h or below), it lands as a Coarse fling would; flinging up at 24 h snaps. A fast fling gets roughly there; a slow drag adjusts.
 - The ruler springs to the landing tick from the release velocity; each tick passing the centre line changes the value, with the haptics below.
 - Spring for snap, fling, tap jump and spring back: `B/SpringAnimator.kt`, stiffness 600, damping ratio 1, so it never overshoots a value.
 - A finger landing during any spring stops it where it is, without a haptic; the value is the nearest tick, and the next release snaps or flings as above.
@@ -186,7 +186,7 @@ The only duration control: a horizontal ruler under a fixed centre line. The fin
 
 **Large fonts:** labels capped at 1.3×, the roller grows taller, and labels thin out as above. **Reduced motion** (`animatorsEnabled` false): the ruler still follows the finger; snap, fling, tap jump and spring back are instant (a fling jumps to its target with one `tick`, or `mark` on a stop), and the label crossfade is instant.
 
-The speed bands, the 80ms rest, the two Fine steps, the 600 dp/s fling minimum, the 0.12 s projection and the 0.15 rubber band are first values, kept as named constants in `Tuning.kt` and tuned on a device. For that, the debug overlay also draws the last 2 s of speed as a trace, coloured by tier, with the band thresholds as lines.
+The speed bands, the 80ms rest, the two Fine steps, the 600 dp/s fling minimum, the 0.06 s projection and the 0.15 rubber band are first values, kept as named constants in `Tuning.kt` and tuned on a device. For that, the debug overlay also draws the last 2 s of speed as a trace, coloured by tier, with the band thresholds as lines.
 
 ### SwapText
 
@@ -326,7 +326,7 @@ No accent while a lock is active.
 | Button title change | crossfade 180ms |
 | Segmented pill | spring stiffness 600, damping 0.8 |
 | Roller under the finger | follows 1:1, no animation; ends rubber-band d × (1 − 1 / (x × 0.15 / d + 1)) |
-| Roller snap, fling, tap jump, spring back | spring stiffness 600, damping ratio 1; fling only from Coarse or Fast at 600 dp/s or more, travel v × 0.12 s capped at one view width, Fast flings land on a stop |
+| Roller snap, fling, tap jump, spring back | spring stiffness 600, damping ratio 1; fling only from Coarse or Fast at 600 dp/s or more, travel v × 0.06 s capped at one view width, Fast flings land on a stop |
 | Roller tier change | labels crossfade 120ms linear; tiers follow speed bands, no timers |
 | Text state swap | exit 140ms `(0.4,0,1,1)`, enter 260ms `(0.32,0.72,0,1)` after 40ms |
 | Screen change | crossfade 260ms `(0.32,0.72,0,1)`, old content out over 140ms `(0.4,0,1,1)` |
@@ -371,3 +371,17 @@ Built as recommended until the owner says otherwise.
 - **Q5** The accent pair `#156141` / `#2C7D58`. Recommended: keep.
 - **Q7** Level labels "Any time · Hourly · 3 times · None" under the heading "Pauses". Considered: numbers only (∞ · 1/h · 3 · 0), cryptic; graded words (Light · Steady · Firm · Full), vague. Recommended: keep.
 - **Q8** The roller's finest step, 5 min (SPEC), so every haptic is a change that matters; 1 min would mean 1440 ticks. Recommended: keep.
+
+## Deviations
+
+Where the build differs from this brief, and why. Each was found on the emulator, not on paper.
+
+- **Roller projection 0.06 s, not 0.12 s.** At 0.12 s a light 160dp flick from 1 h projected 19 hour steps, so almost every Fast fling landed on 24 h and almost every downward one on 2 h. At 0.06 s a light flick from 1 h lands on 2 h, a medium one on 8 h and a hard one on 24 h.
+- **A fling needs its last step to have been Coarse or Fast, not only the speed tier at release.** A brisk two-tick nudge (2 h to 1 h 50) raises the speed tier during its two guaranteed Fine steps, and with the brief's rule it then flung 45 min away. Now a drag that only ever stepped Fine never flings, which is what "a small nudge is always exact" needs.
+- **A Fast fling with no Fast stop ahead lands like a Coarse fling** (the nearest stop within one Coarse step of the projection) instead of snapping. Flinging down from 8 h passes 2 h during the drag itself, and a snap then left the value wherever the finger lifted; now a hard flick down reaches 30 or 15 min.
+- **"Unused pauses don't carry over." is left out when the lock has one hour window**, since there is no later hour to carry a pause to.
+- **The Device Admin description drops the app name** ("Used only to lock the screen during a lock you start."): a manifest string can't take the name placeholder, and the system prints the app name right above it.
+- **The Lock hero group crossfades as one block** between Active, Paused and Finished (exit 140ms, enter 260ms after 40ms, the SwapText curves) instead of a SwapText per line, because the lines above and below the hero appear and disappear and a per-line blur would move them through each other. Lines that change in place (the line under the hero, the footnote) use SwapText.
+- **Footnote and Lock lines are centred**, matching the centred hero group; the brief doesn't say.
+- **API 31–32:** `ValueAnimator.getDurationScale()` is API 33, so on 31–32 the spring and screen motion read the scale as 1 or 0 (animations on or off); a custom scale such as 0.5× is not followed there. The segmented control's "Pauses" group title is spoken only on API 34+ (`containerTitle`).
+
