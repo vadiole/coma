@@ -436,7 +436,11 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
                 tracker?.addMovement(event)
                 when (state) {
                     PENDING -> tap(logicalX(event.x))
-                    DRAGGING -> release()
+                    DRAGGING -> {
+                        val index = event.findPointerIndex(pointerId)
+                        if (index >= 0) drag(logicalX(event.getX(index)), event.eventTime)
+                        release()
+                    }
                 }
                 state = IDLE
                 pointerId = MotionEvent.INVALID_POINTER_ID
