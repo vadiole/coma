@@ -78,11 +78,13 @@ class PrimaryButton(
             invalidate()
         }
 
+    var animateTitle = true
+
     var title: CharSequence = title
         set(value) {
             if (field == value) return
             field = value
-            if (isLaidOut && isShown && animatorsEnabled) {
+            if (animateTitle && isLaidOut && isShown && animatorsEnabled) {
                 fading?.cancel()
                 if (titleAlpha > 0.5f) leaving = titleLayout
                 fading = ValueAnimator.ofFloat(0f, 1f).apply {
