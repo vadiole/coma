@@ -5,7 +5,7 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import vadiole.brick.session.SessionEngine
-import vadiole.brick.session.SessionService
+import vadiole.brick.session.SessionNotification
 import vadiole.brick.session.SessionStore
 import vadiole.brick.widget.BrickWidget
 
@@ -16,7 +16,7 @@ class BrickApp : Application() {
         engine = SessionEngine(this, store)
         getSystemService(NotificationManager::class.java).createNotificationChannel(
             NotificationChannel(
-                SessionService.CHANNEL_ID,
+                SessionNotification.CHANNEL_ID,
                 getString(R.string.channel_session),
                 NotificationManager.IMPORTANCE_LOW,
             ).apply {

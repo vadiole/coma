@@ -1,7 +1,9 @@
 package vadiole.brick.session
 
+import android.app.AlarmManager
 import android.app.KeyguardManager
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Context
@@ -14,6 +16,13 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
     private val policy = context.getSystemService(DevicePolicyManager::class.java)
     private val keyguard = context.getSystemService(KeyguardManager::class.java)
     private val notifications = context.getSystemService(NotificationManager::class.java)
+    private val alarms = context.getSystemService(AlarmManager::class.java)
+    private val wake = PendingIntent.getBroadcast(
+        context,
+        1,
+        Intent(context, EventReceiver::class.java).setAction(EventReceiver.ACTION_TICK),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
     val admin = ComponentName(context, AdminReceiver::class.java)
     private var lastLock = Long.MIN_VALUE / 2
 
@@ -22,7 +31,7 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
     val isKeyguardLocked: Boolean get() = keyguard.isKeyguardLocked
     val notificationsEnabled: Boolean
         get() = notifications.areNotificationsEnabled() &&
-            notifications.getNotificationChannel(SessionService.CHANNEL_ID)?.importance != NotificationManager.IMPORTANCE_NONE
+            notifications.getNotificationChannel(SessionNotification.CHANNEL_ID)?.importance != NotificationManager.IMPORTANCE_NONE
     val canStart: Boolean get() = isAdminActive && isLockScreenSecure && notificationsEnabled
 
     fun now() = Clock(
@@ -63,20 +72,19 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
         store.write(resolved.session, notify = false)
     }
 
-    fun enforce() {
+    fun enforce(present: Boolean = false) {
         val resolved = settle() ?: return
-        if (isKeyguardLocked) return
-        when (resolved.state) {
-            is LockState.Reserved -> {
-                val paused = resolved.begin() ?: return
-                store.write(paused, notify = true)
-                Log.i(TAG, "pause started at unlock")
-            }
-            is LockState.Locked -> {
-                Log.i(TAG, "unlocked outside a pause, locking")
+        if (!present && isKeyguardLocked) return
+        when (val action = resolved.unlocked(present)) {
+            Enforcement.Stay -> Unit
+            Enforcement.Lock -> {
+                Log.i(TAG, if (present) "unlocked outside a pause, locking" else "open outside a pause, locking")
                 lockNow()
             }
-            is LockState.Paused -> Unit
+            is Enforcement.Begin -> {
+                store.write(action.session, notify = true)
+                Log.i(TAG, "pause started at unlock")
+            }
         }
     }
 
@@ -99,11 +107,27 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
         false
     }
 
-    fun syncService() {
-        if (store.read() == null) return
-        val running = SessionService.running
-        if (running != null) running.update() else startService()
+    fun syncService(): Boolean {
+        if (store.read() == null) return true
+        val running = SessionService.running ?: return startService()
+        running.update()
+        return true
     }
+
+    fun onWake() {
+        checkpoint()
+        enforce()
+        if (syncService()) return
+        val resolved = settle() ?: return
+        SessionNotification.post(context, resolved.state)
+        scheduleWake(minOf(resolved.nextChangeMs, RETRY_MS))
+    }
+
+    fun scheduleWake(inMs: Long) {
+        alarms.set(AlarmManager.ELAPSED_REALTIME_WAKEUP, SystemClock.elapsedRealtime() + inMs, wake)
+    }
+
+    fun cancelWake() = alarms.cancel(wake)
 
     private fun startService(): Boolean = try {
         context.startForegroundService(Intent(context, SessionService::class.java))
@@ -139,5 +163,6 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
     private companion object {
         const val TAG = "SessionEngine"
         const val LOCK_DEBOUNCE_MS = 1_000L
+        const val RETRY_MS = 15 * 60_000L
     }
 }

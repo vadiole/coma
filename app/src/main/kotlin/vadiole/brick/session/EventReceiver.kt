@@ -11,13 +11,12 @@ class EventReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action !in ACTIONS) return
         Log.i(TAG, "event ${intent.action}")
-        val engine = BrickApp.engine
-        engine.checkpoint()
-        engine.syncService()
+        BrickApp.engine.onWake()
     }
 
     companion object {
         const val ACTION_REPOST = "vadiole.brick.action.REPOST"
+        const val ACTION_TICK = "vadiole.brick.action.TICK"
         private const val TAG = "EventReceiver"
         private val ACTIONS = setOf(
             Intent.ACTION_LOCKED_BOOT_COMPLETED,
@@ -26,6 +25,7 @@ class EventReceiver : BroadcastReceiver() {
             NotificationManager.ACTION_APP_BLOCK_STATE_CHANGED,
             NotificationManager.ACTION_NOTIFICATION_CHANNEL_BLOCK_STATE_CHANGED,
             ACTION_REPOST,
+            ACTION_TICK,
         )
     }
 }
