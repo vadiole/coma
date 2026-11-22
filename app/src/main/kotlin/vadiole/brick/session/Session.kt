@@ -22,8 +22,14 @@ class Clock(val wall: Long, val elapsed: Long, val bootCount: Int)
 
 enum class EndReason { Time, Admin, Notifications, ScreenLock, Fault }
 
+sealed interface Enforcement {
+    data object Stay : Enforcement
+    data object Lock : Enforcement
+    class Begin(val session: Session) : Enforcement
+}
+
 sealed interface Pause {
-    data class Available(val pauseMs: Long, val left: Int?) : Pause
+    data class Available(val pauseMs: Long, val left: Int?, val total: Int?) : Pause
     data class NotYet(val at: Long, val inMs: Long) : Pause
     data object NoneLeft : Pause
     data object NoPauses : Pause
@@ -121,7 +127,7 @@ class Resolved(val session: Session, now: Clock, private val rules: PresetRules,
             }
             session.reservedAt != Session.NONE -> {
                 val lapsesIn = session.reservedAt + Session.RESERVATION_MS - offset
-                state = LockState.Reserved(endAt, left, minOf(rules.pauseMs, left), lapsesIn)
+                state = LockState.Reserved(endAt, left, available(), lapsesIn)
                 nextChangeMs = minOf(lapsesIn, left)
             }
             else -> {
@@ -133,22 +139,30 @@ class Resolved(val session: Session, now: Clock, private val rules: PresetRules,
     }
 
     private fun pause(now: Clock): Pause = when (val allowance = rules.allowance) {
-        Allowance.Any -> Pause.Available(rules.pauseMs, null)
+        Allowance.Any -> Pause.Available(available(), null, null)
         Allowance.None -> Pause.NoPauses
         is Allowance.Total -> if (session.usedPauses < allowance.count) {
-            Pause.Available(rules.pauseMs, allowance.count - session.usedPauses)
+            Pause.Available(available(), allowance.count - session.usedPauses, allowance.count)
         } else {
             Pause.NoneLeft
         }
         is Allowance.PerWindow -> {
             val window = offset / allowance.windowMs
             if (session.lastHold == Session.NONE || session.lastHold / allowance.windowMs < window) {
-                Pause.Available(rules.pauseMs, null)
+                Pause.Available(available(), null, null)
             } else {
                 val next = (window + 1) * allowance.windowMs
                 if (next >= session.durationMs) Pause.NoneLeft else Pause.NotYet(now.wall + next - offset, next - offset)
             }
         }
+    }
+
+    private fun available() = minOf(rules.pauseMs, left)
+
+    fun unlocked(present: Boolean): Enforcement = when (state) {
+        is LockState.Paused -> Enforcement.Stay
+        is LockState.Reserved -> if (present) Enforcement.Begin(begin()!!) else Enforcement.Lock
+        is LockState.Locked -> Enforcement.Lock
     }
 
     fun reserve(): Session? {

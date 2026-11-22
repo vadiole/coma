@@ -8,6 +8,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import vadiole.brick.session.Allowance
 import vadiole.brick.session.Clock
+import vadiole.brick.session.Enforcement
 import vadiole.brick.session.LockState
 import vadiole.brick.session.Pause
 import vadiole.brick.session.PresetRules
@@ -144,7 +145,7 @@ class SessionTest {
         val reserved = session(hour).reserveAt(start.plus(10 * minute), three)
         assertTrue(reserved.stateAt(start.plus(11 * minute - 1), three) is LockState.Reserved)
         val lapsed = reserved.stateAt(start.plus(11 * minute), three) as LockState.Locked
-        assertEquals(Pause.Available(3 * minute, 3), lapsed.pause)
+        assertEquals(Pause.Available(3 * minute, 3, 3), lapsed.pause)
         assertNull(reserved.at(start.plus(11 * minute), three).begin())
         assertEquals(0, reserved.at(start.plus(11 * minute), three).session.usedPauses)
     }
@@ -189,7 +190,7 @@ class SessionTest {
         val locked = paused.at(start.plus(minute), three).lockAgain()!!
         val state = locked.stateAt(start.plus(minute), three) as LockState.Locked
         assertEquals(1, locked.usedPauses)
-        assertEquals(Pause.Available(3 * minute, 2), state.pause)
+        assertEquals(Pause.Available(3 * minute, 2, 3), state.pause)
     }
 
     @Test
@@ -197,7 +198,7 @@ class SessionTest {
         val reserved = session(hour).reserveAt(start, three)
         val cancelled = reserved.at(start.plus(second), three).lockAgain()!!
         assertEquals(0, cancelled.usedPauses)
-        assertEquals(Pause.Available(3 * minute, 3), (cancelled.stateAt(start.plus(second), three) as LockState.Locked).pause)
+        assertEquals(Pause.Available(3 * minute, 3, 3), (cancelled.stateAt(start.plus(second), three) as LockState.Locked).pause)
         assertNull(session(hour).at(start, three).lockAgain())
     }
 
@@ -206,7 +207,7 @@ class SessionTest {
         var s = session(hour)
         var now = start
         repeat(8) {
-            assertEquals(Pause.Available(5 * minute, null), (s.stateAt(now, open) as LockState.Locked).pause)
+            assertEquals(Pause.Available(5 * minute, null, null), (s.stateAt(now, open) as LockState.Locked).pause)
             s = s.pauseAt(now, open)
             now = now.plus(5 * minute)
         }
@@ -219,7 +220,7 @@ class SessionTest {
         var s = session(4 * hour)
         var now = start
         for (left in 3 downTo 1) {
-            assertEquals(Pause.Available(3 * minute, left), (s.stateAt(now, three) as LockState.Locked).pause)
+            assertEquals(Pause.Available(3 * minute, left, 3), (s.stateAt(now, three) as LockState.Locked).pause)
             s = s.pauseAt(now, three)
             now = now.plus(3 * minute)
         }
@@ -331,5 +332,214 @@ class SessionTest {
         assertFalse(s.copy(remaining = 2 * hour).isValid)
         assertFalse(s.copy(pauseEnd = 2 * hour).isValid)
         assertFalse(s.copy(usedPauses = -1).isValid)
+    }
+
+    @Test
+    fun `a new lock stores both ends, the boot and a first checkpoint`() {
+        val s = session(hour)
+        assertEquals(start.wall + hour, s.endWall)
+        assertEquals(start.elapsed + hour, s.endElapsed)
+        assertEquals(start.bootCount, s.bootCount)
+        assertEquals(hour, s.remaining)
+        assertEquals(0, s.usedPauses)
+        assertEquals(Session.NONE, s.reservedAt)
+        assertEquals(Session.NONE, s.pauseEnd)
+    }
+
+    @Test
+    fun `every pause change writes a fresh checkpoint`() {
+        val shifted = start.plus(10 * minute, wallShift = hour)
+        val reserved = session(hour).reserveAt(shifted, open)
+        assertEquals(50 * minute, reserved.remaining)
+        assertEquals(shifted.wall + 50 * minute, reserved.endWall)
+        val later = shifted.plus(20 * second)
+        val paused = reserved.beginAt(later, open)
+        assertEquals(50 * minute - 20 * second, paused.remaining)
+        val again = paused.at(later.plus(minute), open).lockAgain()!!
+        assertEquals(49 * minute - 20 * second, again.remaining)
+        assertEquals(later.wall + minute + again.remaining, again.endWall)
+    }
+
+    @Test
+    fun `an unlock outside a pause locks, during a pause it stays open`() {
+        val s = session(hour)
+        assertEquals(Enforcement.Lock, s.at(start, three).unlocked(present = true))
+        assertEquals(Enforcement.Lock, s.at(start, three).unlocked(present = false))
+        assertEquals(Enforcement.Lock, s.at(start, sealed).unlocked(present = true))
+        val paused = s.pauseAt(start, three)
+        assertEquals(Enforcement.Stay, paused.at(start.plus(minute), three).unlocked(present = true))
+        assertEquals(Enforcement.Stay, paused.at(start.plus(minute), three).unlocked(present = false))
+        assertEquals(Enforcement.Lock, paused.at(start.plus(3 * minute), three).unlocked(present = false))
+    }
+
+    @Test
+    fun `only the unlock itself starts a reserved pause, anything else finding it open locks`() {
+        val reserved = session(hour).reserveAt(start, three)
+        val begin = reserved.at(start.plus(5 * second), three).unlocked(present = true) as Enforcement.Begin
+        assertEquals(1, begin.session.usedPauses)
+        assertTrue(begin.session.stateAt(start.plus(5 * second), three) is LockState.Paused)
+        assertEquals(Enforcement.Lock, reserved.at(start.plus(5 * second), three).unlocked(present = false))
+        assertEquals(Enforcement.Lock, reserved.at(start.plus(minute), three).unlocked(present = true))
+    }
+
+    @Test
+    fun `a reservation lapses exactly 60 seconds after the hold`() {
+        val reserved = session(hour).reserveAt(start.plus(minute), open)
+        assertNotNull(reserved.at(start.plus(2 * minute - 1), open).begin())
+        assertNull(reserved.at(start.plus(2 * minute), open).begin())
+    }
+
+    @Test
+    fun `a reservation in the last minute ends with the lock`() {
+        val s = session(hour)
+        val reserved = s.reserveAt(start.plus(hour - 30 * second), three)
+        val state = reserved.stateAt(start.plus(hour - 10 * second), three) as LockState.Reserved
+        assertEquals(10 * second, state.pauseMs)
+        assertEquals(10 * second, reserved.at(start.plus(hour - 10 * second), three).nextChangeMs)
+        assertNull(reserved.resolve(start.plus(hour), three))
+    }
+
+    @Test
+    fun `a pause that reaches the end is shown as ending the lock`() {
+        val s = session(hour)
+        val exact = s.pauseAt(start.plus(55 * minute), open).stateAt(start.plus(55 * minute), open) as LockState.Paused
+        assertEquals(5 * minute, exact.pauseLeftMs)
+        assertTrue(exact.endsLock)
+        val before = s.pauseAt(start.plus(55 * minute - 1), open).stateAt(start.plus(55 * minute - 1), open) as LockState.Paused
+        assertFalse(before.endsLock)
+    }
+
+    @Test
+    fun `the available pause is cut to the time left`() {
+        val s = session(hour)
+        assertEquals(Pause.Available(2 * minute, 3, 3), (s.stateAt(start.plus(58 * minute), three) as LockState.Locked).pause)
+        assertEquals(Pause.Available(5 * minute, null, null), (s.stateAt(start.plus(55 * minute), open) as LockState.Locked).pause)
+    }
+
+    @Test
+    fun `lock again uses up the pause in total and per window`() {
+        val three = session(4 * hour).pauseAt(start, this.three)
+        val locked = three.at(start.plus(10 * second), this.three).lockAgain()!!
+        assertEquals(Pause.Available(3 * minute, 2, 3), (locked.stateAt(start.plus(10 * second), this.three) as LockState.Locked).pause)
+        val hourlyPaused = session(4 * hour).pauseAt(start, hourly)
+        val hourlyLocked = hourlyPaused.at(start.plus(10 * second), hourly).lockAgain()!!
+        assertTrue((hourlyLocked.stateAt(start.plus(10 * second), hourly) as LockState.Locked).pause is Pause.NotYet)
+    }
+
+    @Test
+    fun `an hourly hold exactly on the boundary belongs to the new hour`() {
+        val s = session(3 * hour)
+        val onBoundary = s.pauseAt(start.plus(hour), hourly)
+        assertEquals(hour, onBoundary.lastHold)
+        val after = onBoundary.stateAt(start.plus(hour + 2 * minute), hourly) as LockState.Locked
+        assertEquals(Pause.NotYet(start.wall + 2 * hour, hour - 2 * minute), after.pause)
+        val justBefore = s.pauseAt(start.plus(hour - 1), hourly)
+        assertTrue((justBefore.stateAt(start.plus(hour + 2 * minute), hourly) as LockState.Locked).pause is Pause.Available)
+    }
+
+    @Test
+    fun `an unused hour does not give the next hour two pauses`() {
+        val s = session(3 * hour)
+        val first = s.pauseAt(start.plus(hour + 5 * minute), hourly)
+        val state = first.stateAt(start.plus(hour + 10 * minute), hourly) as LockState.Locked
+        assertTrue(state.pause is Pause.NotYet)
+        assertNull(first.at(start.plus(hour + 10 * minute), hourly).reserve())
+    }
+
+    @Test
+    fun `a pause running into the next hour leaves that hour its own pause`() {
+        val s = session(3 * hour)
+        val paused = s.pauseAt(start.plus(hour - 30 * second), hourly)
+        assertTrue(paused.stateAt(start.plus(hour + 10 * second), hourly) is LockState.Paused)
+        val after = paused.stateAt(start.plus(hour + 30 * second), hourly) as LockState.Locked
+        assertTrue(after.pause is Pause.Available)
+    }
+
+    @Test
+    fun `the last hourly window is shorter and holds one pause`() {
+        val s = session(2 * hour + 30 * minute)
+        val used = s.pauseAt(start.plus(2 * hour), hourly)
+        assertEquals(Pause.NoneLeft, (used.stateAt(start.plus(2 * hour + 5 * minute), hourly) as LockState.Locked).pause)
+        val earlier = s.pauseAt(start.plus(hour + 10 * minute), hourly)
+        assertEquals(Pause.NotYet(start.wall + 2 * hour, 45 * minute), (earlier.stateAt(start.plus(hour + 15 * minute), hourly) as LockState.Locked).pause)
+        assertEquals(45 * minute, earlier.at(start.plus(hour + 15 * minute), hourly).nextChangeMs)
+    }
+
+    @Test
+    fun `a three pause reserved but lapsed is not counted, and the fourth hold is refused`() {
+        var s = session(4 * hour)
+        var now = start
+        s = s.reserveAt(now, three)
+        now = now.plus(Session.RESERVATION_MS)
+        assertEquals(Pause.Available(3 * minute, 3, 3), (s.stateAt(now, three) as LockState.Locked).pause)
+        repeat(3) {
+            s = s.pauseAt(now, three)
+            now = now.plus(3 * minute)
+        }
+        assertEquals(Pause.NoneLeft, (s.stateAt(now, three) as LockState.Locked).pause)
+        assertNull(s.at(now, three).reserve())
+        assertEquals(Enforcement.Lock, s.at(now, three).unlocked(present = true))
+    }
+
+    @Test
+    fun `after a reboot a reservation keeps the rest of its 60 seconds on the clamped clock`() {
+        val reserved = session(hour).reserveAt(start.plus(10 * minute), open).at(start.plus(10 * minute + 10 * second), open).session
+        val back = reserved.stateAt(rebooted(start.wall + 10 * minute + 30 * second), open) as LockState.Reserved
+        assertEquals(30 * second, back.lapsesInMs)
+        val tampered = reserved.stateAt(rebooted(start.wall - hour), open) as LockState.Reserved
+        assertEquals(50 * second, tampered.lapsesInMs)
+    }
+
+    @Test
+    fun `after a reboot the remaining time follows the checkpoint, not the original end`() {
+        val s = session(hour)
+        val checkpoint = s.at(start.plus(30 * minute), open).session
+        val rebootedLate = rebooted(start.wall + 30 * minute + 5 * minute)
+        assertEquals(25 * minute, checkpoint.at(rebootedLate, open).left)
+        assertEquals(start.wall + hour, checkpoint.endsAt(rebootedLate))
+    }
+
+    @Test
+    fun `after a reboot the clamp also holds when no checkpoint followed the start`() {
+        val s = session(hour)
+        assertEquals(hour, s.at(rebooted(start.wall - 2 * hour), open).left)
+        assertNull(s.resolve(rebooted(start.wall + hour), open))
+    }
+
+    @Test
+    fun `two reboots in a row keep clamping to the latest checkpoint`() {
+        val first = session(hour).at(rebooted(start.wall + 20 * minute), open).session
+        val secondBoot = Clock(start.wall - 5 * hour, 3_000L, start.bootCount + 2)
+        assertEquals(40 * minute, first.at(secondBoot, open).left)
+    }
+
+    @Test
+    fun `every preset in the list is well formed and runs a whole lock`() {
+        assertTrue(Presets.all.isNotEmpty())
+        assertEquals(Presets.all.size, Presets.all.map { it.id }.toSet().size)
+        assertEquals(Presets.default, Presets.find(Presets.default.id))
+        assertNull(Presets.find("missing"))
+        for (preset in Presets.all) {
+            val rules = preset.rules
+            when (val allowance = rules.allowance) {
+                Allowance.None -> assertEquals(0, rules.pauseCount(Session.MAX_DURATION_MS))
+                is Allowance.PerWindow -> assertTrue(allowance.windowMs > 0 && rules.pauseMs in 1 until allowance.windowMs)
+                is Allowance.Total -> assertTrue(allowance.count > 0 && rules.pauseMs > 0)
+                Allowance.Any -> assertTrue(rules.pauseMs > 0)
+            }
+            val s = Session.start(start, Session.MAX_DURATION_MS, preset.id, minDuration)!!
+            val pause = (s.stateAt(start, rules) as LockState.Locked).pause
+            assertEquals(rules.allowance != Allowance.None, pause is Pause.Available)
+            assertNull(s.resolve(start.plus(Session.MAX_DURATION_MS), rules))
+        }
+    }
+
+    @Test
+    fun `pause counts for the start screen follow the allowance kind`() {
+        assertNull(PresetRules(minute, Allowance.Any).pauseCount(hour))
+        assertEquals(0, PresetRules(0, Allowance.None).pauseCount(hour))
+        assertEquals(5, PresetRules(minute, Allowance.Total(5)).pauseCount(5 * minute))
+        assertEquals(3, PresetRules(minute, Allowance.PerWindow(20 * minute)).pauseCount(hour))
+        assertEquals(4, PresetRules(minute, Allowance.PerWindow(20 * minute)).pauseCount(hour + 1))
     }
 }
