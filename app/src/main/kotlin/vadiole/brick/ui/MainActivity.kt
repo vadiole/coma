@@ -9,6 +9,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.provider.Settings
 import vadiole.brick.BrickApp
+import vadiole.brick.DebugGestures
 import vadiole.brick.R
 import vadiole.brick.session.Preset
 import vadiole.brick.session.LockState
@@ -26,6 +27,7 @@ class MainActivity : Activity(), StartScreen.Delegate {
 
     override fun onResume() {
         super.onResume()
+        DebugGestures.attach(this)
         engine.syncService()
         when {
             engine.state() is LockState.Active -> openSession(lock = false)
@@ -33,6 +35,11 @@ class MainActivity : Activity(), StartScreen.Delegate {
             !notificationsOn && !store.notificationsAsked -> show(SetupScreen(this, needsAdmin = false, ::askNotifications))
             else -> showStart()
         }
+    }
+
+    override fun onPause() {
+        DebugGestures.detach(this)
+        super.onPause()
     }
 
     override fun onStop() {

@@ -2,14 +2,13 @@ package vadiole.brick.ui.start
 
 import android.content.Context
 import android.widget.Button
-import android.widget.NumberPicker
 import android.widget.RadioButton
 import android.widget.RadioGroup
 import vadiole.brick.R
-import vadiole.brick.Tuning
+import vadiole.brick.ui.common.DurationRoller
+import vadiole.brick.ui.common.Palette
 import vadiole.brick.session.Preset
 import vadiole.brick.session.Presets
-import vadiole.brick.session.Session
 import vadiole.brick.ui.common.Page
 import vadiole.brick.ui.common.formatDuration
 import vadiole.brick.ui.common.formatEnd
@@ -30,15 +29,10 @@ class StartScreen(
 
     enum class Blocker { None, LockScreen, Notifications }
 
-    private val durations = (listOf(Tuning.MIN_DURATION_MS) + (STEP_MS..MAX_DURATION_MS step STEP_MS)).distinct()
-    private val picker = NumberPicker(context).apply {
-        minValue = 0
-        maxValue = durations.lastIndex
-        displayedValues = durations.map { formatDuration(context, it) }.toTypedArray()
-        wrapSelectorWheel = false
-        descendantFocusability = FOCUS_BLOCK_DESCENDANTS
-        value = durations.indexOfFirst { it >= durationMs }.takeIf { it >= 0 } ?: durations.lastIndex
-        setOnValueChangedListener { _, _, _ -> renderRules() }
+    private val picker = DurationRoller(context, Palette(context.resources.configuration.isNightModeActive)).apply {
+        setValue((durationMs / 60_000L).toInt())
+        label = { m -> if (m % 60 == 0) context.getString(R.string.duration_hours, m / 60) else (m % 60).toString() }
+        onValueChanged = { renderRules() }
     }
     private val presets = RadioGroup(context).apply {
         Presets.all.forEachIndexed { index, value ->
@@ -63,7 +57,7 @@ class StartScreen(
         }
     }
 
-    private val durationMs get() = durations[picker.value]
+    private val durationMs get() = picker.value * 60_000L
     private val preset get() = Presets.all[presets.checkedRadioButtonId - 1]
 
     init {
@@ -122,8 +116,4 @@ class StartScreen(
         reachText.visibility = if (preset.rules.pauseCount(durationMs) == 0) GONE else VISIBLE
     }
 
-    private companion object {
-        const val MAX_DURATION_MS = Session.MAX_DURATION_MS
-        const val STEP_MS = 5 * 60_000L
-    }
 }

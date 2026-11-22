@@ -5,5 +5,14 @@ object Tuning {
     const val HOUR_MS = 60 * 60_000L
     const val LONG_PAUSE_MS = 5 * 60_000L
     const val SHORT_PAUSE_MS = 60_000L
-    val quickDurationsMs = listOf(15L, 30, 60, 120, 240, 480).map { it * 60_000L }
+    const val ROLLER_COARSE_UP = 450f
+    const val ROLLER_COARSE_DOWN = 250f
+    const val ROLLER_FAST_UP = 1500f
+    const val ROLLER_FAST_DOWN = 900f
+    const val ROLLER_REST_MS = 80L
+    const val ROLLER_FINE_STEPS = 2
+    const val ROLLER_FLING_MIN = 600f
+    const val ROLLER_PROJECTION = 0.12f
+    const val ROLLER_RUBBER = 0.15f
+    const val ROLLER_SPRING_STIFFNESS = 600f
 }
