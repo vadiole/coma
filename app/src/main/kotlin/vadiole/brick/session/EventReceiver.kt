@@ -1,0 +1,31 @@
+package vadiole.brick.session
+
+import android.app.NotificationManager
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.util.Log
+import vadiole.brick.BrickApp
+
+class EventReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action !in ACTIONS) return
+        Log.i(TAG, "event ${intent.action}")
+        val engine = BrickApp.engine
+        engine.checkpoint()
+        engine.syncService()
+    }
+
+    companion object {
+        const val ACTION_REPOST = "vadiole.brick.action.REPOST"
+        private const val TAG = "EventReceiver"
+        private val ACTIONS = setOf(
+            Intent.ACTION_LOCKED_BOOT_COMPLETED,
+            Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_MY_PACKAGE_REPLACED,
+            NotificationManager.ACTION_APP_BLOCK_STATE_CHANGED,
+            NotificationManager.ACTION_NOTIFICATION_CHANNEL_BLOCK_STATE_CHANGED,
+            ACTION_REPOST,
+        )
+    }
+}
