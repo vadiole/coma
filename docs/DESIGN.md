@@ -2,12 +2,12 @@
 
 This replaces the earlier brief. Behaviour lives in `SPEC.md`; this file defines how Brick looks, moves and reads. Every rule here is meant to be checked against the build. Open taste calls are listed at the end and marked **(Q2)** etc. where they apply.
 
-Source prefixes: **B** = `~/Projects/boing/app/src/main/java/vadiole/boing/ui/common/`, **U** = `~/Projects/unicode/app/src/main/kotlin/vadiole/unicode/ui/common/`. Copy from main checkouts only.
+Source prefixes: **B** = `~/Projects/boing/app/src/main/java/vadiole/boing/ui/common/`, **U** = `~/Projects/unicode/app/src/main/kotlin/vadiole/unicode/ui/common/`, **T** = `~/Projects/tremor/app/src/main/kotlin/vadiole/tremor/view/`. Copy from main checkouts only, never the `<name>-<topic>` worktrees.
 
 ## Principles
 
 1. **Green is the one thing to do here.** Each screen has at most one green element, and it is the action the person most likely came for. Cancel, Close, "Lock again" and anything optional are neutral.
-2. **No surprises while locked.** Every rule that applies on Lock is printed on Start first, in numbers: that the lock can't end early, how many pauses there are, and how to reach them once the phone has locked again. The preset is the person's own choice of how strong the lock is, up to no pauses at all. Lock never shows a control that won't work; it says when it will, or that it won't.
+2. **No surprises while locked.** Every rule that applies on Lock is printed on Start first, in numbers: that the lock can't end early, how many pauses there are, and how to reach them once the phone has locked again. The pause level is the person's own choice of how strong the lock is, up to no pauses at all. Lock never shows a control that won't work; it says when it will, or that it won't.
 3. **One number per screen.** Each screen has a single dominant value (duration, countdown, time left). Everything else is smaller and quieter.
 4. **Reuse before inventing.** A need is met by a boing component as-is, then by a boing component with a parameter added. A new component needs a reason written in this file.
 5. **Facts, not feelings.** Copy states times and counts. Nothing praises, warns, celebrates or scolds.
@@ -21,13 +21,13 @@ Source prefixes: **B** = `~/Projects/boing/app/src/main/java/vadiole/boing/ui/co
 | Token | Light | Dark | Used for |
 |---|---|---|---|
 | `background` | `#E9E7E1` | `#1B1B1D` | Window; label on the default PrimaryButton |
-| `card` | `#F6F5F1` | `#262628` | Slider internals (existing), widget background |
-| `track` | `#D3D0C8` | `#343437` | Hold control base, slider and segmented tracks, step button plate |
-| `text` | `#1B1B1C` | `#EDEDEB` | Primary text, hero numbers, default PrimaryButton fill, segmented pill, slider thumb, step glyph |
-| `secondary` | `#67666C` | `#8D8D91` | Supporting lines (boing's values, unchanged) |
+| `card` | `#F6F5F1` | `#262628` | Widget background |
+| `track` | `#D3D0C8` | `#343437` | Hold control base, segmented track |
+| `text` | `#1B1B1C` | `#EDEDEB` | Primary text, hero numbers, default PrimaryButton fill, segmented pill, roller ticks and centre line |
+| `secondary` | `#67666C` | `#8D8D91` | Supporting lines, roller labels (boing's values, unchanged) |
 | `accent` | `#156141` | `#2C7D58` | See below **(Q5)** |
 | `lightInk` | `#F4F4F2` | `#F4F4F2` | Label on `accent`, hold label |
-| `ripple` | `#1F000000` | `#29FFFFFF` | TextButton and StepButton ripple |
+| `ripple` | `#1F000000` | `#29FFFFFF` | TextButton ripple |
 
 Contrast (WCAG): `lightInk` on `accent` 6.8 light, 4.6 dark; `secondary` on `background` 4.6 light, 5.2 dark; `lightInk` on dark `track` 11.3. The hold progress, `accent` on dark `track`, is 2.5:1: acceptable for a fill that grows under the finger, and the label carries the control.
 
@@ -38,7 +38,7 @@ Contrast (WCAG): `lightInk` on `accent` 6.8 light, 4.6 dark; `secondary` on `bac
 - the progress fill of the hold control;
 - the launcher icon background, the widget idle glyph, and the notification `setColor` (`#2C7D58`).
 
-**Accent is never used for** text, numbers, icons inside the app, the slider, the step buttons, the segmented control, Undo, Finished, "Lock again", or any gradient or translucent tint.
+**Accent is never used for** text, numbers, icons inside the app, the duration roller (its centre line included), the segmented control, Undo, Finished, "Lock again", or any gradient or translucent tint.
 
 ### Type
 
@@ -51,18 +51,19 @@ Sizes are Kit constants. Keep `TEXT_BODY` 17, `TEXT_CONTROL` 15, `TEXT_SECONDARY
 | `TEXT_HERO` | 88sp / 400, line height 1.0, tracking −0.02em | Lock time left, pause time left, Undo digit |
 | `TEXT_TITLE` | 28sp / 600, line height 34sp, tracking −0.01em | Start duration, Undo and Setup titles, Finished |
 | `TEXT_BODY` | 17sp / 400, line height 24sp | Rules, Setup paragraphs, supporting lines |
-| `TEXT_SECONDARY` | 13sp / 400 | Lock footnote, widget caption |
+| `TEXT_SECONDARY` | 13sp / 400 | Lock footnote, widget caption, "Pauses" heading, roller labels |
 
 Button and segmented labels keep the sizes set inside their components (PrimaryButton 17sp/600, TextButton and segmented 15sp). Line height and tracking for hero and title are set where each view is built; there is no typography system.
 
 - Hero never wraps: one line, font scale capped at 1.3×. Its size is fitted once when Lock opens, to the widest string that visit can show (the starting time left with every digit measured as "8", e.g. `88:88:88`, `8:88:88` or `88:88`), shrinking down to 48sp to fit the content width, and kept until Lock closes, Paused included. So "10:00:00" → "9:59:59" and "1:00:00" → "59:59" never change the size. At 88sp, 10 h and longer already shrinks on a 360dp phone.
-- The Start duration never wraps: one line, font scale capped at 1.3×, shrinks to fit the space beside the step buttons down to 20sp. The longest value is "23 h 55 min".
-- Segmented labels: font scale capped at 1.3×, so four labels fit 360dp at 200% font size.
+- The Start duration never wraps: one line, font scale capped at 1.3×, shrinks to fit the content width down to 20sp. The longest value is "23 h 55 min".
+- Segmented labels: font scale capped at 1.3×. All four share one size: if the widest label plus 8dp on each side doesn't fit its segment, every label shrinks in 0.5sp steps, down to 13sp. "Any time" is the widest.
+- Roller labels: font scale capped at 1.3×; the roller grows taller with them (DurationRoller).
 - Everything else wraps and never clips or ellipsizes.
 
 ### Shape
 
-- **Pill:** a true full pill, corner radius exactly 50% of the measured height, so the ends are semicircles (owner confirmed). Drawn with `addSquircle` from `B/Squircle.kt` at radius h / 2, set when the size is known, as `PrimaryButton.onSizeChanged` already does; at that radius the shape must match `addRoundRect(rect, h / 2, h / 2)`, which is checked once in a screenshot. Heights grow with the label at large font sizes (56dp and 40dp are minimums), and the radius follows. Every button, the hold control, the segmented control and its pill. Step button plates are circles.
+- **Pill:** a true full pill, corner radius exactly 50% of the measured height, so the ends are semicircles (owner confirmed). Drawn with `addSquircle` from `B/Squircle.kt` at radius h / 2, set when the size is known, as `PrimaryButton.onSizeChanged` already does; at that radius the shape must match `addRoundRect(rect, h / 2, h / 2)`, which is checked once in a screenshot. Heights grow with the label at large font sizes (56dp and 40dp are minimums), and the radius follows. Every button, the hold control, the segmented control and its pill, the roller's centre line and focus ring.
 - **Brick glyph:** a 2:1 rectangle, corner radius height / 8. Launcher icon 44×22dp, radius 2.75dp; widget and notification glyph 24×12dp, radius 1.5dp.
 - **Widget:** the system radius `android.R.dimen.system_app_widget_background_radius`.
 - No cards, no shadows, no elevation, no dividers. Layers separate by tone only.
@@ -76,7 +77,11 @@ Button and segmented labels keep the sizes set inside their components (PrimaryB
 
 ## Components
 
-Eight pieces, all copied from boing unless stated. Support files copied as-is: `B/Metrics.kt`, `B/Kit.kt` (plus the two constants above), `B/Squircle.kt`, `B/SpringAnimator.kt`, and the 3-line `HapticThread` from `~/Projects/boing/app/src/main/java/vadiole/boing/engine/Haptics.kt`. `B/TickHaptic.kt` and `B/HumHaptic.kt` are copied with `VibrationAttributes.USAGE_ACCESSIBILITY` changed to `USAGE_TOUCH`, so the system touch-feedback setting applies. boing is minSdk 33 and Brick is 31, so the copied API 33 calls are guarded: `PHRASES`, `phrased()` and `setLineBreakConfig` run only on 33+ (plain line breaking below, and `PHRASES` built lazily so `Kit.kt` loads on 31), and `TickHaptic` and `HumHaptic` use `VibrationAttributes.createForUsage` and `vibrate(effect, attributes)` only on 33+, taking their existing `performHapticFeedback` fallback below. Not copied: `Lock.kt`, `Group.kt`, `ActionCell.kt`, any Nav, anything from iroko or tremor.
+Seven pieces, copied from boing unless stated. Support files copied as-is: `B/Metrics.kt`, `B/Kit.kt` (plus the two constants above), `B/Squircle.kt`, `B/SpringAnimator.kt`. boing is minSdk 33 and Brick is 31, so the copied API 33 calls are guarded: `PHRASES`, `phrased()` and `setLineBreakConfig` run only on 33+ (plain line breaking below, and `PHRASES` built lazily so `Kit.kt` loads on 31). Not copied: `Lock.kt`, `Group.kt`, `ActionCell.kt`, `TickHaptic.kt`, `HumHaptic.kt`, boing's `HapticThread`, any Nav, anything from iroko.
+
+**Haptics** are one new file, `Haptics.kt`, with two calls on a view, both through `View.performHapticFeedback` so the system touch-feedback setting applies (boing's `TickHaptic` and `HumHaptic` use `USAGE_ACCESSIBILITY`, which ignores it):
+- `tick(view)`: `SEGMENT_FREQUENT_TICK` on API 34+, `CLOCK_TICK` on 31–33.
+- `mark(view)`: `SEGMENT_TICK` on API 34+, `CLOCK_TICK` on 31–33.
 
 ### PrimaryButton
 
@@ -91,12 +96,12 @@ The one button. Source `B/PrimaryButton.kt` with two colour parameters added, a 
 - `busy`, `trailing` and disabled stay in the file; no screen uses them.
 - **Double-tap guard:** a button that appears where another screen's button was (Cancel on Undo, "Lock for …" back on Start) ignores a touch whose down event came before it was attached or within `ViewConfiguration.getDoubleTapTimeout()` of it.
 
-**Hold mode** (Lock only). Ported from `U/HoldActionCell.kt` with these changes: 3000ms instead of 1000ms (SPEC), fill clipped to the pill path, one `TickHaptic` on touch down instead of a tick every 100ms (SPEC: haptics mark the start), `LONG_PRESS` on completion kept as unicode has it, and the long-click listener removed so no path skips the wait. Unicode's drain (180ms, `DecelerateInterpolator(1.8f)`) and tap nudge (to 15% over 60ms, back over 180ms) are kept.
+**Hold mode** (Lock only). Ported from `U/HoldActionCell.kt` with these changes: 3000ms instead of 1000ms (SPEC), fill clipped to the pill path, one `mark` haptic on touch down instead of a tick every 100ms (SPEC: haptics mark the start), `LONG_PRESS` on completion kept as unicode has it, and the long-click listener removed so no path skips the wait. Unicode's drain (180ms, `DecelerateInterpolator(1.8f)`) and tap nudge (to 15% over 60ms, back over 180ms) are kept.
 - Base `track`, progress `accent` from the start edge (left in LTR, right in RTL). Label `lightInk`.
 - Touch down changes the label from "Touch & hold to pause" to "Pausing in 3", then 2, then 1, at each whole second remaining.
 - Completion: see Lock > Paused. No fade-out.
 - Release, slop exit, focus loss or `ACTION_CANCEL` before completion: the fill drains and the label returns. No haptic, no message.
-- TalkBack: the click action (`ACTION_CLICK`) is labelled "Pause for 5 minutes after waiting 3 seconds" (preset length). Double tap starts the same 3000ms fill; `stateDescription` reads "Pausing in 3 seconds", 2, 1. A second double tap cancels and sets it to "Pause cancelled".
+- TalkBack: the click action (`ACTION_CLICK`) is labelled "Pause for 5 minutes after waiting 3 seconds" (the level's pause length). Double tap starts the same 3000ms fill; `stateDescription` reads "Pausing in 3 seconds", 2, 1. A second double tap cancels and sets it to "Pause cancelled".
 
 ### TextButton
 
@@ -104,37 +109,77 @@ Low-emphasis action. Source `B/TextButton.kt` as-is, except the ripple mask's 24
 
 ### SegmentedControl
 
-Preset choice. Source `B/SegmentedControl.kt` with the lock glyph and `Lock.kt` dependency removed, and the fixed `corner` replaced by radius = measured track height / 2 (track and pill), since the track grows past 40dp at large font sizes. Colours, 15sp/500 labels, spring (stiffness 600, damping 0.8), focus ring and `RadioGroup` accessibility stay boing's.
-- One segment per preset, labels from the preset list, so removing a preset removes a segment and nothing else. Height at least 40dp, touch area 48dp.
+Pause level choice. Source `B/SegmentedControl.kt` with the lock glyph and `Lock.kt` dependency removed, and the fixed `corner` replaced by radius = measured track height / 2 (track and pill), since the track grows past 40dp at large font sizes. Colours, 15sp/500 labels, spring (stiffness 600, damping 0.8), focus ring and `RadioGroup` accessibility stay boing's.
+- One segment per level, labels from the level list, so removing a level removes a segment and nothing else. Equal widths, height at least 40dp, touch area 48dp.
+- The group's accessibility label is "Pauses", so TalkBack reads "Pauses, Hourly, 2 of 4, selected".
 - Silent, as boing's: a segmented control is confirmed by its pill.
 
-### Slider
+### DurationRoller
 
-Duration, the quick choice. Source `B/Slider.kt` with `showLock`, `finishLock` and the padlock removed, and `detent: Float` replaced by `detents: FloatArray`. Visuals stay boing's. Gesture handling is existing and stays: it claims a drag only after horizontal travel passes touch slop before vertical (so it works inside Start's scroll view), a tap on the track jumps there, a grab keeps its offset, and it mirrors in RTL with 5 min at the start edge.
+The only duration control: a horizontal ruler under a fixed centre line. The finger moves the ruler exactly; how much one tick is worth depends on how fast the finger moves, so a fast swipe sets it roughly and a slow drag adjusts by 5 min from there, in one gesture with no mode. New, because nothing in the owner's code holds a bounded value on a horizontal tick strip; assembled from:
+- `T/ScrollWheelView.kt`: the horizontal tick drawing with its quadratic edge fade (alpha × (1 − t²)), and the drag claim (horizontal travel past touch slop and greater than vertical, then `requestDisallowInterceptTouchEvent(true)`), so it works inside Start's scroll view. Its fling is not copied: it derives velocity from frame `dt` and loses 4% per frame, so it behaves differently at 60 and 120 Hz.
+- `T/DrumRollerView.kt`: the bounded per-step clamp in `advanceSteps`, changed so that its `while` loop plays at most one haptic per frame.
+- `B/Slider.kt`: the accessibility block (`SeekBar` class name, `RangeInfo`, scroll and set-progress actions, `stateDescription`), `logicalX` for RTL, `systemGestureExclusionRects`, the grab offset taken on the first move, and the debug overlay drawn when "Show layout bounds" is on.
+- `B/SpringAnimator.kt`: snap, fling, tap jump and spring back (start velocity, `min` / `max`).
+- `~/Projects/unicode/app/src/main/kotlin/vadiole/unicode/ui/table/FastScrollView.kt`: the re-anchor when precision changes (`anchorY` / `anchorProgress`, here an x anchor and a value) and the ring buffer of recent moves that checks the drag is mostly horizontal. Its haptic timing (17 / 30 ms) and `LONG_PRESS` on a level change are not copied.
 
-- 5 min to 24 h, progressively scaled. The track is split into seven equal segments at 5 min, 15 min, 30 min, 1 h, 2 h, 4 h, 8 h, 24 h, so the six SPEC quick choices sit at even spacing and are the detents (snap, tick, existing mark). Short sessions get most of the track; 24 h is the far end and takes a deliberate drag across the last segment.
-- Dragging moves in coarse steps, at most four per segment so each step is at least about 10dp of finger travel on a 360dp screen: 5 min up to 30 min, 15 min up to 2 h, 30 min up to 4 h, 1 h up to 8 h, 4 h up to 24 h. Precision is the step buttons' job, not the slider's.
-- Any 5-minute value set by the step buttons is drawn at its proportional place inside its segment (linear within the segment), without snapping. The next drag snaps to the slider's own steps from there.
-- Every step plays a `TickHaptic`; fast drags add the speed hum (existing).
-- Accessibility: `SeekBar` (existing); `formatValue` returns the spoken duration ("1 hour 30 minutes", see Copy rules); volume keys and swipe move one slider step.
+**Geometry**
+- Width: the window width, outside the 24dp side margins, capped at `CONTENT_WIDTH` and centred. Height 88dp, or label bottom + 16dp when larger fonts need it.
+- Tick row centred 28dp from the top; ticks 16dp apart, round caps, in `text`:
+  - minor 1dp × 12dp at 30% alpha;
+  - labelled 1.5dp × 20dp at 60%;
+  - stop (15 min, 30 min, 1 h, 2 h, 4 h, 8 h, 24 h) at the labelled size and 100%, whether or not it carries a label.
+- Labels `TEXT_SECONDARY` tnum in `secondary`, centred on their tick, top 8dp below the labelled tick's bottom.
+- Centre line: a fixed 2dp × 36dp pill in `text` at 100%, centred on the tick row, drawn over the ticks.
+- Ticks and labels fade over the outer 25% of the width on each side. Nothing is drawn past 5 min or 24 h; the ruler ends there.
 
-### StepButton
+**Value and steps**
+- The value is whole minutes from 5 to 1440, always a multiple of 5. It is the tick nearest the centre line: it changes, with a haptic, when the ruler passes halfway between two ticks, so lifting the finger never changes the number.
+- Each drawn tick is the value after n steps from the current one at the current tier and range gates, so the ruler always shows where a drag at this speed lands.
+- Speed is the horizontal component of `VelocityTracker.computeCurrentVelocity(1000)` in dp/s, read on every move.
 
-Duration, the precise choice: a − and a + beside the Start duration, each changing it by 5 min, which is SPEC's custom control in 5-minute steps. Source `B/CloseButton.kt` (48dp target, round plate, stroked glyph, oval ripple, `Button` class name) with the glyph made a parameter, `StepButton(context, palette, glyph = MINUS | PLUS, label)`, a repeat on hold added, and boing's segmented focus ring added (2dp stroke, `text` at alpha 77, 2dp outside the plate). Searched first in boing, unicode, tremor and iroko: no wheel, number input, chip row or bound stepper exists. The nearest are `~/Projects/tremor/app/src/main/kotlin/vadiole/tremor/view/HapticCounter.kt` (a −/count/+ demo with no bounds, no accessibility and its own prefs) and `.../tremor/view/ScrollWheelView.kt` (an unbounded tick wheel that holds no value), so neither is copied.
+| Tier | One tick | Up from the tier below when above | Down to the tier below when under | Labels every |
+|---|---|---|---|---|
+| Fine | 5 min | | | 15 min: "1 h", "15", "30", "45", "2 h" |
+| Coarse | 15 min | 300 dp/s for 40 ms | 180 dp/s for 120 ms | 1 h: "1 h", "2 h" |
+| Fast | 1 h | 1200 dp/s for 40 ms | 800 dp/s for 120 ms | 4 h: "4 h", "8 h", … "24 h" |
 
-- **Size:** 48×48dp touch target, 40dp plate (the segmented control's height), glyph 14dp wide with a 2dp round-capped stroke. The two buttons sit 8dp apart.
-- **Colours:** plate `track`, glyph `text`, ripple `ripple` clipped to the plate. Never accent.
-- **Tap:** changes the duration by 5 min, one `TickHaptic`, the slider thumb and the end time move to match.
-- **Hold:** after 400ms the step repeats every 100ms, one `TickHaptic` per step, until release, slop exit or `ACTION_CANCEL`. No acceleration: holding from 1 h to 4 h takes about 4 s, and the slider covers bigger moves.
-- **Press:** plate scale 0.92 on the PrimaryButton press spring (stiffness 2500, damping 0.55), back on release.
-- **Bounds:** at 5 min the − is disabled, at 24 h the +. Disabled draws the glyph in `secondary` with no ripple and no haptic; a hold that reaches the bound stops there silently.
-- **Values:** steps land on whole 5 minutes. A value off that grid (never produced today) rounds to the nearest 5 min first.
-- **TalkBack:** content descriptions "5 minutes shorter" and "5 minutes longer"; `stateDescription` is the resulting spoken duration ("1 hour 35 minutes"), so TalkBack speaks the new value on each double tap of the focused button. Disabled buttons stay focusable and read as disabled. Focus order: duration, −, +, end time, slider.
-- **RTL:** − stays before + in reading order, so it mirrors with the row.
+- One tier at a time. A tier change takes effect at the next step: the ruler re-anchors on the current value, ticks keep their places (spacing never changes), and labels crossfade over 120ms.
+- The first step in a coarser tier goes to the next multiple of its grid in the drag direction (1 h 35 min → 1 h 45 min in Coarse, → 2 h in Fast); later steps add a whole grid step. Slowing down continues in 5 min steps from the round value: set roughly, then adjust.
+- Range gates: a Coarse step must land at 30 min or more, a Fast step at 2 h or more; otherwise the step uses the highest tier whose result is in range. Short durations always move by 5 min, and a fast drag down from 8 h falls to 15 min steps below 2 h and 5 min steps below 30 min.
+- Reach: one fast swipe of about 400dp covers 5 min to 24 h; a slow drag across half a 360dp screen is about 55 min.
+- Labels sit at least the widest label + 16dp apart, and never closer than 48dp; where they don't fit (large fonts), every other label is dropped, never a stop's.
+
+**Release**
+- Under 300 dp/s: the ruler springs to the current value's tick; the value doesn't change.
+- 300 dp/s or more, a fling: projected travel is v × 0.12 s, capped at one view width, walked in steps at the tier held at release (it stays fixed for the fling) with range gates, and clamped to 5 min and 24 h. A target exactly one step short of a stop in the fling direction lands on the stop. The ruler springs there from the release velocity; each tick passing the centre line changes the value and plays its haptic.
+- Spring for snap, fling, tap jump and spring back: `B/SpringAnimator.kt`, stiffness 600, damping ratio 1, so it never overshoots a value.
+- A finger landing during any spring stops it where it is, without a haptic; the value is the nearest tick, and the next release snaps.
+
+**Tap.** A tap (up before touch slop is passed) within 24dp of a labelled or stop tick, so a 48dp target, springs to it. The value runs through the ticks on the way without haptics, and one `mark` plays on landing. A tap anywhere else does nothing. There is no separate quick-choice row: the remembered duration means most locks need no change at all.
+
+**Ends.** Dragging past 5 min or 24 h moves the ruler by d × (1 − 1 / (x × 0.15 / d + 1)), x the overshoot, d the view width, and it springs back on release. No haptic for hitting an end beyond the step that reached it.
+
+**Haptics.** Each step during a drag or fling: `tick`. A step that lands on a stop: `mark` instead. At most one per frame, none before the drag is claimed, none for tier changes, keyboard or TalkBack input.
+
+**Gestures and RTL**
+- Long press does nothing. Vertical drags pass through to Start's scroll view.
+- The roller's whole band (88dp) is excluded from the back gesture at both edges, under the system's 200dp per edge.
+- Values increase toward the end edge (right in LTR, left in RTL), as on a ruler: dragging toward the start edge raises the value. RTL mirrors everything through `logicalX`; labels and the value keep the LTR wrap from Copy rules.
+
+**Accessibility**
+- `SeekBar` class, label "Duration", `RangeInfo` 5 to 1440, `stateDescription` the spoken duration and end time: "1 hour 35 minutes, until 21:40". The duration and end time text above are not focusable, since the roller speaks both.
+- Scroll forward and backward (TalkBack swipes, volume keys) move one step that grows with the value: forward +5 min below 1 h, +15 min from 1 h to below 4 h, +1 h from 4 h; backward −5 min up to 1 h, −15 min up to 4 h, −1 h above; results land on that step's grid. 5 min to 1 h takes 11 actions, 1 h to 24 h takes 32. Set progress rounds to the nearest 5 min.
+- Keyboard: the arrow toward the end edge raises by one such step and the other lowers, Page Up and Page Down ±1 h, Home 5 min, End 24 h. Focus ring: boing's segmented ring (2dp stroke, `text` at alpha 77) as a 48dp-tall pill around the tick row, inset 8dp from the roller's sides.
+- Changes from keys or TalkBack move the ruler with the snap spring and play no haptic.
+
+**Large fonts:** labels capped at 1.3×, the roller grows taller, and labels thin out as above. **Reduced motion** (`animatorsEnabled` false): the ruler still follows the finger; snap, fling, tap jump and spring back are instant (a fling jumps to its target with one `tick`), and the label crossfade is instant.
+
+The thresholds, the 0.12 s projection and the 0.15 rubber band are first values, kept as named constants in `Tuning.kt` and tuned on a device; the debug overlay also prints the current tier and speed.
 
 ### SwapText
 
-Text that changes state. Source `B/SwapText.kt` as-is (exit 140ms, enter 260ms after 40ms, 4dp blur, 3% shrink, `reserve`). Used for the Start pause rule, the Undo digit, and the Lock and Setup state swaps. Text that only ticks (countdowns) is a plain `TextView`.
+Text that changes state. Source `B/SwapText.kt` as-is (exit 140ms, enter 260ms after 40ms, 4dp blur, 3% shrink, `reserve`). Used for the Start pause rule (level changes only), the Undo digit, and the Lock and Setup state swaps. Text that only ticks (countdowns) is a plain `TextView`.
 
 ### Widget
 
@@ -170,27 +215,28 @@ Screen changes have no navigation stack: each screen replaces the window content
 
 **Job:** choose how long and how strict, read the rules, lock. Opening the app and pressing the button is a complete flow.
 
-**Default:** the last duration and preset; on first run 15 min and Open.
+**Default:** the last duration and pause level; on first run 15 min and Any time.
 
-**Choosing the duration** has two ways in, both always on screen: drag the Slider to snap to a quick choice, or tap − / + to move by 5 minutes from wherever it is. There is no separate picker, sheet or mode. A quick choice and a precise one share the same number, end time and button, so a mistake is visible in the same place whichever control made it. There is no typed entry, which is where "15 h instead of 15 min" comes from (Lock Me Out review), and 24 h is reachable only by a long drag to the far end or several seconds of holding +.
+**Choosing the duration** is one gesture on one control: drag the DurationRoller, fast to go far, slow to adjust by 5 min. The duration, its end time and the roller's centre line are stacked on one vertical axis, so the value, when it ends and the thing under the finger are one glance. There is no separate picker, sheet, mode or quick-choice row. There is no typed entry, which is where "15 h instead of 15 min" comes from (Lock Me Out review); 24 h needs a deliberate fast swipe, and the end time and Undo show it before anything locks.
 
-Layout, top to bottom. The content above the button is bottom-aligned, so on a tall phone the duration sits in the lower half within thumb reach, and on a short one it starts 40dp below the status bar:
-1. Duration row: `TEXT_TITLE` duration at the start, e.g. "1 h 35 min"; at the end, StepButton − and +. Row height 48dp, title centred on it.
-2. 4dp: `TEXT_BODY` `secondary` end time, "Until 21:40" ("Until tomorrow, 07:40" after midnight). It updates on every step of either control, so the end time is always in view while choosing.
-3. 16dp: Slider.
-4. 40dp: SegmentedControl: Open, Hourly, Three, Sealed.
-5. 24dp: rules, up to four `TEXT_BODY` lines in `text`, 8dp apart, updating live:
+Layout, top to bottom. The content above the button is bottom-aligned, so the roller sits right above the button in thumb reach, and on a short phone the content starts 40dp below the status bar:
+1. `TEXT_SECONDARY` `secondary` "Pauses", start-aligned.
+2. 8dp: SegmentedControl: Any time, Hourly, 3 times, None.
+3. 16dp: rules, up to four `TEXT_BODY` lines in `text`, start-aligned, 8dp apart. The block keeps the height of its tallest level at the current duration and width, so changing the level never moves the control under the finger, and bottom alignment keeps the roller still.
+   - Pause rule (SwapText on a level change; replaced instantly when the duration changes its numbers). `h` is the number of hour windows (SPEC "Pause levels"):
+     - Any time: "Touch & hold 3 s to pause for 5 min, as often as you like."
+     - Hourly: "Touch & hold 3 s to pause for 1 min, once in each hour (%d in total)." (plurals; when `h` is 1: "Touch & hold 3 s to pause for 1 min, once.") **(Q2)**
+     - 3 times: at `h` ≤ 3 the Hourly sentence, word for word, since the allowance is the same; from `h` = 4: "Touch & hold 3 s to pause for 1 min, up to 3 times, once an hour at most."
+     - None: "No pauses until 05:40."
+   - Every level except None: "To pause, tap the timer notification on the lock screen, then unlock with your PIN, pattern or password. Fingerprint and face unlock may not work."
    - "The lock can't be stopped early."
-   - Pause rule (SwapText, swaps on preset change):
-     - Open: "Touch & hold 3 s to pause for 5 min, as often as you like."
-     - Hourly: "Touch & hold 3 s to pause for 1 min, once in each hour (%d in total)." (plurals; under 1 h: "Touch & hold 3 s to pause for 1 min, once.") **(Q2)**
-     - Three: "Touch & hold 3 s to pause for 3 min, up to 3 times."
-     - Sealed: "No pauses at all." **(Q6)**
-   - Every preset except Sealed: "To pause, tap Brick's notification on the lock screen, then unlock with your PIN, pattern or password. Fingerprint and face unlock may not work."
    - "Calls and emergency calls still work."
-6. At least 24dp, then bottom: PrimaryButton accent "Lock for 1 h", label following the duration: replaced instantly while the slider or a step button is under the finger, crossfaded (180ms) only after a single tap. Goes to Undo. It is the only green element; the step buttons and slider are neutral.
+4. 40dp: `TEXT_TITLE` duration, centred on the roller's centre line, e.g. "1 h 35 min". Replaced instantly on every step.
+5. 4dp: `TEXT_BODY` `secondary` end time, centred: "Until 21:40" ("Until tomorrow, 07:40" after midnight), replaced on every step.
+6. 16dp: DurationRoller, full width.
+7. 24dp: PrimaryButton accent "Lock for 1 h 35 min", label replaced instantly on every step. Goes to Undo. It is the only green element; the roller and segmented control are neutral.
 
-The end time recomputes every minute while Start is visible. Content above the button scrolls at large font sizes; the button stays pinned. When it scrolls, it opens scrolled so the duration row is in view.
+The end time recomputes every minute while Start is visible. Content above the button scrolls at large font sizes; the button stays pinned, and the scroll opens at the bottom so the duration and roller are in view.
 
 **Edge states:** a missing screen lock or notification permission after Setup (including after a lock ended because one was removed) shows that Setup step instead of Start.
 
@@ -201,7 +247,7 @@ The end time recomputes every minute while Start is visible. Content above the b
 Layout: the group is centred in the space above the button, as on Lock.
 1. `TEXT_TITLE` "Locking for 8 h"
 2. 8dp: `TEXT_HERO` digit, 5 → 1, one per second, swapped with SwapText (the one countdown that animates).
-3. 8dp: `TEXT_BODY` `secondary`, wrapping: end time and pause rule, "Until tomorrow, 05:40." then one of "A 5 min pause any time." / "A 1 min pause each hour." (under 1 h: "One 1 min pause.") / "3 pauses of 3 min." / "No pauses."
+3. 8dp: `TEXT_BODY` `secondary`, wrapping: end time and pause rule, "Until tomorrow, 05:40." then the level's line: Any time "A 5 min pause any time."; Hourly, and 3 times at `h` ≤ 3, "A 1 min pause each hour, %d in total." (plurals; when `h` is 1: "One 1 min pause."); 3 times from `h` = 4 "Up to 3 pauses of 1 min, once an hour at most."; None "No pauses."
 4. Bottom: PrimaryButton default "Cancel" (double-tap guard).
 
 TalkBack: on entry, accessibility focus moves to Cancel and the screen announces once "Locking for 8 hours in 5 seconds." The digit is not announced.
@@ -217,10 +263,10 @@ Layout: the bottom block is, top to bottom, the footnote (reserved at the height
 **Active, pause available**
 1. `TEXT_HERO` time left: "42:10" under an hour (M:SS), "1:42:10" from one hour (H:MM:SS). Plain TextView updated each second, not a live region; its content description is "42 minutes left, until 21:40", updated each minute.
 2. 8dp: `TEXT_BODY` `secondary` "Until 21:40"
-3. Footnote, `secondary`, wrapping: "Pauses for 5 min, then locks again." (Hourly "1 min"); Three, plurals: "Pauses for 3 min, then locks again. %1$d of 3 pauses left."
+3. Footnote, `secondary`, wrapping: "Pauses for 5 min, then locks again." (Hourly "1 min"); 3 times, plurals: "Pauses for 1 min, then locks again. %1$d of %2$d pauses left." (`%2$d` is `min(3, h)`).
 4. Control slot: PrimaryButton hold, "Touch & hold to pause".
 
-**Active, pause not available:** the footnote is empty and the control slot holds one centred `TEXT_BODY` line in `text`: Hourly "Next pause at 21:00", or "No pauses left" when the next hour starts at or after the end; Three used up "No pauses left"; Sealed "No pauses with this lock". When an Hourly pause becomes available the line swaps (SwapText) back to the control and footnote.
+**Active, pause not available:** the footnote is empty and the control slot holds one centred `TEXT_BODY` line in `text`: Hourly, and 3 times with pauses left, "Next pause at 21:00", or "No pauses left" when the next hour starts at or after the end; 3 times used up "No pauses left"; None "No pauses with this lock". When an hour window's pause becomes available the line swaps (SwapText) back to the control and footnote.
 
 **Paused.** Same screen, no screen change. At completion the full green hold pill becomes the accent "Unlock" pill (title crossfade, the fill already matches), the hero group swaps with SwapText, and 400ms later `requestDismissKeyguard` is called, so "Paused 5:00" is seen before the bouncer. Paused ignores touches until the finger that held lifts.
 1. `TEXT_BODY` `secondary` "Paused"
@@ -243,7 +289,7 @@ The group is centred in the space above the button, as on Lock. Opening Brick du
 
 | State | Title | Text | Chronometer to |
 |---|---|---|---|
-| Active, pause available | "Locked until 21:40" | "Tap to pause for 5 min" (preset length) | lock end |
+| Active, pause available | "Locked until 21:40" | "Tap to pause for 5 min" (the level's pause length) | lock end |
 | Active, none available | "Locked until 21:40" | The Lock line: "Next pause at 21:00", "No pauses left" or "No pauses with this lock" | lock end |
 | Waiting for unlock | "Locked until 21:40" | "Unlock to start the 5 min pause" | lock end |
 | Paused | "Paused until 20:46" | "Tap to lock again early" | pause end |
@@ -254,7 +300,7 @@ The group is centred in the space above the button, as on Lock. Opening Brick du
 
 | State | Content, stacked and centred | Content description | Tap opens |
 |---|---|---|---|
-| Idle | glyph (24×12dp, `accent`), 8dp, "Brick" 17sp/600 `text` | "Open Brick to lock the phone" | Start |
+| Idle | glyph (24×12dp, `accent`), 8dp, the app name (`app_name`) 17sp/600 `text` | "Open Brick to lock the phone" | Start |
 | Active | `TEXT_SECONDARY` "Until" ("Until tomorrow" after midnight) in `secondary`, "21:40" 22sp/600 tnum `text` | "Locked until 21:40" | Lock |
 | Paused | `TEXT_SECONDARY` "Paused until" in `secondary`, "20:46" 22sp/600 tnum `text` | "Paused until 20:46" | Lock |
 
@@ -265,26 +311,27 @@ No accent while a lock is active.
 | What | Values |
 |---|---|
 | Button press | scale 0.97, spring stiffness 2500, damping 0.55 |
-| Step button press | plate scale 0.92, same spring |
-| Step repeat | first repeat after 400ms, then every 100ms; time, not animation, so not scaled |
 | Button title change | crossfade 180ms |
 | Segmented pill | spring stiffness 600, damping 0.8 |
+| Roller under the finger | follows 1:1, no animation; ends rubber-band d × (1 − 1 / (x × 0.15 / d + 1)) |
+| Roller snap, fling, tap jump, spring back | spring stiffness 600, damping ratio 1; fling travel v × 0.12 s, capped at one view width |
+| Roller tier change | labels crossfade 120ms linear; tier timing (40ms up, 120ms down) is time, not animation, so not scaled |
 | Text state swap | exit 140ms `(0.4,0,1,1)`, enter 260ms `(0.32,0.72,0,1)` after 40ms |
 | Screen change | crossfade 260ms `(0.32,0.72,0,1)`, old content out over 140ms `(0.4,0,1,1)` |
 | Hold fill | 3000ms linear in; drain and nudge as unicode (`DecelerateInterpolator(1.8f)`) |
 | Hold complete to bouncer | 400ms; time, not animation, so not scaled |
 | Countdown | no animation; text replaced each second (except the Undo digit) |
 
-- All tweens and springs respect the animator duration scale; at scale 0 (`animatorsEnabled` false) every change is instant. The hold still takes 3000ms: it is time, not animation.
+- All tweens and springs respect the animator duration scale; at scale 0 (`animatorsEnabled` false) every change is instant. The hold still takes 3000ms: it is time, not animation. The roller still follows the finger.
 - Nothing loops, pulses or bounces on colour or alpha.
 
 | Haptic | When |
 |---|---|
-| `TickHaptic` | slider step and detent, each step button step (tap or repeat), hold touch down |
-| `HumHaptic` | fast slider drag (existing) |
+| `tick` (`SEGMENT_FREQUENT_TICK` 34+, `CLOCK_TICK` 31–33) | each roller step in a drag or fling |
+| `mark` (`SEGMENT_TICK` 34+, `CLOCK_TICK` 31–33) | a roller step that lands on a stop, a roller tap jump landing, hold touch down |
 | `LONG_PRESS` | hold completes |
 
-Nothing else vibrates: no haptic on button taps, segmented changes, cancel, release, the lock at the end of Undo, or finish. A step button tick marks the value changing, not the tap; a disabled step button is silent.
+At most one haptic per frame. Nothing else vibrates: no haptic on button taps, segmented changes, roller tier changes or ends, keyboard or TalkBack changes, cancel, release, the lock at the end of Undo, or finish. A roller haptic marks the value changing, not the touch.
 
 ## Copy rules
 
@@ -292,7 +339,8 @@ Nothing else vibrates: no haptic on button taps, segmented changes, cancel, rele
 - Say "lock" to the person, never "session". "Pause" is the allowance; "Unlock" as a button label appears only on buttons that dismiss the keyguard.
 - Durations on screen: "5 min", "45 min", "1 h", "1 h 30 min", "24 h", from string resources (`%1$d h %2$d min`), never "hours", never "1.5 h". The hold is "3 s". Spoken text (content descriptions, `stateDescription`, announcements, `formatValue`) uses full words from `MeasureFormat` WIDE: "1 hour 30 minutes", "3 seconds". Every count uses `<plurals>`.
 - End times: one formatter for every placeholder (Start, Undo, Lock, Paused, notification, widget, `onDisableRequested`): `DateFormat.getTimeFormat`, so 12/24-hour follows the device, prefixed "tomorrow, " when it falls on a later calendar day than now, and wrapped in `BidiFormatter.unicodeWrap(…, TextDirectionHeuristics.LTR)`. A string that reads "at %s" has a tomorrow variant without "at" ("Locks again tomorrow, 00:03"). The widget puts "tomorrow" in its caption and formats the time without it. Shown end times are reformatted when the date changes; during a lock the service does this for the notification and widget. Countdowns and durations get the same LTR wrap, so "1:42:10" never reorders in RTL.
-- Name presets on the segmented control only; everywhere else state their numbers.
+- Name pause levels on the segmented control only; everywhere else state their numbers.
+- The app name is a working name: it lives only in `app_name` and reaches copy through a placeholder. Where a plain noun works ("the timer notification"), copy uses the noun. Every "Brick" in this file's copy is that placeholder.
 - State the rule and the exit. Never mention failure, streaks, willpower, focus or wasted time.
 - Promise only what the keyguard allows everywhere: answering calls and emergency calls.
 - Buttons say what happens: "Lock for 1 h", "Unlock", "Lock again", "Cancel", "Close".
@@ -300,13 +348,14 @@ Nothing else vibrates: no haptic on button taps, segmented changes, cancel, rele
 
 ## Out of scope
 
-Onboarding tours, illustrations, cards, lists, settings screen, stats, streaks, sounds, custom fonts, a typography system, navigation library, predictive-back peek, per-digit rolling numbers, a keypad, wheel or dial duration picker, a picker sheet, editable or saved presets, choosing an end time instead of a duration, extending a lock, starting from the widget, a separate rules screen, a 1×1 widget, notification actions.
+Onboarding tours, illustrations, cards, lists, settings screen, stats, streaks, sounds, custom fonts, a typography system, navigation library, predictive-back peek, per-digit rolling numbers, a keypad, drum wheels, a quick-choice row of durations, rate control by finger distance (iOS-style scrubbing), a picker sheet, editable or saved pause levels, a shorter maximum for any level, choosing an end time instead of a duration, extending a lock, starting from the widget, a separate rules screen, a 1×1 widget, notification actions.
 
 ## Open taste calls
 
 Built as recommended until the owner says otherwise.
 
-- **Q2** Hourly's 1 min pause. Unlocking no longer counts against it (the pause starts at unlock), but finding a code may still need longer. Recommended: keep 1 min.
+- **Q2** 1 min pauses for Hourly and 3 times. Unlocking no longer counts against it (the pause starts at unlock), but finding a code may still need longer; 3 min for 3 times would make two things vary at once. Recommended: keep 1 min for both.
 - **Q4** Undo and Lock always dark. Recommended: keep.
 - **Q5** The accent pair `#156141` / `#2C7D58`. Recommended: keep.
-- **Q6** A shorter maximum for Sealed (SPEC "Presets"). Recommended: 8 h; the slider and + stop there when Sealed is selected, and the Sealed rule reads "No pauses at all. Up to 8 h." Not built until the owner decides, since it narrows the 24 h maximum.
+- **Q7** Level labels "Any time · Hourly · 3 times · None" under the heading "Pauses". Considered: numbers only (∞ · 1/h · 3 · 0), cryptic; graded words (Light · Steady · Firm · Full), vague. Recommended: keep.
+- **Q8** The roller's finest step, 5 min (SPEC), so every haptic is a change that matters; 1 min would mean 1440 ticks. Recommended: keep.

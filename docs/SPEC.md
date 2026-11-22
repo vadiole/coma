@@ -17,7 +17,7 @@ The system lock screen is the lock. Brick never replaces it.
 1. Starting a session calls `DevicePolicyManager.lockNow()`.
 2. A foreground service (`specialUse`) lives for the whole session and listens for `ACTION_USER_PRESENT` and `ACTION_SCREEN_ON`. Every time the phone is unlocked while the session is active and not paused, it calls `lockNow()` again. The check is always "what does the clock say the state is", never a remembered flag.
 3. `LockActivity` shows over the keyguard (`showWhenLocked`, declared in the manifest so SystemUI opens it from the lock screen without asking for the PIN). It holds the countdown and the pause control. It is the top activity when the session locks, so waking the phone lands on it. The ongoing notification on the lock screen is the second way in: tapping it opens `LockActivity`. Both must work; background activity launches are not relied on.
-4. Pause: completing the long press in `LockActivity` reserves a pause and, 400ms later, calls `requestDismissKeyguard`. The user unlocks with their own PIN, pattern or password. The pause is used up, and runs until `min(unlock + pauseLength, session end)`, only from `ACTION_USER_PRESENT`; if nobody unlocks within 60 s of completion the reservation lapses and the pause is returned. An Hourly pause counts in the hour where the hold completed. When the pause ends the service locks again. The session end never moves.
+4. Pause: completing the long press in `LockActivity` reserves a pause and, 400ms later, calls `requestDismissKeyguard`. The user unlocks with their own PIN, pattern or password. The pause is used up, and runs until `min(unlock + pauseLength, session end)`, only from `ACTION_USER_PRESENT`; if nobody unlocks within 60 s of completion the reservation lapses and the pause is returned. An Hourly or 3 times pause counts in the hour where the hold completed. When the pause ends the service locks again. The session end never moves.
 5. End: the service stops, the notification goes, nothing locks any more. If the user is on `LockActivity` at that moment it shows a quiet finished state.
 6. The notification is reposted whenever it is dismissed (`setDeleteIntent`), since foreground-service notifications can be swiped away on Android 14+.
 
@@ -33,7 +33,7 @@ Calls, emergency calls, alarms and whatever else the keyguard offers keep workin
 
 ### Nobody is ever stuck
 
-- The pause allowance is the person's own choice, made before starting and stated in numbers on Start. Within that allowance pause always works. Outside it (Three used up, Sealed, between Hourly windows) the phone stays locked until the end time; calls and emergency calls still work.
+- The pause allowance is the person's own choice, made before starting and stated in numbers on Start. Within that allowance pause always works. Outside it (3 times used up, None, between hour windows) the phone stays locked until the end time; calls and emergency calls still work.
 - Deactivating Device Admin (possible during a pause) ends the session cleanly. `onDisableRequested` says so in one sentence.
 - Turning off Brick's notifications (permission revoked or channel blocked) ends the session, since without them there is no way back to the pause.
 - Removing the screen lock or setting it to None or Swipe during a session ends the session, since `lockNow()` would then lock nothing. Opening Brick afterwards shows the missing Setup step.
@@ -64,23 +64,27 @@ Calls, emergency calls, alarms and whatever else the keyguard offers keep workin
 
 ### Durations
 
-5 minutes to 24 hours. Quick choices: 15 min, 30 min, 1 h, 2 h, 4 h, 8 h, plus a custom control in 5 minute steps. The last used duration and preset are remembered; the first run starts at 15 min and Open. The 24 hour cap is what stops the "21-day session" mistake.
+5 minutes to 24 hours, the same maximum for every pause level. Set with one horizontal roller (DESIGN "DurationRoller") in 5 minute steps; a faster drag steps by 15 min or 1 h, so the finger's speed sets the step size, not a mode or a second control. Stops at 15 min, 30 min, 1 h, 2 h, 4 h, 8 h and 24 h replace the quick choices: a fling that ends one step short of a stop lands on it, and stops get their own haptic. No typed entry. The last used duration and pause level are remembered; the first run starts at 15 min and Any time. The 24 hour cap is what stops the "21-day session" mistake.
 
-### Presets
+### Pause levels
 
-A preset is how strong the lock is: how much pausing the person allows themselves. It is a progression, chosen before starting and described on Start in numbers. The hold is the same in every preset, 3 seconds; it is a moment to reconsider, not the barrier, and is never longer than 5 seconds.
+A pause level is how strong the lock is: how much pausing the person allows themselves. It is a progression on one axis, the number of pauses, chosen before starting and described on Start in numbers. The hold is the same at every level, 3 seconds; it is a moment to reconsider, not the barrier, and is never longer than 5 seconds. The relock and the end time are also the same at every level. Code keeps calling a level a preset (`session/Presets.kt`).
 
-| Preset | Pauses allowed | Pause length |
-|---|---|---|
-| Open | any time | 5 min |
-| Hourly | one in each hour of the session | 1 min |
-| Three | three in the whole session | 3 min |
-| Sealed | none | — |
+The lock is cut into hour windows from its start: `ceil(duration / 60 min)` of them, the last one possibly shorter. A lock of an hour or less has one.
 
-- Hourly: the session is cut into hours from its start; each hour holds one pause, unused ones do not carry over. A session shorter than an hour has one.
-- When no pause is available the lock screen says so as a fact and says when the next one is (Hourly) or that there are none left (Three, Sealed). The hold control is not shown as something that might work.
-- Sealed comes from the owner's own description of the progression ("no unlocks at all"). Whether Sealed sessions get a shorter maximum than 24 hours is still open. The preset model keeps adding or removing a preset a one-line change.
-- Names and numbers are placeholders for taste; the structure (allowance kind, pause length) is the contract.
+| Level (label) | Pause length | Pauses allowed | 45 min / 2 h / 8 h lock |
+|---|---|---|---|
+| Any time | 5 min | unlimited | unlimited |
+| Hourly | 1 min | one in each hour window; unused ones do not carry over | 1 / 2 / 8 |
+| 3 times | 1 min | one in each hour window, `min(3, windows)` in all | 1 / 2 / 3 |
+| None | none | none | 0 / 0 / 0 |
+
+- A level is three fields: pause length, whether pauses are limited to one per hour window, and a total cap (or none). Adding, removing or reordering a level stays a one-line change, and must keep the progression: at every duration each level allows no more pauses than the one before it, and no longer ones.
+- At 3 h or less, 3 times allows exactly what Hourly allows, and Start says so with the same sentence (DESIGN Start). The difference appears from 4 h, where Hourly keeps one per hour and 3 times stops at three.
+- When no pause is available the lock screen says so as a fact and says when the next one is (Hourly, 3 times between windows) or that there are none left (3 times used up, None). The hold control is not shown as something that might work.
+- Labels appear on the segmented control only; everywhere else the numbers are stated (DESIGN Copy rules).
+
+Why this shape. Only one thing varies, and it never loosens from one level to the next at any duration; the earlier Three (3 pauses of 3 min) allowed more than Hourly in locks under 3 h. Any time is the first-run default because soft commitments are the ones most people take up (Bryan, Karlan and Nelson, "Commitment Devices", Annual Review of Economics 2010; Ashraf, Karlan and Yin, QJE 2006) and most people keep a default ([NN/g, "The Power of Defaults"](https://www.nngroup.com/articles/the-power-of-defaults/)); a 3 s hold before a relock is still real friction, as a short delay alone cut app opens in [Grüning et al., PNAS 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC9974409). Restrictive lockouts cut use more than warnings but drew the most frustration, mostly from situations people had not foreseen ([Kim et al., "GoalKeeper", IMWUT 2019](https://dl.acm.org/doi/10.1145/3314403), abstract only), so strictness never lengthens the hold. Hourly windows spread pauses evenly, the pattern that beat self-chosen spacing in Ariely and Wertenbroch (Psychological Science 2002). Labels say what happens and never judge, unlike Opal's "No way, I'm hardcore" ([Opal](https://opalapp.com/help/how-can-i-make-opal-foolproof)). None for up to 24 h is stricter than [Freedom's Locked Mode](https://support.freedom.to/en/articles/1802927-locked-mode) and Opal's strictest level, which both keep one early end a week; the 24 h cap for every level is the owner's decision, and Start and Undo state "No pauses" with the end time before it begins. Review evidence: `product-research/brick-unlock-research.md` (47 reviews wanted a stronger lock, 35 an easier one; people needed out for app faults, logistics and setup mistakes, craving 3 times).
 
 Lifting the finger cancels the hold and it starts over. The hold shows its progress and the remaining seconds. During a pause, the notification counts down the pause; a pause can be ended early from the app ("Lock again").
 
@@ -91,14 +95,14 @@ Lifting the finger cancels the hold and it starts over. The hold shows its progr
 ### Screens
 
 1. **Setup** (first run, and whenever a requirement is missing): screen lock, what Brick does and the one permission and why, then the system Device Admin prompt. Notifications are required; Start is unreachable without them (DESIGN Setup step 3).
-2. **Start**: duration, preset, and the rules in plain words: the exact end time, what stays usable (only what is true on every device: calls, emergency calls and the lock screen itself), how pausing works with this preset's numbers. One button, "Lock for …".
+2. **Start**: duration, pause level, and the rules in plain words: the exact end time, what stays usable (only what is true on every device: calls, emergency calls and the lock screen itself), how pausing works with this level's numbers. One button, "Lock for …".
 3. **Undo**: the 5 second window.
 4. **Lock** (`LockActivity`, over the keyguard): time remaining, end time, the hold-to-pause control. During a pause: pause time remaining and "Lock again". After the end: finished.
 5. **Widget**: one size, 2×1. Idle: invites locking and opens Start. Active: shows the end time and opens the session. No start happens from the widget itself.
 
 ### Design direction
 
-Calm, dark-first, almost empty. One accent at most, large numerals, generous space, no illustrations, no guilt, no celebration. Light and dark themes both supported. Motion is spring based, short, interruptible, and respects the animator duration scale. Haptics mark the start of a hold and its completion. TalkBack, large fonts and RTL work on every screen; the hold-to-pause has an accessible equivalent that keeps the same wait.
+Calm, dark-first, almost empty. One accent at most, large numerals, generous space, no illustrations, no guilt, no celebration. Light and dark themes both supported. Motion is spring based, short, interruptible, and respects the animator duration scale. Haptics mark each step of the duration roller, the start of a hold and its completion. TalkBack, large fonts and RTL work on every screen; the hold-to-pause has an accessible equivalent that keeps the same wait.
 
 ## Not doing
 
