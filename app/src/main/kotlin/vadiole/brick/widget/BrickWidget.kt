@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.UserManager
 import android.widget.RemoteViews
 import vadiole.brick.BrickApp
 import vadiole.brick.R
@@ -24,6 +25,7 @@ class BrickWidget : AppWidgetProvider() {
 
     companion object {
         fun update(context: Context) {
+            if (!context.getSystemService(UserManager::class.java).isUserUnlocked) return
             val manager = AppWidgetManager.getInstance(context) ?: return
             val ids = manager.getAppWidgetIds(ComponentName(context, BrickWidget::class.java))
             if (ids.isEmpty()) return
