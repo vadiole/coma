@@ -1,6 +1,6 @@
 # Brick: first release spec
 
-Product doc: `~/Documents/projects-metadata/brick/product.md`. This file resolves its open questions into something buildable. Where the two disagree, the product doc wins and this file is wrong.
+Product doc: `~/Documents/projects-metadata/brick/product.md`. This file resolves its open questions into something buildable. Where the two disagree, the product doc wins and this file is wrong, except for the two owner decisions noted under "Still open".
 
 ## Project
 
@@ -64,7 +64,7 @@ Calls, emergency calls, alarms and whatever else the keyguard offers keep workin
 
 ### Durations
 
-5 minutes to 24 hours, the same maximum for every pause level. Set with one horizontal roller (DESIGN "DurationRoller") in 5 minute steps; a faster drag steps by 15 min or 1 h, so the finger's speed sets the step size, not a mode or a second control. Stops at 15 min, 30 min, 1 h, 2 h, 4 h, 8 h and 24 h replace the quick choices: a fling that ends one step short of a stop lands on it, and stops get their own haptic. No typed entry. The last used duration and pause level are remembered; the first run starts at 15 min and Any time. The 24 hour cap is what stops the "21-day session" mistake.
+5 minutes to 24 hours, the same maximum for every pause level. Set with one horizontal roller (DESIGN "DurationRoller") in 5 minute steps; a faster drag steps by 15 min or 1 h, so the finger's speed sets the step size, not a mode or a second control. A slow drag always moves by exactly 5 min and never flings, so adjusting is predictable. Stops at 15 min, 30 min, 1 h, 2 h, 4 h, 8 h and 24 h replace the quick choices: a fast fling lands on a stop, a fling at middle speed lands on one when it ends within a step of it, a tap on a stop jumps there, and stops get their own haptic. No typed entry. The last used duration and pause level are remembered; the first run starts at 15 min and Any time. The 24 hour cap is what stops the "21-day session" mistake.
 
 ### Pause levels
 
@@ -80,11 +80,13 @@ The lock is cut into hour windows from its start: `ceil(duration / 60 min)` of t
 | None | none | none | 0 / 0 / 0 |
 
 - A level is three fields: pause length, whether pauses are limited to one per hour window, and a total cap (or none). Adding, removing or reordering a level stays a one-line change, and must keep the progression: at every duration each level allows no more pauses than the one before it, and no longer ones.
-- At 3 h or less, 3 times allows exactly what Hourly allows, and Start says so with the same sentence (DESIGN Start). The difference appears from 4 h, where Hourly keeps one per hour and 3 times stops at three.
-- When no pause is available the lock screen says so as a fact and says when the next one is (Hourly, 3 times between windows) or that there are none left (3 times used up, None). The hold control is not shown as something that might work.
+- At 3 h or less, 3 times allows exactly what Hourly allows. Start, Undo and Lock state the same allowance sentence for both, and Start adds that locks over 3 h stop at 3 pauses (DESIGN Start), so the two segments never look broken. The difference appears from 4 h, where Hourly keeps one per hour and 3 times stops at three.
+- Start, Undo and Lock state the allowance with one sentence per level, count first (DESIGN "Allowance sentence").
+- With None, nothing on the lock screen opens the phone; calls and emergency calls are the only way out until the end time. Undo's title says "no pauses" so a remembered None never locks unnoticed.
+- When no pause is available the lock screen says so as a fact and says when the next one is (Hourly, 3 times between windows), that all are used (3 times) or that there are none (None). The hold control is not shown as something that might work.
 - Labels appear on the segmented control only; everywhere else the numbers are stated (DESIGN Copy rules).
 
-Why this shape. Only one thing varies, and it never loosens from one level to the next at any duration; the earlier Three (3 pauses of 3 min) allowed more than Hourly in locks under 3 h. Any time is the first-run default because soft commitments are the ones most people take up (Bryan, Karlan and Nelson, "Commitment Devices", Annual Review of Economics 2010; Ashraf, Karlan and Yin, QJE 2006) and most people keep a default ([NN/g, "The Power of Defaults"](https://www.nngroup.com/articles/the-power-of-defaults/)); a 3 s hold before a relock is still real friction, as a short delay alone cut app opens in [Grüning et al., PNAS 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC9974409). Restrictive lockouts cut use more than warnings but drew the most frustration, mostly from situations people had not foreseen ([Kim et al., "GoalKeeper", IMWUT 2019](https://dl.acm.org/doi/10.1145/3314403), abstract only), so strictness never lengthens the hold. Hourly windows spread pauses evenly, the pattern that beat self-chosen spacing in Ariely and Wertenbroch (Psychological Science 2002). Labels say what happens and never judge, unlike Opal's "No way, I'm hardcore" ([Opal](https://opalapp.com/help/how-can-i-make-opal-foolproof)). None for up to 24 h is stricter than [Freedom's Locked Mode](https://support.freedom.to/en/articles/1802927-locked-mode) and Opal's strictest level, which both keep one early end a week; the 24 h cap for every level is the owner's decision, and Start and Undo state "No pauses" with the end time before it begins. Review evidence: `product-research/brick-unlock-research.md` (47 reviews wanted a stronger lock, 35 an easier one; people needed out for app faults, logistics and setup mistakes, craving 3 times).
+Why this shape. Each level allows no more pauses, and no longer ones, than the level before it, at every duration; the earlier Three (3 pauses of 3 min) allowed more than Hourly in locks under 3 h. Any time is the first-run default because soft commitments are the ones most people take up (Bryan, Karlan and Nelson, "Commitment Devices", Annual Review of Economics 2010; Ashraf, Karlan and Yin, QJE 2006) and most people keep a default ([NN/g, "The Power of Defaults"](https://www.nngroup.com/articles/the-power-of-defaults/)); a 3 s hold before a relock is still real friction, as a short delay alone cut app opens in [Grüning et al., PNAS 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC9974409). Restrictive lockouts cut use more than warnings but drew the most frustration, mostly from situations people had not foreseen ([Kim et al., "GoalKeeper", IMWUT 2019](https://dl.acm.org/doi/10.1145/3314403), abstract only), so strictness never lengthens the hold. Hourly windows spread pauses evenly, the pattern that beat self-chosen spacing in Ariely and Wertenbroch (Psychological Science 2002). Labels say what happens and never judge, unlike Opal's "No way, I'm hardcore" ([Opal](https://opalapp.com/help/how-can-i-make-opal-foolproof)). None for up to 24 h is stricter than [Freedom's Locked Mode](https://support.freedom.to/en/articles/1802927-locked-mode) and Opal's strictest level, which both keep one early end a week; the 24 h cap for every level is the owner's decision, and Start and Undo state "No pauses" with the end time before it begins. Review evidence: `product-research/brick-unlock-research.md` (47 reviews wanted a stronger lock, 35 an easier one; people needed out for app faults, logistics and setup mistakes, craving 3 times).
 
 Lifting the finger cancels the hold and it starts over. The hold shows its progress and the remaining seconds. During a pause, the notification counts down the pause; a pause can be ended early from the app ("Lock again").
 
@@ -102,7 +104,7 @@ Lifting the finger cancels the hold and it starts over. The hold shows its progr
 
 ### Design direction
 
-Calm, dark-first, almost empty. One accent at most, large numerals, generous space, no illustrations, no guilt, no celebration. Light and dark themes both supported. Motion is spring based, short, interruptible, and respects the animator duration scale. Haptics mark each step of the duration roller, the start of a hold and its completion. TalkBack, large fonts and RTL work on every screen; the hold-to-pause has an accessible equivalent that keeps the same wait.
+Calm, dark-first, almost empty. One accent at most, large numerals, generous space, no illustrations, no guilt, no celebration. Light and dark themes both supported. Motion is spring based, short, interruptible, and respects the animator duration scale. Haptics mark the duration roller's steps (thinned at speed, so they never buzz), the start of a hold and its completion. TalkBack, large fonts and RTL work on every screen; the hold-to-pause has an accessible equivalent that keeps the same wait.
 
 ## Not doing
 
@@ -110,6 +112,7 @@ Allowlists, payments, internet, accounts, analytics, schedules, app-level blocki
 
 ## Still open
 
+- The product doc disagrees with two owner decisions and needs updating by its owner: its goal "Nobody is ever stuck. There is always a free way to reach the phone" does not hold for None, where calls and emergency calls are the only way out (Start and Undo say so before it locks); and its widget line "Starting from the widget goes through the same rules screen" contradicts the widget here, which starts nothing. Until it is updated, this file follows the owner decisions.
 - The name: Brick LLC has an app and trademark filings in this category. `applicationId` is fixed once published.
 - What each manufacturer's lock screen offers; Start's rules promise only the common denominator until real devices are tested.
 - Behaviour under Xiaomi, Samsung, Vivo, Oppo and OnePlus battery managers.
