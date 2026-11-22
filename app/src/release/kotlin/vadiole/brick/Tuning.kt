@@ -12,7 +12,7 @@ object Tuning {
     const val ROLLER_REST_MS = 80L
     const val ROLLER_FINE_STEPS = 2
     const val ROLLER_FLING_MIN = 600f
-    const val ROLLER_PROJECTION = 0.12f
+    const val ROLLER_PROJECTION = 0.06f
     const val ROLLER_RUBBER = 0.15f
     const val ROLLER_SPRING_STIFFNESS = 600f
 }

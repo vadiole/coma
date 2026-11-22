@@ -324,7 +324,7 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
         val physicalCx = if (isRtl) width - cx else cx
         centreRect.set(physicalCx - centreWidth / 2f, rowCentre - centreHeight / 2f, physicalCx + centreWidth / 2f, rowCentre + centreHeight / 2f)
         canvas.drawRoundRect(centreRect, centreWidth / 2f, centreWidth / 2f, centrePaint)
-        if (isFocused) {
+        if (isFocused && !isInTouchMode) {
             focusRect.set(left + focusInset, rowCentre - focusHeight / 2f, right - focusInset, rowCentre + focusHeight / 2f)
             focusPath.rewind()
             focusPath.addSquircle(focusRect, focusHeight / 2f)
