@@ -17,7 +17,7 @@ The system lock screen is the lock. Brick never replaces it.
 1. Starting a session calls `DevicePolicyManager.lockNow()`.
 2. A foreground service (`specialUse`) lives for the whole session and listens for `ACTION_USER_PRESENT` and `ACTION_SCREEN_ON`. Every time the phone is unlocked while the session is active and not paused, it calls `lockNow()` again. The check is always "what does the clock say the state is", never a remembered flag.
 3. `LockActivity` shows over the keyguard (`showWhenLocked`, declared in the manifest so SystemUI opens it from the lock screen without asking for the PIN). It holds the countdown and the pause control. It is the top activity when the session locks, so waking the phone lands on it. The ongoing notification on the lock screen is the second way in: tapping it opens `LockActivity`. Both must work; background activity launches are not relied on.
-4. Pause: completing the long press in `LockActivity` reserves a pause and, 400ms later, calls `requestDismissKeyguard`. The user unlocks with their own PIN, pattern or password. The pause is used up, and runs until `min(unlock + pauseLength, session end)`, only from `ACTION_USER_PRESENT`; if nobody unlocks within 60 s of completion the reservation lapses and the pause is returned. An Hourly or 3 times pause counts in the hour where the hold completed. When the pause ends the service locks again. The session end never moves.
+4. Pause: completing the long press in `LockActivity` reserves a pause and, 400ms later, calls `requestDismissKeyguard`. The user unlocks with their own PIN, pattern or password. The pause is used up, and runs until `min(unlock + pauseLength, session end)`, only from `ACTION_USER_PRESENT` (any other check that finds the phone open during the reservation locks it, and the reservation stays valid, so the next unlock starts the pause); if nobody unlocks within 60 s of completion the reservation lapses and the pause is returned. An Hourly or 3 times pause counts in the hour where the hold completed. When the pause ends the service locks again. The session end never moves.
 5. End: the service stops, the notification goes, nothing locks any more. If the user is on `LockActivity` at that moment it shows a quiet finished state.
 6. The notification is reposted whenever it is dismissed (`setDeleteIntent`), since foreground-service notifications can be swiped away on Android 14+.
 
@@ -35,23 +35,26 @@ Calls, emergency calls, alarms and whatever else the keyguard offers keep workin
 
 - The pause allowance is the person's own choice, made before starting and stated in numbers on Start. Within that allowance pause always works. Outside it (3 times used up, None, between hour windows) the phone stays locked until the end time; calls and emergency calls still work.
 - Deactivating Device Admin (possible during a pause) ends the session cleanly. `onDisableRequested` says so in one sentence.
-- Turning off Brick's notifications (permission revoked or channel blocked) ends the session, since without them there is no way back to the pause.
-- Removing the screen lock or setting it to None or Swipe during a session ends the session, since `lockNow()` would then lock nothing. Opening Brick afterwards shows the missing Setup step.
+- Turning off Brick's notifications (permission revoked or channel blocked) ends the session, since without them there is no way back to the pause. A channel switched back on in Settings returns at the importance the user picks there (default, not low); the Setup check only needs it enabled and visible on the lock screen.
+- Removing the screen lock or setting it to None or Swipe during a session ends the session, since `lockNow()` would then lock nothing. With only `<force-lock/>` there is no broadcast for it, so it is caught at the next check: the 60 s tick while awake, screen on, unlock or the pause end. Opening Brick afterwards shows the missing Setup step.
 - Any internal fault (service cannot start, admin missing, corrupt state) fails open: the session ends.
 - A session cannot start unless Device Admin is active.
 
 ### Time
 
-- A session stores: end as wall clock, end as `elapsedRealtime`, `Settings.Global.BOOT_COUNT` at start, and a checkpoint (wall clock and remaining time) written at start, at every pause change and on each service start and `ACTION_SCREEN_ON`.
+- A session stores: end as wall clock, the wall-clock end fixed at start, end as `elapsedRealtime`, `Settings.Global.BOOT_COUNT` at start, and a checkpoint (wall clock and remaining time) written at start, at every pause change, on each service start and `ACTION_SCREEN_ON`, every 60 s while the phone is awake and on every receiver wake.
 - Same boot: `elapsedRealtime` decides. Clock changes do nothing; on `ACTION_TIME_CHANGED` / `ACTION_TIMEZONE_CHANGED` the stored wall-clock end is rewritten from the elapsed one so the shown end time stays true.
-- After a reboot: wall clock decides, clamped so the remaining time is never longer than what was remaining at the last persisted checkpoint. A session can end early after clock tampering plus reboot; it can never run long.
+- After a reboot: wall clock decides, using whichever of the rewritten end and the end fixed at start leaves more time, clamped so the remaining time is never longer than what was remaining at the last persisted checkpoint. Setting the clock back and rebooting therefore can't end a lock early; a clock that was already wrong before Start still can. A lock can never run long.
 - The same rule applies to the pause end.
+- Nothing that locks depends on a timer: `ACTION_SCREEN_ON`, `ACTION_USER_PRESENT` and the clock check on every wake do it. Without the exact-alarm permission, alarms on Android 12+ can arrive minutes late, so the notification and widget can be minutes stale while the screen is off; they are refreshed the moment it turns on.
 
 ### Reboot
 
 - State lives in device-protected storage. A direct-boot-aware receiver for `LOCKED_BOOT_COMPLETED` and `BOOT_COMPLETED` restarts the service, so it is already listening when the first unlock happens.
 - The service is `START_STICKY` and re-reads state on every start. The app also re-syncs the service whenever any of its components wake (activity, widget update, receiver). Where Android refuses a foreground-service start from the background (`ForegroundServiceStartNotAllowedException`, e.g. a widget update), that is not a fault: it is caught and left to `START_STICKY` and the next allowed wake.
 - On every service start, if the session is active, not paused and the keyguard is not locked, it calls `lockNow()` at once, so a late boot receiver or a restart after the service was killed doesn't leave the phone open until the next unlock.
+- The wake alarm is a `PendingIntent` broadcast, so it survives process death and wakes the CPU. Every receiver wake saves a checkpoint, applies the unlock rule and restarts the service; if the start is refused it posts the notification itself and re-arms the alarm.
+- After process death the system restarts the service in about a second, and the restart locks if the phone is open. A force stop has no restart and clears alarms, so nothing locks again until the app is opened or the phone reboots.
 
 ### Edge cases to verify on the emulator, not assume
 
