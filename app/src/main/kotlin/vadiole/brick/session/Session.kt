@@ -50,6 +50,7 @@ data class Session(
     val presetId: String,
     val durationMs: Long,
     val endWall: Long,
+    val startEndWall: Long,
     val endElapsed: Long,
     val bootCount: Int,
     val remaining: Long,
@@ -64,7 +65,7 @@ data class Session(
 
     fun left(now: Clock): Long {
         val sameBoot = bootCount >= 0 && now.bootCount == bootCount
-        return minOf(if (sameBoot) endElapsed - now.elapsed else endWall - now.wall, remaining)
+        return minOf(if (sameBoot) endElapsed - now.elapsed else maxOf(endWall, startEndWall) - now.wall, remaining)
     }
 
     fun endsAt(now: Clock): Long = now.wall + left(now)
@@ -97,6 +98,7 @@ data class Session(
                 presetId = presetId,
                 durationMs = durationMs,
                 endWall = now.wall + durationMs,
+                startEndWall = now.wall + durationMs,
                 endElapsed = now.elapsed + durationMs,
                 bootCount = now.bootCount,
                 remaining = durationMs,

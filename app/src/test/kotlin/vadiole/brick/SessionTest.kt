@@ -588,4 +588,20 @@ class SessionTest {
         val after = paused.stateAt(start.plus(hour + 2 * minute), threeTimes) as LockState.Locked
         assertEquals(Pause.Available(minute, 2, 3), after.pause)
     }
+
+    @Test
+    fun `a clock set back before a reboot that restores it cannot end the lock early`() {
+        val shifted = session(hour).at(start.plus(10 * minute, wallShift = -3 * hour), open).session
+        assertEquals(start.wall - 3 * hour + hour, shifted.endWall)
+        assertEquals(start.wall + hour, shifted.startEndWall)
+        assertEquals(40 * minute, shifted.at(rebooted(start.wall + 20 * minute), open).left)
+        assertEquals(50 * minute, shifted.at(rebooted(start.wall - 3 * hour + 10 * minute), open).left)
+    }
+
+    @Test
+    fun `a clock set forward before a reboot that keeps it does not end the lock early`() {
+        val shifted = session(hour).at(start.plus(10 * minute, wallShift = 5 * hour), open).session
+        assertEquals(50 * minute, shifted.at(rebooted(start.wall + 5 * hour + 10 * minute), open).left)
+        assertEquals(50 * minute, shifted.at(rebooted(start.wall + 20 * minute), open).left)
+    }
 }

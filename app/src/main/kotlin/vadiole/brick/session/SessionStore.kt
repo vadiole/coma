@@ -40,6 +40,7 @@ class SessionStore(context: Context) {
                 presetId = prefs.getString(KEY_PRESET, null)!!,
                 durationMs = prefs.getLong(KEY_DURATION, 0),
                 endWall = prefs.getLong(KEY_END_WALL, 0),
+                startEndWall = prefs.getLong(KEY_START_END_WALL, prefs.getLong(KEY_END_WALL, 0)),
                 endElapsed = prefs.getLong(KEY_END_ELAPSED, 0),
                 bootCount = prefs.getInt(KEY_BOOT_COUNT, -1),
                 remaining = prefs.getLong(KEY_REMAINING, 0),
@@ -72,6 +73,7 @@ class SessionStore(context: Context) {
             .putString(KEY_PRESET, session.presetId)
             .putLong(KEY_DURATION, session.durationMs)
             .putLong(KEY_END_WALL, session.endWall)
+            .putLong(KEY_START_END_WALL, session.startEndWall)
             .putLong(KEY_END_ELAPSED, session.endElapsed)
             .putInt(KEY_BOOT_COUNT, session.bootCount)
             .putLong(KEY_REMAINING, session.remaining)
@@ -106,6 +108,7 @@ class SessionStore(context: Context) {
         const val TAG = "SessionStore"
         const val KEY_PRESET = "preset"
         const val KEY_END_WALL = "end_wall"
+        const val KEY_START_END_WALL = "start_end_wall"
         const val KEY_END_ELAPSED = "end_elapsed"
         const val KEY_BOOT_COUNT = "boot_count"
         const val KEY_REMAINING = "remaining"
