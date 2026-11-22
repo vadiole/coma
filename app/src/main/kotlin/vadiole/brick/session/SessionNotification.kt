@@ -60,7 +60,7 @@ object SessionNotification {
             }
         }
         return Notification.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_lock_clock)
+            .setSmallIcon(R.drawable.ic_notification)
             .setColor(ACCENT)
             .setContentTitle(title)
             .setContentText(text)
