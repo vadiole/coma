@@ -19,12 +19,16 @@ object DebugGestures {
     private var receiver: BroadcastReceiver? = null
 
     @SuppressLint("InlinedApi")
-    fun attach(activity: Activity) {
+    fun attach(activity: Activity, showStep: (String) -> Unit = {}) {
         detach(activity)
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
+                intent.getStringExtra("step")?.let {
+                    showStep(it)
+                    return
+                }
                 val roller = find(activity.window.decorView) ?: return
-                if (intent.hasExtra("set")) roller.setValue(intent.getIntExtra("set", 15))
+                if (intent.hasExtra("set")) roller.setValue(intent.getIntExtra("set", 15), notify = true)
                 val spec = intent.getStringExtra("g") ?: return
                 play(activity.window.decorView, roller, parse(spec))
             }

@@ -73,7 +73,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        DebugGestures.attach(this)
+        DebugGestures.attach(this) { name -> SetupStep.entries.firstOrNull { it.name == name }?.let(::showSetup) ?: showStart(animate = true) }
         engine.syncService()
         if (engine.isAdminActive) store.adminWasActive = true
         route()

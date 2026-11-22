@@ -66,7 +66,7 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
     private val centreWidth = dp(2f)
     private val centreHeight = dp(32f)
     private val tapReach = dp(24f)
-    private val focusHeight = dp(48f)
+    private val focusHeight = dp(36f)
     private val focusInset = dp(8f)
     private val minLabelGap = dp(48f)
     private val labelPad = dp(16f)
@@ -159,12 +159,13 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
         rebuild()
     }
 
-    fun setValue(minutes: Int) {
+    fun setValue(minutes: Int, notify: Boolean = false) {
         spring.cancel()
         clearPath()
         raw = 0f
         value = DurationSteps.clamp(minutes - minutes % 5)
         rebuild()
+        if (notify) onValueChanged?.invoke(value)
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
