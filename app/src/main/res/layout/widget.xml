@@ -1,29 +1,59 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?android:attr/colorBackground"
-    android:gravity="center"
-    android:orientation="vertical"
-    android:theme="@android:style/Theme.DeviceDefault.DayNight"
-    tools:ignore="Overdraw">
+    android:background="@drawable/widget_background"
+    android:clipToOutline="true"
+    android:padding="16dp">
 
     <TextView
-        android:id="@+id/widget_label"
+        android:id="@+id/widget_idle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:drawablePadding="8dp"
+        android:gravity="center"
         android:importantForAccessibility="no"
+        android:includeFontPadding="false"
         android:maxLines="1"
-        android:text="@string/widget_idle_label" />
+        android:text="@string/app_name"
+        android:textColor="@color/text"
+        android:textFontWeight="600"
+        android:textSize="17sp"
+        android:drawableTop="@drawable/ic_brick_widget" />
 
-    <TextView
-        android:id="@+id/widget_value"
+    <LinearLayout
+        android:id="@+id/widget_active"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:importantForAccessibility="no"
-        android:maxLines="1"
-        android:text="@string/widget_idle_value" />
+        android:layout_gravity="center"
+        android:gravity="center"
+        android:importantForAccessibility="noHideDescendants"
+        android:orientation="vertical"
+        android:visibility="gone">
 
-</LinearLayout>
+        <TextView
+            android:id="@+id/widget_caption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="@string/widget_until"
+            android:textColor="@color/secondary"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/widget_time"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:fontFeatureSettings="tnum"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="@color/text"
+            android:textFontWeight="600"
+            android:textSize="22sp" />
+    </LinearLayout>
+
+</FrameLayout>

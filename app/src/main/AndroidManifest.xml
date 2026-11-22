@@ -36,7 +36,8 @@
             android:exported="false"
             android:launchMode="singleTask"
             android:showWhenLocked="true"
-            android:taskAffinity="${applicationId}.lock" />
+            android:taskAffinity="${applicationId}.lock"
+            android:theme="@style/Theme.Brick.Lock" />
 
         <service
             android:name=".session.SessionService"

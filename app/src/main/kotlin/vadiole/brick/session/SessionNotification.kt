@@ -5,11 +5,12 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import vadiole.brick.BrickApp
 import vadiole.brick.R
 import vadiole.brick.ui.LockActivity
+import vadiole.brick.ui.common.Copy
 import vadiole.brick.ui.common.formatDuration
 import vadiole.brick.ui.common.formatEnd
-import vadiole.brick.ui.common.pauseLine
 
 object SessionNotification {
     const val CHANNEL_ID = "session"
@@ -49,15 +50,12 @@ object SessionNotification {
             }
             is LockState.Reserved -> {
                 title = context.getString(R.string.notification_locked_title, end)
-                text = context.getString(R.string.notification_reserved_text, formatDuration(context, state.pauseMs))
+                text = context.getString(R.string.notification_reserved, formatDuration(context, state.pauseMs))
                 until = state.endAt
             }
             is LockState.Locked -> {
                 title = context.getString(R.string.notification_locked_title, end)
-                text = when (val pause = state.pause) {
-                    is Pause.Available -> context.getString(R.string.notification_available_text, formatDuration(context, pause.pauseMs))
-                    else -> pauseLine(context, pause)
-                }
+                text = Copy.notificationText(context, state, BrickApp.engine.store.read())
                 until = state.endAt
             }
         }

@@ -6,25 +6,31 @@ import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import vadiole.brick.BrickApp
+import vadiole.brick.session.LockState
 import vadiole.brick.session.SessionStore
+import vadiole.brick.ui.common.edgeToEdge
+import vadiole.brick.ui.common.lightBars
 import vadiole.brick.ui.lock.LockScreen
 
 class LockActivity : Activity(), LockScreen.Delegate, SessionStore.Listener {
     private val engine get() = BrickApp.engine
     private lateinit var screen: LockScreen
     private var lockOnResume = false
+    private var closeAfterDismiss = false
     private val tick = object : Runnable {
         override fun run() {
             render()
-            val view = window.decorView
-            view.postDelayed(this, 1000L - System.currentTimeMillis() % 1000L)
+            window.decorView.postDelayed(this, 1000L - System.currentTimeMillis() % 1000L)
         }
     }
+    private val dismiss = Runnable { dismissKeyguard() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        edgeToEdge()
         screen = LockScreen(this, this)
-        setContentView(screen.scrolling())
+        setContentView(screen)
+        lightBars(false)
         lockOnResume = savedInstanceState == null && intent.getBooleanExtra(EXTRA_LOCK, false)
     }
 
@@ -58,12 +64,19 @@ class LockActivity : Activity(), LockScreen.Delegate, SessionStore.Listener {
     override fun onSessionChanged() = render()
 
     override fun onHoldComplete() {
-        if (!engine.reserve()) return
+        if (!engine.reserve()) {
+            render()
+            return
+        }
         render()
-        window.decorView.postDelayed(::dismissKeyguard, DISMISS_DELAY_MS)
+        window.decorView.removeCallbacks(dismiss)
+        window.decorView.postDelayed(dismiss, DISMISS_DELAY_MS)
     }
 
-    override fun onUnlock() = dismissKeyguard()
+    override fun onUnlock() {
+        closeAfterDismiss = engine.state() !is LockState.Active
+        dismissKeyguard()
+    }
 
     override fun onLockAgain() {
         engine.lockAgain()
@@ -73,20 +86,30 @@ class LockActivity : Activity(), LockScreen.Delegate, SessionStore.Listener {
     override fun onClose() = finish()
 
     private fun render() {
-        screen.render(engine.state(), engine.isKeyguardLocked)
+        val state = engine.state()
+        if (state == LockState.Idle) {
+            finish()
+            return
+        }
+        screen.render(state, engine.isKeyguardLocked, engine.store.read())
     }
 
     private fun dismissKeyguard() {
-        if (!engine.isKeyguardLocked) return
+        if (!engine.isKeyguardLocked) {
+            if (closeAfterDismiss) finish()
+            return
+        }
         getSystemService(KeyguardManager::class.java).requestDismissKeyguard(
             this,
             object : KeyguardManager.KeyguardDismissCallback() {
                 override fun onDismissSucceeded() {
-                    Log.i(TAG, "keyguard dismissed for a pause")
-                    render()
+                    Log.i(TAG, "keyguard dismissed")
+                    if (closeAfterDismiss) finish() else render()
                 }
 
-                override fun onDismissCancelled() = render()
+                override fun onDismissCancelled() {
+                    if (closeAfterDismiss) finish() else render()
+                }
 
                 override fun onDismissError() = render()
             },

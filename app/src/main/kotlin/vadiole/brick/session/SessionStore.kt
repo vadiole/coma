@@ -27,6 +27,12 @@ class SessionStore(context: Context) {
             settings.edit().putString(KEY_PRESET, value.id).apply()
         }
 
+    var adminWasActive: Boolean
+        get() = settings.getBoolean(KEY_ADMIN_WAS_ACTIVE, false)
+        set(value) {
+            if (value != adminWasActive) settings.edit().putBoolean(KEY_ADMIN_WAS_ACTIVE, value).apply()
+        }
+
     var notificationsAsked: Boolean
         get() = settings.getBoolean(KEY_NOTIFICATIONS_ASKED, false)
         set(value) {
@@ -120,5 +126,6 @@ class SessionStore(context: Context) {
         const val KEY_ENDED_REASON = "ended_reason"
         const val KEY_DURATION = "duration"
         const val KEY_NOTIFICATIONS_ASKED = "notifications_asked"
+        const val KEY_ADMIN_WAS_ACTIVE = "admin_was_active"
     }
 }

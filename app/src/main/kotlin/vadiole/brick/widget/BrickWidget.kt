@@ -7,10 +7,12 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.UserManager
+import android.view.View
 import android.widget.RemoteViews
 import vadiole.brick.BrickApp
 import vadiole.brick.R
 import vadiole.brick.session.LockState
+import vadiole.brick.ui.LockActivity
 import vadiole.brick.ui.MainActivity
 import vadiole.brick.ui.common.formatEnd
 import vadiole.brick.ui.common.formatTime
@@ -35,28 +37,29 @@ class BrickWidget : AppWidgetProvider() {
         private fun views(context: Context): RemoteViews {
             val state = BrickApp.engine.state()
             val views = RemoteViews(context.packageName, R.layout.widget)
-            if (state is LockState.Active) {
-                val paused = state is LockState.Paused
-                val at = if (state is LockState.Paused) state.pauseEndAt else state.endAt
-                val time = formatTime(context, at)
-                val label = when {
-                    paused -> R.string.widget_paused_label
-                    isLaterDay(at) -> R.string.widget_active_label_tomorrow
-                    else -> R.string.widget_active_label
+            val active = state as? LockState.Active
+            views.setViewVisibility(R.id.widget_idle, if (active == null) View.VISIBLE else View.GONE)
+            views.setViewVisibility(R.id.widget_active, if (active == null) View.GONE else View.VISIBLE)
+            if (active != null) {
+                val paused = active is LockState.Paused
+                val at = if (active is LockState.Paused) active.pauseEndAt else active.endAt
+                val caption = when {
+                    paused -> R.string.widget_paused_until
+                    isLaterDay(at) -> R.string.widget_until_tomorrow
+                    else -> R.string.widget_until
                 }
-                views.setTextViewText(R.id.widget_label, context.getString(label))
-                views.setTextViewText(R.id.widget_value, time)
+                views.setTextViewText(R.id.widget_caption, context.getString(caption))
+                views.setTextViewText(R.id.widget_time, formatTime(context, at))
                 val description = if (paused) R.string.widget_paused_description else R.string.widget_active_description
                 views.setContentDescription(android.R.id.background, context.getString(description, formatEnd(context, at)))
             } else {
-                views.setTextViewText(R.id.widget_label, context.getString(R.string.widget_idle_label))
-                views.setTextViewText(R.id.widget_value, context.getString(R.string.widget_idle_value))
-                views.setContentDescription(android.R.id.background, context.getString(R.string.widget_idle_description))
+                views.setContentDescription(android.R.id.background, context.getString(R.string.widget_idle_description, context.getString(R.string.app_name)))
             }
+            val target = if (active == null) MainActivity::class.java else LockActivity::class.java
             val open = PendingIntent.getActivity(
                 context,
-                0,
-                Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                if (active == null) 0 else 1,
+                Intent(context, target).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
             views.setOnClickPendingIntent(android.R.id.background, open)

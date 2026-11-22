@@ -1,23 +1,36 @@
 package vadiole.brick.ui.lock
 
-import android.annotation.SuppressLint
 import android.content.Context
-import android.os.SystemClock
-import android.view.MotionEvent
-import android.widget.Button
-import android.widget.ProgressBar
+import android.view.Gravity
+import android.view.View
+import android.view.animation.PathInterpolator
+import android.widget.FrameLayout
+import android.widget.TextView
 import vadiole.brick.R
 import vadiole.brick.session.LockState
 import vadiole.brick.session.Pause
 import vadiole.brick.session.Presets
-import vadiole.brick.ui.common.Page
+import vadiole.brick.session.Session
+import vadiole.brick.ui.common.Copy
+import vadiole.brick.ui.common.Palette
+import vadiole.brick.ui.common.PrimaryButton
+import vadiole.brick.ui.common.Screen
+import vadiole.brick.ui.common.SwapText
+import vadiole.brick.ui.common.TextButton
+import vadiole.brick.ui.common.animatorsEnabled
+import vadiole.brick.ui.common.body
+import vadiole.brick.ui.common.countdownPattern
+import vadiole.brick.ui.common.fitHero
+import vadiole.brick.ui.common.formatAt
 import vadiole.brick.ui.common.formatCountdown
 import vadiole.brick.ui.common.formatEnd
-import vadiole.brick.ui.common.formatSpan
-import vadiole.brick.ui.common.pauseLine
+import vadiole.brick.ui.common.hero
+import vadiole.brick.ui.common.px
+import vadiole.brick.ui.common.secondary
+import vadiole.brick.ui.common.spokenDuration
+import vadiole.brick.ui.common.title
 
-@SuppressLint("ClickableViewAccessibility")
-class LockScreen(context: Context, private val delegate: Delegate) : Page(context) {
+class LockScreen(context: Context, private val delegate: Delegate) : Screen(context, Palette(night = true), Gravity.CENTER_VERTICAL) {
     interface Delegate {
         fun onHoldComplete()
         fun onUnlock()
@@ -25,122 +38,265 @@ class LockScreen(context: Context, private val delegate: Delegate) : Page(contex
         fun onClose()
     }
 
-    private val status = text().apply { accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE }
-    private val countdown = text()
-    private val subtitle = text()
-    private val detail = text()
-    private val hold = Button(context)
-    private val holdProgress = ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal).apply {
-        max = Presets.HOLD_MS.toInt()
+    private enum class Mode { None, Locked, Paused, Finished }
+
+    private val pausedLabel = TextView(context).body(palette, palette.secondary).apply {
+        gravity = Gravity.CENTER
+        setText(R.string.lock_paused)
+        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
     }
-    private val unlock = button(R.string.lock_unlock) { delegate.onUnlock() }
-    private val lockAgain = button(R.string.lock_again) { delegate.onLockAgain() }
-    private val close = button(R.string.lock_close) { delegate.onClose() }
-    private var holdStartedAt = 0L
-    private var spokenMinutes = -1L
-    private val holdTick = object : Runnable {
-        override fun run() {
-            val elapsed = SystemClock.uptimeMillis() - holdStartedAt
-            if (elapsed >= Presets.HOLD_MS) {
-                cancelHold()
-                delegate.onHoldComplete()
-                return
-            }
-            holdProgress.progress = elapsed.toInt()
-            hold.text = context.getString(R.string.lock_hold_running, (Presets.HOLD_MS - elapsed + 999) / 1000)
-            postOnAnimation(this)
-        }
+    private val heroText = TextView(context).hero(palette)
+    private val subline = SwapText(context) {
+        body(palette, palette.secondary)
+        gravity = Gravity.CENTER
     }
+    private val lockAgain = TextButton(context, palette, context.getString(R.string.lock_again)).apply {
+        setOnClickListener { delegate.onLockAgain() }
+    }
+    private val finishedTitle = TextView(context).title(palette).apply { gravity = Gravity.CENTER }
+    private val finishedBody = TextView(context).body(palette).apply {
+        gravity = Gravity.CENTER
+        setText(R.string.lock_finished_body)
+    }
+    private val footnote = SwapText(context) {
+        secondary(palette)
+        gravity = Gravity.CENTER
+    }
+    private val control = PrimaryButton(context, palette, "", fill = palette.track, ink = palette.lightInk).apply {
+        progressColor = palette.accent
+        holdStateLabel = { s -> context.getString(R.string.lock_hold_state, spokenDuration(context, s * 1000L)) }
+        holdCancelledLabel = context.getString(R.string.lock_hold_cancelled)
+        onHoldSecond = { s -> title = context.getString(R.string.lock_hold_counting, s) }
+        onHoldCancel = { title = context.getString(R.string.lock_hold) }
+        onHoldComplete = { delegate.onHoldComplete() }
+        setOnClickListener { onControl() }
+    }
+    private val line = TextView(context).body(palette).apply {
+        gravity = Gravity.CENTER
+        visibility = INVISIBLE
+    }
+    private val slot = FrameLayout(context).apply {
+        minimumHeight = px(56f)
+        addView(control, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
+        addView(line, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
+    }
+
+    private var mode = Mode.None
+    private var controlAction = ACTION_NONE
+    private var fitted = false
+    private var heroSample = ""
+    private var spokenMinute = -1L
+    private var lineShown = false
 
     init {
-        hold.setOnTouchListener { view, event ->
-            when (event.actionMasked) {
-                MotionEvent.ACTION_DOWN -> startHold()
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> cancelHold()
-                MotionEvent.ACTION_MOVE -> if (event.x < 0 || event.y < 0 || event.x > view.width || event.y > view.height) cancelHold()
-            }
-            false
+        content.add(pausedLabel)
+        content.add(heroText, top = 8)
+        content.add(subline, top = 8)
+        content.add(lockAgain, top = 40)
+        content.add(finishedTitle)
+        content.add(finishedBody, top = 8)
+        bottom.add(footnote)
+        bottom.add(slot, top = 16)
+        (lockAgain.layoutParams as android.widget.LinearLayout.LayoutParams).apply {
+            width = android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
+            gravity = Gravity.CENTER_HORIZONTAL
         }
-        cancelHold()
-        add(status, countdown, subtitle, detail, hold, holdProgress, unlock, lockAgain, close)
     }
 
-    fun render(state: LockState, keyguardLocked: Boolean) {
-        val locked = state as? LockState.Locked
-        val canHold = locked?.pause is Pause.Available
-        if (!canHold) cancelHold()
-        hold.visible(canHold)
-        holdProgress.visible(canHold)
-        detail.visible(locked != null || state is LockState.Reserved)
-        unlock.visible(state is LockState.Reserved || (state is LockState.Paused && keyguardLocked))
-        lockAgain.visible(state is LockState.Paused)
-        close.visible(state !is LockState.Locked && state !is LockState.Reserved && !(state is LockState.Paused && keyguardLocked))
-        countdown.visible(state is LockState.Active)
+    fun render(state: LockState, keyguardLocked: Boolean, session: Session?) {
+        val preset = session?.let { Presets.find(it.presetId) }
+        if (preset != null && footnote.reserve.isEmpty() && state is LockState.Active) {
+            footnote.reserve = Copy.footnotes(context, preset, session.durationMs) + "\n"
+        }
         when (state) {
-            LockState.Idle -> {
-                status.setText(R.string.lock_status_finished)
-                subtitle.text = context.getString(R.string.lock_finished_none)
-            }
-            is LockState.Finished -> {
-                status.setText(R.string.lock_status_finished)
-                subtitle.text = context.getString(R.string.lock_finished_at, formatEnd(context, state.endedAt))
-            }
-            is LockState.Locked -> {
-                status.setText(R.string.lock_status_locked)
-                setCountdown(state.leftMs)
-                subtitle.text = context.getString(R.string.lock_until, formatEnd(context, state.endAt))
-                detail.text = pauseLine(context, state.pause)
-            }
-            is LockState.Reserved -> {
-                status.setText(R.string.lock_status_paused)
-                setCountdown(state.pauseMs)
-                subtitle.text = context.getString(R.string.lock_reserved)
-                detail.text = context.getString(R.string.lock_paused_detail, formatEnd(context, state.endAt))
-            }
-            is LockState.Paused -> {
-                status.setText(R.string.lock_status_paused)
-                setCountdown(state.pauseLeftMs)
-                subtitle.text = if (state.endsLock) {
-                    context.getString(R.string.lock_paused_detail, formatEnd(context, state.endAt))
-                } else {
-                    context.getString(R.string.lock_paused_until, formatEnd(context, state.pauseEndAt))
-                }
-            }
+            LockState.Idle -> renderFinished(null, keyguardLocked)
+            is LockState.Finished -> renderFinished(state, keyguardLocked)
+            is LockState.Locked -> renderLocked(state, session)
+            is LockState.Reserved -> renderPaused(state, keyguardLocked, reserved = true)
+            is LockState.Paused -> renderPaused(state, keyguardLocked, reserved = false)
         }
     }
 
-    override fun onDetachedFromWindow() {
-        cancelHold()
-        super.onDetachedFromWindow()
+    private fun fit(leftMs: Long) {
+        if (fitted) return
+        heroSample = countdownPattern(leftMs)
+        val width = heroText.width
+        if (width <= 0) {
+            heroText.post { if (!fitted) fitNow() }
+            return
+        }
+        fitNow()
     }
 
-    private fun startHold() {
-        holdStartedAt = SystemClock.uptimeMillis()
-        removeCallbacks(holdTick)
-        holdTick.run()
+    private fun fitNow() {
+        val width = heroText.width
+        if (width <= 0) return
+        heroText.fitHero(heroSample, width)
+        fitted = true
     }
 
-    private fun cancelHold() {
-        removeCallbacks(holdTick)
-        holdProgress.progress = 0
-        hold.text = context.getString(R.string.lock_hold_idle, formatSpan(context, Presets.HOLD_MS))
-    }
-
-    private fun setCountdown(ms: Long) {
-        countdown.text = formatCountdown(ms)
-        val minutes = (ms + 59_999) / 60_000
-        if (minutes != spokenMinutes) {
-            spokenMinutes = minutes
-            countdown.contentDescription = context.getString(R.string.lock_left, formatSpan(context, minutes * 60_000))
+    private fun renderLocked(state: LockState.Locked, session: Session?) {
+        switchMode(Mode.Locked)
+        fit(state.leftMs)
+        setHero(state.leftMs, state.endAt)
+        subline.show(context.getString(R.string.lock_until, formatEnd(context, state.endAt)), animate = mode == Mode.Locked)
+        val preset = session?.let { Presets.find(it.presetId) }
+        val durationMs = session?.durationMs ?: 0L
+        val pause = state.pause
+        if (pause is Pause.Available && preset != null) {
+            footnote.show(Copy.footnote(context, preset, durationMs, pause), animate = true)
+            control.holdActionLabel = context.getString(
+                R.string.lock_hold_action,
+                spokenDuration(context, pause.pauseMs),
+                spokenDuration(context, Presets.HOLD_MS),
+            )
+            if (controlAction != ACTION_HOLD) {
+                controlAction = ACTION_HOLD
+                control.holdMs = Presets.HOLD_MS
+                control.fill = palette.track
+                control.ink = palette.lightInk
+                control.title = context.getString(R.string.lock_hold)
+            }
+            showLine(false)
+        } else {
+            footnote.show("", animate = true)
+            line.text = Copy.unavailable(context, pause, session)
+            controlAction = ACTION_NONE
+            control.holdMs = 0L
+            showLine(true)
         }
     }
 
-    private fun button(res: Int, onClick: () -> Unit) = Button(context).apply {
-        setText(res)
-        setOnClickListener { onClick() }
+    private fun renderPaused(state: LockState.Active, keyguardLocked: Boolean, reserved: Boolean) {
+        switchMode(Mode.Paused)
+        fit(state.leftMs)
+        footnote.show("", animate = false)
+        showLine(false)
+        if (state is LockState.Reserved) {
+            setPauseHero(state.pauseMs)
+            subline.show(context.getString(R.string.lock_starts_on_unlock), animate = true)
+            lockAgain.visibility = INVISIBLE
+        } else if (state is LockState.Paused) {
+            setPauseHero(state.pauseLeftMs)
+            val text = if (state.endsLock) {
+                formatAt(context, state.endAt, R.string.lock_ends_at, R.string.lock_ends_at_tomorrow)
+            } else {
+                formatAt(context, state.pauseEndAt, R.string.lock_locks_again, R.string.lock_locks_again_tomorrow)
+            }
+            subline.show(text, animate = true)
+            lockAgain.visibility = VISIBLE
+        }
+        val unlock = reserved || keyguardLocked
+        setButton(
+            if (unlock) ACTION_UNLOCK else ACTION_CLOSE,
+            if (unlock) R.string.lock_unlock else R.string.lock_close,
+            accent = unlock,
+        )
     }
 
-    private fun android.view.View.visible(show: Boolean) {
-        visibility = if (show) VISIBLE else GONE
+    private fun renderFinished(state: LockState.Finished?, keyguardLocked: Boolean) {
+        switchMode(Mode.Finished)
+        val endedAt = state?.endedAt ?: System.currentTimeMillis()
+        finishedTitle.text = context.getString(R.string.lock_finished_title, formatEnd(context, endedAt))
+        footnote.show("", animate = false)
+        showLine(false)
+        setButton(if (keyguardLocked) ACTION_UNLOCK else ACTION_CLOSE, if (keyguardLocked) R.string.lock_unlock else R.string.lock_close, accent = false)
+    }
+
+    private fun setButton(action: Int, title: Int, accent: Boolean) {
+        control.holdMs = 0L
+        controlAction = action
+        control.title = context.getString(title)
+        control.fill = if (accent) palette.accent else palette.text
+        control.ink = if (accent) palette.lightInk else palette.background
+    }
+
+    private fun onControl() {
+        when (controlAction) {
+            ACTION_UNLOCK -> delegate.onUnlock()
+            ACTION_CLOSE -> delegate.onClose()
+        }
+    }
+
+    private fun showLine(show: Boolean) {
+        if (lineShown == show && (line.visibility == VISIBLE) == show) return
+        lineShown = show
+        val incoming: View = if (show) line else control
+        val outgoing: View = if (show) control else line
+        outgoing.animate().cancel()
+        incoming.animate().cancel()
+        if (!isLaidOut || !animatorsEnabled) {
+            outgoing.visibility = INVISIBLE
+            outgoing.alpha = 1f
+            incoming.visibility = VISIBLE
+            incoming.alpha = 1f
+            return
+        }
+        outgoing.animate().alpha(0f).setDuration(EXIT_MS).setInterpolator(EXIT).withEndAction {
+            outgoing.visibility = INVISIBLE
+            outgoing.alpha = 1f
+        }.start()
+        incoming.alpha = 0f
+        incoming.visibility = VISIBLE
+        incoming.animate().alpha(1f).setStartDelay(ENTER_DELAY_MS).setDuration(ENTER_MS).setInterpolator(ENTER).start()
+    }
+
+    private fun switchMode(next: Mode) {
+        if (mode == next) return
+        val previous = mode
+        mode = next
+        val locked = next == Mode.Locked
+        val paused = next == Mode.Paused
+        val finished = next == Mode.Finished
+        val apply = {
+            pausedLabel.visibility = if (paused) VISIBLE else GONE
+            heroText.visibility = if (finished) GONE else VISIBLE
+            subline.visibility = if (finished) GONE else VISIBLE
+            lockAgain.visibility = if (paused) INVISIBLE else GONE
+            finishedTitle.visibility = if (finished) VISIBLE else GONE
+            finishedBody.visibility = if (finished) VISIBLE else GONE
+            (heroText.layoutParams as android.widget.LinearLayout.LayoutParams).topMargin = if (paused) px(8f) else 0
+            if (locked) controlAction = ACTION_NONE
+        }
+        if (previous == Mode.None || !isLaidOut || !animatorsEnabled) {
+            apply()
+            return
+        }
+        content.animate().cancel()
+        content.animate().alpha(0f).setDuration(EXIT_MS).setInterpolator(EXIT).withEndAction {
+            apply()
+            content.animate().alpha(1f).setStartDelay(ENTER_DELAY_MS).setDuration(ENTER_MS).setInterpolator(ENTER).start()
+        }.start()
+    }
+
+    private fun setHero(leftMs: Long, endAt: Long) {
+        heroText.text = formatCountdown(leftMs)
+        val minute = (leftMs + 59_999) / 60_000
+        if (minute != spokenMinute) {
+            spokenMinute = minute
+            heroText.contentDescription = context.getString(
+                R.string.lock_left_description,
+                spokenDuration(context, minute * 60_000L),
+                formatEnd(context, endAt),
+            )
+        }
+    }
+
+    private fun setPauseHero(ms: Long) {
+        heroText.text = formatCountdown(ms)
+        spokenMinute = -1
+        heroText.contentDescription = context.getString(R.string.lock_paused_description, spokenDuration(context, ms))
+    }
+
+    private companion object {
+        const val ACTION_NONE = 0
+        const val ACTION_HOLD = 1
+        const val ACTION_UNLOCK = 2
+        const val ACTION_CLOSE = 3
+        const val EXIT_MS = 140L
+        const val ENTER_MS = 260L
+        const val ENTER_DELAY_MS = 40L
+        val ENTER = PathInterpolator(0.32f, 0.72f, 0f, 1f)
+        val EXIT = PathInterpolator(0.4f, 0f, 1f, 1f)
     }
 }

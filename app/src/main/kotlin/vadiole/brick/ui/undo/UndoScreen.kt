@@ -1,14 +1,60 @@
 package vadiole.brick.ui.undo
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.os.SystemClock
-import android.widget.Button
+import android.view.Gravity
+import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.TextView
 import vadiole.brick.R
-import vadiole.brick.ui.common.Page
+import vadiole.brick.session.Preset
+import vadiole.brick.ui.common.Copy
+import vadiole.brick.ui.common.Palette
+import vadiole.brick.ui.common.PrimaryButton
+import vadiole.brick.ui.common.Screen
+import vadiole.brick.ui.common.SwapText
+import vadiole.brick.ui.common.TEXT_HERO
+import vadiole.brick.ui.common.body
+import vadiole.brick.ui.common.cappedSp
+import vadiole.brick.ui.common.formatEnd
+import vadiole.brick.ui.common.formatMinutes
+import vadiole.brick.ui.common.hero
+import vadiole.brick.ui.common.spokenDuration
+import vadiole.brick.ui.common.title
+import java.text.NumberFormat
 
-class UndoScreen(context: Context, onCancel: () -> Unit, private val onElapsed: () -> Unit) : Page(context) {
-    private val countdown = text().apply { accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE }
+class UndoScreen(
+    context: Context,
+    minutes: Int,
+    preset: Preset,
+    onCancel: () -> Unit,
+    private val onElapsed: () -> Unit,
+) : Screen(context, Palette(night = true), Gravity.CENTER_VERTICAL) {
+    private val numbers = NumberFormat.getIntegerInstance()
+    private val ms = minutes * 60_000L
+    private val none = !preset.rules.hasPauses
+    private val heading = TextView(context).title(palette).apply {
+        gravity = Gravity.CENTER
+        text = context.getString(if (none) R.string.undo_title_none else R.string.undo_title, formatMinutes(context, minutes))
+    }
+    private val digit = SwapText(context) {
+        hero(palette)
+        setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, cappedSp(TEXT_HERO))
+        setLineHeight(cappedSp(TEXT_HERO).toInt())
+    }.apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS }
+    private val detail = TextView(context).body(palette, palette.secondary).apply {
+        gravity = Gravity.CENTER
+        text = listOf(
+            context.getString(R.string.undo_until, formatEnd(context, System.currentTimeMillis() + ms)),
+            Copy.allowance(context, preset, ms),
+        ).joinToString(" ")
+    }
+    private val cancel = PrimaryButton(context, palette, context.getString(R.string.undo_cancel)).apply {
+        guarded = true
+        setOnClickListener { onCancel() }
+    }
     private var endsAt = 0L
+    private var shown = -1
     private val tick = object : Runnable {
         override fun run() {
             val left = endsAt - SystemClock.uptimeMillis()
@@ -16,30 +62,46 @@ class UndoScreen(context: Context, onCancel: () -> Unit, private val onElapsed: 
                 onElapsed()
                 return
             }
-            countdown.text = context.getString(R.string.undo_countdown, (left + 999) / 1000)
-            postDelayed(this, 100L)
+            val second = ((left + 999) / 1000).toInt()
+            if (second != shown) {
+                shown = second
+                digit.show(numbers.format(second), animate = true)
+            }
+            postDelayed(this, left - (second - 1) * 1000L)
         }
     }
 
     init {
-        add(
-            countdown,
-            Button(context).apply {
-                setText(android.R.string.cancel)
-                setOnClickListener { onCancel() }
-            },
-        )
+        content.add(heading)
+        content.add(digit, top = 8)
+        content.add(detail, top = 8)
+        bottom.add(cancel, top = 24)
+        val spoken = spokenDuration(context, ms)
+        val inSeconds = spokenDuration(context, UNDO_MS)
+        accessibilityPaneTitle = context.getString(if (none) R.string.undo_announce_none else R.string.undo_announce, spoken, inSeconds)
+        digit.show(numbers.format(UNDO_MS / 1000), animate = false)
     }
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         endsAt = SystemClock.uptimeMillis() + UNDO_MS
-        tick.run()
+        shown = (UNDO_MS / 1000).toInt()
+        postDelayed(tick, 1000L)
+    }
+
+    @SuppressLint("AccessibilityFocus")
+    override fun onShown() {
+        cancel.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null)
     }
 
     override fun onDetachedFromWindow() {
         removeCallbacks(tick)
         super.onDetachedFromWindow()
+    }
+
+    override fun onBack(): Boolean {
+        cancel.performClick()
+        return true
     }
 
     private companion object {
