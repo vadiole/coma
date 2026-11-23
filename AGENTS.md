@@ -25,7 +25,7 @@ Main features:
 ## Commands
 
 ```
-./gradlew assembleDebug lintDebug testDebugUnitTest 2>&1 | tee /tmp/gradle-build.log | tail -40
+./gradlew assembleDebug lintDebug testDebugUnitTest testReleaseUnitTest 2>&1 | tee /tmp/gradle-build.log | tail -40
 ANDROID_SERIAL=emulator-5554 ./gradlew installDebug && adb -s emulator-5554 shell am start -n vadiole.brick.debug/vadiole.brick.ui.MainActivity
 ```
 
