@@ -52,4 +52,11 @@ class InterruptionsTest {
         assertEquals(Interruption(t, 1_000, true), find(Exit(t, lock), restart = t + 1_000, stopped = true))
     }
 
+    @Test
+    fun `records survive encoding`() {
+        val list = listOf(Interruption(t, 3 * minute, false), Interruption(t + 9 * minute, 0, true))
+        assertEquals(list, Interruptions.decode(Interruptions.encode(list)))
+        assertEquals(emptyList<Interruption>(), Interruptions.decode(null))
+        assertEquals(emptyList<Interruption>(), Interruptions.decode(""))
+    }
 }

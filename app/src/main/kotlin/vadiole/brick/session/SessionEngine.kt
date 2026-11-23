@@ -32,6 +32,7 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
     val admin = ComponentName(context, AdminReceiver::class.java)
+    val readiness by lazy { Readiness(context, this) }
     private val handler = Handler(Looper.getMainLooper())
     private var lastLock = Long.MIN_VALUE / 2
     private var retryPresent = false
@@ -96,6 +97,7 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
         if (!canStart || settle() != null) return false
         val session = Session.start(now(), durationMs, preset.id) ?: return false
         store.clearCrashes()
+        store.interruptions = emptyList()
         store.write(session, notify = true)
         Log.i(TAG, "started ${preset.id} for ${durationMs / 1000}s")
         return true
@@ -116,6 +118,8 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
         enforce()
     }
 
+    fun interruptions(): List<Interruption> = store.interruptions
+
     fun recordExits() {
         val session = store.read()
         if (session != null) {
@@ -132,6 +136,7 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
             exits.maxOfOrNull { it.at }?.let { store.exitsSeenUntil = maxOf(store.exitsSeenUntil, it) }
             if (found != null) {
                 Log.i(TAG, "interrupted at ${found.at} for ${found.durationMs / 1000}s, force stopped ${found.forceStopped}")
+                store.interruptions += found
                 if (found.forceStopped) end(EndReason.Stopped, found.at)
             }
         }
