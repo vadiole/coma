@@ -48,6 +48,7 @@ class SegmentedControl(
 
     private val baseTextSize = cappedSp(if (nested) TEXT_NESTED else TEXT_CONTROL)
     private val minTextSize = dp(TEXT_SECONDARY).coerceAtMost(baseTextSize)
+    private val wholeTextSize = cappedSp(TEXT_NESTED).coerceAtMost(baseTextSize)
     private val textPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize = baseTextSize
         typeface = fontMedium
@@ -188,9 +189,11 @@ class SegmentedControl(
         if (available != layoutWidth) {
             layoutWidth = available
             val longestWord = labels.maxOf { label -> label.split(' ').maxOf { measurePaint.measureText(it) } }
+            val step = sp(0.5f)
             var size = baseTextSize
+            while (size - step >= wholeTextSize && widest * size / baseTextSize > available) size -= step
+            if (widest * size / baseTextSize > available) size = baseTextSize
             if (longestWord > available) {
-                val step = sp(0.5f)
                 while (size - step >= minTextSize && longestWord * size / baseTextSize > available) size -= step
                 size = max(size, minTextSize)
             }
