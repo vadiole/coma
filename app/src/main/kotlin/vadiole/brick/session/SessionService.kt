@@ -33,6 +33,7 @@ class SessionService : Service(), SessionStore.Listener {
     private var lastCheckpoint = 0L
     private var foreground = false
     private var pollable = false
+    private var shown: LockState.Active? = null
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -99,6 +100,7 @@ class SessionService : Service(), SessionStore.Listener {
         BrickWidget.update(this, forceWidget)
         if (resolved == null) {
             Log.i(TAG, "no lock, stopping")
+            shown = null
             pollable = false
             running = null
             engine.cancelWake()
@@ -108,6 +110,8 @@ class SessionService : Service(), SessionStore.Listener {
             stopSelf()
             return
         }
+        if (shown is LockState.Paused && resolved.state is LockState.Locked && engine.isDeviceLocked) engine.showLock()
+        shown = resolved.state
         if (!foreground) enterForeground(SessionNotification.build(this, resolved.state))
         SessionNotification.post(this, resolved.state)
         val next = resolved.nextChangeMs.coerceAtLeast(MIN_DELAY_MS)
