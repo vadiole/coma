@@ -286,7 +286,7 @@ Layout: the bottom block is, top to bottom, the footnote (reserved at the height
 2. 8dp: `TEXT_HERO` pause left, M:SS, e.g. "0:41"
 3. 8dp: `TEXT_BODY` `secondary`: "Locks again at 20:46", or "Lock ends at 21:40" when the pause reaches the end.
 4. **Waiting for unlock** (keyguard still locked, up to 60 s after completion; SPEC): the hero shows the full pause length, not counting, and line 3 reads "Starts when you unlock". Control slot: PrimaryButton accent "Unlock" (calls `requestDismissKeyguard` again). If nobody unlocks within 60 s, the pause is returned and the screen swaps back to Active.
-5. **Unlocked:** the hero counts down. 40dp below line 3: TextButton "Lock again" (ends the pause and locks now); it never sits in the control slot, and its space is reserved while waiting so the group doesn't move at unlock. Control slot: PrimaryButton default "Close", which finishes the activity, so a repeated tap on "Unlock" lands on something harmless.
+5. **Unlocked:** when the PIN starts the pause, Lock closes itself, so the pause goes to the phone and not to a Close tap; the notification counts the pause down. Opening Lock from the notification during the pause shows this state: the hero counts down. 40dp below line 3: TextButton "Lock again" (ends the pause and locks now); it never sits in the control slot, and its space is reserved while waiting so the group doesn't move at unlock. Control slot: PrimaryButton default "Close", which finishes the activity, so a repeated tap on "Unlock" lands on something harmless.
 6. When the pause ends with Paused on screen, it swaps (SwapText) to the matching Active state. When the lock ends during a pause, it goes to Finished.
 
 **Finished:**
