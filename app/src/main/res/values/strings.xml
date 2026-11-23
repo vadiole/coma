@@ -72,7 +72,7 @@
     <string name="start_how">Pause from the timer notification: touch&#160;&amp;&#160;hold %1$s, then unlock with your PIN, pattern or password. Fingerprint and face unlock may not work.</string>
     <string name="start_final">The lock can’t be ended early. Calls and emergency calls still work.</string>
     <string name="start_until">Until %1$s</string>
-    <string name="start_duration">%1$dh%2$02dm</string>
+    <string name="start_duration">%1$d&#160;h&#160;%2$02d&#160;min</string>
     <string name="start_lock_for">Lock for %1$s</string>
     <string name="start_lock_for_none">Lock for %1$s, no&#160;pauses</string>
     <string name="roller_label">Duration</string>

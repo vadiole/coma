@@ -136,7 +136,7 @@ The only duration control: a plain horizontal ruler under a fixed centre line. T
 
 Two earlier versions were rejected by the owner: one changed a tick's worth with the finger's speed, one made a tick worth more during a flick, which left the ruler's ends unstable. Rounding rules are in `DurationSteps` (unit tested).
 
-**Duration readout.** Above the roller, always `0h00m`: hours without padding, minutes with two digits, tabular figures, units at half size ("1h35m", "0h15m", "24h00m"), so the digits hold their places while the value changes. The Start button uses the same form: "Lock for 1h35m".
+**Duration readout.** Above the roller, always hours and two-digit minutes in the app's usual units, tabular figures, units at half size: "0 h 15 min", "1 h 35 min", "24 h 00 min". The digits hold their places while the value changes. The Start button keeps the prose form: "Lock for 1 h 35 min".
 
 ### SwapText
 

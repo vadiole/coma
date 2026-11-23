@@ -26,6 +26,7 @@ import vadiole.brick.ui.common.TEXT_DURATION
 import vadiole.brick.ui.common.body
 import vadiole.brick.ui.common.cappedSp
 import vadiole.brick.ui.common.formatEnd
+import vadiole.brick.ui.common.formatMinutes
 import vadiole.brick.ui.common.px
 import vadiole.brick.ui.common.secondary
 import vadiole.brick.ui.common.sp
@@ -146,8 +147,8 @@ class StartScreen(
     private fun render(levelChanged: Boolean) {
         val minutes = roller.value
         val ms = minutes * 60_000L
-        val text = context.getString(R.string.start_duration, minutes / 60, minutes % 60)
-        duration.text = units(text)
+        val text = formatMinutes(context, minutes)
+        duration.text = units(context.getString(R.string.start_duration, minutes / 60, minutes % 60))
         until.text = context.getString(R.string.start_until, endText(minutes))
         button.title = context.getString(if (preset.rules.hasPauses) R.string.start_lock_for else R.string.start_lock_for_none, text)
         val reserve = Presets.all.map { Copy.allowanceParagraph(context, it, ms) }
