@@ -412,7 +412,7 @@ class PrimaryButton(
 
     override fun drawableStateChanged() {
         super.drawableStateChanged()
-        val target = if (isPressed && !busy && isEnabled) PRESSED_SCALE else 1f
+        val target = if (isPressed && !busy && isEnabled && holdMs <= 0L) PRESSED_SCALE else 1f
         if (!animatorsEnabled) {
             pressSpring.snapTo(target)
             scale = target
