@@ -22,7 +22,7 @@ Source prefixes: **B** = `~/Projects/boing/app/src/main/java/vadiole/boing/ui/co
 |---|---|---|---|
 | `background` | `#E9E7E1` | `#1B1B1D` | Window; label on the default PrimaryButton |
 | `card` | `#F6F5F1` | `#262628` | Widget background |
-| `track` | `#D3D0C8` | `#343437` | Hold control base, segmented track |
+| `track` | `#D3D0C8` | `#343437` | Hold control base, segmented track, quiet PrimaryButton fill |
 | `text` | `#1B1B1C` | `#EDEDEB` | Primary text, hero numbers, default PrimaryButton fill, segmented pill, roller ticks and centre line |
 | `secondary` | `#67666C` | `#8D8D91` | Supporting lines, roller labels (boing's values, unchanged) |
 | `accent` | `#156141` | `#2C7D58` | See below **(Q5)** |
@@ -92,7 +92,8 @@ The one button. Source `B/PrimaryButton.kt` with two colour parameters added, a 
 
 `PrimaryButton(context, palette, title, fill = palette.text, ink = palette.background)`
 
-- **Default** (Cancel, Close, Unlock on Finished): exactly boing's look, `text` fill and `background` label.
+- **Default** (Undo's Cancel): exactly boing's look, `text` fill and `background` label. Catching a mistake is Undo's job, so its one button is the brightest thing there.
+- **Quiet** (Lock's Close, Finished's Unlock and Close): `fill = track`, `ink = text`. On the always-dark Lock a `text` fill is a near-white slab, the brightest object on the phone at night; quiet matches the hold pill, so the bottom slot goes grey, green, grey.
 - **Accent:** pass `fill = accent`, `ink = lightInk`.
 - Height at least 56dp, growing with the label (existing); hold included. Width: the content width.
 - Label, press spring (scale 0.97, stiffness 2500, damping 0.55), 180ms title crossfade, `Button` accessibility: existing code. A fill change (accent to default) runs with the title crossfade. No colour change on press, no haptic on tap.
@@ -276,7 +277,7 @@ At zero the phone locks and the lock is saved; no haptic, since no touch caused 
 
 **Job:** show how long is left and the way out. Always dark, over the keyguard.
 
-Layout: the bottom block is, top to bottom, the footnote slot (reserved at the height of the longest footnote this lock can show, at least two `TEXT_SECONDARY` lines and at least the 48dp of "Lock again", which shares it), 16dp, the control slot (the control's height, at least 56dp); the control's bottom edge sits 24dp above the navigation bar inset. The block keeps its height in every state, so the hero group, centred in the space above it, never moves.
+Layout: the bottom block is, top to bottom, the footnote slot (reserved at the height of the longest footnote this lock can show, at least two `TEXT_SECONDARY` lines and at least the 48dp of "Lock again", which shares it; both sit at the bottom of the slot, so a one-line footnote is the control's caption, not a line floating above it), 16dp, the control slot (the control's height, at least 56dp); the control's bottom edge sits 24dp above the navigation bar inset. The block keeps its height in every state, so the hero group, centred in the space above it, never moves. Within the group the hero never moves either: outside Finished, the line above the hero ("Paused", 16dp above its caps) keeps its place while hidden, and an equal hidden line sits 16dp under the end time, so the hero and end time are centred as if neither existed, and "Paused" appears above a hero that stays put.
 
 **Active, pause available**
 1. `TEXT_HERO` time left: "42:10" under an hour (M:SS), "1:42:10" from one hour (H:MM:SS). Plain TextView updated each second, not a live region; its content description is "42 minutes left, until 21:40", updated each minute.
@@ -290,14 +291,14 @@ Layout: the bottom block is, top to bottom, the footnote slot (reserved at the h
 1. `TEXT_BODY` `secondary` "Paused"
 2. 16dp above the caps: `TEXT_HERO` pause left, M:SS, e.g. "0:41"
 3. 16dp below the baseline: `TEXT_BODY` `secondary`: "Locks again at 20:46", or "Lock ends at 21:40" when the pause reaches the end.
-4. **Waiting for unlock** (keyguard still locked, up to 60 s after completion; SPEC): the hero shows the full pause length, not counting, and line 3 reads "Starts when you unlock". Control slot: PrimaryButton accent "Unlock" (calls `requestDismissKeyguard` again). If nobody unlocks within 60 s, the pause is returned and the screen swaps back to Active.
-5. **Unlocked:** when the PIN starts the pause, Lock closes itself, so the pause goes to the phone and not to a Close tap; the notification counts the pause down. Opening Lock from the notification during the pause shows this state: the hero counts down. TextButton "Lock again" (ends the pause and locks now) sits in the footnote slot, right above the control slot, so both actions are in thumb reach; it never sits in the control slot itself, and the slot keeps its height in every state. Control slot: PrimaryButton default "Close", which finishes the activity, so a repeated tap on "Unlock" lands on something harmless.
+4. **Waiting for unlock** (keyguard still locked, up to 60 s after completion; SPEC): line 1 reads "Pause ready", since nothing is paused yet, the hero shows the full pause length, not counting, and line 3 reads "Starts when you unlock". TalkBack reads the hero as "Pause of 30 seconds, starts when you unlock". Control slot: PrimaryButton accent "Unlock" (calls `requestDismissKeyguard` again). If nobody unlocks within 60 s, the pause is returned and the screen swaps back to Active.
+5. **Unlocked:** when the PIN starts the pause, Lock closes itself, so the pause goes to the phone and not to a Close tap; the notification counts the pause down. Opening Lock from the notification during the pause shows this state: the hero counts down. TextButton "Lock again" (ends the pause and locks now) sits in the footnote slot, right above the control slot, so both actions are in thumb reach; it never sits in the control slot itself, and the slot keeps its height in every state. Control slot: PrimaryButton quiet "Close", which finishes the activity, so a repeated tap on "Unlock" lands on something harmless.
 6. When the pause ends with Paused on screen, it swaps (SwapText) to the matching Active state. When the lock ends during a pause, it goes to Finished.
 
 **Finished:**
 1. `TEXT_TITLE` "Lock ended at 21:40"
-2. 8dp: `TEXT_BODY` "The phone won't lock again until you start a new lock."
-3. Bottom: PrimaryButton default "Unlock". Calls `requestDismissKeyguard` and finishes the activity when its callback reports success or cancel. When the keyguard is already unlocked (the lock ended during an unlocked pause), the button is "Close" and finishes the activity.
+2. 12dp: `TEXT_BODY` `secondary` "The phone won't lock again until you start a new lock."
+3. Bottom: PrimaryButton quiet "Unlock". Calls `requestDismissKeyguard` and finishes the activity when its callback reports success or cancel. When the keyguard is already unlocked (the lock ended during an unlocked pause), the button is "Close" and finishes the activity.
 
 The group is centred in the space above the button, as on Lock. Opening Brick during a pause shows Paused. Start is never reachable during a lock.
 

@@ -79,6 +79,8 @@
     <string name="lock_ends_at_tomorrow">Lock ends %1$s</string>
     <string name="lock_starts_on_unlock">Starts when you unlock</string>
     <string name="lock_paused_description">Paused, %1$s left</string>
+    <string name="lock_pause_ready">Pause ready</string>
+    <string name="lock_ready_description">Pause of %1$s, starts when you unlock</string>
     <string name="lock_unlock">Unlock</string>
     <string name="lock_again">Lock again</string>
     <string name="lock_close">Close</string>

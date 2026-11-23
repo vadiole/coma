@@ -49,6 +49,11 @@ class LockScreen(context: Context, private val delegate: Delegate) : Screen(cont
         setText(R.string.lock_paused)
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
     }
+    private val balance = TextView(context).body(palette, palette.secondary).apply {
+        setText(R.string.lock_paused)
+        visibility = INVISIBLE
+        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+    }
     private val heroText = TextView(context).hero(palette)
     private val subline = SwapText(context) {
         body(palette, palette.secondary)
@@ -58,7 +63,7 @@ class LockScreen(context: Context, private val delegate: Delegate) : Screen(cont
         setOnClickListener { delegate.onLockAgain() }
     }
     private val finishedTitle = Text(context).title(palette).apply { gravity = Gravity.CENTER }
-    private val finishedBody = Text(context).body(palette).balanced().apply {
+    private val finishedBody = Text(context).body(palette, palette.secondary).balanced().apply {
         gravity = Gravity.CENTER
         setText(R.string.lock_finished_body)
     }
@@ -76,8 +81,8 @@ class LockScreen(context: Context, private val delegate: Delegate) : Screen(cont
         setOnClickListener { onControl() }
     }
     private val notes = FrameLayout(context).apply {
-        addView(footnote, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
-        addView(lockAgain, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
+        addView(footnote, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
+        addView(lockAgain, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL))
     }
     private val line = Text(context).body(palette, palette.secondary).apply {
         gravity = Gravity.CENTER
@@ -100,8 +105,9 @@ class LockScreen(context: Context, private val delegate: Delegate) : Screen(cont
         content.add(pausedLabel)
         content.add(heroText)
         content.add(subline)
+        content.add(balance, top = HERO_GAP)
         content.add(finishedTitle)
-        content.add(finishedBody, top = 8)
+        content.add(finishedBody, top = 12)
         bottom.add(notes)
         bottom.add(slot, top = 16)
     }
@@ -179,10 +185,14 @@ class LockScreen(context: Context, private val delegate: Delegate) : Screen(cont
         showLine(false)
         subline.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_AUTO
         if (state is LockState.Reserved) {
-            setPauseHero(state.pauseMs)
+            pausedLabel.setText(R.string.lock_pause_ready)
+            heroText.text = formatCountdown(state.pauseMs)
+            spokenMinute = -1
+            heroText.contentDescription = context.getString(R.string.lock_ready_description, spokenDuration(context, state.pauseMs))
             subline.show(context.getString(R.string.lock_starts_on_unlock), animate = true)
             lockAgain.visibility = INVISIBLE
         } else if (state is LockState.Paused) {
+            pausedLabel.setText(R.string.lock_paused)
             setPauseHero(state.pauseLeftMs)
             val text = if (state.endsLock) {
                 formatAt(context, state.endAt, R.string.lock_ends_at, R.string.lock_ends_at_tomorrow)
@@ -214,8 +224,8 @@ class LockScreen(context: Context, private val delegate: Delegate) : Screen(cont
         control.holdMs = 0L
         controlAction = action
         control.title = context.getString(title)
-        control.fill = if (accent) palette.accent else palette.text
-        control.ink = if (accent) palette.lightInk else palette.background
+        control.fill = if (accent) palette.accent else palette.track
+        control.ink = if (accent) palette.lightInk else palette.text
     }
 
     private fun onControl() {
@@ -256,9 +266,10 @@ class LockScreen(context: Context, private val delegate: Delegate) : Screen(cont
         val paused = next == Mode.Paused
         val finished = next == Mode.Finished
         val apply = {
-            pausedLabel.visibility = if (paused) VISIBLE else GONE
+            pausedLabel.visibility = if (paused) VISIBLE else if (finished) GONE else INVISIBLE
             heroText.visibility = if (finished) GONE else VISIBLE
             subline.visibility = if (finished) GONE else VISIBLE
+            balance.visibility = if (finished) GONE else INVISIBLE
             lockAgain.visibility = INVISIBLE
             finishedTitle.visibility = if (finished) VISIBLE else GONE
             finishedBody.visibility = if (finished) VISIBLE else GONE
@@ -277,7 +288,7 @@ class LockScreen(context: Context, private val delegate: Delegate) : Screen(cont
     }
 
     private fun trimHero() {
-        heroText.trimToCaps(heroText.capInsets(), above = if (mode == Mode.Paused) HERO_GAP else 0, below = HERO_GAP)
+        heroText.trimToCaps(heroText.capInsets(), above = HERO_GAP, below = HERO_GAP)
     }
 
     private fun setHero(leftMs: Long, endAt: Long) {
