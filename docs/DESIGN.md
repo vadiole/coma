@@ -359,6 +359,7 @@ A normal end posts nothing. The header chronometer counts to the lock end, or to
 | Roller tier change | labels crossfade 120ms linear; tiers follow speed bands, no timers |
 | Text state swap | exit 140ms `(0.4,0,1,1)`, enter 260ms `(0.32,0.72,0,1)` after 40ms |
 | Screen change | crossfade 260ms `(0.32,0.72,0,1)`, old content out over 140ms `(0.4,0,1,1)` |
+| Launch | the splash fades out over 200ms `(0.4,0,1,1)` in one piece, replacing the system's top-down reveal that showed the button last |
 | Hold fill | 3000ms linear in; drain and nudge as unicode (`DecelerateInterpolator(1.8f)`) |
 | Hold complete to bouncer | 400ms; time, not animation, so not scaled |
 | Countdown | no animation; text replaced each second (except the Undo digit) |

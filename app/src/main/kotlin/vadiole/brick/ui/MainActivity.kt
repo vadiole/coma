@@ -64,6 +64,13 @@ class MainActivity : Activity() {
         window.setBackgroundDrawable(null)
         setContentView(host)
         lightBars(!systemPalette.night)
+        splashScreen.setOnExitAnimationListener { splash ->
+            if (!animatorsEnabled) {
+                splash.remove()
+            } else {
+                splash.animate().alpha(0f).setDuration(SPLASH_EXIT_MS).setInterpolator(EXIT).withEndAction { splash.remove() }.start()
+            }
+        }
     }
 
     private fun syncBack() {
@@ -323,6 +330,7 @@ class MainActivity : Activity() {
         const val STATE_NOTIFICATIONS_DECLINED = "notifications_declined"
         const val SCREEN_MS = 260L
         const val EXIT_MS = 140L
+        const val SPLASH_EXIT_MS = 200L
         val ENTER = PathInterpolator(0.32f, 0.72f, 0f, 1f)
         val EXIT = PathInterpolator(0.4f, 0f, 1f, 1f)
     }
