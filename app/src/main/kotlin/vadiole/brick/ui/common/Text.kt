@@ -22,22 +22,35 @@ open class Text(context: Context) : TextView(context) {
         if (lines < 2 || MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED) return
         val available = measuredWidth - compoundPaddingLeft - compoundPaddingRight
         if (available <= 0 || layout.getLineWidth(lines - 1) >= available * ORPHAN) return
-        var total = 0f
-        for (i in 0 until lines) total += layout.getLineWidth(i)
-        var target = ceil(total / lines).toInt()
         val step = max(1, available / 40)
-        while (target < available) {
-            squeeze(available - target)
-            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
-            if (this.layout.lineCount == lines) return
-            target += step
+        if (centred) {
+            var total = 0f
+            for (i in 0 until lines) total += layout.getLineWidth(i)
+            var target = ceil(total / lines).toInt()
+            while (target < available) {
+                squeeze(available - target)
+                super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+                if (this.layout.lineCount == lines) return
+                target += step
+            }
+        } else {
+            var target = available - step
+            while (target > available / 2) {
+                squeeze(available - target)
+                super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+                val next = this.layout
+                if (next.lineCount > lines) break
+                if (next.getLineWidth(lines - 1) >= target * ORPHAN) return
+                target -= step
+            }
         }
         squeeze(0)
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 
+    private val centred: Boolean get() = gravity and Gravity.HORIZONTAL_GRAVITY_MASK == Gravity.CENTER_HORIZONTAL
+
     private fun squeeze(by: Int) {
-        val centred = gravity and Gravity.HORIZONTAL_GRAVITY_MASK == Gravity.CENTER_HORIZONTAL
         squeezeStart = if (centred) by / 2 else 0
         squeezeEnd = by - squeezeStart
     }
