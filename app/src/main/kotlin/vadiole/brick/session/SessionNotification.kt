@@ -27,6 +27,7 @@ object SessionNotification {
     private const val TAG = "SessionNotification"
     private const val ACCENT = 0xFF2C7D58.toInt()
     private const val NOTICE_MS = 60 * 60_000L
+    private const val SILENT_GROUP = "silent"
     private var posted: List<Any?>? = null
 
     fun post(context: Context, state: LockState.Active) {
@@ -131,6 +132,8 @@ object SessionNotification {
             .setDeleteIntent(repost)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
+            .setGroup(SILENT_GROUP)
+            .setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY)
             .setShowWhen(true)
             .setWhen(until)
             .setUsesChronometer(true)
@@ -177,6 +180,8 @@ object SessionNotification {
             .setAutoCancel(true)
             .setOngoing(false)
             .setOnlyAlertOnce(true)
+            .setGroup(SILENT_GROUP)
+            .setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY)
             .setShowWhen(false)
             .setTimeoutAfter(left)
             .setCategory(Notification.CATEGORY_STATUS)

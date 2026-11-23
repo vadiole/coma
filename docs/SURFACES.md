@@ -115,7 +115,7 @@ Each layout file has the same ids, so one builder fills all three: `@android:id/
 
 ### Rules for every state
 
-- Channel `lock`, `IMPORTANCE_DEFAULT`, silent, `setOnlyAlertOnce`.
+- Channel `lock`, `IMPORTANCE_DEFAULT`, silent, `setOnlyAlertOnce`. Every post, the ended-early notice included, is also silent by itself (the `silent` group with `GROUP_ALERT_SUMMARY`, what `NotificationCompat.setSilent` does; 35+ turns it into `FLAG_SILENT`), because Settings gives the channel the default sound when someone sets it from Silent back to Default, as Setup asks, and an app can't take a channel's sound away. Checked on 37: no sound, `PROMOTED_ONGOING` kept, shown on the keyguard with silent notifications hidden.
 - `VISIBILITY_PUBLIC`, so the card looks the same when content is hidden. Nothing in it is private.
 - Small icon: the glyph. `setColor(#2C7D58)`, not colorized.
 - Standard template with `BigTextStyle`. No custom views, no actions, no large icon.
