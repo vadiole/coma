@@ -128,6 +128,7 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
     private var lastDirection = 0
     private var lastStepTier = Tier.Fine
     private var speed = 0f
+    private var dragStart = 0
 
     private var path: IntArray? = null
     private var pathTiers: Array<Tier>? = null
@@ -401,6 +402,7 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
                 fading?.end()
                 downX = logicalX(event.x)
                 downY = event.y
+                dragStart = value
                 lastMoveTime = event.eventTime
                 speed = 0f
                 fineLeft = Tuning.ROLLER_FINE_STEPS
@@ -551,12 +553,14 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
         val direction = lastDirection
         val travel = min(abs(velocity) * Tuning.ROLLER_PROJECTION, width.toFloat())
         val steps = (travel / spacing).roundToInt()
-        val target = if (flingTier == Tier.Coarse) {
+        val projected = if (flingTier == Tier.Coarse) {
             DurationSteps.coarseTarget(value, direction, steps)
         } else {
             DurationSteps.fastTarget(value, direction, steps) ?: DurationSteps.coarseTarget(value, direction, steps)
         }
-        if (BuildConfig.DEBUG) Log.d(TAG, "fling $flingTier $steps steps -> $target")
+        val capped = DurationSteps.capped(projected, dragStart, direction)
+        val target = if ((capped - value) * direction > 0) capped else DurationSteps.nearbyStop(value) ?: value
+        if (BuildConfig.DEBUG) Log.d(TAG, "fling $flingTier $steps steps -> $projected, from $dragStart capped to $capped, lands on $target")
         if (target == value) {
             settle()
             return

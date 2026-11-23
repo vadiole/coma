@@ -14,6 +14,7 @@ enum class Tier(val step: Int, val labelGrid: Int, val minLanding: Int) {
 object DurationSteps {
     const val MIN = 5
     const val MAX = 1440
+    const val FLING_REACH = 2
     val stops = intArrayOf(15, 30, 60, 120, 240, 480, 1440)
     private val fastStops = intArrayOf(120, 240, 480, 1440)
 
@@ -61,6 +62,19 @@ object DurationSteps {
             .filter { (it - value) * direction > 0 }
             .minWithOrNull(compareBy<Int> { abs(it - projected) }.thenBy { abs(it - value) })
     }
+
+    fun reach(start: Int, direction: Int): Int {
+        val ahead = stops.filter { (it - start) * direction > 0 }
+        val ordered = if (direction > 0) ahead else ahead.reversed()
+        return ordered.getOrNull(FLING_REACH - 1) ?: if (direction > 0) MAX else MIN
+    }
+
+    fun capped(target: Int, start: Int, direction: Int): Int {
+        val limit = reach(start, direction)
+        return if ((target - limit) * direction > 0) limit else target
+    }
+
+    fun nearbyStop(value: Int): Int? = stops.filter { abs(it - value) <= Tier.Fast.step }.minByOrNull { abs(it - value) }
 
     fun path(from: Int, to: Int, tier: Tier): Pair<IntArray, Array<Tier>> {
         val values = ArrayList<Int>()

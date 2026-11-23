@@ -94,4 +94,20 @@ class DurationStepsTest {
         assertEquals(95, DurationSteps.nearest(93f))
         assertEquals(5, DurationSteps.nearest(0f))
     }
+
+    @Test
+    fun `a fling lands at most two stops beyond where the drag started`() {
+        assertEquals(240, DurationSteps.reach(60, 1))
+        assertEquals(1440, DurationSteps.reach(480, 1))
+        assertEquals(1440, DurationSteps.reach(1000, 1))
+        assertEquals(240, DurationSteps.reach(1440, -1))
+        assertEquals(5, DurationSteps.reach(20, -1))
+        assertEquals(240, DurationSteps.capped(1440, 60, 1))
+        assertEquals(240, DurationSteps.capped(60, 1440, -1))
+        assertEquals(480, DurationSteps.capped(480, 1440, -1))
+        assertEquals(120, DurationSteps.capped(120, 60, 1))
+        assertEquals(240, DurationSteps.nearbyStop(300))
+        assertEquals(480, DurationSteps.nearbyStop(480))
+        assertNull(DurationSteps.nearbyStop(660))
+    }
 }
