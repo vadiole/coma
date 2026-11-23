@@ -164,7 +164,8 @@ The only duration control: a horizontal ruler under a fixed centre line. The fin
 - Fast fling: the same projection walked in Fast steps gives a target; the fling lands on the stop nearest that target among the stops 2 h, 4 h, 8 h and 24 h that lie beyond the current value in the fling direction. If there is none (flinging down at 2 h or below), it lands as a Coarse fling would; flinging up at 24 h snaps. A fast fling gets roughly there; a slow drag adjusts.
 - The ruler springs to the landing tick from the release velocity; each tick passing the centre line changes the value, with the haptics below.
 - Spring for snap, fling, tap jump and spring back: `B/SpringAnimator.kt`, stiffness 600, damping ratio 1, so it never overshoots a value.
-- A finger landing during any spring stops it where it is, without a haptic; the value is the nearest tick, and the next release snaps or flings as above.
+- A finger landing during any spring stops it where it is, without a haptic; the value is the nearest tick, and the next release snaps or flings as above. A tap that reaches no tick, a vertical scroll or a cancel after such a landing snaps to the nearest tick.
+- When the ruler comes to rest, after a snap, fling, tap jump or spring back, it returns to the Fine grid with the 120ms label crossfade, so at rest it always shows what the next touch does.
 
 **Tap.** A tap (up before touch slop is passed) within 24dp horizontally of a labelled or stop tick drawn at 50% alpha or more, anywhere in the roller's height, springs to it: a 48dp-wide target. The value runs through the ticks on the way without haptics, and one `mark` plays on landing. A tap anywhere else does nothing. There is no separate quick-choice row: the remembered duration means most locks need no change at all.
 
@@ -178,7 +179,7 @@ The only duration control: a horizontal ruler under a fixed centre line. The fin
 - A fling uses the tier it was released in. At most one per frame, none before the drag is claimed, none for tier changes, keyboard or TalkBack input.
 
 **Gestures and RTL**
-- Once the drag is claimed the roller keeps it until up or cancel, whatever the angle, since a one-handed thumb moves in an arc. Before the claim, vertical drags pass through to Start's scroll view. `ACTION_CANCEL` snaps to the nearest tick. A second pointer is ignored. Long press does nothing.
+- Once the drag is claimed the roller keeps it until up or cancel, whatever the angle, since a one-handed thumb moves in an arc. Before the claim, vertical drags pass through to Start's scroll view. `ACTION_CANCEL` snaps to the nearest tick. A second pointer is ignored; when the first finger lifts while a second stays down, that is the release. Long press does nothing.
 - The whole view, full window width and full height, is excluded from the back gesture, under the system's 200dp per edge.
 - Values increase toward the end edge (right in LTR, left in RTL), as on a ruler: dragging toward the start edge raises the value. RTL mirrors everything through `logicalX`; labels and the value keep the LTR wrap from Copy rules.
 

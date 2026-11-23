@@ -432,33 +432,36 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
                             if (BuildConfig.DEBUG) Log.d(TAG, "claimed at $value")
                         } else if (dy > touchSlop && dy >= dx) {
                             state = IDLE
+                            settle()
                         }
                     }
                     DRAGGING -> drag(x, event.eventTime)
                 }
             }
-            MotionEvent.ACTION_UP -> {
-                tracker?.addMovement(event)
-                when (state) {
-                    PENDING -> tap(logicalX(event.x))
-                    DRAGGING -> {
-                        val index = event.findPointerIndex(pointerId)
-                        if (index >= 0) drag(logicalX(event.getX(index)), event.eventTime)
-                        release()
-                    }
-                }
-                state = IDLE
-                pointerId = MotionEvent.INVALID_POINTER_ID
-            }
+            MotionEvent.ACTION_UP -> lift(event, event.findPointerIndex(pointerId))
+            MotionEvent.ACTION_POINTER_UP -> if (event.getPointerId(event.actionIndex) == pointerId) lift(event, event.actionIndex)
             MotionEvent.ACTION_CANCEL -> {
-                val wasDragging = state == DRAGGING
-                if (wasDragging) raw = displayShift()
+                if (state == DRAGGING) raw = displayShift()
+                val wasActive = state != IDLE
                 state = IDLE
                 pointerId = MotionEvent.INVALID_POINTER_ID
-                if (wasDragging) settle()
+                if (wasActive) settle()
             }
         }
         return true
+    }
+
+    private fun lift(event: MotionEvent, index: Int) {
+        tracker?.addMovement(event)
+        when (state) {
+            PENDING -> if (index < 0 || !tap(logicalX(event.getX(index)))) settle()
+            DRAGGING -> {
+                if (index >= 0) drag(logicalX(event.getX(index)), event.eventTime)
+                release()
+            }
+        }
+        state = IDLE
+        pointerId = MotionEvent.INVALID_POINTER_ID
     }
 
     private fun drag(x: Float, time: Long) {
@@ -584,13 +587,9 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
 
     private fun settle() {
         clearPath()
-        if (raw == 0f) {
-            rebuild()
-            return
-        }
-        if (!animatorsEnabled) {
+        if (raw == 0f || !animatorsEnabled) {
             raw = 0f
-            rebuild()
+            rest()
             return
         }
         spring.min = -Float.MAX_VALUE
@@ -601,7 +600,7 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
         spring.animateTo(0f)
     }
 
-    private fun tap(x: Float) {
+    private fun tap(x: Float): Boolean {
         val cx = centreX
         val halfColumn = (columnRight - columnLeft) / 2f
         val fadeStart = halfColumn * (1f - FADE_EDGE)
@@ -617,13 +616,14 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
                 bestDistance = distance
             }
         }
-        if (best < 0 || best == centre) return
+        if (best < 0 || best == centre) return false
         val direction = if (best > centre) 1 else -1
         val count = abs(best - centre)
         val values = IntArray(count + 1) { tickValues[centre + it * direction] }
         val tiers = Array(count + 1) { tickTiers[centre + it * direction] ?: Tier.Fine }
         if (BuildConfig.DEBUG) Log.d(TAG, "tap -> ${values.last()}")
         follow(values, tiers, 0f, haptics = false, mark = true)
+        return true
     }
 
     private fun follow(values: IntArray, tiers: Array<Tier>, velocity: Float, haptics: Boolean, mark: Boolean) {
@@ -636,6 +636,7 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
             onValueChanged?.invoke(value)
             announce()
             perform(if (mark || DurationSteps.isStop(value)) MARK else if (haptics) TICK else NONE)
+            rest()
             return
         }
         path = values
@@ -695,7 +696,12 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
             if (pathMark) Haptics.mark(this)
             pathMark = false
         }
-        invalidate()
+        rest()
+    }
+
+    private fun rest() {
+        fineLeft = Tuning.ROLLER_FINE_STEPS
+        if (tier != Tier.Fine) setTier(Tier.Fine) else rebuild()
     }
 
     private fun clearPath() {
