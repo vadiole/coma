@@ -48,6 +48,7 @@ class SegmentedControl(
 
     private val baseTextSize = cappedSp(if (nested) TEXT_NESTED else TEXT_CONTROL)
     private val minTextSize = dp(TEXT_SECONDARY).coerceAtMost(baseTextSize)
+    private val floorTextSize = dp(TEXT_FLOOR).coerceAtMost(minTextSize)
     private val wholeTextSize = cappedSp(TEXT_NESTED).coerceAtMost(baseTextSize)
     private val textPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize = baseTextSize
@@ -74,7 +75,7 @@ class SegmentedControl(
     private val focusPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = dp(2f)
-        color = withAlpha(palette.text, FOCUS_ALPHA)
+        color = palette.text
     }
     private val trackPath = Path()
     private val pillPath = Path()
@@ -83,6 +84,7 @@ class SegmentedControl(
     private val inset = dp(3f)
     private val radius: Float get() = (trackBottom - trackTop) / 2f
     private val labelPadding = dp(8f)
+    private val tightPadding = dp(4f)
     private val labelVertical = dp(8f)
     private val minTrack = dp(if (nested) 36f else 40f)
     private val minTouch = px(48f)
@@ -133,7 +135,20 @@ class SegmentedControl(
         pill = initial.toFloat()
         pillSpring.snapTo(pill)
         setWillNotDraw(false)
-        segments.forEach { addView(it) }
+        segments.forEach {
+            it.id = generateViewId()
+            addView(it)
+        }
+        segments.forEachIndexed { i, segment -> segments.getOrNull(i + 1)?.let { segment.nextFocusForwardId = it.id } }
+    }
+
+    override fun addFocusables(views: ArrayList<View>, direction: Int, focusableMode: Int) {
+        if (!isEnabled || segments.any { it.isFocused }) return super.addFocusables(views, direction, focusableMode)
+        when (direction) {
+            FOCUS_FORWARD, FOCUS_DOWN -> segments.first().addFocusables(views, direction, focusableMode)
+            FOCUS_BACKWARD, FOCUS_UP -> segments.last().addFocusables(views, direction, focusableMode)
+            else -> super.addFocusables(views, direction, focusableMode)
+        }
     }
 
     fun select(index: Int, animate: Boolean) {
@@ -188,20 +203,25 @@ class SegmentedControl(
         val available = max(0, floor(segmentWidth - 2 * (labelPadding + inset)).toInt())
         if (available != layoutWidth) {
             layoutWidth = available
-            val longestWord = labels.maxOf { label -> label.split(' ').maxOf { measurePaint.measureText(it) } }
             val step = sp(0.5f)
             var size = baseTextSize
-            while (size - step >= wholeTextSize && widest * size / baseTextSize > available) size -= step
-            if (widest * size / baseTextSize > available) size = baseTextSize
-            if (longestWord > available) {
-                while (size - step >= minTextSize && longestWord * size / baseTextSize > available) size -= step
-                size = max(size, minTextSize)
+            while (size - step >= wholeTextSize && widestAt(size) > available) size -= step
+            if (widestAt(size) > available) size = baseTextSize
+            var room = available
+            if (!wordsFit(size, room)) {
+                val tight = max(0, floor(segmentWidth - 2 * (tightPadding + inset)).toInt())
+                val start = size
+                val fit = listOf(available, tight).firstNotNullOfOrNull { width ->
+                    generateSequence(start) { (it - step).takeIf { next -> next >= minTextSize } }.firstOrNull { wordsFit(it, width) }?.let { width to it }
+                }
+                room = fit?.first ?: tight
+                size = fit?.second ?: floorTextSize
             }
             textPaint.textSize = size
             selectedPaint.textSize = size
             for (i in 0 until count) {
-                layouts[i] = labelLayout(labels[i], textPaint, available)
-                selectedLayouts[i] = labelLayout(labels[i], selectedPaint, available)
+                layouts[i] = labelLayout(labels[i], textPaint, room)
+                selectedLayouts[i] = labelLayout(labels[i], selectedPaint, room)
             }
         }
         val textHeight = (layouts + selectedLayouts).maxOf { it?.height ?: 0 }
@@ -273,6 +293,16 @@ class SegmentedControl(
             focusPath.addSquircle(rect, radius - inset + focusOffset)
             canvas.drawPath(focusPath, focusPaint)
         }
+    }
+
+    private fun widestAt(size: Float): Float {
+        measurePaint.textSize = size
+        return labels.maxOf { measurePaint.measureText(it, 0, it.length) }
+    }
+
+    private fun wordsFit(size: Float, width: Int): Boolean {
+        measurePaint.textSize = size
+        return labels.all { label -> label.split(' ').all { measurePaint.measureText(it) + 1f <= width } }
     }
 
     private fun labelLayout(text: CharSequence, paint: TextPaint, width: Int): StaticLayout =
@@ -461,10 +491,10 @@ class SegmentedControl(
         const val PENDING_PILL = 2
         const val DRAGGING = 3
         const val SLIDING = 4
-        const val FOCUS_ALPHA = 77
         const val PRESSED_SCALE = 0.95f
         const val PRESSED_ALPHA = 0.5f
         const val TEXT_NESTED = 14f
+        const val TEXT_FLOOR = 12f
         const val PILL_STIFFNESS = 600f
         const val PILL_DAMPING = 0.8f
         const val PRESS_STIFFNESS = 600f

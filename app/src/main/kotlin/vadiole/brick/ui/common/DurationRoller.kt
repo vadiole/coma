@@ -89,7 +89,7 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
     private val focusPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = dp(2f)
-        color = withAlpha(palette.text, FOCUS_ALPHA)
+        color = palette.text
     }
     private val labelHeight = ceil(labelPaint.fontMetrics.let { it.descent - it.ascent }).toInt()
     private val labelBaseline = dp(12f) - labelPaint.fontMetrics.ascent
@@ -826,7 +826,6 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
         const val MAJOR_ALPHA = 0.7f
         const val CENTRE_LABEL_ALPHA = 0.4f
         const val FADE_EDGE = 0.12f
-        const val FOCUS_ALPHA = 77
         const val LABEL_FADE_MS = 120L
         const val TRACE = 240
         const val TRACE_MS = 2000L
