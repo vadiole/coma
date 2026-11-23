@@ -16,7 +16,7 @@ import vadiole.brick.ui.common.Screen
 import vadiole.brick.ui.common.SegmentedControl
 import vadiole.brick.ui.common.SwapText
 import vadiole.brick.ui.common.Text
-import vadiole.brick.ui.common.TEXT_TITLE
+import vadiole.brick.ui.common.TEXT_DURATION
 import vadiole.brick.ui.common.body
 import vadiole.brick.ui.common.cappedSp
 import vadiole.brick.ui.common.formatEnd
@@ -25,7 +25,9 @@ import vadiole.brick.ui.common.px
 import vadiole.brick.ui.common.secondary
 import vadiole.brick.ui.common.sp
 import vadiole.brick.ui.common.spokenDuration
-import vadiole.brick.ui.common.title
+import vadiole.brick.ui.common.fontMedium
+import vadiole.brick.ui.common.rule
+import vadiole.brick.ui.common.styled
 import java.text.NumberFormat
 import kotlin.math.max
 
@@ -35,7 +37,7 @@ class StartScreen(
     minutes: Int,
     preset: Preset,
     private val onLock: (minutes: Int, preset: Preset) -> Unit,
-) : Screen(context, palette, Gravity.BOTTOM) {
+) : Screen(context, palette, Gravity.TOP) {
     private var preset = preset
     private val numbers = NumberFormat.getIntegerInstance()
 
@@ -89,6 +91,7 @@ class StartScreen(
         content.add(heading)
         content.add(levels, top = 8)
         content.add(rules, top = 16)
+        content.addView(View(context), LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
         content.add(duration, top = 40)
         content.add(until, top = 4)
         content.add(roller, top = 16, full = true)
@@ -126,7 +129,8 @@ class StartScreen(
         private var fittedFor = -1
 
         init {
-            title(palette)
+            styled(palette, TEXT_DURATION, weight = fontMedium)
+            letterSpacing = -0.02f
             maxLines = 1
             gravity = Gravity.CENTER
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -136,7 +140,7 @@ class StartScreen(
             val width = MeasureSpec.getSize(widthMeasureSpec)
             if (width != fittedFor && width > 0) {
                 fittedFor = width
-                val max = cappedSp(TEXT_TITLE)
+                val max = cappedSp(TEXT_DURATION)
                 val min = sp(20f).coerceAtMost(max)
                 var size = max
                 val probe = android.text.TextPaint(paint)
@@ -146,18 +150,18 @@ class StartScreen(
                     probe.textSize = size
                 }
                 setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, max(size, min))
-                setLineHeight((max(size, min) * 34f / 28f).toInt())
+                setLineHeight(max(size, min).toInt())
             }
             super.onMeasure(widthMeasureSpec, heightMeasureSpec)
         }
     }
 
     private class Rules(context: Context, palette: Palette) : ViewGroup(context) {
-        private val allowance = SwapText(context) { body(palette) }
-        private val how = Text(context).body(palette).apply { text = Copy.howToPause(context) }
-        private val final = Text(context).body(palette).apply { setText(R.string.start_final) }
-        private val probe = Text(context).body(palette).apply { layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT) }
-        private val gap = px(8f)
+        private val allowance = SwapText(context) { rule(palette) }
+        private val how = Text(context).rule(palette).apply { text = Copy.howToPause(context) }
+        private val final = Text(context).rule(palette).apply { setText(R.string.start_final) }
+        private val probe = Text(context).rule(palette).apply { layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT) }
+        private val gap = final.lineHeight / 2
         private var hasHow = true
         var reserve: List<Pair<String, Boolean>> = emptyList()
             set(value) {
@@ -202,15 +206,14 @@ class StartScreen(
         }
 
         override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
-            var y = height
-            y -= final.measuredHeight
-            final.layout(0, y, width, y + final.measuredHeight)
-            if (hasHow) {
-                y -= gap + how.measuredHeight
-                how.layout(0, y, width, y + how.measuredHeight)
-            }
-            y -= gap + allowance.measuredHeight
+            var y = 0
             allowance.layout(0, y, width, y + allowance.measuredHeight)
+            y += allowance.measuredHeight + gap
+            if (hasHow) {
+                how.layout(0, y, width, y + how.measuredHeight)
+                y += how.measuredHeight + gap
+            }
+            final.layout(0, y, width, y + final.measuredHeight)
         }
     }
 }

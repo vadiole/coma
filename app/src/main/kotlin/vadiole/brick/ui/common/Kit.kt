@@ -35,6 +35,7 @@ internal val fontMedium: Typeface = Typeface.create(Typeface.DEFAULT, 500, false
 internal val fontSemibold: Typeface = Typeface.create(Typeface.DEFAULT, 600, false)
 
 internal const val TEXT_HERO = 88f
+internal const val TEXT_DURATION = 56f
 internal const val TEXT_TITLE = 28f
 internal const val TEXT_BODY = 17f
 internal const val TEXT_CONTROL = 15f

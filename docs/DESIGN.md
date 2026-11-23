@@ -44,19 +44,22 @@ Contrast (WCAG): `lightInk` on `accent` 6.8 light, 4.6 dark; `secondary` on `bac
 
 System sans, Kit's typefaces: 400, 500 (`fontMedium`, segmented and TextButton labels only), 600 (`fontSemibold`). Every string containing a digit sets `fontFeatureSettings = "tnum"`. Multi-word text uses boing phrase breaking (`phrased` in `B/Kit.kt`).
 
-Sizes are Kit constants. Keep `TEXT_BODY` 17, `TEXT_CONTROL` 15, `TEXT_SECONDARY` 13; add two:
+Sizes are Kit constants. Keep `TEXT_BODY` 17, `TEXT_CONTROL` 15, `TEXT_SECONDARY` 13; add three:
 
 | Constant | Size / weight | Where |
 |---|---|---|
 | `TEXT_HERO` | 88sp / 400, line height 1.0, tracking −0.02em | Lock time left, pause time left, Undo digit |
-| `TEXT_TITLE` | 28sp / 600, line height 34sp, tracking −0.01em | Start duration, Undo and Setup titles, Finished |
-| `TEXT_BODY` | 17sp / 400, line height 24sp | Rules, Setup paragraphs, supporting lines |
+| `TEXT_DURATION` | 56sp / 500, line height 1.0, tracking −0.02em | Start duration |
+| `TEXT_TITLE` | 28sp / 600, line height 34sp, tracking −0.01em | Undo and Setup titles, Finished |
+| `TEXT_BODY` | 17sp / 400, line height 24sp | Setup paragraphs, supporting lines |
+| `TEXT_CONTROL` | 15sp / 400, line height 20sp | Start rules |
 | `TEXT_SECONDARY` | 13sp / 400 | Lock footnote, widget caption, "Pauses" heading, roller labels |
 
 Button and segmented labels keep the sizes set inside their components (PrimaryButton 17sp/600, TextButton and segmented 15sp). Line height and tracking for hero and title are set where each view is built; there is no typography system.
 
 - Hero never wraps: one line, font scale capped at 1.3×. Its size is fitted once when Lock opens, to the widest string that visit can show (the starting time left with every digit measured as "8", e.g. `88:88:88`, `8:88:88` or `88:88`), shrinking down to 48sp to fit the content width, and kept until Lock closes, Paused included. So "10:00:00" → "9:59:59" and "1:00:00" → "59:59" never change the size. At 88sp, 10 h and longer already shrinks on a 360dp phone.
 - The Start duration never wraps: one line, font scale capped at 1.3×, shrinks to fit the content width down to 20sp. The longest value is "23 h 55 min".
+
 - Segmented labels: font scale capped at 1.3×. A label that doesn't fit its segment with 8dp on each side wraps to two lines at a word break, and the track and pill grow with it; all segments keep one height. Labels never ellipsize. Only a single word wider than its segment (a translation) shrinks every label together in 0.5sp steps, down to 13sp. "Any time" is the widest English label and wraps at 200% font on a 360dp phone.
 - Roller labels: font scale capped at 1.3×; the roller grows taller with them (DurationRoller).
 - Everything else wraps and never clips or ellipsizes.
@@ -231,10 +234,10 @@ Screen changes have no navigation stack: each screen replaces the window content
 
 **Choosing the duration** is one gesture on one control: drag the DurationRoller, fast to go far, slow to adjust by 5 min, or tap a labelled stop. The duration, its end time and the roller's centre line are stacked on one vertical axis, so the value, when it ends and the thing under the finger are one glance. There is no separate picker, sheet, mode or quick-choice row. There is no typed entry, which is where "15 h instead of 15 min" comes from (Lock Me Out review); 24 h needs a deliberate fast swipe and fling, and the end time and Undo show it before anything locks.
 
-Layout, top to bottom. The content above the button is bottom-aligned, so the roller sits right above the button in thumb reach, and on a short phone the content starts 40dp below the status bar:
+Layout, top to bottom, in two groups: the choice of strictness and its rules are anchored 40dp below the status bar, and the duration, roller and button are anchored at the bottom, in thumb reach. The spare height sits between the two groups, never above the first (a bottom-aligned column left the top 40% of the screen empty and looked unanchored):
 1. `TEXT_SECONDARY` `secondary` "Pauses", start-aligned.
 2. 8dp: SegmentedControl: Any time, Hourly, 3 times, None.
-3. 16dp: rules, up to three `TEXT_BODY` paragraphs (two for None) in `text`, start-aligned, 8dp apart, in this order so the consequence sits right under the choice that sets it. The block keeps the height of its tallest level at the current duration and width, so changing the level never moves the control under the finger, and bottom alignment keeps the roller still.
+3. 16dp: rules, up to three `TEXT_CONTROL` 15sp paragraphs (line height 20sp, two for None) in `secondary`, start-aligned, half a line height apart, in this order so the consequence sits right under the choice that sets it. They are supporting text, quieter than the duration. The text sits at the top of a block that keeps the height of its tallest level at the current duration and width, so the spare height falls below the rules and changing the level moves nothing even when the page scrolls.
    - The allowance (SwapText on a level change; replaced instantly when the duration changes its numbers): the allowance sentence below, then for Hourly, and 3 times at `h` ≤ 3, "Unused pauses don't carry over."; for 3 times at `h` ≤ 3 also "Locks over 3 h stop at 3 pauses." **(Q2)**
    - Every level except None: "Pause from the timer notification: touch & hold 3 s, then unlock with your PIN, pattern or password. Fingerprint and face unlock may not work."
    - "The lock can't be ended early. Calls and emergency calls still work."
@@ -244,12 +247,12 @@ Layout, top to bottom. The content above the button is bottom-aligned, so the ro
    - Hourly: "%d pauses of 1 min, one each hour."; when `h` is 1, "1 pause of 1 min."
    - 3 times: at `h` ≤ 3 the Hourly sentence, since the allowance is the same; from `h` = 4, "3 pauses of 1 min, one an hour at most."
    - None: "No pauses."
-4. 40dp: `TEXT_TITLE` duration, centred on the roller's centre line, e.g. "1 h 35 min". Replaced instantly on every step.
+4. At least 40dp (the flexible space): `TEXT_DURATION` 56sp / 500, line height 1.0, tracking −0.02em, centred on the roller's centre line, e.g. "1 h 35 min": the one number on the screen. Replaced instantly on every step.
 5. 4dp: `TEXT_BODY` `secondary` end time, centred: "Until 21:40" ("Until tomorrow, 07:40" after midnight), replaced on every step.
 6. 16dp: DurationRoller, full width.
 7. 24dp: PrimaryButton accent "Lock for 1 h 35 min", label replaced instantly on every step. Goes to Undo. It is the only green element; the roller and segmented control are neutral.
 
-The end time recomputes every minute while Start is visible. Content above the button scrolls at large font sizes; the button stays pinned, and the scroll opens at the bottom so the duration and roller are in view.
+The end time recomputes every minute while Start is visible. When the two groups don't fit (large fonts), the content above the button scrolls with the 40dp minimum between them; the button stays pinned, and the scroll opens at the bottom so the duration and roller are in view.
 
 **Edge states:** a missing screen lock or notification permission after Setup (including after a lock ended because one was removed) shows that Setup step instead of Start.
 
