@@ -1,9 +1,14 @@
 package vadiole.brick.ui.start
 
 import android.content.Context
+import android.graphics.Typeface
+import android.text.Layout
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.RelativeSizeSpan
+import android.text.style.TypefaceSpan
 import android.view.Gravity
 import android.view.View
-import android.view.ViewGroup
 import android.widget.TextView
 import vadiole.brick.R
 import vadiole.brick.session.Preset
@@ -43,6 +48,9 @@ class StartScreen(
 
     private val heading = TextView(context).secondary(palette).apply {
         setText(R.string.start_pauses)
+        typeface = fontMedium
+        isAllCaps = true
+        letterSpacing = 0.08f
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
     }
     private val levels = SegmentedControl(
@@ -52,12 +60,16 @@ class StartScreen(
         Presets.all.indexOf(preset).coerceAtLeast(0),
     ).apply {
         groupTitle = context.getString(R.string.start_pauses)
+        pillColor = palette.raised
+        pillInk = palette.text
         onSelected = { index ->
             this@StartScreen.preset = Presets.all[index]
             render(levelChanged = true)
         }
     }
-    private val rules = Rules(context, palette)
+    private val allowance = SwapText(context) { rule(palette) }
+    private val how = Text(context).secondary(palette).apply { text = Copy.howToPause(context) }
+    private val final = Text(context).secondary(palette).apply { setText(R.string.start_final) }
     private val duration = DurationTitle(context, palette)
     private val until = TextView(context).body(palette, palette.secondary).apply {
         gravity = Gravity.CENTER
@@ -96,9 +108,11 @@ class StartScreen(
         topGap = px(40f)
         content.add(heading)
         content.add(levels, top = 8)
-        content.add(rules, top = 16)
+        content.add(allowance, top = 16)
         content.addView(View(context), LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
-        content.add(duration, top = 40)
+        content.add(how, top = 40)
+        content.add(final, top = 8)
+        content.add(duration, top = 24)
         content.add(until, top = 4)
         content.add(roller, top = 16, full = true)
         bottom.add(button, top = 24)
@@ -122,16 +136,18 @@ class StartScreen(
         val minutes = roller.value
         val ms = minutes * 60_000L
         val text = formatMinutes(context, minutes)
-        duration.text = text
+        duration.text = units(text)
         until.text = context.getString(R.string.start_until, endText(minutes))
         button.title = context.getString(R.string.start_lock_for, text)
-        rules.reserve = Presets.all.map { Copy.allowanceParagraph(context, it, ms) to it.rules.hasPauses }
-        rules.show(Copy.allowanceParagraph(context, preset, ms), preset.rules.hasPauses, animate = levelChanged)
+        val reserve = Presets.all.map { Copy.allowanceParagraph(context, it, ms) }
+        if (reserve != allowance.reserve) allowance.reserve = reserve
+        allowance.show(Copy.allowanceParagraph(context, preset, ms), animate = levelChanged)
+        how.visibility = if (preset.rules.hasPauses) VISIBLE else INVISIBLE
         roller.stateDescription = roller.describe?.invoke(minutes)
     }
 
     private class DurationTitle(context: Context, palette: Palette) : TextView(context) {
-        private val widest = formatMinutes(context, 1435)
+        private val widest = units(formatMinutes(context, 1435))
         private var fittedFor = -1
 
         init {
@@ -151,7 +167,7 @@ class StartScreen(
                 var size = max
                 val probe = android.text.TextPaint(paint)
                 probe.textSize = size
-                while (size > min && probe.measureText(widest) > width - paddingLeft - paddingRight) {
+                while (size > min && Layout.getDesiredWidth(widest, probe) > width - paddingLeft - paddingRight) {
                     size -= sp(0.5f)
                     probe.textSize = size
                 }
@@ -162,64 +178,21 @@ class StartScreen(
         }
     }
 
-    private class Rules(context: Context, palette: Palette) : ViewGroup(context) {
-        private val allowance = SwapText(context) { rule(palette) }
-        private val how = Text(context).rule(palette).apply { text = Copy.howToPause(context) }
-        private val final = Text(context).rule(palette).apply { setText(R.string.start_final) }
-        private val probe = Text(context).rule(palette).apply { layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT) }
-        private val gap = final.lineHeight / 2
-        private var hasHow = true
-        var reserve: List<Pair<String, Boolean>> = emptyList()
-            set(value) {
-                if (field == value) return
-                field = value
-                requestLayout()
+    private companion object {
+        fun units(text: String): CharSequence {
+            val spanned = SpannableString(text)
+            var i = 0
+            while (i < text.length) {
+                if (text[i].isDigit()) {
+                    i++
+                    continue
+                }
+                val from = i
+                while (i < text.length && !text[i].isDigit()) i++
+                spanned.setSpan(RelativeSizeSpan(0.5f), from, i, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                spanned.setSpan(TypefaceSpan(Typeface.DEFAULT), from, i, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             }
-
-        init {
-            addView(allowance)
-            addView(how)
-            addView(final)
-        }
-
-        fun show(text: String, pauses: Boolean, animate: Boolean) {
-            allowance.show(text, animate)
-            if (hasHow != pauses) {
-                hasHow = pauses
-                how.visibility = if (pauses) VISIBLE else GONE
-                requestLayout()
-            }
-        }
-
-        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-            val width = MeasureSpec.getSize(widthMeasureSpec)
-            val exact = MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY)
-            val free = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
-            allowance.measure(exact, free)
-            how.measure(exact, free)
-            final.measure(exact, free)
-            var current = allowance.measuredHeight + gap + final.measuredHeight
-            if (hasHow) current += gap + how.measuredHeight
-            var reserved = 0
-            for ((text, pauses) in reserve) {
-                probe.text = text
-                probe.measure(exact, free)
-                var h = probe.measuredHeight + gap + final.measuredHeight
-                if (pauses) h += gap + how.measuredHeight
-                reserved = max(reserved, h)
-            }
-            setMeasuredDimension(width, max(current, reserved))
-        }
-
-        override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
-            var y = 0
-            allowance.layout(0, y, width, y + allowance.measuredHeight)
-            y += allowance.measuredHeight + gap
-            if (hasHow) {
-                how.layout(0, y, width, y + how.measuredHeight)
-                y += how.measuredHeight + gap
-            }
-            final.layout(0, y, width, y + final.measuredHeight)
+            return spanned
         }
     }
 }
