@@ -3,6 +3,7 @@ package vadiole.brick.ui.common
 import android.content.Context
 import android.graphics.Typeface
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.WindowInsets
 import android.widget.LinearLayout
@@ -94,6 +95,8 @@ open class Screen(context: Context, val palette: Palette, align: Int) : LinearLa
             insets
         }
     }
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean = isEnabled && super.dispatchTouchEvent(event)
 
     open val title: CharSequence? get() = null
 
