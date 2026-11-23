@@ -117,8 +117,8 @@
         <item quantity="other">%1$d of %2$d pauses left.</item>
     </plurals>
     <plurals name="notification_available_left">
-        <item quantity="one">Tap, then hold to pause for %2$s. %1$d left.</item>
-        <item quantity="other">Tap, then hold to pause for %2$s. %1$d left.</item>
+        <item quantity="one">Tap, then hold to pause for %2$s. %1$d&#160;left.</item>
+        <item quantity="other">Tap, then hold to pause for %2$s. %1$d&#160;left.</item>
     </plurals>
     <plurals name="lock_all_used">
         <item quantity="one">The pause is used</item>
