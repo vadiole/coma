@@ -100,6 +100,7 @@ class LockScreen(context: Context, private val delegate: Delegate) : Screen(cont
     private var heroSample = ""
     private var spokenMinute = -1L
     private var lineShown = false
+    private var announce = false
 
     init {
         content.add(pausedLabel)
@@ -123,6 +124,10 @@ class LockScreen(context: Context, private val delegate: Delegate) : Screen(cont
             is LockState.Locked -> renderLocked(state, session)
             is LockState.Reserved -> renderPaused(state, keyguardLocked, reserved = true)
             is LockState.Paused -> renderPaused(state, keyguardLocked, reserved = false)
+        }
+        if (announce) {
+            announce = false
+            content.accessibilityPaneTitle = if (mode == Mode.Finished) finishedTitle.text else heroText.contentDescription
         }
     }
 
@@ -262,6 +267,7 @@ class LockScreen(context: Context, private val delegate: Delegate) : Screen(cont
         if (mode == next) return
         val previous = mode
         mode = next
+        announce = previous != Mode.None
         val locked = next == Mode.Locked
         val paused = next == Mode.Paused
         val finished = next == Mode.Finished

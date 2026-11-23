@@ -192,7 +192,10 @@ class MainActivity : Activity() {
             route()
             return
         }
-        show(UndoScreen(this, minutes, preset, onCancel = { showStart(animate = true) }, onElapsed = ::startLock), animate = true)
+        show(UndoScreen(this, minutes, preset, onCancel = {
+            showStart(animate = true)
+            (current as? StartScreen)?.fromUndo = true
+        }, onElapsed = ::startLock), animate = true)
     }
 
     private fun startLock() {

@@ -1,6 +1,8 @@
 package vadiole.brick.ui.start
 
+import android.annotation.SuppressLint
 import android.content.Context
+import android.os.Build
 import android.graphics.Typeface
 import android.text.Layout
 import android.text.SpannableString
@@ -9,6 +11,7 @@ import android.text.style.RelativeSizeSpan
 import android.text.style.TypefaceSpan
 import android.view.Gravity
 import android.view.View
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.TextView
 import vadiole.brick.R
 import vadiole.brick.session.Preset
@@ -51,7 +54,7 @@ class StartScreen(
         typeface = fontMedium
         isAllCaps = true
         letterSpacing = 0.08f
-        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+        if (Build.VERSION.SDK_INT >= 34) importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO else isAccessibilityHeading = true
     }
     private val levels = SegmentedControl(
         context,
@@ -101,6 +104,8 @@ class StartScreen(
         }
     }
 
+    var fromUndo = false
+
     val minutes: Int get() = roller.value
     val selected: Preset get() = preset
 
@@ -116,7 +121,13 @@ class StartScreen(
         content.add(until, top = 4)
         content.add(roller, top = 16, full = true)
         bottom.add(button, top = 24)
+        accessibilityPaneTitle = Copy.appName(context)
         render(levelChanged = false)
+    }
+
+    @SuppressLint("AccessibilityFocus")
+    override fun onShown() {
+        if (fromUndo) button.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null)
     }
 
     override fun onAttachedToWindow() {
