@@ -66,7 +66,9 @@ class BrickWidget : AppWidgetProvider() {
         private const val FONT_SCALE_CAP = 1.3f
         private const val LETTER_SPACING = -0.02f
         private const val GLYPH_H = 12.92f
-        private const val REFRESH_WINDOW_MS = 60_000L
+        private const val REFRESH_WINDOW_MS = 600_000L
+        private const val NARROW_ROW_W = 150f
+        private val PREVIEW_SIZES = listOf(SizeF(100f, 80f), SizeF(170f, 80f), SizeF(250f, 80f), SizeF(170f, 180f), SizeF(250f, 250f))
         private const val COMPACT_CAPTION_LINES = 3
         private val pushed = HashMap<Int, String>()
 
@@ -100,13 +102,13 @@ class BrickWidget : AppWidgetProvider() {
             if (Build.VERSION.SDK_INT < 35 || !context.getSystemService(UserManager::class.java).isUserUnlocked) return
             try {
                 val store = BrickApp.engine.store
-                val key = "${store.lastDurationMs}|${store.lastPreset.id}|${config(context)}|${Tuning.IDLE_WIDGET}|${Tuning.WIDGET_COLOUR}"
+                val key = "$PREVIEW_SIZES|${store.lastDurationMs}|${store.lastPreset.id}|${config(context)}|${Tuning.IDLE_WIDGET}|${Tuning.WIDGET_COLOUR}"
                 val manager = AppWidgetManager.getInstance(context) ?: return
                 val component = component(context)
                 val present = manager.getWidgetPreview(component, Process.myUserHandle(), AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN) != null
                 if (present && store.widgetPreview == key) return
                 val face = WidgetFace.idle(context, preview = true)
-                val views = views(context, face, listOf(SizeF(110f, 110f), SizeF(250f, 110f), SizeF(250f, 250f)))
+                val views = views(context, face, PREVIEW_SIZES)
                 val categories = AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN or AppWidgetProviderInfo.WIDGET_CATEGORY_KEYGUARD
                 if (manager.setWidgetPreview(component, categories, views)) store.widgetPreview = key
             } catch (e: RuntimeException) {
@@ -127,7 +129,11 @@ class BrickWidget : AppWidgetProvider() {
                 Intent(context, EventReceiver::class.java).setAction(EventReceiver.ACTION_WIDGET),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
-            if (at <= 0L) alarms.cancel(intent) else alarms.setWindow(AlarmManager.RTC, at, REFRESH_WINDOW_MS, intent)
+            when {
+                at <= 0L -> alarms.cancel(intent)
+                alarms.canScheduleExactAlarms() -> alarms.setExact(AlarmManager.RTC, at, intent)
+                else -> alarms.setWindow(AlarmManager.RTC, at, REFRESH_WINDOW_MS, intent)
+            }
         }
 
         @Suppress("DEPRECATION")
@@ -194,7 +200,7 @@ class BrickWidget : AppWidgetProvider() {
             val density = context.resources.displayMetrics.density
             val scale = scale(context)
             val captionDp = CAPTION_SP * scale
-            val pad = if (type == Size.Compact) 12f else 16f
+            val pad = if (type == Size.Compact || type == Size.Row && size.width < NARROW_ROW_W) 12f else 16f
             val innerW = size.width - 2 * pad
             val innerH = size.height - 2 * pad
             val captionPaint = paint(captionDp * density, hero = false)
@@ -231,6 +237,10 @@ class BrickWidget : AppWidgetProvider() {
             val byHeight = (innerH - captionH - lineH - glyphH) / heightPerDp
             val heroDp = maxOf(HERO_FLOOR, minOf(cap, byWidth, byHeight))
 
+            val sidePx = (pad * density).toInt()
+            val edgePx = (16f * density).toInt()
+            val bottomPx = if (type == Size.Tall && !showLine) ((16f - metrics.descent / density / 100f * heroDp).coerceAtLeast(0f) * density).toInt() else edgePx
+            if (type != Size.Compact) views.setViewPadding(android.R.id.background, sidePx, edgePx, sidePx, bottomPx)
             views.setViewVisibility(R.id.glyph, if (face.glyph && type == Size.Tall) View.VISIBLE else View.GONE)
             views.setViewVisibility(R.id.captionGlyph, if (face.captionGlyph) View.VISIBLE else View.GONE)
             if (caption != null && !face.captionGlyph) {

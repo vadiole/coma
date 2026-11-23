@@ -206,7 +206,7 @@ Where the build differs from the sections above, and why. Each open call is one 
 - **`initialLayout` is a blank card** (`widget_loading`), so a 1×1 never shows the clipped 2×1 preview before the first push.
 - **Pushes are deduplicated by content per widget**, and the last pushed content is kept in device-protected storage, so a process start pushes only when something changed. Every process start runs the check: a lock ended by the crash guard writes the end with no listener, and the widget kept "Locked until" until the next push.
 - **Nothing is pushed before the first unlock:** `AppWidgetManager` throws "User 0 must be unlocked for widgets to be available". `USER_UNLOCKED` and `BOOT_COMPLETED` force a push.
-- **The refresh alarm is `setWindow(RTC)`**, non-wakeup; Android widens the window to 10 minutes, so the idle "tomorrow" switch and the end-state expiry can come up to 10 minutes late.
+- **The refresh alarm is an exact non-wakeup `RTC` alarm** (the exact-alarm permission is already held for the watchdog), so the idle "tomorrow" switch and the end-state expiry land on time once the screen is on; without the permission it falls back to `setWindow` with Android's 10 minute minimum window.
 - **The generated preview (35+) is sent** (`setWidgetPreview` returns true, the system writes the file) and is sent again when `getWidgetPreview` finds none, since a package update clears it; the Pixel launcher picker on the API 37 emulator still shows the static `previewLayout`.
 - **The ended-early notice opens Brick**, not Lock, so a missing Setup step is one tap away, and it cancels on tap.
 - **A force stop on 15+ (`Stopped`) has its own line:** "Brick was force stopped, so the lock ended."
