@@ -13,6 +13,7 @@ import vadiole.brick.BrickApp
 import vadiole.brick.R
 import vadiole.brick.ui.LockActivity
 import vadiole.brick.ui.MainActivity
+import vadiole.brick.ui.common.formatAt
 import vadiole.brick.ui.common.formatEnd
 
 class LockTile : TileService() {
@@ -47,7 +48,11 @@ class LockTile : TileService() {
         tile.label = getString(R.string.app_name)
         tile.subtitle = when (state) {
             null -> null
-            is LockState.Paused -> getString(R.string.tile_paused_until, formatEnd(this, state.pauseEndAt))
+            is LockState.Paused -> if (state.endsLock) {
+                getString(R.string.tile_paused_until, formatEnd(this, state.endAt))
+            } else {
+                formatAt(this, state.pauseEndAt, R.string.lock_locks_again, R.string.lock_locks_again_tomorrow)
+            }
             else -> getString(R.string.tile_until, formatEnd(this, state.endAt))
         }
         tile.updateTile()
