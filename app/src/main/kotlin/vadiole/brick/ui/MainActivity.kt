@@ -74,7 +74,7 @@ class MainActivity : Activity() {
         setContentView(host)
         lightBars(!systemPalette.night)
         splashScreen.setOnExitAnimationListener { splash ->
-            if (!animatorsEnabled) {
+            if (!animatorsEnabled || savedInstanceState != null) {
                 splash.remove()
             } else {
                 splash.iconView?.animate()?.alpha(0f)?.setDuration(SPLASH_ICON_MS)?.setInterpolator(LinearInterpolator())?.start()
@@ -119,7 +119,9 @@ class MainActivity : Activity() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus && current is SetupScreen) route()
+        if (!hasFocus) return
+        current?.let { if (backdrop?.isRunning != true) lightBars(!it.palette.night) }
+        if (current is SetupScreen) route()
     }
 
     override fun onPause() {
