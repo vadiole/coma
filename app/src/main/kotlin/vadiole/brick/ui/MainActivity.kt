@@ -278,7 +278,7 @@ class MainActivity : Activity() {
         show(UndoScreen(this, minutes, preset, onCancel = {
             showStart(animate = true)
             (current as? StartScreen)?.fromUndo = true
-        }, onElapsed = ::startLock), animate = true)
+        }, onElapsed = ::startLock, lead = if (animatorsEnabled) ENTER_DELAY_MS else 0L), animate = true)
     }
 
     private fun startLock() {

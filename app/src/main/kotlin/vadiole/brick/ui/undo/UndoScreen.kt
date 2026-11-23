@@ -34,6 +34,7 @@ class UndoScreen(
     preset: Preset,
     onCancel: () -> Unit,
     private val onElapsed: () -> Unit,
+    private val lead: Long = 0L,
 ) : Screen(context, Palette(night = true), Gravity.CENTER_VERTICAL) {
     private val numbers = NumberFormat.getIntegerInstance()
     private val ms = minutes * 60_000L
@@ -99,9 +100,9 @@ class UndoScreen(
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         if (stopped) return
-        endsAt = SystemClock.uptimeMillis() + window
+        endsAt = SystemClock.uptimeMillis() + lead + window
         shown = seconds(window)
-        postDelayed(tick, window - (shown - 1) * 1000L)
+        postDelayed(tick, lead + window - (shown - 1) * 1000L)
     }
 
     override fun onLeave() = stop()
