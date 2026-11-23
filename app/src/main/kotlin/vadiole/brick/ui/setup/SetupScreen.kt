@@ -14,7 +14,7 @@ import vadiole.brick.ui.common.title
 enum class SetupStep(val title: Int, val body: Int, val next: Int, val button: Int) {
     LockScreen(R.string.setup_lock_title, R.string.setup_lock_body, 0, R.string.setup_open_settings),
     Admin(R.string.setup_admin_title, R.string.setup_admin_body, R.string.setup_admin_next, R.string.setup_continue),
-    AdminDeclined(R.string.setup_admin_title, R.string.setup_admin_declined, R.string.setup_admin_next, R.string.setup_try_again),
+    AdminDeclined(R.string.setup_admin_title, R.string.setup_admin_declined, R.string.setup_admin_retry, R.string.setup_try_again),
     AdminOff(R.string.setup_admin_off_title, R.string.setup_admin_off_body, 0, R.string.setup_turn_on),
     Notifications(R.string.setup_notifications_title, R.string.setup_notifications_body, 0, R.string.setup_continue),
     NotificationsRetry(R.string.setup_notifications_title, R.string.setup_notifications_declined, 0, R.string.setup_continue),

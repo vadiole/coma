@@ -20,6 +20,7 @@
     <string name="setup_admin_title">%1$s locks this phone for a time you choose</string>
     <string name="setup_admin_body">Once locked, the phone locks again every time it’s unlocked, until the time is up. Before each lock you choose how often it can be paused, if at all.</string>
     <string name="setup_admin_next">Next, Android asks you to activate %1$s as a device admin app. %1$s uses it only to lock the screen. It has no internet access. You can turn it off in Settings when no lock is running.</string>
+    <string name="setup_admin_retry">When you try again, Android asks you to activate %1$s as a device admin app. %1$s uses it only to lock the screen. It has no internet access. You can turn it off in Settings when no lock is running.</string>
     <string name="setup_admin_declined">Without device admin access, %1$s can’t lock the screen.</string>
     <string name="setup_admin_off_title">%1$s can’t lock the screen</string>
     <string name="setup_admin_off_body">Its permission to lock the screen was turned off. Turn it on to start a lock.</string>
