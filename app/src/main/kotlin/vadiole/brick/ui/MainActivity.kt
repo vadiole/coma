@@ -74,7 +74,7 @@ class MainActivity : Activity() {
         setContentView(host)
         lightBars(!systemPalette.night)
         splashScreen.setOnExitAnimationListener { splash ->
-            if (!animatorsEnabled) {
+            if (!animatorsEnabled || savedInstanceState != null) {
                 splash.remove()
             } else {
                 splash.iconView?.animate()?.alpha(0f)?.setDuration(SPLASH_ICON_MS)?.setInterpolator(LinearInterpolator())?.start()
@@ -114,11 +114,14 @@ class MainActivity : Activity() {
         (engine.state() as? LockState.Finished)?.let { store.finishedSeen = it.endedAt }
         route()
         BrickWidget.update(this)
+        BrickWidget.refreshPreview(this)
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus && current is SetupScreen) route()
+        if (!hasFocus) return
+        current?.let { if (backdrop?.isRunning != true) lightBars(!it.palette.night) }
+        if (current is SetupScreen) route()
     }
 
     override fun onPause() {
@@ -315,10 +318,23 @@ class MainActivity : Activity() {
             return
         }
         old.isEnabled = false
-        old.animate().cancel()
-        old.animate().alpha(0f).setStartDelay(0L).setDuration(EXIT_MS).setInterpolator(EXIT).withEndAction { host.removeView(old) }.start()
-        screen.alpha = 0f
-        screen.animate().alpha(1f).setStartDelay(ENTER_DELAY_MS).setDuration(SCREEN_MS).setInterpolator(ENTER).withEndAction { screen.onShown() }.start()
+        val handed = old.primary?.takeIf { old.alpha == 1f && it.alpha == 1f && screen.primary != null }
+        val taking = screen.primary?.takeIf { handed != null }
+        old.parts(old.primary).plus(old).forEach { it.animate().cancel() }
+        old.parts(handed).forEachIndexed { i, view ->
+            view.animate().alpha(0f).setStartDelay(0L).setDuration(EXIT_MS).setInterpolator(EXIT).withEndAction(if (i > 0) null else Runnable {
+                if (taking != null && handed != null && current === screen) {
+                    taking.alpha = 1f
+                    taking.continueFrom(handed)
+                }
+                host.removeView(old)
+            }).start()
+        }
+        taking?.alpha = 0f
+        screen.parts(taking).forEachIndexed { i, view ->
+            view.alpha = 0f
+            view.animate().alpha(1f).setStartDelay(ENTER_DELAY_MS).setDuration(SCREEN_MS).setInterpolator(ENTER).withEndAction(if (i > 0) null else Runnable { screen.onShown() }).start()
+        }
         val from = backgroundColor
         if (from != target) {
             var flipped = false

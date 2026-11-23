@@ -23,7 +23,7 @@ class EventReceiver : BroadcastReceiver() {
         if (action == Intent.ACTION_LOCKED_BOOT_COMPLETED) BrickApp.engine.showLock()
         if (action in WIDGET_ACTIONS) {
             BrickWidget.update(context, force = true)
-            if (action != Intent.ACTION_BOOT_COMPLETED) BrickWidget.refreshPreview(context)
+            BrickWidget.refreshPreview(context)
         }
     }
 

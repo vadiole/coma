@@ -23,6 +23,11 @@ open class Text(context: Context) : TextView(context) {
         textAlignment = if (gravity and Gravity.HORIZONTAL_GRAVITY_MASK == Gravity.CENTER_HORIZONTAL) TEXT_ALIGNMENT_GRAVITY else TEXT_ALIGNMENT_VIEW_START
     }
 
+    override fun onTextChanged(text: CharSequence?, start: Int, lengthBefore: Int, lengthAfter: Int) {
+        super.onTextChanged(text, start, lengthBefore, lengthAfter)
+        requestLayout()
+    }
+
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         squeeze(0)
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)

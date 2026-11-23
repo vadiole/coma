@@ -104,12 +104,17 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
         return true
     }
 
-    fun reserve(): Boolean {
-        val reserved = settle()?.reserve() ?: return false
-        store.write(reserved, notify = true)
+    fun reservation(): Resolved? {
+        val reserved = settle()?.reserve() ?: return null
+        val rules = Presets.find(reserved.presetId)?.rules ?: return null
+        return reserved.resolve(now(), rules)
+    }
+
+    fun reserve(reservation: Resolved) {
+        if (settle()?.state !is LockState.Locked) return
+        store.write(reservation.session, notify = true)
         Log.i(TAG, "pause reserved")
         if (!isKeyguardLocked) enforce()
-        return true
     }
 
     fun lockAgain() {
@@ -214,7 +219,7 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
     fun showLock() {
         if (!canShowLock || settle()?.state !is LockState.Locked) return
         try {
-            context.startActivity(Intent(context, LockActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            context.startActivity(Intent(context, LockActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION))
         } catch (e: RuntimeException) {
             Log.w(TAG, "lock screen launch refused", e)
         }

@@ -33,6 +33,7 @@ class SessionService : Service(), SessionStore.Listener {
     private var lastCheckpoint = 0L
     private var foreground = false
     private var pollable = false
+    private var shown: LockState.Active? = null
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -46,6 +47,7 @@ class SessionService : Service(), SessionStore.Listener {
                 else -> checkpoint()
             }
             update(forceWidget = intent.action == Intent.ACTION_SCREEN_ON || intent.action == Intent.ACTION_USER_UNLOCKED)
+            if (intent.action == Intent.ACTION_SCREEN_OFF) shown?.let { SessionNotification.markUnseen(context, it) }
         }
     }
 
@@ -99,6 +101,7 @@ class SessionService : Service(), SessionStore.Listener {
         BrickWidget.update(this, forceWidget)
         if (resolved == null) {
             Log.i(TAG, "no lock, stopping")
+            shown = null
             pollable = false
             running = null
             engine.cancelWake()
@@ -108,10 +111,12 @@ class SessionService : Service(), SessionStore.Listener {
             stopSelf()
             return
         }
+        if (shown is LockState.Paused && resolved.state is LockState.Locked && engine.isDeviceLocked) engine.showLock()
+        shown = resolved.state
         if (!foreground) enterForeground(SessionNotification.build(this, resolved.state))
         SessionNotification.post(this, resolved.state)
         val next = resolved.nextChangeMs.coerceAtLeast(MIN_DELAY_MS)
-        handler.postDelayed(tick, minOf(next, CHECKPOINT_MS))
+        handler.postDelayed(tick, minOf(next, if (resolved.state is LockState.Paused) PAUSED_TICK_MS else CHECKPOINT_MS))
         engine.scheduleWake(next)
         pollable = resolved.state !is LockState.Paused
         if (polling()) handler.postDelayed(poll, POLL_MS)
@@ -160,6 +165,7 @@ class SessionService : Service(), SessionStore.Listener {
     companion object {
         private const val TAG = "SessionService"
         private const val CHECKPOINT_MS = 60_000L
+        private const val PAUSED_TICK_MS = 5_000L
         private const val MIN_DELAY_MS = 250L
         private const val POLL_MS = 200L
         private const val POLL_GRACE_MS = 1_000L

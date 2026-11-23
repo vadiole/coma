@@ -34,6 +34,7 @@ import vadiole.brick.ui.common.spokenDuration
 import vadiole.brick.ui.common.fontMedium
 import vadiole.brick.ui.common.rule
 import vadiole.brick.ui.common.styled
+import vadiole.brick.ui.undo.UndoScreen
 import kotlin.math.max
 
 class StartScreen(
@@ -91,17 +92,13 @@ class StartScreen(
         animateTitle = false
         setOnClickListener { onLock(roller.value, this@StartScreen.preset) }
     }
-    private val minuteTick = object : Runnable {
-        override fun run() {
-            render(levelChanged = false)
-            postDelayed(this, 60_000L - System.currentTimeMillis() % 60_000L)
-        }
-    }
+    private val minuteTick = Runnable { render(levelChanged = false) }
 
     var fromUndo = false
     private var pinned = true
 
     val minutes: Int get() = roller.value
+    override val primary: PrimaryButton get() = button
     val selected: Preset get() = preset
 
     init {
@@ -134,7 +131,7 @@ class StartScreen(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-        minuteTick.run()
+        render(levelChanged = false)
     }
 
     override fun onDetachedFromWindow() {
@@ -142,7 +139,7 @@ class StartScreen(
         super.onDetachedFromWindow()
     }
 
-    private fun endText(minutes: Int) = formatEnd(context, System.currentTimeMillis() + minutes * 60_000L)
+    private fun endText(minutes: Int) = formatEnd(context, System.currentTimeMillis() + UndoScreen.windowMs(this, minutes, preset) + minutes * 60_000L)
 
     private fun render(levelChanged: Boolean) {
         val minutes = roller.value
@@ -156,6 +153,8 @@ class StartScreen(
         allowance.show(Copy.allowanceParagraph(context, preset, ms), animate = levelChanged)
         how.visibility = if (preset.rules.hasPauses) VISIBLE else INVISIBLE
         roller.stateDescription = roller.describe?.invoke(minutes)
+        removeCallbacks(minuteTick)
+        if (isAttachedToWindow) postDelayed(minuteTick, 60_000L - (System.currentTimeMillis() + UndoScreen.windowMs(this, minutes, preset)) % 60_000L)
     }
 
     private class DurationTitle(context: Context, palette: Palette) : TextView(context) {

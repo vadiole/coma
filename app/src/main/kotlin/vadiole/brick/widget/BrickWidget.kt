@@ -166,7 +166,7 @@ class BrickWidget : AppWidgetProvider() {
             val open = PendingIntent.getActivity(
                 context,
                 if (face.opensLock) 1 else 0,
-                Intent(context, target).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                Intent(context, target).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or if (face.opensLock) Intent.FLAG_ACTIVITY_NO_ANIMATION else 0),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
             views.setOnClickPendingIntent(android.R.id.background, open)

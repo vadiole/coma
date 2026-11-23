@@ -85,23 +85,35 @@ class PrimaryButton(
         set(value) {
             if (field == value) return
             field = value
-            if (animateTitle && isLaidOut && isShown && animatorsEnabled) {
-                fading?.cancel()
-                if (titleAlpha >= TITLE_OUT) leaving = titleLayout
-                fading = ValueAnimator.ofFloat(0f, 1f).apply {
-                    duration = 180L
-                    interpolator = null
-                    addUpdateListener {
-                        titleAlpha = it.animatedValue as Float
-                        invalidate()
-                    }
-                    start()
-                }
-            }
+            if (animateTitle && isLaidOut && isShown && animatorsEnabled) fadeTitle(if (titleAlpha >= TITLE_OUT) titleLayout else leaving)
             titleLayout = null
             requestLayout()
             invalidate()
         }
+
+    private fun fadeTitle(from: StaticLayout?) {
+        fading?.cancel()
+        leaving = from
+        titleAlpha = 0f
+        fading = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 180L
+            interpolator = null
+            addUpdateListener {
+                titleAlpha = it.animatedValue as Float
+                invalidate()
+            }
+            start()
+        }
+    }
+
+    fun continueFrom(other: PrimaryButton) {
+        if (!isLaidOut || !isShown || !animatorsEnabled) return
+        fromFill = other.currentFill()
+        fromInk = other.currentInk()
+        if (fromFill != fill || fromInk != ink) recolour()
+        if (other.title != title) fadeTitle(layoutFor(other.title, other.titleLayout?.width ?: titleWidth.coerceAtLeast(0)))
+        invalidate()
+    }
 
     private var fromFill = fill
     private var fromInk = ink
@@ -411,16 +423,18 @@ class PrimaryButton(
         val available = max(0, (width - 2 * horizontal - reserve).toInt())
         if (titleLayout == null || available != titleWidth) {
             titleWidth = available
-            titleLayout = StaticLayout.Builder.obtain(title, 0, title.length, titlePaint, available)
-                .phrased()
-                .setAlignment(if (centered()) Layout.Alignment.ALIGN_CENTER else Layout.Alignment.ALIGN_NORMAL)
-                .setIncludePad(false)
-                .build()
+            titleLayout = layoutFor(title, available)
         }
         val textHeight = max(titleLayout?.height ?: 0, ceil(trailingPaint.fontSpacing).toInt())
         val height = max(minHeight, ceil(textHeight + 2 * vertical).toInt())
         setMeasuredDimension(width, resolveSize(height, heightMeasureSpec))
     }
+
+    private fun layoutFor(text: CharSequence, width: Int): StaticLayout = StaticLayout.Builder.obtain(text, 0, text.length, titlePaint, width)
+        .phrased()
+        .setAlignment(if (centered()) Layout.Alignment.ALIGN_CENTER else Layout.Alignment.ALIGN_NORMAL)
+        .setIncludePad(false)
+        .build()
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         rect.set(0f, 0f, w.toFloat(), h.toFloat())

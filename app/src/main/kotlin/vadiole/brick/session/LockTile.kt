@@ -35,7 +35,7 @@ class LockTile : TileService() {
 
     override fun onClick() {
         if (engine.state() is LockState.Active) {
-            open(Intent(this, LockActivity::class.java))
+            open(Intent(this, LockActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION))
         } else {
             unlockAndRun { open(Intent(this, MainActivity::class.java)) }
         }

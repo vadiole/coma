@@ -106,8 +106,8 @@ Each layout file has the same ids, so one builder fills all three: `@android:id/
 
 | API | Difference |
 |---|---|
-| 31–34 | Static `previewLayout`: Row, Idle, "1 h lock ends at" / "21:40", with the system neutrals |
-| 35+ | `setWidgetPreview` with the real Idle RemoteViews, so the picker shows the live clock. Re-sent when the duration changes. It is limited to 2 per hour, and a `false` result is skipped. A force stop replaces the widget with the app icon; accepted |
+| 31–34 | Static `previewLayout`: Row, Idle, "1 h lock ends at" / "21:40", with the system neutrals; the time is a `TextClock` with quoted literal formats, so it reads "9:40 PM" on a 12-hour phone |
+| 35+ | `setWidgetPreview` with the real Idle RemoteViews, so the picker shows the live clock. Re-sent when the duration changes. It is limited to 2 per hour, and a `false` result is skipped; it is tried again at every process start, on boot and when Start opens, whenever none is present. A force stop replaces the widget with the app icon; accepted |
 | 36.1+ phones | Lock screen widget host (Pixel 16 QPR2, by press reports). Same layouts, usually the Tall class. Nothing depends on it |
 | all | Dynamic colour is always available (minSdk 31) |
 
@@ -127,8 +127,8 @@ Each layout file has the same ids, so one builder fills all three: `@android:id/
 
 | State | Title | Collapsed text | Expanded text (always shown on a Live Update) | Counts down to | Ongoing |
 |---|---|---|---|---|---|
-| Locked, pause available | "Locked until 21:40" | "Tap, then hold 3 s to pause" | "Tap, then touch & hold 3 s to pause. " + allowance sentence, or Lock's footnote sentence "2 of 3 pauses left. 1 min each." when pauses are counted | lock end | yes |
-| Locked, next pause later | "Locked until 21:40" | "Next pause at 21:00" | "Next pause at 21:00. " + allowance, or the count sentence as above | lock end | yes |
+| Locked, pause available | "Locked until 21:40" | "Tap, then hold 3 s to pause" | "Tap, then touch & hold 3 s to pause. " + Lock's footnote sentence: the allowance, "2 of 3 pauses left. 1 min each." when pauses are counted, or for Hourly from `h` = 4 "1 pause of 1 min left this hour. One each hour." | lock end | yes |
+| Locked, next pause later | "Locked until 21:40" | "Next pause at 21:00" | "Next pause at 21:00. " + the count sentence as above, or for Hourly from `h` = 4 "One 1 min pause each hour." (the hourly total stops being true once a pause is used) | lock end | yes |
 | Locked, none left | "Locked until 21:40" | "No pauses left" / "All 3 pauses used" / "No pauses. Calls still work." | same as collapsed | lock end | yes |
 | Waiting for unlock | "Locked until 21:40" | "Unlock to start the 5 min pause" | same | lock end | yes |
 | Paused | "Locks again at 20:46" | "Lock ends at 21:40" | "Lock ends at 21:40. Tap to lock again sooner." | pause end | yes |
@@ -142,7 +142,7 @@ Each layout file has the same ids, so one builder fills all three: `@android:id/
 ### Lock screen, Live Update, chip
 
 - **Promoted (36.1+):** expanded at the top of the shade and lock screen, on the always-on display, plus the chip.
-- **Not promoted** (before 36.1, demoted, Live Updates off): same content, collapsed on the lock screen, so the collapsed text carries the hold hint.
+- **Not promoted** (before 36.1, demoted, Live Updates off): same content, collapsed on the lock screen, so the collapsed text carries the hold hint. On 36.1+ it is reposted unchanged at every screen off, because the compact lock-screen style folds a notification the person has seen into the icon row until it is updated.
 - **Chip:** the header chronometer, with no `setShortCriticalText`. Recommended (S3): the adaptive format "1h 42m", "42m", then "2m 10s" in the last 3 minutes, ticking once a minute. API 37 has it for `MetricStyle` timers (`Metric.TimeDifference.forTimer(end, FORMAT_ADAPTIVE)`, `Notification.java:13002`, set through `setUseAdaptiveFormat` at :12641). If the plain "1:42:10" shows in full, skip `MetricStyle`. A pause always uses the plain "04:12": seconds matter while finishing a task. In apps the chip shows a pause, and any activity shown over the lock screen reveals it during the lock too: the in-call screen and a ringing Clock timer show the lock countdown "06:16" beside their own (37), so a call reads "00:02" next to it.
 - **Dismissed:** repost at once (the only way back to the pause), never promoted again for that lock, respecting the dismissed Live Update.
 

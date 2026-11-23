@@ -154,7 +154,7 @@ Adaptive icon. Background `#156141`. Foreground: the brick glyph in solid `#F4F4
 
 Times below ("21:40") come from the end-time formatter in Copy rules. Durations follow Copy rules.
 
-Screen changes have no navigation stack: each screen replaces the window content with the old content fading out over 140ms on `(0.4, 0, 1, 1)` and the new content fading in over the next 260ms on `(0.32, 0.72, 0, 1)`, so two big numbers never overlap. Back on Setup or Start leaves the app; Back on Undo cancels.
+Screen changes have no navigation stack: each screen replaces the window content with the old content fading out over 140ms on `(0.4, 0, 1, 1)` and the new content fading in over the next 260ms on `(0.32, 0.72, 0, 1)`, so two big numbers never overlap. The pinned button is one surface across the change: it stays in place while the old content leaves, then its label (and fill, Start to Undo and back) changes with the 180ms title change, so it never blinks out. Back on Setup or Start leaves the app; Back on Undo cancels.
 
 ### Setup
 
@@ -243,7 +243,7 @@ Layout: the bottom block is, top to bottom, the footnote slot (reserved at the h
 
 **Active, pause not available:** the footnote is empty and the control slot holds one centred `TEXT_BODY` line in `secondary`, so it never reads as a button label: Hourly from `h` = 4, "Next pause at 21:00" (the time rounded up to the whole minute, so it never names a minute that has already come while the control is still away), or "No pauses left" when the next hour starts at or after the end; 3 times, and Hourly at `h` ≤ 3, used up "All 3 pauses used" (plurals); None "No pauses. Calls still work." When an hour window's pause becomes available the line swaps (SwapText) back to the control and footnote.
 
-**Paused.** Same screen, no screen change. At completion the full green hold pill becomes the accent "Unlock" pill (title crossfade, the fill already matches), the hero group swaps as one block (its text changes only while it is hidden), and 400ms later `requestDismissKeyguard` is called, so "Paused 5:00" is seen before the bouncer. Paused ignores touches until the finger that held lifts.
+**Paused.** Same screen, no screen change. At completion the full green hold pill becomes the accent "Unlock" pill in the same frame as the `LONG_PRESS` haptic (title crossfade, the fill already matches; the reservation is written right after that frame), the hero group swaps as one block (its text changes only while it is hidden), and 400ms later `requestDismissKeyguard` is called, so "Paused 5:00" is seen before the bouncer. Paused ignores touches until the finger that held lifts.
 1. `TEXT_BODY` `secondary` "Paused"
 2. 16dp above the caps: `TEXT_HERO` pause left, M:SS, e.g. "0:41"
 3. 16dp below the baseline: `TEXT_BODY` `secondary`: "Locks again at 20:46", or "Lock ends at 21:40" when the pause reaches the end.
@@ -298,7 +298,7 @@ A normal end posts nothing. The header chronometer counts to the lock end, or to
 | Roller settle | exponential approach, 55ms time constant |
 | Roller flick | platform `Scroller` fling (DurationRoller) |
 | Text state swap | exit 140ms `(0.4,0,1,1)`, enter 260ms `(0.32,0.72,0,1)` after 40ms |
-| Screen change | old content out over 140ms `(0.4,0,1,1)`, then new content in over 260ms `(0.32,0.72,0,1)`; the window colour blends with the new content, after the old is out |
+| Screen change | old content out over 140ms `(0.4,0,1,1)`, then new content in over 260ms `(0.32,0.72,0,1)`; the window colour blends with the new content, after the old is out; the pinned button stays and changes its label and fill once the old content is out |
 | Launch | the splash glyph fades out over 100ms linear, then the splash over 200ms `(0.4,0,1,1)` after 60ms in one piece, replacing the system's top-down reveal that showed the button last, so the glyph never sits over Start |
 | Hold fill | 3000ms linear in; drain and nudge as unicode (`DecelerateInterpolator(1.8f)`) |
 | Hold complete to bouncer | 400ms; time, not animation, so not scaled |
