@@ -281,13 +281,13 @@ The end time recomputes every minute while Start is visible. TalkBack: Start's p
 
 Layout: the group is centred in the space above the button, as on Lock.
 1. `TEXT_HEADLINE` "Locking for 8 h"; with None, "Locking for 8 h, no pauses", so a remembered None never locks unnoticed.
-2. 16dp from the caps (Space): `TEXT_HERO` digit, 5 → 1, one per second, swapped with SwapText (the one countdown that animates). The window is 5 s, and 10 s with None or for a lock of 8 h or more, where a mistake costs the most (review evidence: "15 hr instead of 15 min", a "mistakenly" started 21-day detox); longer when the system "Time to take action" setting asks for more (`getRecommendedTimeoutMillis` with controls; WCAG 2.2.1); the digit and the announcement count from that.
+2. 16dp from the caps (Space): `TEXT_HERO` digit, 5 → 1, one per second, swapped with SwapText (the one countdown that animates). The window is 5 s, and 10 s with None or for a lock of 8 h or more, where a mistake costs the most (review evidence: "15 hr instead of 15 min", a "mistakenly" started 21-day detox); longer when the system "Time to take action" setting asks for more (`getRecommendedTimeoutMillis` with controls; WCAG 2.2.1); the digit and the announcement count from that. The window starts when the screen starts fading in (after the old screen is out), so the first digit is seen for its full second.
 3. 16dp below the baseline: `TEXT_BODY` `secondary`, wrapping: "Until tomorrow, 05:40." then the allowance sentence (Start); with None only the end time, since the title already says "no pauses".
 4. Bottom: PrimaryButton default "Cancel" (double-tap guard).
 
 TalkBack: on entry, accessibility focus moves to Cancel and the screen announces once "Locking for 8 hours in 5 seconds."; with None, "Locking for 8 hours with no pauses, in 5 seconds." The digit is not announced.
 
-At zero the lock is saved and Lock replaces Undo with no window animation (both are `#1B1B1D`, so only the content changes); the phone locks 300ms after Lock's first frame. No haptic, since no touch caused it. Cancel, Back or leaving Undo (SPEC) returns to Start with the same choices. Nothing on Undo is green.
+At zero the lock is saved and Lock replaces Undo with no window animation (both are `#1B1B1D`, so only the content changes); the phone locks 300ms after Lock's first frame. No haptic, since no touch caused it. Cancel, Back or leaving Undo (SPEC) returns to Start with the same choices, and stops the countdown at the tap, so a Cancel in the last moment never starts the lock while Undo fades out. Nothing on Undo is green.
 
 ### Lock
 
