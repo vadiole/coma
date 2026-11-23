@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     android:background="@drawable/widget_background"
     android:clipToOutline="true"
-    android:padding="16dp">
+    android:padding="12dp">
 
     <TextView
         android:id="@+id/widget_idle"
@@ -25,7 +25,7 @@
 
     <LinearLayout
         android:id="@+id/widget_active"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
         android:gravity="center"
@@ -35,24 +35,32 @@
 
         <TextView
             android:id="@+id/widget_caption"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="match_parent"
+            android:layout_height="16dp"
             android:includeFontPadding="false"
             android:maxLines="1"
             android:text="@string/widget_until"
             android:textColor="@color/secondary"
+            android:autoSizeMaxTextSize="13sp"
+            android:autoSizeMinTextSize="9sp"
+            android:autoSizeTextType="uniform"
+            android:gravity="center"
             android:textSize="13sp" />
 
         <TextView
             android:id="@+id/widget_time"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="match_parent"
+            android:layout_height="28dp"
             android:layout_marginTop="4dp"
             android:fontFeatureSettings="tnum"
             android:includeFontPadding="false"
             android:maxLines="1"
             android:textColor="@color/text"
             android:textFontWeight="600"
+            android:autoSizeMaxTextSize="22sp"
+            android:autoSizeMinTextSize="12sp"
+            android:autoSizeTextType="uniform"
+            android:gravity="center"
             android:textSize="22sp" />
     </LinearLayout>
 
