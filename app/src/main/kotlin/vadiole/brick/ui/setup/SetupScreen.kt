@@ -17,6 +17,7 @@ enum class SetupStep(val title: Int, val body: Int, val next: Int, val button: I
     AdminDeclined(R.string.setup_admin_title, R.string.setup_admin_declined, 0, R.string.setup_try_again),
     AdminOff(R.string.setup_admin_off_title, R.string.setup_admin_off_body, 0, R.string.setup_turn_on),
     Notifications(R.string.setup_notifications_title, R.string.setup_notifications_body, 0, R.string.setup_continue),
+    NotificationsRetry(R.string.setup_notifications_title, R.string.setup_notifications_declined, 0, R.string.setup_continue),
     NotificationsDeclined(R.string.setup_notifications_title, R.string.setup_notifications_declined, 0, R.string.setup_open_settings),
     NotificationsHidden(R.string.setup_notifications_title, R.string.setup_notifications_hidden, 0, R.string.setup_open_settings),
     Background(R.string.setup_background_title, R.string.setup_background_body, 0, R.string.setup_open_settings),

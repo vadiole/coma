@@ -126,7 +126,11 @@ class MainActivity : Activity() {
             store.adminWasActive -> SetupStep.AdminOff
             else -> SetupStep.Admin
         }
-        !engine.notificationsEnabled -> if (notificationsDeclined || store.notificationsAsked && !canAskNotifications()) SetupStep.NotificationsDeclined else SetupStep.Notifications
+        !engine.notificationsEnabled -> when {
+            !notificationsDeclined && !store.notificationsAsked -> SetupStep.Notifications
+            canAskNotifications() -> SetupStep.NotificationsRetry
+            else -> SetupStep.NotificationsDeclined
+        }
         engine.notificationsHidden -> SetupStep.NotificationsHidden
         engine.isBackgroundRestricted -> SetupStep.Background
         else -> null
@@ -146,7 +150,8 @@ class MainActivity : Activity() {
             SetupStep.LockScreen -> open(Intent(Settings.ACTION_SECURITY_SETTINGS))
             SetupStep.Admin, SetupStep.AdminDeclined, SetupStep.AdminOff -> requestAdmin()
             SetupStep.Notifications -> askNotifications()
-            SetupStep.NotificationsDeclined -> if (canAskNotifications()) askNotifications() else openNotificationSettings()
+            SetupStep.NotificationsRetry -> askNotifications()
+            SetupStep.NotificationsDeclined -> openNotificationSettings()
             SetupStep.NotificationsHidden -> openLockScreenNotificationSettings()
             SetupStep.Background -> open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
         }
