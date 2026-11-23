@@ -111,6 +111,7 @@ class StartScreen(
     private var pinned = true
 
     val minutes: Int get() = roller.value
+    override val primary: PrimaryButton get() = button
     val selected: Preset get() = preset
 
     init {

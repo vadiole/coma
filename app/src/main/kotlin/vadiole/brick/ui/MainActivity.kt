@@ -315,10 +315,23 @@ class MainActivity : Activity() {
             return
         }
         old.isEnabled = false
-        old.animate().cancel()
-        old.animate().alpha(0f).setStartDelay(0L).setDuration(EXIT_MS).setInterpolator(EXIT).withEndAction { host.removeView(old) }.start()
-        screen.alpha = 0f
-        screen.animate().alpha(1f).setStartDelay(ENTER_DELAY_MS).setDuration(SCREEN_MS).setInterpolator(ENTER).withEndAction { screen.onShown() }.start()
+        val handed = old.primary?.takeIf { old.alpha == 1f && it.alpha == 1f && screen.primary != null }
+        val taking = screen.primary?.takeIf { handed != null }
+        old.parts(old.primary).plus(old).forEach { it.animate().cancel() }
+        old.parts(handed).forEachIndexed { i, view ->
+            view.animate().alpha(0f).setStartDelay(0L).setDuration(EXIT_MS).setInterpolator(EXIT).withEndAction(if (i > 0) null else Runnable {
+                if (taking != null && handed != null && current === screen) {
+                    taking.alpha = 1f
+                    taking.continueFrom(handed)
+                }
+                host.removeView(old)
+            }).start()
+        }
+        taking?.alpha = 0f
+        screen.parts(taking).forEachIndexed { i, view ->
+            view.alpha = 0f
+            view.animate().alpha(1f).setStartDelay(ENTER_DELAY_MS).setDuration(SCREEN_MS).setInterpolator(ENTER).withEndAction(if (i > 0) null else Runnable { screen.onShown() }).start()
+        }
         val from = backgroundColor
         if (from != target) {
             var flipped = false

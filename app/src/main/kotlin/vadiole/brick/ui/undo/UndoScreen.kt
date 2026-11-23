@@ -105,6 +105,8 @@ class UndoScreen(
         postDelayed(tick, lead + window - (shown - 1) * 1000L)
     }
 
+    override val primary: PrimaryButton get() = cancel
+
     override fun onLeave() = stop()
 
     private fun stop() {

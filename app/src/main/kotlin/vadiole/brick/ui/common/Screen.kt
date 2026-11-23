@@ -102,6 +102,10 @@ open class Screen(context: Context, val palette: Palette, align: Int) : LinearLa
 
     open val title: CharSequence? get() = null
 
+    open val primary: PrimaryButton? get() = null
+
+    fun parts(keep: View?): List<View> = if (keep == null) listOf(this) else listOf(scroll) + (0 until bottom.childCount).map(bottom::getChildAt).filter { it !== keep }
+
     open fun onShown() = Unit
 
     open fun onLeave() = Unit

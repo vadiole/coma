@@ -76,6 +76,8 @@ class SetupScreen(
 
     override val title: CharSequence? get() = heading.text
 
+    override val primary: PrimaryButton get() = button
+
     fun show(next: SetupStep, extra: String? = null) {
         if (pending?.first == next && pending?.second == extra) return
         if (pending == null && step == next && this.extra == extra) return
