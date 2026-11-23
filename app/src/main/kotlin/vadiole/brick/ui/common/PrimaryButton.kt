@@ -217,10 +217,8 @@ class PrimaryButton(
     private var swallow = false
     private var ignoring = false
     private var attachedAt = 0L
-    private var downX = 0f
-    private var downY = 0f
     private var releaseAnimation: Animator? = null
-    private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
+    private val holdSlop = dp(16f)
     private val complete = Runnable { finishHold() }
     private val frame = object : Runnable {
         override fun run() {
@@ -264,14 +262,11 @@ class PrimaryButton(
         if (!isEnabled) return false
         when (action) {
             MotionEvent.ACTION_DOWN -> {
-                downX = event.x
-                downY = event.y
                 startHold(accessibility = false)
             }
             MotionEvent.ACTION_MOVE -> {
-                val outside = event.x < 0 || event.y < 0 || event.x > width || event.y > height
-                val moved = abs(event.x - downX) > touchSlop || abs(event.y - downY) > touchSlop
-                if (holding && (outside || moved)) releaseHold(nudge = false)
+                val outside = event.x < -holdSlop || event.y < -holdSlop || event.x > width + holdSlop || event.y > height + holdSlop
+                if (holding && outside) releaseHold(nudge = false)
             }
             MotionEvent.ACTION_UP -> if (holding) {
                 if (SystemClock.uptimeMillis() - holdStartedAt >= holdMs) finishHold() else releaseHold(nudge = true)

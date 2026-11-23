@@ -103,7 +103,7 @@ The one button. Source `B/PrimaryButton.kt` with two colour parameters added, a 
 - Base `track`, progress `accent` from the start edge (left in LTR, right in RTL). Label `lightInk`. No press scale: the pill keeps its size for the whole hold, so its edges stay on the column; the fill is the feedback.
 - Touch down changes the label from "Touch & hold to pause" to "Pausing in 3", then 2, then 1, at each whole second remaining.
 - Completion: see Lock > Paused. No fade-out.
-- Release, slop exit, focus loss or `ACTION_CANCEL` before completion: the fill drains and the label returns. No haptic, no message.
+- Release, the finger moving more than 16dp outside the pill, focus loss or `ACTION_CANCEL` before completion: the fill drains and the label returns. No haptic, no message. A thumb drifting while it rests on the pill does not cancel.
 - TalkBack: the click action (`ACTION_CLICK`) is labelled "Pause for 5 minutes after waiting 3 seconds" (the level's pause length). Double tap starts the same 3000ms fill; `stateDescription` reads "Pausing in 3 seconds", 2, 1. A second double tap cancels and sets it to "Pause cancelled".
 
 ### TextButton
