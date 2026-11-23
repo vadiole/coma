@@ -126,15 +126,15 @@ Pause level choice. Source `B/SegmentedControl.kt` with the lock glyph and `Lock
 
 The only duration control: a plain horizontal ruler under a fixed centre line. The owner's rules: no numbers on the ruler, uniform and stable ticks, and a fast flick must look fast.
 
-- **Ruler:** identical ticks 16dp apart (1.5dp × 16dp, `text` at 30%), no labels, no major ticks, nothing that changes with speed. Centre line: a fixed 3dp × 32dp pill in `text`. The view is 64dp tall and spans the full window width so a thumb in the side margin lands on it and never triggers Back; ticks are drawn inside the content column and fade over its outer 12%. The ruler has no drawn end: ticks continue past 5 min and 24 h, and the limits are felt as the rubber band, because a tick is worth more than 5 min during a fast flick and a drawn end could not stay in step with it.
-- **Drag:** the ruler is glued to the finger and one tick is always 5 min, so a drag is exact. One `tick` haptic per change. Past either end it rubber-bands (0.15) and springs back.
-- **Flick:** released at 250 dp/s or more, the ruler keeps the finger's speed and slows by friction (0.3 s time constant), with no cap on speed. The faster it spins, the more one passing tick is worth: 5 min up to 600 dp/s, rising in proportion to speed up to 1 h per tick. The landing value is fixed at release: rounded to 5 min for a gentle flick, 15 min for a firm one, whole hours for a hard one, and always at least one step in the flick's direction. The number above counts in the same steps and never runs backwards; haptics are at least 24ms apart. A finger landing on a spinning ruler stops it.
+- **Ruler:** a fixed strip from 5 min to 24 h, one identical tick per 5 min, 16dp apart (1.5dp × 16dp, `text` at 30%). No labels, no major ticks, nothing that changes with speed: a tick is always the same 5 min, so the two ends are real and stay where they are. Centre line: a fixed 3dp × 32dp pill in `text`. The view is 64dp tall and spans the full window width so a thumb in the side margin lands on it and never triggers Back; ticks are drawn inside the content column and fade over its outer 12%.
+- **Drag:** the ruler is glued to the finger. One `tick` haptic per change, at least 24ms apart. Past either end it rubber-bands (0.15) and springs back.
+- **Flick:** released at 250 dp/s or more, the ruler scrolls on with the platform's own fling physics (`android.widget.Scroller`), the same curve as every list on the phone, with no extra cap: about 1 h for a gentle flick, 4 h for a firm one, 11 h for a hard one, and the whole ruler at full speed. It stops softly at an end. The landing is rounded to 5 min, to 15 min from 1500 dp/s and to whole hours from 3000 dp/s, and is always at least one step in the flick's direction. A finger landing on a moving ruler stops it.
 - **Slow release:** settles on the nearest 5 min.
 - **RTL:** values grow toward the end edge.
 - **Accessibility:** `SeekBar` class, label "Duration", `RangeInfo` 5 to 1440, `stateDescription` the spoken duration and end time. Scroll actions and arrow keys move one step that grows with the value (5 min below 1 h, 15 min below 4 h, then 1 h); Page Up and Down 1 h, Home and End the limits; one custom action per common value (15 and 30 min, 1, 2, 4, 8 and 24 h). These play no haptic.
 - **Reduced motion:** the ruler still follows the finger; settle and flick land instantly.
 
-The maths is in `RollerMotion.kt` (unit tested); its constants are first values to tune on a device.
+Two earlier versions were rejected by the owner: one changed a tick's worth with the finger's speed, one made a tick worth more during a flick, which left the ruler's ends unstable. Rounding rules are in `DurationSteps` (unit tested).
 
 **Duration readout.** Above the roller, always `0h00m`: hours without padding, minutes with two digits, tabular figures, units at half size ("1h35m", "0h15m", "24h00m"), so the digits hold their places while the value changes. The Start button uses the same form: "Lock for 1h35m".
 
@@ -296,7 +296,7 @@ A normal end posts nothing. The header chronometer counts to the lock end, or to
 | Segmented pill | spring stiffness 600, damping 0.8 |
 | Roller under the finger | follows 1:1, no animation; ends rubber-band d × (1 − 1 / (x × 0.15 / d + 1)) |
 | Roller settle | exponential approach, 55ms time constant |
-| Roller flick | friction 0.3 s, tick value follows speed (DurationRoller) |
+| Roller flick | platform `Scroller` fling (DurationRoller) |
 | Text state swap | exit 140ms `(0.4,0,1,1)`, enter 260ms `(0.32,0.72,0,1)` after 40ms |
 | Screen change | old content out over 140ms `(0.4,0,1,1)`, then new content in over 260ms `(0.32,0.72,0,1)`; the window colour blends with the new content, after the old is out |
 | Launch | the splash glyph fades out over 100ms linear, then the splash over 200ms `(0.4,0,1,1)` after 60ms in one piece, replacing the system's top-down reveal that showed the button last, so the glyph never sits over Start |

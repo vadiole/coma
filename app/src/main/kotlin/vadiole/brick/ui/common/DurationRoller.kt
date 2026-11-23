@@ -17,6 +17,7 @@ import android.view.ViewConfiguration
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction
 import android.widget.SeekBar
+import android.widget.Scroller
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.exp
@@ -84,11 +85,8 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
 
     private var mode = IDLE
     private var position = 15f
-    private var scroll = 0f
-    private var scrollFrom = 0f
-    private var scrollTo = 0f
-    private var fling: RollerMotion.Fling? = null
-    private var shownFrom = 15
+    private val scroller = Scroller(context)
+    private var flingTarget = 15
     private var settleTarget = 15
     private var lastFrame = 0L
     private var looping = false
@@ -131,7 +129,7 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
     private val columnLeft: Float get() = max(margin + sideInsetLeft, (width - maxColumn) / 2f)
     private val columnRight: Float get() = min(width - margin - sideInsetRight, (width + maxColumn) / 2f)
     private val centreX: Float get() = (columnLeft + columnRight) / 2f
-    private val minutesPerPixel: Float get() = RollerMotion.MINUTES_PER_DP / density
+    private val minutesPerPixel: Float get() = MINUTES_PER_DP / density
 
     private fun logicalX(x: Float) = if (isRtl) width - x else x
 
@@ -141,16 +139,19 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
         val cx = centreX
         val halfColumn = (right - left) / 2f
         val fadeStart = halfColumn * (1f - FADE_EDGE)
-        val offset = if (mode == FLING) scroll else position / 5f * spacing
-        val phase = offset - Math.floor((offset / spacing).toDouble()).toFloat() * spacing
-        val count = ceil(halfColumn / spacing).toInt() + 1
-        for (k in -count..count) {
-            val x = cx + k * spacing - phase
+        val perTick = spacing / 5f
+        val first = max(DurationSteps.MIN, ceil((position - halfColumn / perTick) / 5f).toInt() * 5)
+        val last = min(DurationSteps.MAX, ((position + halfColumn / perTick) / 5f).toInt() * 5)
+        var minutes = first
+        while (minutes <= last) {
+            val x = cx + (minutes - position) * perTick
             val edge = fade(abs(x - cx), halfColumn, fadeStart)
-            if (edge <= 0.01f) continue
-            val px = if (isRtl) width - x else x
-            tickPaint.color = withAlpha(tickColor, (255 * TICK_ALPHA * edge).roundToInt())
-            canvas.drawLine(px, rowCentre - tickHeight / 2f + tickWidth / 2f, px, rowCentre + tickHeight / 2f - tickWidth / 2f, tickPaint)
+            if (edge > 0.01f) {
+                val px = if (isRtl) width - x else x
+                tickPaint.color = withAlpha(tickColor, (255 * TICK_ALPHA * edge).roundToInt())
+                canvas.drawLine(px, rowCentre - tickHeight / 2f + tickWidth / 2f, px, rowCentre + tickHeight / 2f - tickWidth / 2f, tickPaint)
+            }
+            minutes += 5
         }
         val physicalCx = if (isRtl) width - cx else cx
         centreRect.set(physicalCx - centreWidth / 2f, rowCentre - centreHeight / 2f, physicalCx + centreWidth / 2f, rowCentre + centreHeight / 2f)
@@ -180,15 +181,11 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
                 tracker.addMovement(event)
                 pointerId = event.getPointerId(0)
                 caught = mode == FLING || mode == SETTLE
-                if (mode == FLING) {
-                    val turns = scroll / spacing
-                    position = (Math.floor((position / 5f).toDouble()).toFloat() + turns - Math.floor(turns.toDouble()).toFloat()) * 5f
-                }
                 if (caught) {
-                    fling = null
+                    scroller.forceFinished(true)
                     removeCallbacks(frame)
                     looping = false
-                    show(RollerMotion.nearest(position), haptic = false)
+                    show(DurationSteps.nearest(position), haptic = false)
                     invalidate()
                 }
                 downX = logicalX(event.x)
@@ -210,7 +207,7 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
                             tracker?.addMovement(event)
                             lastX = x
                         } else if (dy > touchSlop && dy >= dx) {
-                            settle(RollerMotion.nearest(position))
+                            settle(DurationSteps.nearest(position))
                         }
                     }
                     DRAGGING -> {
@@ -223,7 +220,7 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
             MotionEvent.ACTION_POINTER_UP -> if (event.getPointerId(event.actionIndex) == pointerId) lift(event, event.actionIndex)
             MotionEvent.ACTION_CANCEL -> {
                 pointerId = MotionEvent.INVALID_POINTER_ID
-                if (mode == PENDING || mode == DRAGGING) settle(RollerMotion.nearest(position))
+                if (mode == PENDING || mode == DRAGGING) settle(DurationSteps.nearest(position))
             }
         }
         return true
@@ -232,7 +229,7 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
     private fun lift(event: MotionEvent, index: Int) {
         tracker?.addMovement(event)
         when (mode) {
-            PENDING -> settle(RollerMotion.nearest(position))
+            PENDING -> settle(DurationSteps.nearest(position))
             DRAGGING -> {
                 if (index >= 0) drag(logicalX(event.getX(index)))
                 release()
@@ -245,7 +242,7 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
         val delta = (lastX - x) * minutesPerPixel
         lastX = x
         position = pull(position, delta)
-        show(RollerMotion.nearest(position), haptic = true)
+        show(DurationSteps.nearest(position), haptic = true)
         invalidate()
     }
 
@@ -256,13 +253,13 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
         return when {
             delta > 0f && from + delta > max -> {
                 val edge = max(from, max)
-                val over = (edge - max) / RollerMotion.MINUTES_PER_DP
+                val over = (edge - max) / MINUTES_PER_DP
                 val give = (1f - over / span).coerceAtLeast(0f)
                 edge + (delta - (edge - from)) * RUBBER * give * give
             }
             delta < 0f && from + delta < min -> {
                 val edge = min(from, min)
-                val over = (min - edge) / RollerMotion.MINUTES_PER_DP
+                val over = (min - edge) / MINUTES_PER_DP
                 val give = (1f - over / span).coerceAtLeast(0f)
                 edge + (delta - (edge - from)) * RUBBER * give * give
             }
@@ -279,30 +276,30 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
             velocity = -(if (isRtl) -vx else vx) / density
         }
         val outside = position < DurationSteps.MIN || position > DurationSteps.MAX
-        if (outside || abs(velocity) < RollerMotion.FLING_MIN) {
-            settle(RollerMotion.nearest(position))
+        if (outside || abs(velocity) < FLING_MIN) {
+            settle(DurationSteps.nearest(position))
             return
         }
-        val next = RollerMotion.Fling(position, velocity)
-        if (next.target == value && abs(next.target - position) < 2.5f) {
-            settle(next.target)
+        val direction = if (velocity > 0f) 1 else -1
+        val start = toPixels(position)
+        scroller.fling(start, 0, (velocity * density).roundToInt(), 0, toPixels(DurationSteps.MIN.toFloat()), toPixels(DurationSteps.MAX.toFloat()), 0, 0)
+        val target = DurationSteps.landing(toMinutes(scroller.finalX), DurationSteps.flingStep(abs(velocity)), position, direction)
+        if (!animatorsEnabled || target == value && abs(target - position) < 2.5f) {
+            scroller.forceFinished(true)
+            if (animatorsEnabled) settle(target) else land(target, haptic = true)
             return
         }
-        if (!animatorsEnabled) {
-            land(next.target, haptic = true)
-            return
-        }
-        fling = next
-        scrollFrom = position / 5f * spacing
-        scroll = scrollFrom
-        scrollTo = ((scrollFrom + next.direction * next.glide * density) / spacing).roundToInt() * spacing
-        shownFrom = value
+        scroller.finalX = toPixels(target.toFloat())
+        flingTarget = target
         mode = FLING
         loop()
     }
 
+    private fun toPixels(minutes: Float): Int = ((minutes - DurationSteps.MIN) / 5f * spacing).roundToInt()
+
+    private fun toMinutes(pixels: Int): Float = DurationSteps.MIN + pixels / spacing * 5f
+
     private fun settle(target: Int) {
-        fling = null
         settleTarget = DurationSteps.clamp(target)
         if (!animatorsEnabled || position == settleTarget.toFloat()) {
             land(settleTarget, haptic = false)
@@ -313,7 +310,6 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
     }
 
     private fun land(target: Int, haptic: Boolean) {
-        fling = null
         mode = IDLE
         position = target.toFloat()
         show(target, haptic, force = true)
@@ -321,8 +317,8 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
     }
 
     private fun stop() {
-        fling = null
         mode = IDLE
+        scroller.forceFinished(true)
         removeCallbacks(frame)
         looping = false
     }
@@ -340,18 +336,11 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
         val dt = ((now - lastFrame) / 1e9f).coerceIn(0.001f, 0.05f)
         when (mode) {
             FLING -> {
-                val fling = fling
-                if (fling == null) {
-                    mode = IDLE
+                if (scroller.computeScrollOffset() && !scroller.isFinished) {
+                    position = toMinutes(scroller.currX)
+                    show(DurationSteps.nearest(position), haptic = true)
                 } else {
-                    fling.advance(dt)
-                    position = fling.value
-                    scroll = scrollFrom + (scrollTo - scrollFrom) * fling.progress
-                    if (fling.finished) {
-                        land(fling.target, haptic = true)
-                    } else {
-                        show(RollerMotion.shown(position, RollerMotion.quantum(fling.speed), fling.direction, shownFrom), haptic = true)
-                    }
+                    land(flingTarget, haptic = true)
                 }
             }
             SETTLE -> {
@@ -359,7 +348,7 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
                 if (abs(settleTarget - position) < minutesPerPixel * 0.5f) {
                     land(settleTarget, haptic = false)
                 } else {
-                    show(RollerMotion.nearest(position), haptic = false)
+                    show(DurationSteps.nearest(position), haptic = false)
                 }
             }
         }
@@ -390,7 +379,7 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
     private val heading: Int
         get() = when (mode) {
             SETTLE -> settleTarget
-            FLING -> fling?.target ?: value
+            FLING -> flingTarget
             else -> value
         }
 
@@ -450,7 +439,7 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
 
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
-        val landed = if (mode == IDLE) value else if (mode == SETTLE || mode == FLING) heading else RollerMotion.nearest(position)
+        val landed = if (mode == IDLE) value else if (mode == SETTLE || mode == FLING) heading else DurationSteps.nearest(position)
         stop()
         position = landed.toFloat()
         show(landed, haptic = false)
@@ -465,6 +454,8 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
         const val FLING = 3
         const val SETTLE = 4
         const val TICK_ALPHA = 0.3f
+        const val MINUTES_PER_DP = 5f / 16f
+        const val FLING_MIN = 250f
         const val FADE_EDGE = 0.12f
         const val RUBBER = 0.15f
         const val SETTLE_S = 0.055f

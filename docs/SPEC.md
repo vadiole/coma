@@ -68,7 +68,7 @@ Calls, emergency calls, alarms and whatever else the keyguard offers keep workin
 
 ### Durations
 
-5 minutes to 24 hours, the same maximum for every pause level. Set with one horizontal roller (DESIGN "DurationRoller") in 5 minute steps. Under the finger the ruler moves exactly, 5 min per tick at any speed. A flick spins it with momentum and no speed cap; the faster it spins the more each tick is worth, and a hard flick lands on a whole hour. The ruler carries no numbers; the duration above it reads `0h00m`. No typed entry. The last used duration and pause level are remembered; the first run starts at 15 min and Any time. The 24 hour cap is what stops the "21-day session" mistake.
+5 minutes to 24 hours, the same maximum for every pause level. Set with one horizontal roller (DESIGN "DurationRoller") in 5 minute steps. Under the finger the ruler moves exactly, 5 min per tick at any speed. A flick scrolls it on with the platform fling, and a hard flick lands on a whole hour. The ruler is a fixed strip with real ends at 5 min and 24 h. The ruler carries no numbers; the duration above it reads `0h00m`. No typed entry. The last used duration and pause level are remembered; the first run starts at 15 min and Any time. The 24 hour cap is what stops the "21-day session" mistake.
 
 ### Pause levels
 

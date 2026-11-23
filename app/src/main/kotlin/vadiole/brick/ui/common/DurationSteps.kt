@@ -1,5 +1,9 @@
 package vadiole.brick.ui.common
 
+import kotlin.math.ceil
+import kotlin.math.floor
+import kotlin.math.roundToInt
+
 object DurationSteps {
     const val MIN = 5
     const val MAX = 1440
@@ -25,5 +29,19 @@ object DurationSteps {
         return clamp(next)
     }
 
-    fun nearest(minutes: Float): Int = clamp(((minutes / 5f) + 0.5f).toInt() * 5)
+    fun nearest(minutes: Float): Int = clamp((minutes / 5f).roundToInt() * 5)
+
+    fun flingStep(speed: Float): Int = when {
+        speed < 1500f -> 5
+        speed < 3000f -> 15
+        else -> 60
+    }
+
+    fun landing(projected: Float, step: Int, from: Float, direction: Int): Int {
+        var snapped = (projected / step).roundToInt() * step
+        if ((snapped - from) * direction < 2.5f) {
+            snapped = if (direction > 0) (floor(from / step).toInt() + 1) * step else (ceil(from / step).toInt() - 1) * step
+        }
+        return clamp(snapped)
+    }
 }
