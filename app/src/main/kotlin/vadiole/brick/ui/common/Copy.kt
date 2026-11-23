@@ -11,6 +11,8 @@ import vadiole.brick.session.Presets
 import vadiole.brick.session.Session
 
 object Copy {
+    private const val MINUTE_MS = 60_000L
+
     fun appName(context: Context): String = context.getString(R.string.app_name)
 
     fun allowance(context: Context, preset: Preset, durationMs: Long): String {
@@ -93,7 +95,7 @@ object Copy {
 
     fun unavailable(context: Context, pause: Pause, session: Session?): String = when (pause) {
         is Pause.Available -> ""
-        is Pause.NotYet -> formatAt(context, pause.at, R.string.lock_next_pause, R.string.lock_next_pause_tomorrow)
+        is Pause.NotYet -> formatAt(context, (pause.at + MINUTE_MS - 1) / MINUTE_MS * MINUTE_MS, R.string.lock_next_pause, R.string.lock_next_pause_tomorrow)
         Pause.NoneLeft -> {
             val rules = session?.let { Presets.find(it.presetId)?.rules?.at(it.durationMs) }
             val total = if (session != null && rules?.cap != null) rules.pauseCount(session.durationMs) else null
