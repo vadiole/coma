@@ -101,12 +101,7 @@ class StartScreen(
         animateTitle = false
         setOnClickListener { onLock(roller.value, this@StartScreen.preset) }
     }
-    private val minuteTick = object : Runnable {
-        override fun run() {
-            render(levelChanged = false)
-            postDelayed(this, 60_000L - System.currentTimeMillis() % 60_000L)
-        }
-    }
+    private val minuteTick = Runnable { render(levelChanged = false) }
 
     var fromUndo = false
     private var pinned = true
@@ -145,7 +140,7 @@ class StartScreen(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-        minuteTick.run()
+        render(levelChanged = false)
     }
 
     override fun onDetachedFromWindow() {
@@ -167,6 +162,8 @@ class StartScreen(
         allowance.show(Copy.allowanceParagraph(context, preset, ms), animate = levelChanged)
         how.visibility = if (preset.rules.hasPauses) VISIBLE else INVISIBLE
         roller.stateDescription = roller.describe?.invoke(minutes)
+        removeCallbacks(minuteTick)
+        if (isAttachedToWindow) postDelayed(minuteTick, 60_000L - (System.currentTimeMillis() + UndoScreen.windowMs(this, minutes, preset)) % 60_000L)
     }
 
     private class DurationTitle(context: Context, palette: Palette) : TextView(context) {
