@@ -91,8 +91,7 @@
     <string name="widget_description">A shortcut to lock the phone, and the time left while it’s locked</string>
     <string name="widget_idle">Lock</string>
     <string name="widget_idle_description">Open %1$s to lock the phone</string>
-    <string name="widget_paused_locks">Paused, locks again at %1$s</string>
-    <string name="widget_paused_locks_tomorrow">Paused, locks again %1$s</string>
+    <string name="widget_paused_locks">Paused until %1$s</string>
     <string name="widget_paused_ends">Paused, lock ends at %1$s</string>
     <string name="widget_paused_ends_tomorrow">Paused, lock ends %1$s</string>
     <string name="widget_active_description">Locked until %1$s</string>

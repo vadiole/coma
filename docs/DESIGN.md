@@ -323,11 +323,11 @@ The group is centred in the space above the button, as on Lock. Opening Brick du
 
 | State | Content, stacked and start-aligned | Content description | Tap opens |
 |---|---|---|---|
-| Idle | glyph (24×12dp, `accent`), 8dp, "Lock" `TEXT_SECONDARY` in `secondary` (the glyph is the mark; the app name stays out of the widget and the launcher label already names it) | "Open Brick to lock the phone" | Start |
+| Idle | glyph (31.2 × 16.8dp, `accent`) top-start, lined up with the label's ink edge, and "Lock" 17sp/600 in `text` bottom-start, so the card's corners frame them and the whole tile reads as the button (Apple Shortcuts' single-action widget); the app name stays out of the widget and the launcher label already names it | "Open Brick to lock the phone" | Start |
 | Active | time left as a live countdown `Chronometer` (28sp/600 tnum `text`, shrinking to 16sp if it doesn't fit), 4dp, `TEXT_SECONDARY` "Until 21:40" in `secondary` | "Locked until 21:40" | Lock |
-| Paused | pause left as a live countdown, 4dp, "Paused, locks again at 20:46" ("Paused, lock ends at 21:40" when the pause reaches the end) | "Paused until 20:46" | Lock |
+| Paused | pause left as a live countdown, 4dp, "Paused until 20:46" ("Paused, lock ends at 21:40" when the pause reaches the end) | "Paused until 20:46" | Lock |
 
-The countdown is the system `Chronometer`, so it ticks without waking Brick; it pads minutes ("04:59"), unlike Lock's "4:59".
+The caption is one line in a fixed 20dp box that shrinks its text (down to 9sp) rather than wrap, so at 130% font the card still fits one cell row. The countdown is the system `Chronometer`, so it ticks without waking Brick; it pads minutes ("04:59"), unlike Lock's "4:59".
 
 No accent while a lock is active.
 

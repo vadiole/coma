@@ -7,20 +7,31 @@
     android:clipToOutline="true"
     android:padding="16dp">
 
-    <TextView
+    <FrameLayout
         android:id="@+id/widget_idle"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="start|center_vertical"
-        android:drawablePadding="8dp"
-        android:gravity="start"
-        android:importantForAccessibility="no"
-        android:includeFontPadding="false"
-        android:maxLines="1"
-        android:text="@string/widget_idle"
-        android:textColor="@color/secondary"
-        android:textSize="13sp"
-        android:drawableTop="@drawable/ic_brick_widget" />
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="noHideDescendants">
+
+        <ImageView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|start"
+            android:layout_marginStart="0.5dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_brick_widget" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|start"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="@string/widget_idle"
+            android:textColor="@color/text"
+            android:textFontWeight="600"
+            android:textSize="17sp" />
+    </FrameLayout>
 
     <LinearLayout
         android:id="@+id/widget_active"
@@ -50,12 +61,15 @@
         <TextView
             android:id="@+id/widget_caption"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="20dp"
             android:layout_marginTop="4dp"
+            android:autoSizeMaxTextSize="13sp"
+            android:autoSizeMinTextSize="9sp"
+            android:autoSizeTextType="uniform"
             android:ellipsize="none"
-            android:gravity="start"
+            android:gravity="start|center_vertical"
             android:includeFontPadding="false"
-            android:maxLines="2"
+            android:maxLines="1"
             android:textColor="@color/secondary"
             android:textSize="13sp" />
     </LinearLayout>

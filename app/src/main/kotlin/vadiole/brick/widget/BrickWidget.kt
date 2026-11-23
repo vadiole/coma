@@ -46,7 +46,7 @@ class BrickWidget : AppWidgetProvider() {
                 val caption = when {
                     paused == null -> context.getString(R.string.lock_until, formatEnd(context, active.endAt))
                     paused.endsLock -> formatAt(context, active.endAt, R.string.widget_paused_ends, R.string.widget_paused_ends_tomorrow)
-                    else -> formatAt(context, paused.pauseEndAt, R.string.widget_paused_locks, R.string.widget_paused_locks_tomorrow)
+                    else -> context.getString(R.string.widget_paused_locks, formatEnd(context, paused.pauseEndAt))
                 }
                 val leftMs = paused?.pauseLeftMs ?: active.leftMs
                 views.setChronometer(R.id.widget_time, SystemClock.elapsedRealtime() + leftMs, null, true)
