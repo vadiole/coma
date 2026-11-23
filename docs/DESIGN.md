@@ -150,6 +150,7 @@ The only duration control: a horizontal ruler under a fixed centre line. The fin
 
 - Every drag starts in Fine. The tier returns to Fine on `ACTION_DOWN` and whenever 80ms or more pass between two move events (by `eventTime`), because many devices send no moves while the finger rests, and the first step after a pause must be 5 min.
 - The first three steps after the drag starts, or after a return to Fine by a rest, are always Fine, whatever the speed. A brisk nudge of up to three ticks (2 h → 1 h 45 min) is therefore always exact. 1 h steps come almost only from a fling: at 1000 dp/s a drag stays in 15 min steps.
+- Reversing during a drag returns to Fine with the same three Fine steps, so correcting an overshoot always moves 5 min at a time.
 - One tier at a time. A tier change takes effect at the next step: the ruler re-anchors on the current value, ticks keep their places (spacing never changes), and labels crossfade over 120ms.
 - The first step in a coarser tier goes to the next multiple of its grid in the drag direction (1 h 35 min → 1 h 45 min in Coarse, → 2 h in Fast); later steps add a whole grid step. Slowing down continues in 5 min steps from the round value: set roughly, then adjust.
 - Range gates: a Coarse step must land at 30 min or more, a Fast step at 2 h or more; otherwise the step uses the highest tier whose result is in range, and its tick is labelled by that tier's grid. Short durations always move by 5 min, and a fast drag down from 8 h falls to 15 min steps below 2 h and 5 min steps below 30 min.

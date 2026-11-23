@@ -497,9 +497,19 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
         var feedback = NONE
         val start = value
         while (true) {
+            val heading = when {
+                raw > half -> 1
+                raw < -half -> -1
+                else -> break
+            }
+            if (lastDirection != 0 && heading != lastDirection && state == DRAGGING) {
+                fineLeft = Tuning.ROLLER_FINE_STEPS
+                lastDirection = heading
+                if (tier != Tier.Fine) setTier(Tier.Fine) else rebuild()
+            }
             val index = when {
-                raw > half && lastTick > centre -> centre + 1
-                raw < -half && firstTick < centre -> centre - 1
+                heading > 0 && lastTick > centre -> centre + 1
+                heading < 0 && firstTick < centre -> centre - 1
                 else -> break
             }
             val direction = index - centre
