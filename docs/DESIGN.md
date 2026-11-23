@@ -43,7 +43,7 @@ Contrast (WCAG): `lightInk` on `accent` 6.8 light, 4.6 dark; `secondary` on `bac
 
 ### Type
 
-System sans, Kit's typefaces: 400, 500 (`fontMedium`, segmented and TextButton labels only), 600 (`fontSemibold`, also the selected segmented label). Every string containing a digit sets `fontFeatureSettings = "tnum"`, except the Start duration (`TEXT_DURATION`). Multi-word text uses boing phrase breaking (`phrased` in `B/Kit.kt`).
+System sans, Kit's typefaces: 400, 500 (`fontMedium`: segmented and TextButton labels, the "Pauses" heading and the Undo title), 600 (`fontSemibold`, also the selected segmented label). Every string containing a digit sets `fontFeatureSettings = "tnum"`, except the Start duration (`TEXT_DURATION`). Multi-word text uses boing phrase breaking (`phrased` in `B/Kit.kt`).
 
 Sizes are Kit constants. Keep `TEXT_BODY` 17, `TEXT_CONTROL` 15, `TEXT_SECONDARY` 13; add four:
 
@@ -231,7 +231,7 @@ Screen changes have no navigation stack: each screen replaces the window content
 
 **Admin turned off later:** step 2 with title "Brick can't lock the screen", body "Its permission to lock the screen was turned off. Turn it on to start a lock.", button "Turn on".
 
-**System strings:** Device Admin `android:description`: "Brick uses this only to lock the screen during a lock you start." `onDisableRequested`: during a lock "This ends the lock now, before 21:40."; otherwise `null`.
+**System strings:** Device Admin `android:description`: "Used only to lock the screen during a lock you start." (Deviations); the prompt's explanation extra: "Brick uses this only to lock the screen during a lock you start." `onDisableRequested`: during a lock "This ends the lock now, before 21:40."; otherwise `null`.
 
 ### Start
 
