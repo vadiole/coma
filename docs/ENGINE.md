@@ -53,11 +53,11 @@ Allowed: any normal app API. Out: AccessibilityService, root, adb or Shizuku, De
 | C2 Read `lock_screen_show_notifications` in Setup | adopt | Readable at target 37, follows the setting | 31, 37 |
 | C4/C5 Immediate FGS display, repost on dismiss | in place | Can't be swiped on the keyguard; repost works | 37 |
 | C6 Live Update (promoted ongoing), 36+ | adopt | Pinned and expanded at the keyguard top, status chip; normal permission | 37; Play stance unread |
-| C7 SAW launch of `LockActivity` on relock and after boot | adopt as optional | Waking lands on the timer; PIN still needed to leave | 31, 37: `BAL_ALLOW_SAW_PERMISSION` |
+| C7 SAW launch of `LockActivity` on relock and after boot | adopt as optional | Waking lands on the timer; PIN still needed to leave | 31, 37: `BAL_ALLOW_SAW_PERMISSION`; engine: after a relock and after `LOCKED_BOOT_COMPLETED` waking shows `LockActivity` (31, 37); revoked, the plain keyguard shows (31, 37) |
 | C7 Relaunch on every `SCREEN_ON` | reject | Makes Brick the face of the keyguard, buries emergency and camera | skeptic |
 | C8 `setTurnScreenOn` | reject | Undoes `lockNow`'s screen-off; wake loops | src DPMS |
 | C9 `FLAG_KEEP_SCREEN_ON` during hold | reject | Occluding activity already gets the 60 s user timeout | 31, 37 |
-| C10 Full-screen intent per relock | reject (closest call) | Works, but Play declaration, user grant on 14+, screen on at every relock; SAW does the same | 31, 37; [Play FSI](https://support.google.com/googleplay/android-developer/answer/13392821) |
+| C10 Full-screen intent per relock | reject | On current Android SystemUI wakes the screen for every full-screen intent, so each relock would turn the screen back on; SAW lands on the same timer without waking it. On 31 it doesn't wake, but one path for all levels is simpler | 37: `Waking up ... full_screen_intent` 0.4 s after posting; 31: `LockActivity` launched, screen stayed off |
 | C11 Quick Settings tile | adopt | Opens `LockActivity` with no bouncer, no permission | 31, 37 |
 | C12 Keyguard widget category | adopt, re-verify | One attribute; Pixel 16 QPR2+ | [FAQ](https://android-developers.googleblog.com/2025/03/widgets-on-lock-screen-faq.html); not run |
 | C13 Unauthenticated notification action | reject | Raises the bouncer | 31, 37 |

@@ -16,6 +16,7 @@ import android.os.Looper
 import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
+import vadiole.brick.ui.LockActivity
 import java.time.DateTimeException
 
 class SessionEngine(private val context: Context, val store: SessionStore) {
@@ -126,6 +127,7 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
             Enforcement.Stay -> Unit
             Enforcement.Lock -> {
                 Log.i(TAG, if (present) "unlocked outside a pause, locking" else "open outside a pause, locking")
+                showLock()
                 lockNow(present)
             }
             is Enforcement.Begin -> {
@@ -156,6 +158,17 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
         Log.e(TAG, "device admin missing, ending the session", e)
         end(EndReason.Admin)
         false
+    }
+
+    val canShowLock: Boolean get() = Settings.canDrawOverlays(context)
+
+    fun showLock() {
+        if (!canShowLock || settle()?.state !is LockState.Locked) return
+        try {
+            context.startActivity(Intent(context, LockActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "lock screen launch refused", e)
+        }
     }
 
     fun syncService(): Boolean {

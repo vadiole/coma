@@ -13,6 +13,7 @@ class EventReceiver : BroadcastReceiver() {
         if (intent.action !in ACTIONS) return
         Log.i(TAG, "event ${intent.action}")
         BrickApp.engine.onWake()
+        if (intent.action == Intent.ACTION_LOCKED_BOOT_COMPLETED) BrickApp.engine.showLock()
     }
 
     companion object {
