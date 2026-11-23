@@ -16,14 +16,31 @@ object SessionNotification {
     const val CHANNEL_ID = "lock"
     const val ID = 1
     private const val ACCENT = 0xFF2C7D58.toInt()
+    private var posted: List<Any>? = null
 
     fun post(context: Context, state: LockState.Active) {
-        context.getSystemService(NotificationManager::class.java).notify(ID, build(context, state))
+        val manager = context.getSystemService(NotificationManager::class.java)
+        val notification = build(context, state)
+        val key = key(notification)
+        if (key == posted && manager.activeNotifications.any { it.id == ID }) return
+        manager.notify(ID, notification)
+        posted = key
+    }
+
+    fun posted(notification: Notification) {
+        posted = key(notification)
     }
 
     fun cancel(context: Context) {
+        posted = null
         context.getSystemService(NotificationManager::class.java).cancel(ID)
     }
+
+    private fun key(notification: Notification): List<Any> = listOf(
+        notification.extras.getCharSequence(Notification.EXTRA_TITLE).toString(),
+        notification.extras.getCharSequence(Notification.EXTRA_TEXT).toString(),
+        notification.`when` / 1000,
+    )
 
     fun build(context: Context, state: LockState.Active): Notification {
         val open = PendingIntent.getActivity(

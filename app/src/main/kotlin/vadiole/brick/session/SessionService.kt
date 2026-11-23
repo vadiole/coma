@@ -93,8 +93,7 @@ class SessionService : Service(), SessionStore.Listener {
             stopSelf()
             return
         }
-        val notification = SessionNotification.build(this, resolved.state)
-        if (!foreground) enterForeground(notification)
+        if (!foreground) enterForeground(SessionNotification.build(this, resolved.state))
         SessionNotification.post(this, resolved.state)
         val next = resolved.nextChangeMs.coerceAtLeast(MIN_DELAY_MS)
         handler.postDelayed(tick, minOf(next, CHECKPOINT_MS))
@@ -120,6 +119,7 @@ class SessionService : Service(), SessionStore.Listener {
                 startForeground(SessionNotification.ID, notification)
             }
             foreground = true
+            SessionNotification.posted(notification)
             true
         } catch (e: ForegroundServiceStartNotAllowedException) {
             Log.w(TAG, "foreground refused here, running in the background until the next allowed wake", e)
