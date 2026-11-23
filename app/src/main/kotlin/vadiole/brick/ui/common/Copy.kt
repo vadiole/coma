@@ -117,11 +117,16 @@ object Copy {
         }
         val rules = preset.rules.at(session.durationMs)
         val total = rules.pauseCount(session.durationMs)
-        val rest = if (!hourly(preset, session.durationMs) && total != null && total >= 2) {
-            val left = (pause as? Pause.Available)?.left ?: (total - session.usedPauses).coerceAtLeast(0)
-            counted(context, preset, left, total)
-        } else {
-            allowance(context, preset, session.durationMs)
+        val rest = when {
+            hourly(preset, session.durationMs) -> context.getString(
+                if (pause is Pause.Available) R.string.lock_hourly_ready else R.string.notification_hourly_rule,
+                formatDuration(context, preset.rules.pauseMs),
+            )
+            total != null && total >= 2 -> {
+                val left = (pause as? Pause.Available)?.left ?: (total - session.usedPauses).coerceAtLeast(0)
+                counted(context, preset, left, total)
+            }
+            else -> allowance(context, preset, session.durationMs)
         }
         return if (pause is Pause.Available) {
             val hold = formatDuration(context, Presets.HOLD_MS)

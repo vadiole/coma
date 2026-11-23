@@ -8,6 +8,7 @@
     <string name="notification_hold">Tap, then hold %1$s to pause</string>
     <string name="notification_hold_expanded">Tap, then touch&#160;&amp;&#160;hold %1$s to pause.</string>
     <string name="notification_sentence">%1$s.</string>
+    <string name="notification_hourly_rule">One %1$s pause each hour.</string>
     <string name="notification_reserved">Unlock to start the %1$s pause</string>
     <string name="notification_paused_title">Locks again at %1$s</string>
     <string name="notification_paused_title_tomorrow">Locks again %1$s</string>
