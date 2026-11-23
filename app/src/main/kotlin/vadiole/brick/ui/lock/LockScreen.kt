@@ -72,7 +72,7 @@ class LockScreen(context: Context, private val delegate: Delegate) : Screen(cont
         onHoldComplete = { delegate.onHoldComplete() }
         setOnClickListener { onControl() }
     }
-    private val line = TextView(context).body(palette).apply {
+    private val line = TextView(context).body(palette, palette.secondary).apply {
         gravity = Gravity.CENTER
         visibility = INVISIBLE
     }
