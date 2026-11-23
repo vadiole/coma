@@ -104,7 +104,7 @@ Lifting the finger cancels the hold and it starts over. The hold shows its progr
 2. **Start**: duration, pause level, and the rules in plain words: the exact end time, what stays usable (only what is true on every device: calls, emergency calls and the lock screen itself), how pausing works with this level's numbers. One button, "Lock for …".
 3. **Undo**: the 5 second window.
 4. **Lock** (`LockActivity`, over the keyguard): time remaining, end time, the hold-to-pause control. During a pause: pause time remaining and "Lock again". After the end: finished.
-5. **Widget**: one size, 2×1. Idle: invites locking and opens Start. Active: shows the end time and opens the session. No start happens from the widget itself.
+5. **Widget**: one size, 2×1. Idle: invites locking and opens Start. Active: counts down the time left, shows the end time and opens the session. No start happens from the widget itself.
 
 ### Design direction
 

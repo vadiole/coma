@@ -18,7 +18,7 @@
     <string name="setup_lock_body">%1$s uses your phone’s own lock screen. Without a PIN, pattern or password it can’t keep the phone locked. Swipe doesn’t count.</string>
     <string name="setup_admin_title">%1$s locks this phone for a time you choose</string>
     <string name="setup_admin_body">Once locked, the phone locks again every time it’s unlocked, until the time is up. Before each lock you choose how often it can be paused, if at all.</string>
-    <string name="setup_admin_next">Next, Android asks you to activate %1$s as a device admin app. %1$s uses it only to lock the screen. It has no internet access.</string>
+    <string name="setup_admin_next">Next, Android asks you to activate %1$s as a device admin app. %1$s uses it only to lock the screen. It has no internet access. You can turn it off in Settings when no lock is running.</string>
     <string name="setup_admin_declined">%1$s needs device admin access to lock the screen. It can’t do anything else with it.</string>
     <string name="setup_admin_off_title">%1$s can’t lock the screen</string>
     <string name="setup_admin_off_body">Its permission to lock the screen was turned off. Turn it on to start a lock.</string>
@@ -70,6 +70,7 @@
     <string name="lock_next_pause_tomorrow">Next pause %1$s</string>
     <string name="lock_no_pauses_left">No pauses left</string>
     <string name="lock_no_pauses">No pauses. Calls still work.</string>
+    <string name="lock_hourly_ready">1 pause of %1$s left this hour. One each hour.</string>
     <string name="lock_rule_hourly">One each hour, %1$s each.</string>
     <string name="lock_rule_capped">One an hour at most, %1$s each.</string>
     <string name="lock_paused">Paused</string>

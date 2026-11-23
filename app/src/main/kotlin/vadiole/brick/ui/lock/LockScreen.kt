@@ -293,7 +293,7 @@ class LockScreen(context: Context, private val delegate: Delegate) : Screen(cont
 
     private fun setHero(leftMs: Long, endAt: Long) {
         heroText.text = formatCountdown(leftMs)
-        val minute = (leftMs + 59_999) / 60_000
+        val minute = (leftMs / 60_000).coerceAtLeast(1)
         if (minute != spokenMinute) {
             spokenMinute = minute
             heroText.contentDescription = context.getString(

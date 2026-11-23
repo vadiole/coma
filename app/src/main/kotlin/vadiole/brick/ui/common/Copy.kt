@@ -47,6 +47,7 @@ object Copy {
     fun howToPause(context: Context): String = context.getString(R.string.start_how, formatDuration(context, Presets.HOLD_MS))
 
     fun footnote(context: Context, preset: Preset, durationMs: Long, pause: Pause.Available): String {
+        if (hourly(preset, durationMs)) return context.getString(R.string.lock_hourly_ready, formatDuration(context, preset.rules.pauseMs))
         val total = pause.total
         val left = pause.left
         if (left == null || total == null || total < 2) return allowance(context, preset, durationMs)
@@ -54,10 +55,13 @@ object Copy {
     }
 
     fun footnotes(context: Context, preset: Preset, durationMs: Long): List<String> {
+        if (hourly(preset, durationMs)) return listOf(context.getString(R.string.lock_hourly_ready, formatDuration(context, preset.rules.pauseMs)))
         val total = preset.rules.pauseCount(durationMs)
         if (total == null || total < 2 || preset.rules.cap == null) return listOf(allowance(context, preset, durationMs))
         return (0..total).map { counted(context, preset, durationMs, it, total) }
     }
+
+    private fun hourly(preset: Preset, durationMs: Long): Boolean = preset.rules.cap == null && (preset.rules.windows(durationMs) ?: 1) > 1
 
     private fun counted(context: Context, preset: Preset, durationMs: Long, left: Int, total: Int): String {
         val pause = formatDuration(context, preset.rules.pauseMs)
