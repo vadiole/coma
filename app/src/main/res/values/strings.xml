@@ -5,7 +5,7 @@
     <string name="channel_session">Lock timer</string>
     <string name="channel_session_description">Shows the time left and the way to pause while the phone is locked.</string>
     <string name="notification_locked_title">Locked until %1$s</string>
-    <string name="notification_available">Tap to pause for %1$s</string>
+    <string name="notification_available">Tap, then hold to pause for %1$s</string>
     <string name="notification_reserved">Unlock to start the %1$s pause</string>
     <string name="notification_paused_title">Paused until %1$s</string>
     <string name="notification_paused_text">Tap to see the pause or lock again</string>

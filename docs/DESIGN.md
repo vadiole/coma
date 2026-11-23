@@ -312,7 +312,7 @@ The group is centred in the space above the button, as on Lock. Opening Brick du
 
 | State | Title | Text | Chronometer to |
 |---|---|---|---|
-| Active, pause available | "Locked until 21:40" | "Tap to pause for 5 min" (the level's pause length) | lock end |
+| Active, pause available | "Locked until 21:40" | "Tap, then hold to pause for 5 min" (the level's pause length; a tap alone opens Lock, so the text names the hold) | lock end |
 | Active, none available | "Locked until 21:40" | The Lock line: "Next pause at 21:00", "No pauses left", "All 3 pauses used" or "No pauses. Calls still work." | lock end |
 | Waiting for unlock | "Locked until 21:40" | "Unlock to start the 5 min pause" | lock end |
 | Paused | "Paused until 20:46" | "Tap to see the pause or lock again" | pause end |
