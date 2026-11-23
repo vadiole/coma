@@ -70,6 +70,7 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
     private val focusInset = dp(8f)
     private val minLabelGap = dp(48f)
     private val labelPad = dp(16f)
+    private val centreClear = dp(20f)
     private val density = resources.displayMetrics.density
 
     private val tickPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -112,7 +113,6 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
     private var fading: ValueAnimator? = null
     private val labelCache = HashMap<Int, String>()
     private val widthCache = HashMap<String, Float>()
-    private var widestLabel = 0f
 
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
     private val maxVelocity = ViewConfiguration.get(context).scaledMaximumFlingVelocity.toFloat()
@@ -224,24 +224,21 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
                 if (direction > 0) lastTick = index else firstTick = index
             }
         }
-        widestLabel = 0f
         for (i in firstTick..lastTick) {
-            val v = tickValues[i]
-            val t = tickTiers[i] ?: Tier.Fine
-            val labelled = i == centre && DurationSteps.isLabelled(v, Tier.Fine) || i != centre && DurationSteps.isLabelled(v, t)
-            tickLabels[i] = if (labelled) labelText(v) else null
-            tickLabels[i]?.let { widestLabel = max(widestLabel, widthOf(it)) }
-        }
-        for (i in firstTick..lastTick) {
-            val text = tickLabels[i] ?: continue
             val v = tickValues[i]
             val t = if (i == centre) Tier.Fine else tickTiers[i] ?: Tier.Fine
-            val gap = t.labelGrid / t.step * spacing
-            val thin = max(widestLabel + labelPad, minLabelGap) > gap
-            if (thin && !DurationSteps.isStop(v) && (v / t.labelGrid) % 2 != 0) tickLabels[i] = null
-            if (text.isEmpty()) tickLabels[i] = null
+            tickLabels[i] = if (DurationSteps.isLabelled(v, t) && !thinned(v, t)) labelText(v).ifEmpty { null } else null
         }
         invalidate()
+    }
+
+    private fun thinned(value: Int, tier: Tier): Boolean {
+        val grid = tier.labelGrid
+        if (DurationSteps.isStop(value) || (value / grid) % 2 == 0) return false
+        val widest = intArrayOf(value - grid, value, value + grid)
+            .filter { it in DurationSteps.MIN..DurationSteps.MAX }
+            .maxOf { widthOf(labelText(it)) }
+        return max(widest + labelPad, minLabelGap) > grid / tier.step * spacing
     }
 
     private fun labelText(minutes: Int): String = labelCache.getOrPut(minutes) { label(minutes) }
@@ -318,20 +315,19 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
             val x = cx + k * spacing - shift
             val alpha = fade(abs(x - cx), halfColumn, fadeStart)
             if (alpha <= 0f) continue
-            val v = tickValues[i]
-            val stop = DurationSteps.isStop(v)
-            val t = if (i == centre) Tier.Fine else tickTiers[i] ?: Tier.Fine
-            val major = stop || DurationSteps.isLabelled(v, t)
+            val major = tickLabels[i] != null || DurationSteps.isStop(tickValues[i])
             val tickAlpha = if (major) MAJOR_ALPHA else MINOR_ALPHA
             val px = if (isRtl) width - x else x
             tickPaint.color = withAlpha(tickColor, (255 * tickAlpha * alpha).roundToInt())
             tickPaint.strokeWidth = if (major) majorWidth else minorWidth
             val h = if (major) rowHeight else minorHeight
             canvas.drawLine(px, rowCentre - h / 2f + tickPaint.strokeWidth / 2f, px, rowCentre + h / 2f - tickPaint.strokeWidth / 2f, tickPaint)
-            drawLabel(canvas, tickLabels[i], px, alpha * labelFade)
+            val clear = ((abs(x - cx) - centreClear) / (2 * spacing - centreClear)).coerceIn(0f, 1f)
+            val labelAlpha = alpha * (CENTRE_LABEL_ALPHA + (1f - CENTRE_LABEL_ALPHA) * clear)
+            drawLabel(canvas, tickLabels[i], px, labelAlpha * labelFade)
             if (labelFade < 1f) {
                 val old = i + oldOffset
-                if (old in oldFirst..oldLast) drawLabel(canvas, oldLabels[old], px, alpha * (1f - labelFade))
+                if (old in oldFirst..oldLast) drawLabel(canvas, oldLabels[old], px, labelAlpha * (1f - labelFade))
             }
         }
         val physicalCx = if (isRtl) width - cx else cx
@@ -828,6 +824,7 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
         const val MAX_TICKS = 48
         const val MINOR_ALPHA = 0.22f
         const val MAJOR_ALPHA = 0.7f
+        const val CENTRE_LABEL_ALPHA = 0.4f
         const val FADE_EDGE = 0.12f
         const val FOCUS_ALPHA = 77
         const val LABEL_FADE_MS = 120L

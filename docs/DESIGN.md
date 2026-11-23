@@ -134,8 +134,8 @@ The only duration control: a horizontal ruler under a fixed centre line. The fin
 - Top to bottom: 12dp, the label line, 8dp, the tick row (20dp, the labelled tick's height), 16dp. About 72dp at default font; larger labels make it taller. Labels sit above the ticks so a thumb coming from below never covers them.
 - Ticks 16dp apart, round caps, in `text`, centred on the tick row, in two weights only:
   - minor 1dp × 8dp at 22% alpha;
-  - labelled, and stop (15 min, 30 min, 1 h, 2 h, 4 h, 8 h, 24 h) whether or not it carries a label, 1.5dp × 20dp at 70%. A stop is told apart by its label and its haptic.
-- Labels `TEXT_SECONDARY` tnum in `secondary`, centred on their tick. A tick carries a label only when its value is on the label grid of the tier that produced its step (table below), so a label always names the value that tick lands on.
+  - labelled, and stop (15 min, 30 min, 1 h, 2 h, 4 h, 8 h, 24 h) whether or not it carries a label, 1.5dp × 20dp at 70%. A stop is told apart by its label and its haptic. A tick whose label was thinned out draws as minor, so every tall tick off a stop is named.
+- Labels `TEXT_SECONDARY` tnum in `secondary`, centred on their tick. A tick carries a label only when its value is on the label grid of the tier that produced its step (table below), so a label always names the value that tick lands on. A label whose tick is within 20dp of the centre line draws at 40%, rising to full at 32dp, so the next label never reads as the current value; the duration above already names it.
 - Centre line: a fixed 3dp × 32dp pill in `text` at 100%, centred on the tick row, drawn over the ticks; it stops 2dp short of the labels. Twice a stop tick's width and brighter, so it never reads as one of them (taller would run into the labels).
 - Ticks and labels fade over the outer 12% of the content column on each side (alpha × (1 − t²)), so on a 312dp column every label within 9 ticks of the centre (the "1 h" label seen from 15 min) keeps at least half its alpha. Nothing is drawn past 5 min or 24 h; the ruler ends there.
 
@@ -157,7 +157,7 @@ The only duration control: a horizontal ruler under a fixed centre line. The fin
 - The first step in a coarser tier goes to the next multiple of its grid in the drag direction (1 h 35 min → 1 h 45 min in Coarse, → 2 h in Fast); later steps add a whole grid step. Slowing down continues in 5 min steps from the round value: set roughly, then adjust.
 - Range gates: a Coarse step must land at 30 min or more, a Fast step at 2 h or more; otherwise the step uses the highest tier whose result is in range, and its tick is labelled by that tier's grid. Short durations always move by 5 min, and a fast drag down from 8 h falls to 15 min steps below 2 h and 5 min steps below 30 min.
 - Reach: a slow drag across half a 360dp screen is about 55 min; a swipe plus a fling reaches 24 h.
-- Labels sit at least the widest label + 16dp apart, and never closer than 48dp; where they don't fit (large fonts), every other label is dropped, never a stop's.
+- Labels sit at least the widest label + 16dp apart, and never closer than 48dp; where they don't fit, every other label is dropped, never a stop's. Whether a label is dropped depends only on its value and its tier: its own width and its two grid neighbours' widths. So a label never appears or disappears as the ruler scrolls; at default font Fine keeps "15", "30", "45" and drops "1 h 15", "1 h 45" and on.
 
 **Release**
 - A fling needs all of: the tier at release is Coarse or Fast, the last step was made in Coarse or Fast, and the release speed is 600 dp/s or more in the direction of the last step. Otherwise, including a release against the last step, the ruler springs to the current value's tick and the value doesn't change. A Fine release never flings.
