@@ -46,7 +46,7 @@ class StartScreen(
     private var preset = preset
     private val numbers = NumberFormat.getIntegerInstance()
 
-    private val heading = TextView(context).secondary(palette).apply {
+    private val heading = Text(context).secondary(palette).apply {
         setText(R.string.start_pauses)
         typeface = fontMedium
         isAllCaps = true

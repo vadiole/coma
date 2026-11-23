@@ -64,6 +64,7 @@ Button and segmented labels keep the sizes set inside their components (PrimaryB
 - Segmented labels: font scale capped at 1.3×. A label that doesn't fit its segment with 8dp on each side wraps to two lines at a word break, and the track and pill grow with it; all segments keep one height. Labels never ellipsize. Only a single word wider than its segment (a translation) shrinks every label together in 0.5sp steps, down to 13sp. "Any time" is the widest English label and wraps at 200% font on a 360dp phone.
 - Roller labels: font scale capped at 1.3×; the roller grows taller with them (DurationRoller).
 - Everything else wraps and never clips or ellipsizes.
+- Start-aligned text aligns to the view's start edge (`TEXT_ALIGNMENT_VIEW_START`), so in an RTL layout an English paragraph still lines up with the mirrored controls on the right; centred text stays centred.
 
 ### Shape
 

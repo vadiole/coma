@@ -14,6 +14,15 @@ open class Text(context: Context) : TextView(context) {
 
     override fun getCompoundPaddingRight(): Int = super.getCompoundPaddingRight() + if (isRtl) squeezeStart else squeezeEnd
 
+    init {
+        setGravity(gravity)
+    }
+
+    override fun setGravity(gravity: Int) {
+        super.setGravity(gravity)
+        textAlignment = if (gravity and Gravity.HORIZONTAL_GRAVITY_MASK == Gravity.CENTER_HORIZONTAL) TEXT_ALIGNMENT_GRAVITY else TEXT_ALIGNMENT_VIEW_START
+    }
+
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         squeeze(0)
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
