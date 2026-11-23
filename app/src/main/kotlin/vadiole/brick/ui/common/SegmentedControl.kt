@@ -52,8 +52,10 @@ class SegmentedControl(
         textSize = baseTextSize
         typeface = fontMedium
     }
-    private val measurePaint = TextPaint(textPaint)
+    private val selectedPaint = TextPaint(textPaint).apply { typeface = fontSemibold }
+    private val measurePaint = TextPaint(selectedPaint)
     private val layouts = arrayOfNulls<StaticLayout>(count)
+    private val selectedLayouts = arrayOfNulls<StaticLayout>(count)
     private var layoutWidth = -1
     private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = palette.track }
     private val pillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = palette.text }
@@ -193,17 +195,13 @@ class SegmentedControl(
                 size = max(size, minTextSize)
             }
             textPaint.textSize = size
+            selectedPaint.textSize = size
             for (i in 0 until count) {
-                val text = labels[i]
-                layouts[i] = StaticLayout.Builder.obtain(text, 0, text.length, textPaint, available)
-                    .phrased()
-                    .setAlignment(Layout.Alignment.ALIGN_CENTER)
-                    .setIncludePad(false)
-                    .setMaxLines(2)
-                    .build()
+                layouts[i] = labelLayout(labels[i], textPaint, available)
+                selectedLayouts[i] = labelLayout(labels[i], selectedPaint, available)
             }
         }
-        val textHeight = layouts.maxOf { it?.height ?: 0 }
+        val textHeight = (layouts + selectedLayouts).maxOf { it?.height ?: 0 }
         val track = max(minTrack, textHeight + 2 * (labelVertical + inset))
         val content = max(minTouch, ceil(track).toInt())
         val height = resolveSize(content + paddingTop + paddingBottom, heightMeasureSpec)
@@ -222,7 +220,7 @@ class SegmentedControl(
             val right = (center + segmentWidth / 2f).roundToInt()
             segments[i].layout(left, top, right, bottom)
         }
-        val track = ceil(max(minTrack, (layouts.maxOf { it?.height ?: 0 }) + 2 * (labelVertical + inset)))
+        val track = ceil(max(minTrack, ((layouts + selectedLayouts).maxOf { it?.height ?: 0 }) + 2 * (labelVertical + inset)))
         val centerY = (top + bottom) / 2f
         trackTop = centerY - track / 2f
         trackBottom = centerY + track / 2f
@@ -254,13 +252,14 @@ class SegmentedControl(
         pillPath.addSquircle(rect, (radius - inset) * scale)
         canvas.drawPath(pillPath, pillPaint)
 
-        drawLabels(canvas, palette.text, 0, count - 1)
-        if (pillInk != palette.text) {
-            val save = canvas.save()
-            canvas.clipPath(pillPath)
-            drawLabels(canvas, pillInk, floor(pill).toInt().coerceAtLeast(0), ceil(pill).toInt().coerceAtMost(count - 1))
-            canvas.restoreToCount(save)
-        }
+        val outside = canvas.save()
+        canvas.clipOutPath(pillPath)
+        drawLabels(canvas, layouts, palette.text, 0, count - 1)
+        canvas.restoreToCount(outside)
+        val inside = canvas.save()
+        canvas.clipPath(pillPath)
+        drawLabels(canvas, selectedLayouts, pillInk, floor(pill).toInt().coerceAtLeast(0), ceil(pill).toInt().coerceAtMost(count - 1))
+        canvas.restoreToCount(inside)
 
         val focused = segments.indexOfFirst { it.isFocused }
         if (focused >= 0) {
@@ -273,12 +272,20 @@ class SegmentedControl(
         }
     }
 
-    private fun drawLabels(canvas: Canvas, color: Int, from: Int, to: Int) {
+    private fun labelLayout(text: CharSequence, paint: TextPaint, width: Int): StaticLayout =
+        StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
+            .phrased()
+            .setAlignment(Layout.Alignment.ALIGN_CENTER)
+            .setIncludePad(false)
+            .setMaxLines(2)
+            .build()
+
+    private fun drawLabels(canvas: Canvas, from: Array<StaticLayout?>, color: Int, first: Int, last: Int) {
         val cy = (trackTop + trackBottom) / 2f
-        for (i in from..to) {
-            val layout = layouts[i] ?: continue
+        for (i in first..last) {
+            val layout = from[i] ?: continue
             val dim = if (!pressPill && i == pressIndex && i != current) 1f - (1f - PRESSED_ALPHA) * press else 1f
-            textPaint.color = withAlpha(color, (255 * dim).roundToInt())
+            layout.paint.color = withAlpha(color, (255 * dim).roundToInt())
             val save = canvas.save()
             canvas.translate(centerOf(i.toFloat()) - layout.width / 2f, cy - layout.height / 2f)
             layout.draw(canvas)

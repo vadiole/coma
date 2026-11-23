@@ -24,7 +24,7 @@ Source prefixes: **B** = `~/Projects/boing/app/src/main/java/vadiole/boing/ui/co
 | `card` | `#F6F5F1` | `#262628` | Widget background |
 | `track` | `#D3D0C8` | `#343437` | Hold control base, segmented track, quiet PrimaryButton fill |
 | `text` | `#1B1B1C` | `#EDEDEB` | Primary text, hero numbers, default PrimaryButton fill, roller ticks and centre line |
-| `raised` | `#F6F5F1` | `#4A4A4E` | Segmented pill (a `text` pill was the brightest thing on Start, louder than the green button) |
+| `raised` | `#F6F5F1` | `#545458` | Segmented pill (a `text` pill was the brightest thing on Start, louder than the green button) |
 | `secondary` | `#67666C` | `#8D8D91` | Supporting lines, roller labels (boing's values, unchanged) |
 | `accent` | `#156141` | `#2C7D58` | See below **(Q5)** |
 | `lightInk` | `#F4F4F2` | `#F4F4F2` | Label on `accent`, hold label |
@@ -43,7 +43,7 @@ Contrast (WCAG): `lightInk` on `accent` 6.8 light, 4.6 dark; `secondary` on `bac
 
 ### Type
 
-System sans, Kit's typefaces: 400, 500 (`fontMedium`, segmented and TextButton labels only), 600 (`fontSemibold`). Every string containing a digit sets `fontFeatureSettings = "tnum"`, except the Start duration (`TEXT_DURATION`). Multi-word text uses boing phrase breaking (`phrased` in `B/Kit.kt`).
+System sans, Kit's typefaces: 400, 500 (`fontMedium`, segmented and TextButton labels only), 600 (`fontSemibold`, also the selected segmented label). Every string containing a digit sets `fontFeatureSettings = "tnum"`, except the Start duration (`TEXT_DURATION`). Multi-word text uses boing phrase breaking (`phrased` in `B/Kit.kt`).
 
 Sizes are Kit constants. Keep `TEXT_BODY` 17, `TEXT_CONTROL` 15, `TEXT_SECONDARY` 13; add three:
 
@@ -115,7 +115,7 @@ Low-emphasis action. Source `B/TextButton.kt` as-is, except the ripple mask's 24
 
 ### SegmentedControl
 
-Pause level choice. Source `B/SegmentedControl.kt` with the lock glyph and `Lock.kt` dependency removed, and the fixed `corner` replaced by radius = measured track height / 2 (track and pill), since the track grows past 40dp at large font sizes. The pill is `raised` with every label in `text` (two parameters added, `pillColor` and `pillInk`, defaulting to boing's `text` / `background`), so the selection reads by tone and the green button stays the one loud thing. Track, 15sp/500 labels, spring (stiffness 600, damping 0.8), focus ring and `RadioGroup` accessibility stay boing's.
+Pause level choice. Source `B/SegmentedControl.kt` with the lock glyph and `Lock.kt` dependency removed, and the fixed `corner` replaced by radius = measured track height / 2 (track and pill), since the track grows past 40dp at large font sizes. The pill is `raised` with every label in `text` (two parameters added, `pillColor` and `pillInk`, defaulting to boing's `text` / `background`), so the green button stays the one loud thing. The pill against the track is only 1.4:1 light and 1.65:1 dark, so the label inside the pill is also drawn at 600 (`fontSemibold`), clipped to the pill as it moves, and the labels outside it at 500: the selection never rests on tone alone (WCAG 1.4.11). Unselected labels stay in `text`; `secondary` there would be 3.7:1, under 1.4.3's 4.5:1 for 15sp. Track, 15sp/500 labels, spring (stiffness 600, damping 0.8), focus ring and `RadioGroup` accessibility stay boing's.
 - One segment per level, labels from the level list, so removing a level removes a segment and nothing else. Equal widths, height at least 40dp and growing with two-line labels (Type), touch area 48dp.
 - The group's accessibility label is "Pauses", so TalkBack reads "Pauses, Hourly, 2 of 4, selected".
 - Silent, as boing's: a segmented control is confirmed by its pill.
