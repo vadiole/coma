@@ -58,14 +58,20 @@ data class Session(
     val lastHold: Long = NONE,
     val reservedAt: Long = NONE,
     val pauseEnd: Long = NONE,
+    val trustEnd: Long = NONE,
+    val trustFrom: Long = NONE,
 ) {
     val isValid: Boolean
         get() = durationMs in 1..MAX_DURATION_MS && remaining in 0..durationMs && usedPauses >= 0 &&
             lastHold in NONE..durationMs && reservedAt in NONE..durationMs && pauseEnd in NONE..durationMs
 
+    private fun sameBoot(now: Clock) = bootCount >= 0 && now.bootCount == bootCount
+
+    private fun trusts(now: Clock) = trustEnd != NONE && now.wall >= trustFrom
+
     fun left(now: Clock): Long {
-        val sameBoot = bootCount >= 0 && now.bootCount == bootCount
-        return minOf(if (sameBoot) endElapsed - now.elapsed else maxOf(endWall, startEndWall) - now.wall, remaining)
+        val left = minOf(if (sameBoot(now)) endElapsed - now.elapsed else maxOf(endWall, startEndWall) - now.wall, remaining)
+        return if (trusts(now)) minOf(left, trustEnd - now.wall) else left
     }
 
     fun endsAt(now: Clock): Long = now.wall + left(now)
@@ -76,7 +82,10 @@ data class Session(
         val offset = durationMs - left
         val pauseEnd = pauseEnd.takeIf { it > offset } ?: NONE
         val reservedAt = reservedAt.takeIf { pauseEnd == NONE && it != NONE && offset < it + RESERVATION_MS } ?: NONE
+        val suspect = trustEnd == NONE && !sameBoot(now) && now.wall < endWall - remaining
         val session = copy(
+            trustEnd = if (trusts(now)) NONE else if (suspect) maxOf(endWall, startEndWall) else trustEnd,
+            trustFrom = if (trusts(now)) NONE else if (suspect) endWall - remaining else trustFrom,
             endWall = now.wall + left,
             endElapsed = now.elapsed + left,
             bootCount = now.bootCount,

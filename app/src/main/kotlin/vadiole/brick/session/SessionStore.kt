@@ -68,6 +68,8 @@ class SessionStore(context: Context) {
                 lastHold = prefs.getLong(KEY_LAST_HOLD, Session.NONE),
                 reservedAt = prefs.getLong(KEY_RESERVED_AT, Session.NONE),
                 pauseEnd = prefs.getLong(KEY_PAUSE_END, Session.NONE),
+                trustEnd = prefs.getLong(KEY_TRUST_END, Session.NONE),
+                trustFrom = prefs.getLong(KEY_TRUST_FROM, Session.NONE),
             )
         } catch (e: RuntimeException) {
             Log.e(TAG, "unreadable session", e)
@@ -101,6 +103,8 @@ class SessionStore(context: Context) {
             .putLong(KEY_LAST_HOLD, session.lastHold)
             .putLong(KEY_RESERVED_AT, session.reservedAt)
             .putLong(KEY_PAUSE_END, session.pauseEnd)
+            .putLong(KEY_TRUST_END, session.trustEnd)
+            .putLong(KEY_TRUST_FROM, session.trustFrom)
             .commit()
         if (notify) notifyListeners()
     }
@@ -136,6 +140,8 @@ class SessionStore(context: Context) {
         const val KEY_LAST_HOLD = "last_hold"
         const val KEY_RESERVED_AT = "reserved_at"
         const val KEY_PAUSE_END = "pause_end"
+        const val KEY_TRUST_END = "trust_end"
+        const val KEY_TRUST_FROM = "trust_from"
         const val KEY_ENDED_AT = "ended_at"
         const val KEY_ENDED_REASON = "ended_reason"
         const val KEY_DURATION = "duration"

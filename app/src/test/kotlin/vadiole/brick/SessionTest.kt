@@ -604,4 +604,27 @@ class SessionTest {
         assertEquals(50 * minute, shifted.at(rebooted(start.wall + 5 * hour + 10 * minute), open).left)
         assertEquals(50 * minute, shifted.at(rebooted(start.wall + 20 * minute), open).left)
     }
+
+    @Test
+    fun `a clock reset by a reboot is corrected when the real time arrives and the lock never runs long`() {
+        val asleep = session(8 * hour)
+        val boot = rebooted(start.wall - 365L * 24 * hour)
+        val stale = asleep.at(boot, open)
+        assertEquals(8 * hour, stale.left)
+        val later = Clock(start.wall + 10 * hour, boot.elapsed + minute, boot.bootCount)
+        assertNull(stale.session.resolve(later, open))
+        val earlier = Clock(start.wall + 6 * hour, boot.elapsed + minute, boot.bootCount)
+        val corrected = stale.session.at(earlier, open)
+        assertEquals(2 * hour, corrected.left)
+        assertEquals(Session.NONE, corrected.session.trustEnd)
+    }
+
+    @Test
+    fun `a second reboot keeps the end trusted before the clock went wrong`() {
+        val boot = rebooted(start.wall - 365L * 24 * hour)
+        val first = session(8 * hour).at(boot, open).session
+        val second = first.at(Clock(start.wall - 300L * 24 * hour, 2_000L, boot.bootCount + 1), open).session
+        assertEquals(start.wall + 8 * hour, second.trustEnd)
+        assertNull(second.resolve(Clock(start.wall + 9 * hour, 3_000L, boot.bootCount + 1), open))
+    }
 }
