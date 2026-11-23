@@ -13,6 +13,7 @@ import vadiole.brick.ui.common.Palette
 import vadiole.brick.ui.common.PrimaryButton
 import vadiole.brick.ui.common.Screen
 import vadiole.brick.ui.common.SwapText
+import vadiole.brick.ui.common.Text
 import vadiole.brick.ui.common.TEXT_HERO
 import vadiole.brick.ui.common.balanced
 import vadiole.brick.ui.common.body
@@ -36,7 +37,7 @@ class UndoScreen(
     private val numbers = NumberFormat.getIntegerInstance()
     private val ms = minutes * 60_000L
     private val none = !preset.rules.hasPauses
-    private val heading = TextView(context).title(palette).apply {
+    private val heading = Text(context).title(palette).apply {
         gravity = Gravity.CENTER
         text = context.getString(if (none) R.string.undo_title_none else R.string.undo_title, formatMinutes(context, minutes))
     }
@@ -45,7 +46,7 @@ class UndoScreen(
         setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, cappedSp(TEXT_HERO))
         setLineHeight(cappedSp(TEXT_HERO).toInt())
     }.apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS }
-    private val detail = TextView(context).body(palette, palette.secondary).balanced().apply {
+    private val detail = Text(context).body(palette, palette.secondary).balanced().apply {
         gravity = Gravity.CENTER
         val until = context.getString(R.string.undo_until, formatEnd(context, System.currentTimeMillis() + ms))
         text = if (none) until else until + " " + Copy.allowance(context, preset, ms)

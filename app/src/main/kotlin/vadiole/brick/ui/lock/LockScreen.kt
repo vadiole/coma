@@ -16,6 +16,7 @@ import vadiole.brick.ui.common.Palette
 import vadiole.brick.ui.common.PrimaryButton
 import vadiole.brick.ui.common.Screen
 import vadiole.brick.ui.common.SwapText
+import vadiole.brick.ui.common.Text
 import vadiole.brick.ui.common.TextButton
 import vadiole.brick.ui.common.animatorsEnabled
 import vadiole.brick.ui.common.balanced
@@ -56,8 +57,8 @@ class LockScreen(context: Context, private val delegate: Delegate) : Screen(cont
     private val lockAgain = TextButton(context, palette, context.getString(R.string.lock_again)).apply {
         setOnClickListener { delegate.onLockAgain() }
     }
-    private val finishedTitle = TextView(context).title(palette).apply { gravity = Gravity.CENTER }
-    private val finishedBody = TextView(context).body(palette).balanced().apply {
+    private val finishedTitle = Text(context).title(palette).apply { gravity = Gravity.CENTER }
+    private val finishedBody = Text(context).body(palette).balanced().apply {
         gravity = Gravity.CENTER
         setText(R.string.lock_finished_body)
     }
@@ -78,7 +79,7 @@ class LockScreen(context: Context, private val delegate: Delegate) : Screen(cont
         addView(footnote, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
         addView(lockAgain, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
     }
-    private val line = TextView(context).body(palette, palette.secondary).apply {
+    private val line = Text(context).body(palette, palette.secondary).apply {
         gravity = Gravity.CENTER
         visibility = INVISIBLE
     }

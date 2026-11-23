@@ -14,8 +14,8 @@ import kotlin.math.ceil
 class SwapText(context: Context, style: TextView.() -> Unit) : FrameLayout(context) {
     private val bleed = ceil(dp(BLUR) * 2f).toInt()
     private val blurs = arrayOfNulls<RenderEffect>(STEPS + 1)
-    private val faces = Array(2) { Face(TextView(context).apply(style).phrased().apply { setPadding(paddingLeft + bleed, paddingTop + bleed, paddingRight + bleed, paddingBottom + bleed) }) }
-    private val probe = TextView(context).apply(style).phrased().apply { layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT) }
+    private val faces = Array(2) { Face(Text(context).apply(style).phrased().apply { setPadding(paddingLeft + bleed, paddingTop + bleed, paddingRight + bleed, paddingBottom + bleed) }) }
+    private val probe = Text(context).apply(style).phrased().apply { layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT) }
     private var front = 0
     private var reserveWidth = -1
     private var reserveHeight = 0

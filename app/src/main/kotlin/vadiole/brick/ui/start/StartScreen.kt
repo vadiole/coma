@@ -15,6 +15,7 @@ import vadiole.brick.ui.common.PrimaryButton
 import vadiole.brick.ui.common.Screen
 import vadiole.brick.ui.common.SegmentedControl
 import vadiole.brick.ui.common.SwapText
+import vadiole.brick.ui.common.Text
 import vadiole.brick.ui.common.TEXT_TITLE
 import vadiole.brick.ui.common.body
 import vadiole.brick.ui.common.cappedSp
@@ -153,9 +154,9 @@ class StartScreen(
 
     private class Rules(context: Context, palette: Palette) : ViewGroup(context) {
         private val allowance = SwapText(context) { body(palette) }
-        private val how = TextView(context).body(palette).apply { text = Copy.howToPause(context) }
-        private val final = TextView(context).body(palette).apply { setText(R.string.start_final) }
-        private val probe = TextView(context).body(palette).apply { layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT) }
+        private val how = Text(context).body(palette).apply { text = Copy.howToPause(context) }
+        private val final = Text(context).body(palette).apply { setText(R.string.start_final) }
+        private val probe = Text(context).body(palette).apply { layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT) }
         private val gap = px(8f)
         private var hasHow = true
         var reserve: List<Pair<String, Boolean>> = emptyList()
