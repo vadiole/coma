@@ -4,6 +4,7 @@ import android.app.Application
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import vadiole.brick.session.LockTile
 import vadiole.brick.session.SessionEngine
 import vadiole.brick.session.SessionNotification
 import vadiole.brick.session.SessionStore
@@ -34,7 +35,10 @@ class BrickApp : Application() {
                 lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             },
         )
-        store.addListener { BrickWidget.update(this) }
+        store.addListener {
+            BrickWidget.update(this)
+            LockTile.refresh(this)
+        }
         engine.checkpoint()
         engine.enforce()
         engine.syncService()

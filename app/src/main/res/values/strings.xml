@@ -120,4 +120,7 @@
         <item quantity="one">The pause is used</item>
         <item quantity="other">All %d pauses used</item>
     </plurals>
+
+    <string name="tile_until">Until %1$s</string>
+    <string name="tile_paused_until">Paused until %1$s</string>
 </resources>

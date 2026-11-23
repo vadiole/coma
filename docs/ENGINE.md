@@ -58,7 +58,7 @@ Allowed: any normal app API. Out: AccessibilityService, root, adb or Shizuku, De
 | C8 `setTurnScreenOn` | reject | Undoes `lockNow`'s screen-off; wake loops | src DPMS |
 | C9 `FLAG_KEEP_SCREEN_ON` during hold | reject | Occluding activity already gets the 60 s user timeout | 31, 37 |
 | C10 Full-screen intent per relock | reject | On current Android SystemUI wakes the screen for every full-screen intent, so each relock would turn the screen back on; SAW lands on the same timer without waking it. On 31 it doesn't wake, but one path for all levels is simpler | 37: `Waking up ... full_screen_intent` 0.4 s after posting; 31: `LockActivity` launched, screen stayed off |
-| C11 Quick Settings tile | adopt | Opens `LockActivity` with no bouncer, no permission | 31, 37 |
+| C11 Quick Settings tile | adopt | Opens `LockActivity` with no bouncer, no permission | 31, 37; engine: a real tap in the locked shade opens `LockActivity` over the keyguard (31, 37); idle, it opens Start |
 | C12 Keyguard widget category | adopt, re-verify | One attribute; Pixel 16 QPR2+ | [FAQ](https://android-developers.googleblog.com/2025/03/widgets-on-lock-screen-faq.html); not run |
 | C13 Unauthenticated notification action | reject | Raises the bouncer | 31, 37 |
 | C14 System-sent PendingIntents only | in place | No `MODE_BACKGROUND_ACTIVITY_START_ALLOWED` | 37 |

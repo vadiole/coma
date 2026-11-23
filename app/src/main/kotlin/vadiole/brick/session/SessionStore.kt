@@ -44,6 +44,12 @@ class SessionStore(context: Context) {
         return settings.getString(KEY_CRASHES, null)?.split(',')?.mapNotNull(String::toLongOrNull).orEmpty()
     }
 
+    var tileAdded: Boolean
+        get() = settings.getBoolean(KEY_TILE_ADDED, false)
+        set(value) {
+            if (value != tileAdded) settings.edit().putBoolean(KEY_TILE_ADDED, value).apply()
+        }
+
     fun recordCrash(bootCount: Int, elapsed: Long) {
         val times = CrashGuard.record(crashes(bootCount), elapsed)
         settings.edit().putInt(KEY_CRASH_BOOT, bootCount).putString(KEY_CRASHES, times.joinToString(",")).commit()
@@ -152,5 +158,6 @@ class SessionStore(context: Context) {
         const val KEY_ADMIN_WAS_ACTIVE = "admin_was_active"
         const val KEY_CRASHES = "crashes"
         const val KEY_CRASH_BOOT = "crash_boot"
+        const val KEY_TILE_ADDED = "tile_added"
     }
 }
