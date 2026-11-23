@@ -101,6 +101,8 @@ Revoking the exact-alarm grant on 31–32 kills the app (doc), and revoking SAW 
 
 ## 4. Implementation plan
 
+Built: all 13 steps. Setup asks for every requirement through `Readiness`: the blocking checks, then the optional steps 4, 5 and 7 below (step 6 is dropped: `USE_EXACT_ALARM` is granted at install); "Not now" is stored in `skipped`.
+
 Each step is one commit, builds, and runs `assembleDebug lintDebug testDebugUnitTest`. Emulator checks run on API 31 and 37 AVDs with PIN 1111, never emulator-5554 while another workflow holds it.
 
 1. **DEFAULT channel.** `BrickApp.kt` creates a new channel `lock` at `IMPORTANCE_DEFAULT`, silent with no vibration, and deletes `session`. `SessionNotification.kt` uses the new id and posts only when the title, text or chronometer target changes (today it posts about 10 times per relock). Check: run `settings put secure lock_screen_show_silent_notifications 0`, relock, and `uiautomator dump` shows Brick's notification on the keyguard. DESIGN Notification: replace "`IMPORTANCE_LOW`, silent" with "`IMPORTANCE_DEFAULT` with no sound or vibration (LOW is hidden on the keyguard by default)".

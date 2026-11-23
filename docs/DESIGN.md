@@ -35,7 +35,7 @@ Contrast (WCAG): `lightInk` on `accent` 6.8 light, 4.6 dark; `secondary` on `bac
 **Always dark:** Undo and Lock use the dark palette whatever the system theme, with light status and navigation bar icons. Setup and Start follow the system. From light Start to Undo, and back on Cancel, the window background animates between light `background` and `#1B1B1D` over the 260ms screen change on the same curve, and the bar icons flip at 130ms. **(Q4)**
 
 **Accent is used only for:**
-- the fill of the screen's one primary action: Setup "Continue" / "Try again" / "Turn on" / "Open settings", Start "Lock for …", Paused "Unlock";
+- the fill of the screen's one primary action: Setup "Continue" / "Try again" / "Turn on" / "Open settings" / "Add tile" / "Done", Start "Lock for …", Paused "Unlock";
 - the progress fill of the hold control;
 - the launcher icon background, the idle widget's fill (the tile is the button, as Apple Shortcuts' single-action tiles and Pixel Clock's timer widget are their colour), and the notification `setColor` (`#2C7D58`).
 
@@ -113,7 +113,7 @@ The one button. Source `B/PrimaryButton.kt` with two colour parameters added, a 
 
 ### TextButton
 
-Low-emphasis action. Source `B/TextButton.kt` as-is, except the ripple mask's 24dp radius cap is removed so it stays a full pill when the button grows: at least 48dp tall, 15sp/500, `text` colour. Used for Paused "Lock again".
+Low-emphasis action. Source `B/TextButton.kt` as-is, except the ripple mask's 24dp radius cap is removed so it stays a full pill when the button grows: at least 48dp tall, 15sp/500, `text` colour. Used for Paused "Lock again" and Setup "Not now".
 
 ### SegmentedControl
 
@@ -218,16 +218,26 @@ Screen changes have no navigation stack: each screen replaces the window content
 
 ### Setup
 
-**Job:** get the phone ready, honestly, in the order that avoids a dead end. Shown on first run and whenever a step is missing and no lock is active. One screen whose text swaps (SwapText) step by step; each step is skipped when already done, and returning from system settings with the step done moves on. Layout for every step: `TEXT_TITLE` 40dp below the status bar, 24dp, `TEXT_BODY` paragraphs in `text` 16dp apart, left-aligned; PrimaryButton accent pinned at the bottom; content scrolls if it doesn't fit.
+**Job:** get the phone ready, honestly, in the order that avoids a dead end. Shown on first run and whenever a step is missing and no lock is active. One screen, one step at a time: the blocking steps 1–4 for every requirement a lock can't run without, then the optional steps 5–7 that make it harder to slip out of, each shown once. Each step is skipped when already done (`Readiness`, read live). Layout for every step: `TEXT_TITLE` 40dp below the status bar, 24dp, `TEXT_BODY` paragraphs in `text` 16dp apart, left-aligned; PrimaryButton accent pinned at the bottom; on an optional step a TextButton "Not now" sits centred 16dp above it, in a slot every step reserves, so the button never moves between steps; content scrolls if it doesn't fit.
+
+**Changing steps.** A step change crossfades the title and paragraphs as one block (exit 140ms, enter 260ms after 40ms, the SwapText curves), with the button label's 180ms crossfade and "Not now" fading with the block; taps are ignored until the new step is in. Every return to Brick re-reads the requirements before the first frame it draws: `onResume` after a system Settings screen or dialog, the permission result, the tile request's callback, and window focus coming back (the shade on 31–32, where the tile is added by hand). A met requirement moves on to the next step with that crossfade, so the old step is never left on screen and nothing jumps.
 
 1. **Screen lock** (only if none is set): title "Set a screen lock first", body "Brick uses your phone's own lock screen. Without a PIN, pattern or password it can't keep the phone locked. Swipe doesn't count.", button "Open settings" (security settings).
 2. **Device admin:** title "Brick locks this phone for a time you choose", body:
    - "Once locked, the phone locks again every time it's unlocked, until the time is up. Before each lock you choose how often it can be paused, if at all."
-   - "Next, Android asks you to activate Brick as a device admin app. Brick uses it only to lock the screen. It has no internet access. You can turn it off in Settings when no lock is running."
+   - "Next, Android asks you to activate Brick as a device admin app. Brick uses it only to lock the screen. It has no internet access. You can turn it off in Settings when no lock is running. You can also turn it off during a pause, which ends the lock, and uninstalling Brick removes it."
 
    Button "Continue" opens the system prompt. **Declined:** the first paragraph becomes "Without device admin access, Brick can't lock the screen."; the second starts "When you try again, Android asks you…" instead of "Next, …" and keeps the rest, so the reassurance (only the screen lock, no internet, can be turned off) is still there for the person who hesitated; button "Try again".
 3. **Notifications** (required, see SPEC "Observed on the emulator"; skipped when permission is granted, the channel is enabled and the notification shows on the lock screen: the channel is not Secret, not Minimized, not Low while silent notifications are hidden there, and the global lock-screen notifications setting is on): title "Keep the timer on the lock screen", body "Brick's notification is the way back to the timer and the pause while the phone is locked. Brick sends no other notifications.", button "Continue" (system dialog). **Declined or channel blocked:** body becomes "Without notifications there's no way back to the pause after the phone locks again, so Brick can't lock yet."; the button stays "Continue" (the system dialog again) while Android can still ask, and becomes "Open settings" (the app's notification settings) once it can't. **Hidden on the lock screen:** body "Notifications are hidden on your lock screen. Show them in Settings so you can reach the pause.", button "Open settings". Start is not reachable until this step passes.
 4. **Background use** (only when battery settings restrict Brick, `ActivityManager.isBackgroundRestricted`): title "Let Brick run in the background", body "Battery settings restrict Brick, so Android would stop the lock partway. Allow background use to start a lock.", button "Open settings" (App info).
+
+Optional steps, in this order, each with the PrimaryButton and "Not now". A lock runs without them. Each is shown once: "Not now", a decline in a system dialog (tile, battery) or the requirement being met records it, and it doesn't come back, even after a force stop. Returning from Settings without granting leaves the step on screen for the person to grant or skip.
+
+5. **Display over other apps** (`Settings.canDrawOverlays`): title "Show the timer when the phone locks again", body "Then the timer and the pause come up first each time the phone locks, not only in the notification." / "In Settings this is “Display over other apps”: find Brick in the list and turn it on. Brick never draws over your apps.", button "Open settings" (`ACTION_MANAGE_OVERLAY_PERMISSION`, which opens the list on 31+).
+6. **Quick Settings tile** (added, as `LockTile` reports): title "Add Brick to Quick Settings", body "It’s another way to the timer from the lock screen: swipe down and tap Brick.", button "Add tile" (`requestAddTileService`, 33+). On 31–32, where no app can ask, the body adds "Edit Quick Settings and drag Brick in." and the button is "Done"; adding the tile from the shade moves on by itself.
+7. **Battery** (`isIgnoringBatteryOptimizations`): title "Keep Brick running", body "Some phones stop apps to save battery, which can leave the phone unlocked partway through a lock." / "Next, Android asks whether Brick can always run in the background.", plus on Samsung "On Samsung phones, also add Brick to Never sleeping apps in battery settings." and on Xiaomi "On Xiaomi phones, also turn on Autostart for Brick and lock it in Recents."; button "Continue" (the system `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` dialog, the battery optimisation list where it can't open).
+
+No alarms step: `USE_EXACT_ALARM` is granted at install on 33+, and `SCHEDULE_EXACT_ALARM` is granted by default on 31–32.
 
 **Admin turned off later:** step 2 with title "Brick can't lock the screen", body "Its permission to lock the screen was turned off. Turn it on to start a lock.", button "Turn on".
 
@@ -397,6 +407,7 @@ Where the build differs from this brief, and why. Each was found on the emulator
 - **A Fast fling with no Fast stop ahead lands like a Coarse fling** (the nearest stop within one Coarse step of the projection) instead of snapping. Flinging down from 8 h passes 2 h during the drag itself, and a snap then left the value wherever the finger lifted; now a hard flick down reaches 30 or 15 min.
 - **The Device Admin description drops the app name** ("Used only to lock the screen during a lock you start."): a manifest string can't take the name placeholder, and the system prints the app name right above it.
 - **The Lock hero group crossfades as one block** between Active, Paused and Finished (exit 140ms, enter 260ms after 40ms, the SwapText curves) instead of a SwapText per line, because the lines above and below the hero appear and disappear and a per-line blur would move them through each other. Lines that change in place (the line under the hero, the footnote) use SwapText.
+- **Setup steps crossfade as one block** instead of a SwapText per line, for the same reason: a step's paragraph count changes, and a paragraph disappearing under a per-line swap made the button area and the lines below jump.
 - **Footnote and Lock lines are centred**, matching the centred hero group; the brief doesn't say.
 - **API 31–32:** `ValueAnimator.getDurationScale()` is API 33, so on 31–32 the spring and screen motion read the scale as 1 or 0 (animations on or off); a custom scale such as 0.5× is not followed there. The segmented control's "Pauses" group title is spoken through `containerTitle` only on API 34+; below that the "Pauses" header stays in the accessibility tree as a heading, so TalkBack still names the group.
 - **The roller's keyboard focus ring is 36dp tall, not 48dp**, so it frames the ticks without covering the labels above them.

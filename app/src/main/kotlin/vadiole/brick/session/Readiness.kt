@@ -16,8 +16,8 @@ import android.provider.Settings
 import vadiole.brick.R
 
 enum class Requirement(val blocking: Boolean) {
-    Admin(true),
     ScreenLock(true),
+    Admin(true),
     Notifications(true),
     LockScreenNotifications(true),
     Background(true),
@@ -47,7 +47,11 @@ class Readiness(private val context: Context, private val engine: SessionEngine)
     fun isSkipped(requirement: Requirement): Boolean = !requirement.blocking && requirement.name in store.skipped
 
     fun skip(requirement: Requirement) {
-        if (!requirement.blocking) store.skipped += requirement.name
+        if (!requirement.blocking && !isSkipped(requirement)) store.skipped += requirement.name
+    }
+
+    fun settleOptional() {
+        Requirement.entries.filter { !it.blocking && isMet(it) }.forEach(::skip)
     }
 
     @SuppressLint("BatteryLife")
@@ -55,14 +59,15 @@ class Readiness(private val context: Context, private val engine: SessionEngine)
         Requirement.Admin -> listOf(
             Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
                 .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, engine.admin)
-                .putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, context.getString(R.string.setup_admin_explanation)),
+                .putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, context.getString(R.string.setup_admin_explanation, context.getString(R.string.app_name))),
         )
         Requirement.ScreenLock -> listOf(Intent(DevicePolicyManager.ACTION_SET_NEW_PASSWORD), Intent(Settings.ACTION_SECURITY_SETTINGS))
         Requirement.Notifications -> listOfNotNull(
             if (engine.appNotificationsEnabled) channelSettings() else null,
             Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
         )
-        Requirement.LockScreenNotifications -> listOf(
+        Requirement.LockScreenNotifications -> listOfNotNull(
+            if (engine.channelHidden) channelSettings() else null,
             Intent(ACTION_LOCK_SCREEN_SETTINGS),
             Intent(ACTION_NOTIFICATION_SETTINGS),
             Intent(Settings.ACTION_SETTINGS),
@@ -76,10 +81,11 @@ class Readiness(private val context: Context, private val engine: SessionEngine)
         )
     }
 
-    fun fix(activity: Activity, requirement: Requirement): Boolean {
+    fun fix(activity: Activity, requirement: Requirement, requestCode: Int = -1): Boolean {
         for (intent in fixIntents(requirement)) {
             try {
-                activity.startActivity(intent)
+                @Suppress("DEPRECATION")
+                if (requestCode >= 0) activity.startActivityForResult(intent, requestCode) else activity.startActivity(intent)
                 return true
             } catch (_: ActivityNotFoundException) {
             } catch (_: SecurityException) {
