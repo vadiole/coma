@@ -69,7 +69,7 @@ Button and segmented labels keep the sizes set inside their components (PrimaryB
 ### Shape
 
 - **Pill:** a true full pill, corner radius exactly 50% of the measured height, so the ends are semicircles (owner confirmed). Drawn with `addSquircle` from `B/Squircle.kt` at radius h / 2, set when the size is known, as `PrimaryButton.onSizeChanged` already does; at that radius the shape must match `addRoundRect(rect, h / 2, h / 2)`, which is checked once in a screenshot. Heights grow with the label at large font sizes (56dp and 40dp are minimums), and the radius follows. Every button, the hold control, the segmented control and its pill, the roller's centre line and focus ring.
-- **Brick glyph:** three bricks in running bond: two 9 × 4.5 bricks on top, one centred below, 1.5 mortar between them, each brick's corner radius height / 8 (units of the notification size, 19.5 × 10.5 in all). A single rectangle read as the Do Not Disturb dash in the status bar and as a blank card on the launcher. Launcher icon 44dp wide; widget glyph 31.2 × 16.8dp; notification glyph 19.5 × 10.5dp, centred in its 24dp canvas, inside the status bar icon's 20dp live area.
+- **Brick glyph:** three bricks in running bond: two 9 × 4.5 bricks on top, one centred below, 1.5 mortar between them, each brick's corner radius height / 8 (units of the notification size, 19.5 × 10.5 in all). A single rectangle read as the Do Not Disturb dash in the status bar and as a blank card on the launcher. Launcher icon 50dp wide; widget glyph 40 × 21.5dp; notification glyph 19.5 × 10.5dp, centred in its 24dp canvas, inside the status bar icon's 20dp live area.
 - **Widget:** the system radius `android.R.dimen.system_app_widget_background_radius`.
 - No cards, no shadows, no elevation, no dividers. Layers separate by tone only.
 
@@ -207,7 +207,7 @@ New, built with `RemoteViews`. 2×1 (`targetCellWidth` 2, `targetCellHeight` 1),
 
 ### Launcher icon
 
-Adaptive icon. Background `#156141`. Foreground: the brick glyph in solid `#F4F4F2`, 44dp wide, centred in the 108dp canvas. Monochrome layer: the same glyph. No other marks.
+Adaptive icon. Background `#156141`. Foreground: the brick glyph in solid `#F4F4F2`, 50dp wide, centred in the 108dp canvas. Monochrome layer: the same glyph. No other marks.
 
 ## Screens
 
