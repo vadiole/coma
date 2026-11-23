@@ -27,6 +27,7 @@
 
         <activity
             android:name=".ui.MainActivity"
+            android:directBootAware="true"
             android:exported="true"
             android:launchMode="singleTask">
             <intent-filter>
@@ -52,7 +53,7 @@
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="@string/special_use_description" />
+                android:value="Keeps the phone locked for the time the user chose, locking again after each unlock that is not a pause." />
         </service>
 
         <service
@@ -104,6 +105,7 @@
 
         <receiver
             android:name=".widget.BrickWidget"
+            android:directBootAware="true"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />

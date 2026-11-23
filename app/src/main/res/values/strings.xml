@@ -13,7 +13,6 @@
 
     <string name="admin_description">Used only to lock the screen during a lock you start.</string>
     <string name="admin_disable_warning">This ends the lock now, before %1$s.</string>
-    <string name="special_use_description">Keeps the phone locked for the time the user chose, locking again after each unlock that is not a pause.</string>
 
     <string name="setup_lock_title">Set a screen lock first</string>
     <string name="setup_lock_body">%1$s uses your phone’s own lock screen. Without a PIN, pattern or password it can’t keep the phone locked. Swipe doesn’t count.</string>
