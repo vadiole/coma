@@ -43,14 +43,14 @@ Contrast (WCAG): `lightInk` on `accent` 6.8 light, 4.6 dark; `secondary` on `bac
 
 ### Type
 
-System sans, Kit's typefaces: 400, 500 (`fontMedium`, segmented and TextButton labels only), 600 (`fontSemibold`). Every string containing a digit sets `fontFeatureSettings = "tnum"`. Multi-word text uses boing phrase breaking (`phrased` in `B/Kit.kt`).
+System sans, Kit's typefaces: 400, 500 (`fontMedium`, segmented and TextButton labels only), 600 (`fontSemibold`). Every string containing a digit sets `fontFeatureSettings = "tnum"`, except the Start duration (`TEXT_DURATION`). Multi-word text uses boing phrase breaking (`phrased` in `B/Kit.kt`).
 
 Sizes are Kit constants. Keep `TEXT_BODY` 17, `TEXT_CONTROL` 15, `TEXT_SECONDARY` 13; add three:
 
 | Constant | Size / weight | Where |
 |---|---|---|
 | `TEXT_HERO` | 88sp / 400, line height 1.0, tracking −0.02em | Lock time left, pause time left, Undo digit |
-| `TEXT_DURATION` | 72sp / 500, line height 1.0, tracking −0.02em; units ("h", "min") at 0.5× and 400 on the digits' baseline | Start duration |
+| `TEXT_DURATION` | 72sp / 500, line height 1.0, tracking −0.02em, proportional figures (`pnum`: the string is centred and replaced on every step, and a tabular "1" left a wider gap before "h" than after it); units ("h", "min") at 0.5× and 400 on the digits' baseline | Start duration |
 | `TEXT_TITLE` | 28sp / 600, line height 34sp, tracking −0.01em | Undo and Setup titles, Finished |
 | `TEXT_BODY` | 17sp / 400, line height 24sp | Setup paragraphs, supporting lines |
 | `TEXT_CONTROL` | 15sp / 400, line height 20sp | Start rules |

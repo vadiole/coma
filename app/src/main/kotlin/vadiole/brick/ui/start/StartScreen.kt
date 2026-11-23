@@ -153,6 +153,7 @@ class StartScreen(
         init {
             styled(palette, TEXT_DURATION, weight = fontMedium)
             letterSpacing = -0.02f
+            fontFeatureSettings = "pnum"
             maxLines = 1
             gravity = Gravity.CENTER
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
