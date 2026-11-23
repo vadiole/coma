@@ -1,9 +1,15 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp"
-    android:height="12dp"
-    android:viewportWidth="24"
-    android:viewportHeight="12">
-    <path
-        android:fillColor="@color/accent"
-        android:pathData="M1.5,0h21a1.5,1.5 0,0 1,1.5 1.5v9a1.5,1.5 0,0 1,-1.5 1.5h-21a1.5,1.5 0,0 1,-1.5 -1.5v-9a1.5,1.5 0,0 1,1.5 -1.5z" />
+    android:width="31.2dp"
+    android:height="16.8dp"
+    android:viewportWidth="19.5"
+    android:viewportHeight="10.5">
+    <group
+        android:scaleX="1"
+        android:scaleY="1"
+        android:translateX="0"
+        android:translateY="0">
+        <path
+            android:fillColor="@color/accent"
+            android:pathData="M0.5625,0h7.875a0.5625,0.5625 0,0 1,0.5625,0.5625v3.375a0.5625,0.5625 0,0 1,-0.5625,0.5625h-7.875a0.5625,0.5625 0,0 1,-0.5625,-0.5625v-3.375a0.5625,0.5625 0,0 1,0.5625,-0.5625zM11.0625,0h7.875a0.5625,0.5625 0,0 1,0.5625,0.5625v3.375a0.5625,0.5625 0,0 1,-0.5625,0.5625h-7.875a0.5625,0.5625 0,0 1,-0.5625,-0.5625v-3.375a0.5625,0.5625 0,0 1,0.5625,-0.5625zM5.8125,6h7.875a0.5625,0.5625 0,0 1,0.5625,0.5625v3.375a0.5625,0.5625 0,0 1,-0.5625,0.5625h-7.875a0.5625,0.5625 0,0 1,-0.5625,-0.5625v-3.375a0.5625,0.5625 0,0 1,0.5625,-0.5625z" />
+    </group>
 </vector>
