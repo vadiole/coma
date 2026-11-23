@@ -31,7 +31,7 @@ Allowed: any normal app API. Out: AccessibilityService, root, adb or Shizuku, De
 | `setAlarmClock` | reject | Shows an alarm icon and a fake next alarm in the status bar and on the lock screen, hiding the real one | skeptic |
 | A4 Crash-loop failsafe, 3 in 10 min | adopt | After 2 crashes restart waits 30-60 min, session stays stored, unlock stays open | 31: 1 s, 30 min, 60 min; 37: +60 m at 3 |
 | A5 Exclude session from backup and device transfer | adopt | `allowBackup=false` is set; target 31+ D2D may still copy (re-verify); admin check already ends a moved lock | manifest; doc to re-read |
-| A6/D2 `systemExempted` FGS type | reject | "Reserved for system applications"; no boot-ban advantage over `specialUse` | [FGS types](https://developer.android.com/develop/background-work/services/fgs/service-types) |
+| A6/D2 `systemExempted` FGS type | reject | The platform accepts it for Brick on 34+, but it buys nothing: background restriction demotes and stops it exactly like `specialUse`, and it has no boot-ban advantage; the type doesn't exist on 31–33 | 37: `startForeground` with the type succeeds (admin, `USE_EXACT_ALARM`, `FOREGROUND_SERVICE_SYSTEM_EXEMPTED`); with `RUN_ANY_IN_BACKGROUND ignore` both a `systemExempted` and the `specialUse` service lost foreground within 10 s and were stopped at 60 s |
 | A7 Admin reconcile on start | in place | `settle()` checks `isAdminActive` on every read | code |
 | A8 Force stop on 15+ fails open | accept | No API recovers; Force stop is disabled for an admin anyway | 37: `wasForceStopped` true, button greyed |
 | A9 `setMaximumTimeToLock`, blocking `onDisableRequested` | reject | Residue after a crash; malware pattern | code calls only `lockNow` |
@@ -69,7 +69,7 @@ Allowed: any normal app API. Out: AccessibilityService, root, adb or Shizuku, De
 | D5 `TIME_SET`, `TIMEZONE_CHANGED`, `LOCALE_CHANGED` in manifest | adopt | Exempt restart points | 37; doc |
 | D5 `QUICKBOOT_POWERON` | defer | Unverified OEM action | none |
 | D6 Separate service process | reject | Complicates shared storage; service already survives Recents swipe | 37 |
-| D9 `isBackgroundRestricted` | adopt: blocks start, ends a lock | Beats admin: FGS demoted, stopped about 70 s later | 31, 37 |
+| D9 `isBackgroundRestricted` | adopt: blocks start, ends a lock | Beats admin: FGS demoted, stopped about 70 s later | 31, 37; engine: the service tick ends the lock with `Restricted` 53–57 s after the appop flips (31, 37) |
 | D10 Standby bucket warning | defer | Always 5 with admin on AOSP; only useful on OEMs | 31, 37 |
 | D11/D12 OEM deep links (Samsung, AutoStarter table) | defer | Unverified per build; ship text hints first | device check |
 | D13 Lock in Recents hint | adopt as text | Only user-side fix on Xiaomi, Vivo, Oppo | dontkillmyapp |
