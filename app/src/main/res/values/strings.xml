@@ -70,14 +70,14 @@
     <string name="start_final">The lock can’t be ended early. Calls and emergency calls still work.</string>
     <string name="start_until">Until %1$s</string>
     <string name="start_lock_for">Lock for %1$s</string>
-    <string name="start_lock_for_none">Lock for %1$s, no pauses</string>
+    <string name="start_lock_for_none">Lock for %1$s, no&#160;pauses</string>
     <string name="roller_label">Duration</string>
     <string name="roller_state">%1$s, until %2$s</string>
     <string name="roller_hours_minutes">%1$d&#160;h %2$d</string>
     <string name="roller_set_to">Set to %1$s</string>
 
     <string name="undo_title">Locking for %1$s</string>
-    <string name="undo_title_none">Locking for %1$s, no pauses</string>
+    <string name="undo_title_none">Locking for %1$s, no&#160;pauses</string>
     <string name="undo_until">Until %1$s.</string>
     <string name="undo_cancel">Cancel</string>
     <string name="undo_announce">Locking for %1$s in %2$s.</string>
@@ -145,20 +145,20 @@
     <string name="duration_hours_minutes">%1$d&#160;h %2$d&#160;min</string>
 
     <plurals name="allowance_hourly">
-        <item quantity="one">%1$d pause of %2$s, one each hour.</item>
-        <item quantity="other">%1$d pauses of %2$s, one each hour.</item>
+        <item quantity="one">%1$d&#160;pause of %2$s, one each hour.</item>
+        <item quantity="other">%1$d&#160;pauses of %2$s, one each hour.</item>
     </plurals>
     <plurals name="allowance_total">
-        <item quantity="one">%1$d pause of %2$s.</item>
-        <item quantity="other">%1$d pauses of %2$s.</item>
+        <item quantity="one">%1$d&#160;pause of %2$s.</item>
+        <item quantity="other">%1$d&#160;pauses of %2$s.</item>
     </plurals>
     <plurals name="lock_left_count">
-        <item quantity="one">%1$d of %2$d pause left.</item>
-        <item quantity="other">%1$d of %2$d pauses left.</item>
+        <item quantity="one">%1$d of %2$d&#160;pause left.</item>
+        <item quantity="other">%1$d of %2$d&#160;pauses left.</item>
     </plurals>
     <plurals name="notification_left">
-        <item quantity="one">%1$d of %2$d left.</item>
-        <item quantity="other">%1$d of %2$d left.</item>
+        <item quantity="one">%1$d of %2$d&#160;left.</item>
+        <item quantity="other">%1$d of %2$d&#160;left.</item>
     </plurals>
     <plurals name="lock_all_used">
         <item quantity="one">The pause is used</item>
