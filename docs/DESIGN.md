@@ -201,7 +201,7 @@ Text that changes state. Source `B/SwapText.kt` as-is (exit 140ms, enter 260ms a
 
 ### Widget
 
-New, built with `RemoteViews`. One size, 2×1, not resizable. Background `card` (following system theme, from resources), system widget radius, 16dp padding, content stacked and centred.
+New, built with `RemoteViews`. 2×1 (`targetCellWidth` 2, `targetCellHeight` 1), resizable only wider, never below two cells (`minResizeWidth` 110dp), so it never lands as a tall one-cell card. Background `card` (following system theme, from resources), system widget radius, 16dp padding, content stacked and start-aligned, vertically centred, as the iOS Timer and Pixel Clock widgets align theirs.
 
 ### Launcher icon
 
@@ -318,11 +318,13 @@ The group is centred in the space above the button, as on Lock. Opening Brick du
 
 **Job:** a reminder that locking is there, and a way back into a lock. Nothing starts from the widget.
 
-| State | Content, stacked and centred | Content description | Tap opens |
+| State | Content, stacked and start-aligned | Content description | Tap opens |
 |---|---|---|---|
 | Idle | glyph (24×12dp, `accent`), 8dp, "Lock" `TEXT_SECONDARY` in `secondary` (the glyph is the mark; the app name stays out of the widget and the launcher label already names it) | "Open Brick to lock the phone" | Start |
-| Active | `TEXT_SECONDARY` "Until" ("Until tomorrow" after midnight) in `secondary`, "21:40" 22sp/600 tnum `text` | "Locked until 21:40" | Lock |
-| Paused | `TEXT_SECONDARY` "Paused until" in `secondary`, "20:46" 22sp/600 tnum `text` | "Paused until 20:46" | Lock |
+| Active | time left as a live countdown `Chronometer` (28sp/600 tnum `text`, shrinking to 16sp if it doesn't fit), 4dp, `TEXT_SECONDARY` "Until 21:40" in `secondary` | "Locked until 21:40" | Lock |
+| Paused | pause left as a live countdown, 4dp, "Paused, locks again at 20:46" ("Paused, lock ends at 21:40" when the pause reaches the end) | "Paused until 20:46" | Lock |
+
+The countdown is the system `Chronometer`, so it ticks without waking Brick; it pads minutes ("04:59"), unlike Lock's "4:59".
 
 No accent while a lock is active.
 
@@ -393,6 +395,5 @@ Where the build differs from this brief, and why. Each was found on the emulator
 - **Footnote and Lock lines are centred**, matching the centred hero group; the brief doesn't say.
 - **API 31–32:** `ValueAnimator.getDurationScale()` is API 33, so on 31–32 the spring and screen motion read the scale as 1 or 0 (animations on or off); a custom scale such as 0.5× is not followed there. The segmented control's "Pauses" group title is spoken only on API 34+ (`containerTitle`).
 - **The roller's keyboard focus ring is 36dp tall, not 48dp**, so it frames the ticks without covering the labels above them.
-- **The widget's caption and time shrink to fit** (13→9sp and 22→12sp) and the widget is resizable: the launcher placed the 2×1 widget in one cell on the API 33 emulator and the time was cut to "12:".
 - **On Lock, TalkBack reads the end time once:** the countdown's description already says "until …", so the line under it is hidden from TalkBack while locked (it is read while paused, where it says something new).
 - **No single word alone on a last line.** Android's balanced breaking leaves the last line out of its balancing, so it doesn't prevent orphans. `Text` (a `TextView` used for titles and multi-line text, SwapText included) measures again when the last line is under 40% of the width, narrowing the wrap width: centred text to the average line width, on both sides, widened until the line count is back; start-aligned text only as far as needed, in 1/40 steps, so a paragraph keeps its measure. Numbers stay with their units through non-breaking spaces ("3 s", "1 h 30 min"), and so does "touch & hold".

@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.SystemClock
 import android.os.UserManager
 import android.view.View
 import android.widget.RemoteViews
@@ -15,8 +16,7 @@ import vadiole.brick.session.LockState
 import vadiole.brick.ui.LockActivity
 import vadiole.brick.ui.MainActivity
 import vadiole.brick.ui.common.formatEnd
-import vadiole.brick.ui.common.formatTime
-import vadiole.brick.ui.common.isLaterDay
+import vadiole.brick.ui.common.formatAt
 
 class BrickWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
@@ -41,16 +41,18 @@ class BrickWidget : AppWidgetProvider() {
             views.setViewVisibility(R.id.widget_idle, if (active == null) View.VISIBLE else View.GONE)
             views.setViewVisibility(R.id.widget_active, if (active == null) View.GONE else View.VISIBLE)
             if (active != null) {
-                val paused = active is LockState.Paused
-                val at = if (active is LockState.Paused) active.pauseEndAt else active.endAt
+                val paused = active as? LockState.Paused
+                val at = paused?.pauseEndAt ?: active.endAt
                 val caption = when {
-                    paused -> R.string.widget_paused_until
-                    isLaterDay(at) -> R.string.widget_until_tomorrow
-                    else -> R.string.widget_until
+                    paused == null -> context.getString(R.string.lock_until, formatEnd(context, active.endAt))
+                    paused.endsLock -> formatAt(context, active.endAt, R.string.widget_paused_ends, R.string.widget_paused_ends_tomorrow)
+                    else -> formatAt(context, paused.pauseEndAt, R.string.widget_paused_locks, R.string.widget_paused_locks_tomorrow)
                 }
-                views.setTextViewText(R.id.widget_caption, context.getString(caption))
-                views.setTextViewText(R.id.widget_time, formatTime(context, at))
-                val description = if (paused) R.string.widget_paused_description else R.string.widget_active_description
+                val leftMs = paused?.pauseLeftMs ?: active.leftMs
+                views.setChronometer(R.id.widget_time, SystemClock.elapsedRealtime() + leftMs, null, true)
+                views.setChronometerCountDown(R.id.widget_time, true)
+                views.setTextViewText(R.id.widget_caption, caption)
+                val description = if (paused != null) R.string.widget_paused_description else R.string.widget_active_description
                 views.setContentDescription(android.R.id.background, context.getString(description, formatEnd(context, at)))
             } else {
                 views.setContentDescription(android.R.id.background, context.getString(R.string.widget_idle_description, context.getString(R.string.app_name)))

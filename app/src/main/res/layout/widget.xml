@@ -5,15 +5,15 @@
     android:layout_height="match_parent"
     android:background="@drawable/widget_background"
     android:clipToOutline="true"
-    android:padding="12dp">
+    android:padding="16dp">
 
     <TextView
         android:id="@+id/widget_idle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="center"
+        android:layout_gravity="start|center_vertical"
         android:drawablePadding="8dp"
-        android:gravity="center"
+        android:gravity="start"
         android:importantForAccessibility="no"
         android:includeFontPadding="false"
         android:maxLines="1"
@@ -26,41 +26,38 @@
         android:id="@+id/widget_active"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:gravity="center"
+        android:layout_gravity="start|center_vertical"
         android:importantForAccessibility="noHideDescendants"
         android:orientation="vertical"
         android:visibility="gone">
 
-        <TextView
-            android:id="@+id/widget_caption"
-            android:layout_width="match_parent"
-            android:layout_height="16dp"
-            android:includeFontPadding="false"
-            android:maxLines="1"
-            android:text="@string/widget_until"
-            android:textColor="@color/secondary"
-            android:autoSizeMaxTextSize="13sp"
-            android:autoSizeMinTextSize="9sp"
-            android:autoSizeTextType="uniform"
-            android:gravity="center"
-            android:textSize="13sp" />
-
-        <TextView
+        <Chronometer
             android:id="@+id/widget_time"
             android:layout_width="match_parent"
-            android:layout_height="28dp"
-            android:layout_marginTop="4dp"
+            android:layout_height="34dp"
+            android:autoSizeMaxTextSize="28sp"
+            android:autoSizeMinTextSize="16sp"
+            android:autoSizeTextType="uniform"
+            android:countDown="true"
             android:fontFeatureSettings="tnum"
+            android:gravity="start|center_vertical"
             android:includeFontPadding="false"
             android:maxLines="1"
             android:textColor="@color/text"
             android:textFontWeight="600"
-            android:autoSizeMaxTextSize="22sp"
-            android:autoSizeMinTextSize="12sp"
-            android:autoSizeTextType="uniform"
-            android:gravity="center"
-            android:textSize="22sp" />
+            android:textSize="28sp" />
+
+        <TextView
+            android:id="@+id/widget_caption"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:ellipsize="none"
+            android:gravity="start"
+            android:includeFontPadding="false"
+            android:maxLines="2"
+            android:textColor="@color/secondary"
+            android:textSize="13sp" />
     </LinearLayout>
 
 </FrameLayout>
