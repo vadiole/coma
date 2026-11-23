@@ -70,7 +70,7 @@
     <string name="allowance_none">No pauses.</string>
     <string name="start_carry">Unused pauses don’t carry over.</string>
     <string name="start_floor">Locks over %1$d&#160;h get one each hour.</string>
-    <string name="start_how">Pause from the timer notification: touch&#160;&amp;&#160;hold %1$s, then unlock with your PIN, pattern or password. Fingerprint and face unlock may not work.</string>
+    <string name="start_how">Pause from the timer notification: touch&#160;&amp;&#160;hold&#160;%1$s, then unlock with your PIN, pattern or password. Fingerprint and face unlock may not work.</string>
     <string name="start_final">The lock can’t be ended early. Calls and emergency calls still work.</string>
     <string name="start_until">Until %1$s</string>
     <string name="start_lock_for">Lock for %1$s</string>
@@ -98,7 +98,7 @@
     <string name="lock_next_pause_tomorrow">Next pause %1$s</string>
     <string name="lock_no_pauses_left">No pauses left</string>
     <string name="lock_no_pauses">No pauses. Calls still work.</string>
-    <string name="lock_hourly_ready">1 pause of %1$s left this hour. One each hour.</string>
+    <string name="lock_hourly_ready">1 pause of %1$s left this&#160;hour. One each hour.</string>
     <string name="lock_rule_each">%1$s each.</string>
     <string name="lock_paused">Paused</string>
     <string name="lock_locks_again">Locks again at %1$s</string>
