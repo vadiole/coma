@@ -21,7 +21,7 @@ Source prefixes: **B** = `~/Projects/boing/app/src/main/java/vadiole/boing/ui/co
 | Token | Light | Dark | Used for |
 |---|---|---|---|
 | `background` | `#E9E7E1` | `#1B1B1D` | Window; label on the default PrimaryButton |
-| `card` | `#F6F5F1` | `#262628` | Widget background |
+| `card` | `#F6F5F1` | `#262628` | Active and paused widget background |
 | `track` | `#D3D0C8` | `#343437` | Hold control base, segmented track, quiet PrimaryButton fill |
 | `text` | `#1B1B1C` | `#EDEDEB` | Primary text, hero numbers, default PrimaryButton fill, roller ticks and centre line |
 | `raised` | `#F6F5F1` | `#545458` | Segmented pill (a `text` pill was the brightest thing on Start, louder than the green button) |
@@ -37,7 +37,7 @@ Contrast (WCAG): `lightInk` on `accent` 6.8 light, 4.6 dark; `secondary` on `bac
 **Accent is used only for:**
 - the fill of the screen's one primary action: Setup "Continue" / "Try again" / "Turn on" / "Open settings", Start "Lock for …", Paused "Unlock";
 - the progress fill of the hold control;
-- the launcher icon background, the widget idle glyph, and the notification `setColor` (`#2C7D58`).
+- the launcher icon background, the idle widget's fill (the tile is the button, as Apple Shortcuts' single-action tiles and Pixel Clock's timer widget are their colour), and the notification `setColor` (`#2C7D58`).
 
 **Accent is never used for** text, numbers, icons inside the app, the duration roller (its centre line included), the segmented control, Undo, Finished, "Lock again", or any gradient or translucent tint.
 
@@ -203,7 +203,7 @@ Text that changes state. Source `B/SwapText.kt` as-is (exit 140ms, enter 260ms a
 
 ### Widget
 
-New, built with `RemoteViews`. 2×1 (`targetCellWidth` 2, `targetCellHeight` 1), resizable only wider, never below two cells (`minResizeWidth` 110dp), so it never lands as a tall one-cell card. Background `card` (following system theme, from resources), system widget radius, 16dp padding, content stacked and start-aligned, vertically centred, as the iOS Timer and Pixel Clock widgets align theirs.
+New, built with `RemoteViews`. 2×1 (`targetCellWidth` 2, `targetCellHeight` 1), resizable only wider, never below two cells (`minResizeWidth` 110dp), so it never lands as a tall one-cell card. Background `accent` when idle and `card` while a lock runs (following system theme, from resources), system widget radius, 16dp padding, content stacked and start-aligned, vertically centred, as the iOS Timer and Pixel Clock widgets align theirs.
 
 ### Launcher icon
 
@@ -323,8 +323,8 @@ The group is centred in the space above the button, as on Lock. Opening Brick du
 
 | State | Content, stacked and start-aligned | Content description | Tap opens |
 |---|---|---|---|
-| Idle | glyph (31.2 × 16.8dp, `accent`) top-start, lined up with the label's ink edge, and "Lock" 17sp/600 in `text` bottom-start, so the card's corners frame them and the whole tile reads as the button (Apple Shortcuts' single-action widget); the app name stays out of the widget and the launcher label already names it | "Open Brick to lock the phone" | Start |
-| Active | time left as a live countdown `Chronometer` (28sp/600 tnum `text`, shrinking to 16sp if it doesn't fit), 4dp, `TEXT_SECONDARY` "Until 21:40" in `secondary` | "Locked until 21:40" | Lock |
+| Idle | on an `accent` fill: glyph (40 × 21.5dp, `lightInk`) top-start, lined up with the label's ink edge, and "Lock" 17sp/600 in `lightInk` bottom-start, matching the launcher icon, so the card's corners frame them and the whole tile reads as the button (Apple Shortcuts' single-action widget); the app name stays out of the widget and the launcher label already names it | "Open Brick to lock the phone" | Start |
+| Active | time left as a live countdown `Chronometer` (28sp/400 tnum `text`, the weight of Lock's countdown, shrinking to 16sp if it doesn't fit), 4dp, `TEXT_SECONDARY` "Until 21:40" in `secondary` | "Locked until 21:40" | Lock |
 | Paused | pause left as a live countdown, 4dp, "Paused until 20:46" ("Paused, lock ends at 21:40" when the pause reaches the end) | "Paused until 20:46" | Lock |
 
 The caption is one line in a fixed 20dp box that shrinks its text (down to 9sp) rather than wrap, so at 130% font the card still fits one cell row. The countdown is the system `Chronometer`, so it ticks without waking Brick; it pads minutes ("04:59"), unlike Lock's "4:59".

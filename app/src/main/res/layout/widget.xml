@@ -28,7 +28,7 @@
             android:includeFontPadding="false"
             android:maxLines="1"
             android:text="@string/widget_idle"
-            android:textColor="@color/text"
+            android:textColor="@color/light_ink"
             android:textFontWeight="600"
             android:textSize="17sp" />
     </FrameLayout>
@@ -55,7 +55,6 @@
             android:includeFontPadding="false"
             android:maxLines="1"
             android:textColor="@color/text"
-            android:textFontWeight="600"
             android:textSize="28sp" />
 
         <TextView

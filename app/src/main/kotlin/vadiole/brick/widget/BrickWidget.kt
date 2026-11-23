@@ -40,6 +40,7 @@ class BrickWidget : AppWidgetProvider() {
             val active = state as? LockState.Active
             views.setViewVisibility(R.id.widget_idle, if (active == null) View.VISIBLE else View.GONE)
             views.setViewVisibility(R.id.widget_active, if (active == null) View.GONE else View.VISIBLE)
+            views.setInt(android.R.id.background, "setBackgroundResource", if (active == null) R.drawable.widget_background_idle else R.drawable.widget_background)
             if (active != null) {
                 val paused = active as? LockState.Paused
                 val at = paused?.pauseEndAt ?: active.endAt
