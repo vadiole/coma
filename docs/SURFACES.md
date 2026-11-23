@@ -143,7 +143,7 @@ Each layout file has the same ids, so one builder fills all three: `@android:id/
 
 - **Promoted (36.1+):** expanded at the top of the shade and lock screen, on the always-on display, plus the chip.
 - **Not promoted** (before 36.1, demoted, Live Updates off): same content, collapsed on the lock screen, so the collapsed text carries the hold hint.
-- **Chip:** the header chronometer, with no `setShortCriticalText`. Recommended (S3): the adaptive format "1h 42m", "42m", then "2m 10s" in the last 3 minutes, ticking once a minute. API 37 has it for `MetricStyle` timers (`Metric.TimeDifference.forTimer(end, FORMAT_ADAPTIVE)`, `Notification.java:13002`, set through `setUseAdaptiveFormat` at :12641). If the plain "1:42:10" shows in full, skip `MetricStyle`. A pause always uses the plain "04:12": seconds matter while finishing a task, and in apps the chip only ever shows a pause.
+- **Chip:** the header chronometer, with no `setShortCriticalText`. Recommended (S3): the adaptive format "1h 42m", "42m", then "2m 10s" in the last 3 minutes, ticking once a minute. API 37 has it for `MetricStyle` timers (`Metric.TimeDifference.forTimer(end, FORMAT_ADAPTIVE)`, `Notification.java:13002`, set through `setUseAdaptiveFormat` at :12641). If the plain "1:42:10" shows in full, skip `MetricStyle`. A pause always uses the plain "04:12": seconds matter while finishing a task. In apps the chip shows a pause, and any activity shown over the lock screen reveals it during the lock too: the in-call screen and a ringing Clock timer show the lock countdown "06:16" beside their own (37), so a call reads "00:02" next to it.
 - **Dismissed:** repost at once (the only way back to the pause), never promoted again for that lock, respecting the dismissed Live Update.
 
 ## How the two relate
@@ -181,7 +181,7 @@ The notification is the surface during a lock; the home widget is the surface id
 1. A custom `GMT±hh:mm` `TextClock` renders right on Pixel Launcher, One UI, Nothing and Nova, in half-hour zones and in the generated preview.
 2. People read the idle clock as "when a lock would end", not a wrong clock or a nudge. Test the three idle variants with five people first.
 3. The chip: does the plain chronometer show "1:42:10" in full; does `MetricStyle` still show the hint (S3).
-4. The system chronometer shows "04:12" under an hour (`DateUtils.formatElapsedTime`), Lock shows "4:12". Accept, or move Lock to MM:SS.
+4. The system chronometer shows "04:12" under an hour (`DateUtils.formatElapsedTime`), Lock shows "4:12". Accept, or move Lock to MM:SS. The chip shows this countdown over the dialer and a Clock alarm during a lock (37), next to their own timers.
 5. The end swap beats "−00:01" on the launcher and the keyguard host, screen on across the end and just after.
 6. The lock screen widget opens `LockActivity` without the bouncer, and Pixel offers full widgets there.
 7. A reboot mid-lock: the first `onUpdate` rebuilds Chronometer bases.
@@ -207,7 +207,7 @@ Where the build differs from the sections above, and why. Each open call is one 
 - **Pushes are deduplicated by content per widget**, and the last pushed content is kept in device-protected storage, so a process start pushes only when something changed. Every process start runs the check: a lock ended by the crash guard writes the end with no listener, and the widget kept "Locked until" until the next push.
 - **Nothing is pushed before the first unlock:** `AppWidgetManager` throws "User 0 must be unlocked for widgets to be available". `USER_UNLOCKED` and `BOOT_COMPLETED` force a push.
 - **The refresh alarm is an exact non-wakeup `RTC` alarm** (the exact-alarm permission is already held for the watchdog), so the idle "tomorrow" switch and the end-state expiry land on time once the screen is on; without the permission it falls back to `setWindow` with Android's 10 minute minimum window.
-- **The generated preview (35+) is sent** (`setWidgetPreview` returns true, the system writes the file) and is sent again when `getWidgetPreview` finds none, since a package update clears it; the Pixel launcher picker on the API 37 emulator still shows the static `previewLayout`.
+- **The generated preview (35+) is sent** (`setWidgetPreview` returns true, the system writes the file) and is sent again when `getWidgetPreview` finds none, since a package update clears it; the Pixel launcher picker on the API 37 emulator shows it live ("10 min lock ends at 10:05 AM").
 - **The ended-early notice opens Brick**, not Lock, so a missing Setup step is one tap away, and it cancels on tap.
 - **A force stop on 15+ (`Stopped`) has its own line:** "Brick was force stopped, so the lock ended."
 - **Not done here:** the line under the Lock hero still reads "Until 21:40" (DESIGN Lock), not "Locked until 21:40".
