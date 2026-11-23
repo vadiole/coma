@@ -21,6 +21,7 @@ class LockActivity : Activity(), LockScreen.Delegate, SessionStore.Listener {
     private var closeAfterDismiss = false
     private var dismissing = false
     private var pauseOnDismiss = false
+    private var reserving = false
     private val tick = object : Runnable {
         override fun run() {
             val left = when (val state = render()) {
@@ -81,11 +82,21 @@ class LockActivity : Activity(), LockScreen.Delegate, SessionStore.Listener {
     }
 
     override fun onHoldComplete() {
-        if (!engine.reserve()) {
+        val reservation = engine.reservation()
+        if (reservation == null) {
             render()
             return
         }
-        render()
+        reserving = true
+        screen.render(reservation.state, engine.isKeyguardLocked, reservation.session)
+        val decor = window.decorView
+        decor.postOnAnimation {
+            decor.post {
+                reserving = false
+                engine.reserve(reservation)
+                render()
+            }
+        }
         window.decorView.removeCallbacks(dismiss)
         window.decorView.postDelayed(dismiss, DISMISS_DELAY_MS)
     }
@@ -108,6 +119,7 @@ class LockActivity : Activity(), LockScreen.Delegate, SessionStore.Listener {
 
     private fun render(): LockState {
         val state = engine.state()
+        if (reserving && state is LockState.Locked) return state
         if (state == LockState.Idle) {
             close()
             return state
