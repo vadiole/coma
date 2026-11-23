@@ -32,7 +32,7 @@ Source prefixes: **B** = `~/Projects/boing/app/src/main/java/vadiole/boing/ui/co
 
 Contrast (WCAG): `lightInk` on `accent` 6.8 light, 4.6 dark; `secondary` on `background` 4.6 light, 5.2 dark; `lightInk` on dark `track` 11.3. The hold progress, `accent` on dark `track`, is 2.5:1: acceptable for a fill that grows under the finger, and the label carries the control.
 
-**Always dark:** Undo and Lock use the dark palette whatever the system theme, with light status and navigation bar icons. Setup and Start follow the system. From light Start to Undo, and back on Cancel, the window background animates between light `background` and `#1B1B1D` over the 260ms screen change on the same curve, and the bar icons flip at 130ms. **(Q4)**
+**Always dark:** Undo and Lock use the dark palette whatever the system theme, with light status and navigation bar icons. Setup and Start follow the system. From light Start to Undo, and back on Cancel, the window background animates between light `background` and `#1B1B1D` with the new screen's 260ms fade-in, after the old screen is out, on the same curve, and the bar icons flip 130ms into it. **(Q4)**
 
 **Accent is used only for:**
 - the fill of the screen's one primary action: Setup "Continue" / "Try again" / "Turn on" / "Open settings" / "Add tile" / "Done", Start "Lock for …", Paused "Unlock";
@@ -358,7 +358,7 @@ A normal end posts nothing. The header chronometer counts to the lock end, or to
 | Roller snap, fling, tap jump, spring back | spring stiffness 600, damping ratio 1; fling only from Coarse or Fast at 600 dp/s or more, travel v × 0.06 s capped at one view width, Fast flings land on a stop |
 | Roller tier change | labels crossfade 120ms linear; tiers follow speed bands, no timers |
 | Text state swap | exit 140ms `(0.4,0,1,1)`, enter 260ms `(0.32,0.72,0,1)` after 40ms |
-| Screen change | old content out over 140ms `(0.4,0,1,1)`, then new content in over 260ms `(0.32,0.72,0,1)`; the window colour blends over 260ms from the start |
+| Screen change | old content out over 140ms `(0.4,0,1,1)`, then new content in over 260ms `(0.32,0.72,0,1)`; the window colour blends with the new content, after the old is out |
 | Launch | the splash fades out over 200ms `(0.4,0,1,1)` in one piece, replacing the system's top-down reveal that showed the button last |
 | Hold fill | 3000ms linear in; drain and nudge as unicode (`DecelerateInterpolator(1.8f)`) |
 | Hold complete to bouncer | 400ms; time, not animation, so not scaled |

@@ -309,7 +309,7 @@ class MainActivity : Activity() {
         }
         old.isEnabled = false
         old.animate().cancel()
-        old.animate().alpha(0f).setDuration(EXIT_MS).setInterpolator(EXIT).withEndAction { host.removeView(old) }.start()
+        old.animate().alpha(0f).setStartDelay(0L).setDuration(EXIT_MS).setInterpolator(EXIT).withEndAction { host.removeView(old) }.start()
         screen.alpha = 0f
         screen.animate().alpha(1f).setStartDelay(ENTER_DELAY_MS).setDuration(SCREEN_MS).setInterpolator(ENTER).withEndAction { screen.onShown() }.start()
         val from = backgroundColor
@@ -317,6 +317,7 @@ class MainActivity : Activity() {
             var flipped = false
             backdrop = ValueAnimator.ofFloat(0f, 1f).apply {
                 duration = SCREEN_MS
+                startDelay = ENTER_DELAY_MS
                 interpolator = ENTER
                 addUpdateListener {
                     setBackdrop(blend(from, target, it.animatedValue as Float))
