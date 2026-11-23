@@ -90,6 +90,7 @@ data class WidgetFace(
             return WidgetFace(
                 kind = Kind.Text,
                 caption = context.getString(if (state.early) R.string.widget_ended_early else R.string.widget_ended),
+                compactCaption = context.getString(if (state.early) R.string.widget_ended_early_compact else R.string.widget_ended_compact),
                 hero = time,
                 period = period,
                 widest = digits(time),

@@ -17,7 +17,7 @@ One shape everywhere, a caption and a time: "Locked until 21:40" is the notifica
 
 ### Provider
 
-`widget_info.xml`: `targetCellWidth` 2, `targetCellHeight` 1, `minResizeWidth` 40dp, `minResizeHeight` 40dp, no `maxResize*`, `resizeMode` both, `widgetCategory="home_screen|keyguard"`, `updatePeriodMillis` 0, no configure activity, `previewLayout="@layout/widget_preview"`, description "Shows when a lock started now would end, and counts down a pause."
+`widget_info.xml`: `targetCellWidth` 2, `targetCellHeight` 1, `minResizeWidth` 40dp, `minResizeHeight` 40dp, no `maxResize*`, `resizeMode` both, `widgetCategory="home_screen|keyguard"`, `updatePeriodMillis` 0, no configure activity, `previewLayout="@layout/widget_preview"`, description "Shows when a lock started now would end, and counts down pauses."
 
 `RemoteViews(Map<SizeF, RemoteViews>)` holds one entry per size in `OPTION_APPWIDGET_SIZES`, each with its hero measured for that size; rebuilt in `onAppWidgetOptionsChanged`.
 
@@ -27,7 +27,7 @@ Classes by reported size (cells are about 57–100dp wide, 80–124dp tall).
 
 | Class | Rule | Typical | Layout file | Arrangement |
 |---|---|---|---|---|
-| Compact | w < 120 | 1×1 | `widget_compact` | Caption over hero, centred, padding 12dp |
+| Compact | w < 120 | 1×1 | `widget_compact` | Caption over hero, centred, padding 8dp |
 | Row | 120 ≤ w, h < 170 | 2×1, 3×1, 4×1 | `widget_row` | Caption over hero, start-aligned, vertically centred, padding 16dp. From w ≥ 250 a trailing line, end-aligned, sits on the hero's baseline, at most 45% of the width |
 | Tall | h ≥ 170 | 2×2, 4×2, 4×4, lock screen | `widget_tall` | Glyph at top start (idle and never set up only). Block anchored at bottom start: caption, 4dp, hero, 8dp, line. Padding 16dp |
 
@@ -57,8 +57,8 @@ The colour is the same in every state: no inversion, tint or green.
 | Waiting for unlock | "Pause starts when you unlock" | "05:00", static (the full pause length) | "Lock ends at 21:40" | nothing | Lock |
 | Paused | "Locks again in" | `Chronometer` countdown "04:12" | "at 20:46" | hero | Lock (has "Lock again") |
 | Paused to the end | "Lock ends in" | `Chronometer` countdown "04:12" | "at 21:40" | hero | Lock |
-| Ended | "Lock ended at" | "21:40", static | none | nothing | Main |
-| Ended early | "Lock ended early at" | "14:32", static | the cause (table below) | nothing | Main (shows the missing Setup step, if any) |
+| Ended | "Lock ended at"; Compact "Ended" | "21:40", static | none | nothing | Main |
+| Ended early | "Lock ended early at"; Compact "Ended early" | "14:32", static | the cause (table below) | nothing | Main (shows the missing Setup step, if any) |
 
 - **No pause counts on the widget:** mid-pause a count reads as something to spend.
 - **Ended and Ended early** stay until one hour past the planned end or until Main opens, so a fault is visible for as long as the person believed they were locked. A non-wakeup `RTC` alarm returns to Idle; late is harmless, it fires on the next screen-on.
@@ -200,7 +200,7 @@ Where the build differs from the sections above, and why. Each open call is one 
 
 - **S3 ships the plain chronometer.** On API 37 `MetricStyle` replaces the text with the metric: the promoted card shows "Locked until 9:47…", the label "Time left" and a large "1h 44m", and the hold hint is gone from the lock screen. Showing `when` without the chronometer (`Chip.Relative`) keeps the text and gives the adaptive chip, but the header then reads "in 1h". On the emulator the chip never shows while locked (the lock screen has none, and it is hidden while Lock is in front); in apps it only shows a pause, which is plain "00:24" in every variant. `Chip.Adaptive`, `Chip.Relative` and `Chip.EndTime` stay one constant away. S3 is still open.
 - **The glyph is the three-brick glyph at 24 × 12.9dp**, not a 24 × 12 bar: a single bar reads as Do Not Disturb (DESIGN Shape).
-- **Compact captions take up to 3 lines** ("Lock / ended / early at" did not fit 2 on a 1×1), and Waiting uses "Pause starts at unlock" there.
+- **Compact captions take up to 3 lines** ("Lock / ended / early at" did not fit 2 on a 1×1, and "ended" broke inside the word with an ellipsis on 31 at 1.0 font), so Waiting uses "Pause starts at unlock" and the end states "Ended" and "Ended early" there.
 - **Structure:** the centred states (never set up, the Name variant) use a fourth layout, `widget_centre` (glyph over a 17sp/600 label); a static time in 12-hour format puts its day period in `periodText`, a plain `TextView` beside the `period` `TextClock`. In Row the never-set-up state has no glyph, as the Glyph rule says; the Name variant shows it there.
 - **Captions and lines break balanced**, so "45 s pauses, no limit." wraps as "45 s pauses, / no limit." rather than leaving "limit." alone.
 - **`initialLayout` is a blank card** (`widget_loading`), so a 1×1 never shows the clipped 2×1 preview before the first push.

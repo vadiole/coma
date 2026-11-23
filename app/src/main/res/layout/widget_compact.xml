@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     android:background="@drawable/widget_background"
     android:clipToOutline="true"
-    android:padding="12dp">
+    android:padding="8dp">
 
     <LinearLayout
         tools:ignore="UselessParent"

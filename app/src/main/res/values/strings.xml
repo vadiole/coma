@@ -118,7 +118,7 @@
     <string name="after_lock_force_stopped">%1$s was force stopped at %2$s, which ended the lock.</string>
     <string name="lock_finished_body">The phone won’t lock again until you start a new lock.</string>
 
-    <string name="widget_description">Shows when a lock started now would end, and counts down a pause.</string>
+    <string name="widget_description">Shows when a lock started now would end, and counts down pauses.</string>
     <string name="widget_preview_caption">1&#160;h lock ends at</string>
     <string name="widget_preview_time" translatable="false">21:40</string>
     <string name="widget_setup">Set up %1$s</string>
@@ -136,6 +136,8 @@
     <string name="widget_at_tomorrow">%1$s</string>
     <string name="widget_ended">Lock ended at</string>
     <string name="widget_ended_early">Lock ended early at</string>
+    <string name="widget_ended_compact">Ended</string>
+    <string name="widget_ended_early_compact">Ended early</string>
     <string name="end_fault">%1$s hit an error, so the lock ended.</string>
     <string name="end_screen_lock">The screen lock was removed.</string>
     <string name="end_admin">Device admin was turned off.</string>

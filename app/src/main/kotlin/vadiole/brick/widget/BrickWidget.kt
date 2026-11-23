@@ -200,7 +200,11 @@ class BrickWidget : AppWidgetProvider() {
             val density = context.resources.displayMetrics.density
             val scale = scale(context)
             val captionDp = CAPTION_SP * scale
-            val pad = if (type == Size.Compact || type == Size.Row && size.width < NARROW_ROW_W) 12f else 16f
+            val pad = when {
+                type == Size.Compact -> 8f
+                type == Size.Row && size.width < NARROW_ROW_W -> 12f
+                else -> 16f
+            }
             val innerW = size.width - 2 * pad
             val innerH = size.height - 2 * pad
             val captionPaint = paint(captionDp * density, hero = false)
