@@ -45,10 +45,8 @@ class UndoScreen(
     }.apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS }
     private val detail = TextView(context).body(palette, palette.secondary).balanced().apply {
         gravity = Gravity.CENTER
-        text = listOf(
-            context.getString(R.string.undo_until, formatEnd(context, System.currentTimeMillis() + ms)),
-            Copy.allowance(context, preset, ms),
-        ).joinToString(" ")
+        val until = context.getString(R.string.undo_until, formatEnd(context, System.currentTimeMillis() + ms))
+        text = if (none) until else until + " " + Copy.allowance(context, preset, ms)
     }
     private val cancel = PrimaryButton(context, palette, context.getString(R.string.undo_cancel)).apply {
         guarded = true
