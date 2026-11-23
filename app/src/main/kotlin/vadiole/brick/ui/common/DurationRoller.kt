@@ -572,7 +572,7 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
             DurationSteps.fastTarget(value, direction, steps) ?: DurationSteps.coarseTarget(value, direction, steps)
         }
         val capped = DurationSteps.capped(projected, dragStart, direction)
-        val target = if ((capped - value) * direction > 0) capped else DurationSteps.nearbyStop(value) ?: value
+        val target = if ((capped - value) * direction > 0) capped else DurationSteps.stopAhead(value, direction) ?: value
         if (BuildConfig.DEBUG) Log.d(TAG, "fling $flingTier $steps steps -> $projected, from $dragStart capped to $capped, lands on $target")
         if (target == value) {
             settle()

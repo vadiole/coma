@@ -53,7 +53,17 @@ object DurationSteps {
         val magnet = stops
             .filter { (it - value) * direction > 0 && abs(it - projected) <= Tier.Coarse.step }
             .minByOrNull { abs(it - projected) }
-        return magnet ?: projected
+        if (magnet != null) return magnet
+        if (projected <= 60 || projected % 60 == 0) return projected
+        val below = projected / 60 * 60
+        val above = below + 60
+        val nearer = when {
+            projected - below < above - projected -> below
+            projected - below > above - projected -> above
+            direction > 0 -> above
+            else -> below
+        }
+        return if ((nearer - value) * direction > 0) nearer else if (direction > 0) above else below
     }
 
     fun fastTarget(value: Int, direction: Int, steps: Int): Int? {
@@ -74,7 +84,7 @@ object DurationSteps {
         return if ((target - limit) * direction > 0) limit else target
     }
 
-    fun nearbyStop(value: Int): Int? = stops.filter { abs(it - value) <= Tier.Fast.step }.minByOrNull { abs(it - value) }
+    fun stopAhead(value: Int, direction: Int): Int? = (if (direction > 0) stops.asList() else stops.reversed()).firstOrNull { (it - value) * direction >= 0 }
 
     fun path(from: Int, to: Int, tier: Tier): Pair<IntArray, Array<Tier>> {
         val values = ArrayList<Int>()

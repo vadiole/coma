@@ -53,7 +53,9 @@ class DurationStepsTest {
     @Test
     fun coarseFlingLandsOnANearbyStopAhead() {
         assertEquals(240, DurationSteps.coarseTarget(180, 1, 3))
-        assertEquals(195, DurationSteps.coarseTarget(60, 1, 9))
+        assertEquals(180, DurationSteps.coarseTarget(60, 1, 9))
+        assertEquals(240, DurationSteps.coarseTarget(60, 1, 10))
+        assertEquals(180, DurationSteps.coarseTarget(240, -1, 3))
         assertEquals(240, DurationSteps.coarseTarget(60, 1, 11))
         assertEquals(60, DurationSteps.coarseTarget(150, -1, 5))
         assertEquals(120, DurationSteps.coarseTarget(65, 1, 3))
@@ -106,8 +108,10 @@ class DurationStepsTest {
         assertEquals(240, DurationSteps.capped(60, 1440, -1))
         assertEquals(480, DurationSteps.capped(480, 1440, -1))
         assertEquals(120, DurationSteps.capped(120, 60, 1))
-        assertEquals(240, DurationSteps.nearbyStop(300))
-        assertEquals(480, DurationSteps.nearbyStop(480))
-        assertNull(DurationSteps.nearbyStop(660))
+        assertEquals(480, DurationSteps.stopAhead(300, 1))
+        assertEquals(240, DurationSteps.stopAhead(300, -1))
+        assertEquals(480, DurationSteps.stopAhead(480, 1))
+        assertEquals(1440, DurationSteps.stopAhead(1320, 1))
+        assertNull(DurationSteps.stopAhead(10, -1))
     }
 }
