@@ -3,6 +3,7 @@ package vadiole.brick.ui.lock
 import android.content.Context
 import android.view.Gravity
 import android.view.View
+import android.view.ViewTreeObserver
 import android.view.animation.PathInterpolator
 import android.widget.FrameLayout
 import android.widget.TextView
@@ -101,11 +102,13 @@ class LockScreen(context: Context, private val delegate: Delegate) : Screen(cont
     private var mode = Mode.None
     private var controlAction = ACTION_NONE
     private var fitted = false
+    private var fitPending = false
     private var heroSample = ""
     private var spokenMinute = -1L
     private var lineShown = false
     private var announce = false
     private var afterText: String? = null
+    private var pendingUpdate: ((Boolean) -> Unit)? = null
 
     init {
         content.add(pausedLabel)
@@ -131,18 +134,30 @@ class LockScreen(context: Context, private val delegate: Delegate) : Screen(cont
             is LockState.Reserved -> renderPaused(state, keyguardLocked, reserved = true)
             is LockState.Paused -> renderPaused(state, keyguardLocked, reserved = false)
         }
-        if (announce) {
-            announce = false
-            content.accessibilityPaneTitle = if (mode == Mode.Finished) finishedTitle.text else heroText.contentDescription
-        }
+        if (pendingUpdate == null) announceMode()
+    }
+
+    private fun announceMode() {
+        if (!announce) return
+        announce = false
+        content.accessibilityPaneTitle = if (mode == Mode.Finished) finishedTitle.text else heroText.contentDescription
     }
 
     private fun fit(leftMs: Long) {
         if (fitted) return
         heroSample = countdownPattern(leftMs)
-        val width = heroText.width
-        if (width <= 0) {
-            heroText.post { if (!fitted) fitNow() }
+        if (heroText.width <= 0) {
+            if (fitPending) return
+            fitPending = true
+            heroText.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+                override fun onPreDraw(): Boolean {
+                    heroText.viewTreeObserver.removeOnPreDrawListener(this)
+                    fitPending = false
+                    if (fitted) return true
+                    fitNow()
+                    return !fitted
+                }
+            })
             return
         }
         fitNow()
@@ -157,11 +172,12 @@ class LockScreen(context: Context, private val delegate: Delegate) : Screen(cont
     }
 
     private fun renderLocked(state: LockState.Locked, session: Session?) {
-        switchMode(Mode.Locked)
         fit(state.leftMs)
-        setHero(state.leftMs, state.endAt)
-        subline.show(context.getString(R.string.lock_until, formatEnd(context, state.endAt)), animate = mode == Mode.Locked)
-        subline.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        switchMode(Mode.Locked) { swap ->
+            setHero(state.leftMs, state.endAt)
+            subline.show(context.getString(R.string.lock_until, formatEnd(context, state.endAt)), animate = !swap)
+            subline.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        }
         val preset = session?.let { Presets.find(it.presetId) }
         val durationMs = session?.durationMs ?: 0L
         val pause = state.pause
@@ -190,28 +206,29 @@ class LockScreen(context: Context, private val delegate: Delegate) : Screen(cont
     }
 
     private fun renderPaused(state: LockState.Active, keyguardLocked: Boolean, reserved: Boolean) {
-        switchMode(Mode.Paused)
         fit(state.leftMs)
-        footnote.show("", animate = false)
+        footnote.show("", animate = true)
         showLine(false)
-        subline.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_AUTO
-        if (state is LockState.Reserved) {
-            pausedLabel.setText(R.string.lock_pause_ready)
-            heroText.text = formatCountdown(state.pauseMs)
-            spokenMinute = -1
-            heroText.contentDescription = context.getString(R.string.lock_ready_description, spokenDuration(context, state.pauseMs))
-            subline.show(context.getString(R.string.lock_starts_on_unlock), animate = true)
-            lockAgain.visibility = INVISIBLE
-        } else if (state is LockState.Paused) {
-            pausedLabel.setText(R.string.lock_paused)
-            setPauseHero(state.pauseLeftMs)
-            val text = if (state.endsLock) {
-                formatAt(context, state.endAt, R.string.lock_ends_at, R.string.lock_ends_at_tomorrow)
-            } else {
-                formatAt(context, state.pauseEndAt, R.string.lock_locks_again, R.string.lock_locks_again_tomorrow)
+        switchMode(Mode.Paused) { swap ->
+            subline.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_AUTO
+            if (state is LockState.Reserved) {
+                pausedLabel.setText(R.string.lock_pause_ready)
+                heroText.text = formatCountdown(state.pauseMs)
+                spokenMinute = -1
+                heroText.contentDescription = context.getString(R.string.lock_ready_description, spokenDuration(context, state.pauseMs))
+                subline.show(context.getString(R.string.lock_starts_on_unlock), animate = !swap)
+                lockAgain.visibility = INVISIBLE
+            } else if (state is LockState.Paused) {
+                pausedLabel.setText(R.string.lock_paused)
+                setPauseHero(state.pauseLeftMs)
+                val text = if (state.endsLock) {
+                    formatAt(context, state.endAt, R.string.lock_ends_at, R.string.lock_ends_at_tomorrow)
+                } else {
+                    formatAt(context, state.pauseEndAt, R.string.lock_locks_again, R.string.lock_locks_again_tomorrow)
+                }
+                subline.show(text, animate = !swap)
+                lockAgain.visibility = VISIBLE
             }
-            subline.show(text, animate = true)
-            lockAgain.visibility = VISIBLE
         }
         val unlock = reserved || keyguardLocked
         setButton(
@@ -223,15 +240,15 @@ class LockScreen(context: Context, private val delegate: Delegate) : Screen(cont
 
     private fun renderFinished(state: LockState.Finished?, keyguardLocked: Boolean, after: String?) {
         afterText = after
-        afterLine.text = after.orEmpty()
-        val wasFinished = mode == Mode.Finished
-        switchMode(Mode.Finished)
-        if (wasFinished) afterLine.visibility = if (after.isNullOrEmpty()) GONE else VISIBLE
-        val endedAt = state?.endedAt ?: System.currentTimeMillis()
-        finishedTitle.text = context.getString(R.string.lock_finished_title, formatEnd(context, endedAt))
-        footnote.show("", animate = false)
+        footnote.show("", animate = true)
         showLine(false)
-        subline.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_AUTO
+        switchMode(Mode.Finished) {
+            afterLine.text = after.orEmpty()
+            afterLine.visibility = if (after.isNullOrEmpty()) GONE else VISIBLE
+            val endedAt = state?.endedAt ?: System.currentTimeMillis()
+            finishedTitle.text = context.getString(R.string.lock_finished_title, formatEnd(context, endedAt))
+            subline.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_AUTO
+        }
         setButton(if (keyguardLocked) ACTION_UNLOCK else ACTION_CLOSE, if (keyguardLocked) R.string.lock_unlock else R.string.lock_close, accent = false)
     }
 
@@ -273,12 +290,15 @@ class LockScreen(context: Context, private val delegate: Delegate) : Screen(cont
         incoming.animate().alpha(1f).setStartDelay(ENTER_DELAY_MS).setDuration(ENTER_MS).setInterpolator(ENTER).start()
     }
 
-    private fun switchMode(next: Mode) {
-        if (mode == next) return
+    private fun switchMode(next: Mode, update: (swap: Boolean) -> Unit) {
+        if (mode == next) {
+            if (pendingUpdate != null) pendingUpdate = update else update(false)
+            return
+        }
         val previous = mode
         mode = next
         announce = previous != Mode.None
-        val locked = next == Mode.Locked
+        if (next == Mode.Locked) controlAction = ACTION_NONE
         val paused = next == Mode.Paused
         val finished = next == Mode.Finished
         val apply = {
@@ -291,15 +311,22 @@ class LockScreen(context: Context, private val delegate: Delegate) : Screen(cont
             finishedBody.visibility = if (finished) VISIBLE else GONE
             afterLine.visibility = if (finished && !afterText.isNullOrEmpty()) VISIBLE else GONE
             trimHero()
-            if (locked) controlAction = ACTION_NONE
         }
         if (previous == Mode.None || !isLaidOut || !animatorsEnabled) {
+            content.animate().cancel()
+            content.alpha = 1f
+            pendingUpdate = null
             apply()
+            update(true)
             return
         }
+        pendingUpdate = update
         content.animate().cancel()
         content.animate().alpha(0f).setStartDelay(0L).setDuration(EXIT_MS).setInterpolator(EXIT).withEndAction {
             apply()
+            pendingUpdate?.invoke(true)
+            pendingUpdate = null
+            announceMode()
             content.animate().alpha(1f).setStartDelay(ENTER_DELAY_MS).setDuration(ENTER_MS).setInterpolator(ENTER).start()
         }.start()
     }
