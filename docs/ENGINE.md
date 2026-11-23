@@ -50,7 +50,7 @@ Allowed: any normal app API. Out: AccessibilityService, root, adb or Shizuku, De
 | B11 NotificationListener, usage access | reject | Scary grant, detects but can't act | review |
 | B14 Opaque SAW overlay over the unlock gap | defer | Blocks the launcher at unlock, but a stuck overlay traps; poll already shrinks the gap | 31 only |
 | B15 KeyguardLock, pinning, DO-only DPM, keyguard listeners | reject | Deprecated, exitable or not grantable | 37 permission table |
-| C1 Silent `IMPORTANCE_DEFAULT` channel | adopt | LOW is hidden on the keyguard by default | src, 31, 37 |
+| C1 Silent `IMPORTANCE_DEFAULT` channel | adopt | LOW is hidden on the keyguard by default; the channel's lock-screen visibility can't be set by the app (37 stores no override), so the content shows through each notification's `VISIBILITY_PUBLIC` | src, 31, 37 |
 | C2 Read `lock_screen_show_notifications` in Setup | adopt, plus the channel's own lock-screen visibility | Readable at target 37, follows the setting | 31, 37; engine: 0 blocks start and ends a running lock with `Notifications` on both |
 | C4/C5 Immediate FGS display, repost on dismiss | in place | Can't be swiped on the keyguard; repost works | 37 |
 | C6 Live Update (promoted ongoing), 36.1+ | adopt, without a short critical text | Pinned and expanded at the keyguard top, status chip; normal permission. The chip already counts down from the notification's chronometer, so no critical text and no per-minute reposts | 37: `PROMOTED_ONGOING`, chip shows a live countdown during a pause; with the promotion appop set to `ignore` (the shade's demote) the next post is plain; `setRequestPromotedOngoing` is 36.1 API (`SDK_INT_FULL`) |

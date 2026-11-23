@@ -33,7 +33,6 @@ class BrickApp : Application() {
                 setSound(null, null)
                 enableVibration(false)
                 setShowBadge(false)
-                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             },
         )
         engine.recordExits()
