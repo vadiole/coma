@@ -39,11 +39,10 @@ object Copy {
     fun allowanceParagraph(context: Context, preset: Preset, durationMs: Long): String =
         (listOf(allowance(context, preset, durationMs)) + allowanceExtras(context, preset, durationMs)).joinToString(" ")
 
-    fun afterLock(context: Context, interruptions: List<Interruption>, now: Long = System.currentTimeMillis()): String? {
+    fun afterLock(context: Context, interruptions: List<Interruption>, finished: LockState.Finished?, onStart: Boolean, now: Long = System.currentTimeMillis()): String? {
         val name = appName(context)
         val today = interruptions.filter { it.at <= now && !isLaterDay(now, it.at) }
-        if (today.isEmpty()) return null
-        return today.joinToString(" ") {
+        val lines = today.map {
             val at = formatEnd(context, it.at, now)
             if (it.forceStopped) {
                 context.getString(R.string.after_lock_force_stopped, name, at)
@@ -52,6 +51,10 @@ object Copy {
                 context.getString(R.string.after_lock_stopped, name, at, formatDuration(context, minutes * 60_000L))
             }
         }
+        val early = finished?.takeIf { it.early && it.endedAt <= now && !isLaterDay(now, it.endedAt) }
+        val cause = early?.takeIf { it.reason != EndReason.Stopped || today.none { stop -> stop.forceStopped } }?.let { endCause(context, it.reason) }
+        val lead = if (onStart && early != null) context.getString(R.string.start_ended_early, formatEnd(context, early.endedAt, now)) else null
+        return listOfNotNull(lead, cause).plus(lines).takeIf { it.isNotEmpty() }?.joinToString(" ")
     }
 
     fun endCause(context: Context, reason: EndReason): String = when (reason) {

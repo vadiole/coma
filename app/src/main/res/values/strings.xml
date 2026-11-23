@@ -111,6 +111,8 @@
     <string name="lock_again">Lock again</string>
     <string name="lock_close">Close</string>
     <string name="lock_finished_title">Lock ended at %1$s</string>
+    <string name="lock_finished_early_title">Lock ended early at %1$s</string>
+    <string name="start_ended_early">Your last lock ended early at %1$s.</string>
     <string name="after_lock_stopped">Android stopped %1$s at %2$s for %3$s, so the phone wasn’t locked then.</string>
     <string name="after_lock_force_stopped">%1$s was force stopped at %2$s, which ended the lock.</string>
     <string name="lock_finished_body">The phone won’t lock again until you start a new lock.</string>

@@ -271,7 +271,7 @@ Layout, top to bottom, in two groups: everything to read (the choice of strictne
 
 The end time recomputes every minute while Start is visible. TalkBack: Start's pane title is the app name, so arriving on it is announced; after Cancel on Undo, accessibility focus moves to "Lock for …", since the button it was on is gone. When the two groups don't fit (large fonts), the content above the button scrolls with the 40dp minimum between them; the button stays pinned, and the scroll opens at the bottom so the duration and roller are in view. The scroll fades over 40dp at an edge with more content beyond it, so the pause choice above reads as there to scroll to and text never ends in a hard cut under the status bar.
 
-**After a lock that Android interrupted:** the after-lock line (Lock > Finished) sits first in the reading group, `TEXT_SECONDARY` `secondary`, start-aligned, 24dp above "Pauses". Shown while the interruption happened today and until the next lock starts.
+**After a lock that ended early or that Android interrupted:** the after-lock line (Lock > Finished) sits first in the reading group, `TEXT_SECONDARY` `secondary`, start-aligned, 24dp above "Pauses". After an early end it opens with "Your last lock ended early at 10:00." and the cause (SURFACES › Ended early), so the reason stays in the app once the notice and the widget clear. Shown while the end or the interruption happened today and until the next lock starts.
 
 **Edge states:** a missing screen lock or notification permission after Setup (including after a lock ended because one was removed) shows that Setup step instead of Start.
 
@@ -313,9 +313,9 @@ Layout: the bottom block is, top to bottom, the footnote slot (reserved at the h
 7. TalkBack: each change between Active, Paused and Finished that happens while Lock is open sets the content's pane title to the new headline (the hero's description, or the Finished title), so it is announced without a touch.
 
 **Finished:**
-1. `TEXT_TITLE` "Lock ended at 21:40"
+1. `TEXT_TITLE` "Lock ended at 21:40", or "Lock ended early at 21:40" when the lock ended before its end time
 2. 12dp: `TEXT_BODY` `secondary` "The phone won't lock again until you start a new lock."
-   - 16dp: the after-lock line, `TEXT_SECONDARY` `secondary`, centred, from the engine's interruption records, one sentence per interruption: "Android stopped Brick at 14:32 for 3 min, so the phone wasn’t locked then." (the gap rounded to the nearest minute), or "Brick was force stopped at 14:32, which ended the lock." Hidden when there is none.
+   - 16dp: the after-lock line, `TEXT_SECONDARY` `secondary`, centred: after an early end, first the cause as the notice words it ("The screen lock was removed."; left out when a force-stop sentence below already says it), then from the engine's interruption records one sentence per interruption: "Android stopped Brick at 14:32 for 3 min, so the phone wasn’t locked then." (the gap rounded to the nearest minute), or "Brick was force stopped at 14:32, which ended the lock." Hidden when there is none.
 3. Bottom: PrimaryButton quiet "Unlock". Calls `requestDismissKeyguard` and finishes the activity when its callback reports success or cancel. When the keyguard is already unlocked (the lock ended during an unlocked pause), the button is "Close" and finishes the activity.
 
 The group is centred in the space above the button, as on Lock. Opening Brick during a pause shows Paused. Start is never reachable during a lock.

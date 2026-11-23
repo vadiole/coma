@@ -118,7 +118,7 @@ class LockActivity : Activity(), LockScreen.Delegate, SessionStore.Listener {
             close()
             return state
         }
-        val after = if (state is LockState.Finished) Copy.afterLock(this, engine.interruptions()) else null
+        val after = if (state is LockState.Finished) Copy.afterLock(this, engine.interruptions(), state, onStart = false) else null
         screen.render(state, engine.isKeyguardLocked, engine.store.read(), after)
         return state
     }

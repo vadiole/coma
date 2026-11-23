@@ -246,7 +246,7 @@ class LockScreen(context: Context, private val delegate: Delegate) : Screen(cont
             afterLine.text = after.orEmpty()
             afterLine.visibility = if (after.isNullOrEmpty()) GONE else VISIBLE
             val endedAt = state?.endedAt ?: System.currentTimeMillis()
-            finishedTitle.text = context.getString(R.string.lock_finished_title, formatEnd(context, endedAt))
+            finishedTitle.text = context.getString(if (state?.early == true) R.string.lock_finished_early_title else R.string.lock_finished_title, formatEnd(context, endedAt))
             subline.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_AUTO
         }
         setButton(if (keyguardLocked) ACTION_UNLOCK else ACTION_CLOSE, if (keyguardLocked) R.string.lock_unlock else R.string.lock_close, accent = false)

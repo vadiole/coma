@@ -270,7 +270,7 @@ class MainActivity : Activity() {
         val preset = restoredPreset ?: store.lastPreset
         restoredMinutes = 0
         restoredPreset = null
-        show(StartScreen(this, systemPalette, minutes, preset, Copy.afterLock(this, engine.interruptions()), ::onLock), animate)
+        show(StartScreen(this, systemPalette, minutes, preset, Copy.afterLock(this, engine.interruptions(), store.finished(), onStart = true), ::onLock), animate)
     }
 
     private fun onLock(minutes: Int, preset: Preset) {
