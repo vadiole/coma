@@ -75,8 +75,16 @@ data class Session(
 
     private fun trusts(now: Clock) = trustEnd != NONE && now.wall >= trustFrom
 
+    private val wallEnd get() = minOf(endWall, startEndWall)
+
+    private val checkpointWall get() = wallEnd - remaining
+
     fun left(now: Clock): Long {
-        val left = minOf(if (sameBoot(now)) endElapsed - now.elapsed else maxOf(endWall, startEndWall) - now.wall, remaining)
+        val left = when {
+            sameBoot(now) -> endElapsed - now.elapsed
+            trusts(now) -> trustEnd - now.wall
+            else -> wallEnd - now.wall
+        }.coerceAtMost(remaining)
         val trusted = if (trusts(now)) minOf(left, trustEnd - now.wall) else left
         val network = now.network ?: return trusted
         return if (networkEnd == NONE) trusted else minOf(trusted, networkEnd - network)
@@ -90,10 +98,10 @@ data class Session(
         val offset = durationMs - left
         val pauseEnd = pauseEnd.takeIf { it > offset } ?: NONE
         val reservedAt = reservedAt.takeIf { pauseEnd == NONE && it != NONE && offset < it + RESERVATION_MS } ?: NONE
-        val suspect = trustEnd == NONE && !sameBoot(now) && now.wall < endWall - remaining
+        val suspect = trustEnd == NONE && !sameBoot(now) && now.wall < checkpointWall
         val session = copy(
-            trustEnd = if (trusts(now)) NONE else if (suspect) maxOf(endWall, startEndWall) else trustEnd,
-            trustFrom = if (trusts(now)) NONE else if (suspect) endWall - remaining else trustFrom,
+            trustEnd = if (trusts(now)) NONE else if (suspect) wallEnd else trustEnd,
+            trustFrom = if (trusts(now)) NONE else if (suspect) checkpointWall else trustFrom,
             endWall = now.wall + left,
             endElapsed = now.elapsed + left,
             bootCount = now.bootCount,

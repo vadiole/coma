@@ -589,19 +589,33 @@ class SessionTest {
     }
 
     @Test
-    fun `a clock set back before a reboot that restores it cannot end the lock early`() {
+    fun `a clock set back before a reboot ends the lock early by at most the shift, never late`() {
         val shifted = session(hour).at(start.plus(10 * minute, wallShift = -3 * hour), open).session
         assertEquals(start.wall - 3 * hour + hour, shifted.endWall)
         assertEquals(start.wall + hour, shifted.startEndWall)
-        assertEquals(40 * minute, shifted.at(rebooted(start.wall + 20 * minute), open).left)
+        assertNull(shifted.resolve(rebooted(start.wall + 20 * minute), open))
         assertEquals(50 * minute, shifted.at(rebooted(start.wall - 3 * hour + 10 * minute), open).left)
+        val small = session(hour).at(start.plus(10 * minute, wallShift = -minute), open).session
+        assertEquals(39 * minute, small.at(rebooted(start.wall + 20 * minute), open).left)
     }
 
     @Test
-    fun `a clock set forward before a reboot that keeps it does not end the lock early`() {
-        val shifted = session(hour).at(start.plus(10 * minute, wallShift = 5 * hour), open).session
-        assertEquals(50 * minute, shifted.at(rebooted(start.wall + 5 * hour + 10 * minute), open).left)
-        assertEquals(50 * minute, shifted.at(rebooted(start.wall + 20 * minute), open).left)
+    fun `a clock set forward before a reboot ends the lock early by at most the shift, never late`() {
+        val shifted = session(hour).at(start.plus(10 * minute, wallShift = 5 * minute), open).session
+        assertEquals(45 * minute, shifted.at(rebooted(start.wall + 5 * minute + 10 * minute), open).left)
+        assertEquals(40 * minute, shifted.at(rebooted(start.wall + 20 * minute), open).left)
+    }
+
+    @Test
+    fun `the time the phone was off counts after a reboot with the clock still set back`() {
+        val back = session(hour).at(start.plus(10 * minute, wallShift = -hour), open).session
+        val shutdown = back.at(Clock(start.wall - hour + 20 * minute, start.elapsed + 20 * minute, start.bootCount), open).session
+        assertEquals(40 * minute, shutdown.remaining)
+        val boot = rebooted(start.wall - hour + 20 * minute + 18 * second)
+        val after = shutdown.at(boot, open)
+        assertEquals(40 * minute - 18 * second, after.left)
+        val fixed = Clock(start.wall + 30 * minute + 18 * second, boot.elapsed + 10 * minute, boot.bootCount)
+        assertEquals(start.wall + hour, after.session.endsAt(fixed))
     }
 
     @Test
@@ -622,7 +636,8 @@ class SessionTest {
     fun `a second reboot keeps the end trusted before the clock went wrong`() {
         val boot = rebooted(start.wall - 365L * 24 * hour)
         val first = session(8 * hour).at(boot, open).session
-        val second = first.at(Clock(start.wall - 300L * 24 * hour, 2_000L, boot.bootCount + 1), open).session
+        val second = first.at(Clock(boot.wall + hour, 2_000L, boot.bootCount + 1), open).session
+        assertEquals(7 * hour, second.remaining)
         assertEquals(start.wall + 8 * hour, second.trustEnd)
         assertNull(second.resolve(Clock(start.wall + 9 * hour, 3_000L, boot.bootCount + 1), open))
     }
