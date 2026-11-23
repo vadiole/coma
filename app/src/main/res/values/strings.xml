@@ -8,7 +8,7 @@
     <string name="notification_available">Tap to pause for %1$s</string>
     <string name="notification_reserved">Unlock to start the %1$s pause</string>
     <string name="notification_paused_title">Paused until %1$s</string>
-    <string name="notification_paused_text">Tap to lock again early</string>
+    <string name="notification_paused_text">Tap to see the pause or lock again</string>
 
     <string name="admin_description">Used only to lock the screen during a lock you start.</string>
     <string name="admin_disable_warning">This ends the lock now, before %1$s.</string>

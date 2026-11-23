@@ -64,7 +64,7 @@ Button and segmented labels keep the sizes set inside their components (PrimaryB
 ### Shape
 
 - **Pill:** a true full pill, corner radius exactly 50% of the measured height, so the ends are semicircles (owner confirmed). Drawn with `addSquircle` from `B/Squircle.kt` at radius h / 2, set when the size is known, as `PrimaryButton.onSizeChanged` already does; at that radius the shape must match `addRoundRect(rect, h / 2, h / 2)`, which is checked once in a screenshot. Heights grow with the label at large font sizes (56dp and 40dp are minimums), and the radius follows. Every button, the hold control, the segmented control and its pill, the roller's centre line and focus ring.
-- **Brick glyph:** a 2:1 rectangle, corner radius height / 8. Launcher icon 44×22dp, radius 2.75dp; widget and notification glyph 24×12dp, radius 1.5dp.
+- **Brick glyph:** a 2:1 rectangle, corner radius height / 8. Launcher icon 44×22dp, radius 2.75dp; widget glyph 24×12dp, radius 1.5dp; notification glyph 20×10dp, radius 1.25dp, centred in its 24dp canvas (x 2–22), inside the status bar icon's 20dp live area.
 - **Widget:** the system radius `android.R.dimen.system_app_widget_background_radius`.
 - No cards, no shadows, no elevation, no dividers. Layers separate by tone only.
 
@@ -305,7 +305,7 @@ The group is centred in the space above the button, as on Lock. Opening Brick du
 | Active, pause available | "Locked until 21:40" | "Tap to pause for 5 min" (the level's pause length) | lock end |
 | Active, none available | "Locked until 21:40" | The Lock line: "Next pause at 21:00", "No pauses left", "All 3 pauses used" or "No pauses. Calls still work." | lock end |
 | Waiting for unlock | "Locked until 21:40" | "Unlock to start the 5 min pause" | lock end |
-| Paused | "Paused until 20:46" | "Tap to lock again early" | pause end |
+| Paused | "Paused until 20:46" | "Tap to see the pause or lock again" | pause end |
 
 ### Widget
 
