@@ -50,6 +50,18 @@ class SessionStore(context: Context) {
             settings.edit().putStringSet(KEY_SKIPPED, value).apply()
         }
 
+    var interruptions: List<Interruption>
+        get() = Interruptions.decode(settings.getString(KEY_INTERRUPTIONS, null))
+        set(value) {
+            settings.edit().putString(KEY_INTERRUPTIONS, Interruptions.encode(value)).commit()
+        }
+
+    var exitsSeenUntil: Long
+        get() = settings.getLong(KEY_EXITS_SEEN, 0L)
+        set(value) {
+            settings.edit().putLong(KEY_EXITS_SEEN, value).commit()
+        }
+
     var tileAdded: Boolean
         get() = settings.getBoolean(KEY_TILE_ADDED, false)
         set(value) {
@@ -166,5 +178,7 @@ class SessionStore(context: Context) {
         const val KEY_CRASH_BOOT = "crash_boot"
         const val KEY_TILE_ADDED = "tile_added"
         const val KEY_SKIPPED = "skipped"
+        const val KEY_INTERRUPTIONS = "interruptions"
+        const val KEY_EXITS_SEEN = "exits_seen"
     }
 }

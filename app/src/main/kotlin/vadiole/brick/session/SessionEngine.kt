@@ -97,6 +97,7 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
         if (!canStart || settle() != null) return false
         val session = Session.start(now(), durationMs, preset.id) ?: return false
         store.clearCrashes()
+        store.interruptions = emptyList()
         store.write(session, notify = true)
         Log.i(TAG, "started ${preset.id} for ${durationMs / 1000}s")
         return true
@@ -115,6 +116,50 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
         store.write(next, notify = true)
         Log.i(TAG, "locked again early")
         enforce()
+    }
+
+    fun interruptions(): List<Interruption> = store.interruptions
+
+    fun recordExits() {
+        val session = store.read()
+        if (session != null) {
+            val now = System.currentTimeMillis()
+            val exits = try {
+                activities.getHistoricalProcessExitReasons(context.packageName, 0, MAX_EXITS).map {
+                    Exit(it.timestamp, it.processStateSummary?.decodeToString())
+                }
+            } catch (e: RuntimeException) {
+                Log.w(TAG, "exit records unavailable", e)
+                emptyList()
+            }
+            val found = Interruptions.find(exits, store.exitsSeenUntil, session.startEndWall, session.endWall, now, wasForceStopped())
+            exits.maxOfOrNull { it.at }?.let { store.exitsSeenUntil = maxOf(store.exitsSeenUntil, it) }
+            if (found != null) {
+                Log.i(TAG, "interrupted at ${found.at} for ${found.durationMs / 1000}s, force stopped ${found.forceStopped}")
+                store.interruptions += found
+                if (found.forceStopped) end(EndReason.Stopped, found.at)
+            }
+        }
+        markProcess()
+    }
+
+    fun markProcess() {
+        val summary = store.read()?.let { Interruptions.summary(it.startEndWall) }.orEmpty()
+        try {
+            activities.setProcessStateSummary(summary.encodeToByteArray())
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "process summary refused", e)
+        }
+    }
+
+    private fun wasForceStopped(): Boolean {
+        if (Build.VERSION.SDK_INT < 35) return false
+        return try {
+            activities.getHistoricalProcessStartReasons(1).firstOrNull()?.wasForceStopped() == true
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "start records unavailable", e)
+            false
+        }
     }
 
     fun checkpoint() {
@@ -245,5 +290,6 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
         const val WATCHDOG_MS = 10 * 60_000L
         const val LOCK_SCREEN_SHOW_NOTIFICATIONS = "lock_screen_show_notifications"
         const val LOCK_SCREEN_SHOW_SILENT = "lock_screen_show_silent_notifications"
+        const val MAX_EXITS = 8
     }
 }

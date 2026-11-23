@@ -35,7 +35,9 @@ class BrickApp : Application() {
                 lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             },
         )
+        engine.recordExits()
         store.addListener {
+            engine.markProcess()
             BrickWidget.update(this)
             LockTile.refresh(this)
         }

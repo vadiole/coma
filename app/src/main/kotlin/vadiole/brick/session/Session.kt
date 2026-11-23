@@ -12,7 +12,7 @@ class PresetRules(val pauseMs: Long, val windowMs: Long? = null, val cap: Int? =
 
 class Clock(val wall: Long, val elapsed: Long, val bootCount: Int, val network: Long? = null)
 
-enum class EndReason { Time, Admin, Notifications, ScreenLock, Fault, Restricted }
+enum class EndReason { Time, Admin, Notifications, ScreenLock, Fault, Restricted, Stopped }
 
 sealed interface Enforcement {
     data object Stay : Enforcement

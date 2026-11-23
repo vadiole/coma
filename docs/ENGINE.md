@@ -77,8 +77,8 @@ Allowed: any normal app API. Out: AccessibilityService, root, adb or Shizuku, De
 | D15 Periodic job / WorkManager | reject | Not an FGS exemption, paused in Doze | doc |
 | D16 Wake locks, other FGS types, FCM, persistent | reject | Ignored, limited, or not allowed | review |
 | D17 Memory limits on 17 | note | 33.5 MB PSS | 37 |
-| E1/E4 Exit-reason forensics and honest message | adopt | Tells a system kill from a user stop | 31, 37: reasons 2, 4, 10 |
-| E2 `wasForceStopped` | adopt on 35+ | Explains a lock that stopped | 37 |
+| E1/E4 Exit-reason forensics and honest message | adopt, read on every process start (`BrickApp`), not only the service | Tells a system kill from a user stop; the process summary names the lock, so only exits during it count; gaps under 1 min (sticky restarts) are dropped | 31, 37: reasons 2, 4, 10; engine: a kill with no restart for 2 min records a 131 s gap (31, 37); on 31 the tile bind revived the process in 1 s, so no gap |
+| E2 `wasForceStopped` | adopt on 35+, ends the lock as `Stopped` | A force stop cancels alarms, so nothing relocks until the app opens; resuming then would lock a phone the person already freed. Below 35 no force stop is inferred: exit reason 10 also covers app updates and Task Manager Stop | 37: `am force-stop` then opening Brick ends the lock with an 8.8 s record; `am stop-app` (subreason 23) and an update keep it |
 | E5 One-minute self-test | defer | Can't catch overnight kills | none |
 | E7 Emergency info link | defer | No public intent found | none |
 | E8 `BOOT_COUNT` jump logging | reject | Safe-mode boot behaviour untested, log-only | 31 |
