@@ -239,7 +239,7 @@ Screen changes have no navigation stack: each screen replaces the window content
 
 **Choosing the duration** is one gesture on one control: drag the DurationRoller, fast to go far, slow to adjust by 5 min, or tap a labelled stop. The duration, its end time and the roller's centre line are stacked on one vertical axis, so the value, when it ends and the thing under the finger are one glance. There is no separate picker, sheet, mode or quick-choice row. There is no typed entry, which is where "15 h instead of 15 min" comes from (Lock Me Out review); 24 h needs a deliberate fast swipe and fling, and the end time and Undo show it before anything locks.
 
-Layout, top to bottom, in two groups: the choice of strictness and what it allows are anchored 40dp below the status bar, and the fixed rules, the duration, roller and button are anchored at the bottom, in thumb reach. The spare height sits between the two groups, never above the first (a bottom-aligned column left the top 40% of the screen empty and looked unanchored):
+Layout, top to bottom, in two groups: everything to read (the choice of strictness, what it allows and the fixed rules) is anchored 40dp below the status bar, and the duration, roller and button are anchored at the bottom, in thumb reach. The spare height sits between the two groups, above the duration, so a large number has air above it and empty space never sits between two blocks of text (Google Clock and Apple Clock timers keep text together the same way; a bottom-aligned column left the top 40% of the screen empty and looked unanchored):
 1. `TEXT_SECONDARY` `secondary` "Pauses" in the section header style (Type), start-aligned.
 2. 8dp: SegmentedControl: Any time, Hourly, 3 times, None.
 3. 16dp: the allowance, a `TEXT_CONTROL` 15sp paragraph (line height 20sp) in `secondary`, start-aligned, right under the choice that sets it (SwapText on a level change; replaced instantly when the duration changes its numbers). It keeps the height of the tallest level's paragraph at the current duration and width, so changing the level moves nothing: the allowance sentence below, then for Hourly, and 3 times at `h` ≤ 3, "Unused pauses don't carry over."; for 3 times at `h` ≤ 3 also "Locks over 3 h stop at 3 pauses." **(Q2)**
@@ -249,15 +249,15 @@ Layout, top to bottom, in two groups: the choice of strictness and what it allow
    - Hourly: "%d pauses of 1 min, one each hour."; when `h` is 1, "1 pause of 1 min."
    - 3 times: at `h` ≤ 3 the Hourly sentence, since the allowance is the same; from `h` = 4, "3 pauses of 1 min, one an hour at most."
    - None: "No pauses."
-4. At least 40dp (the flexible space): the fixed rules, the same at every level, `TEXT_SECONDARY` in `secondary`, start-aligned, 8dp apart, as small print set right above the value they qualify:
-   - "Pause from the timer notification: touch & hold 3 s, then unlock with your PIN, pattern or password. Fingerprint and face unlock may not work." Hidden for None, keeping its place, so nothing below it moves.
+4. 16dp: the fixed rules, the same at every level, `TEXT_SECONDARY` in `secondary`, start-aligned, 8dp apart:
    - "The lock can't be ended early. Calls and emergency calls still work."
-5. 24dp: `TEXT_DURATION` (Type), centred on the roller's centre line, e.g. "1 h 35 min" with small units: the one number on the screen. Replaced instantly on every step.
+   - "Pause from the timer notification: touch & hold 3 s, then unlock with your PIN, pattern or password. Fingerprint and face unlock may not work." Hidden for None, keeping its place; it is last, so hiding it leaves no hole inside the text.
+5. At least 40dp (the flexible space): `TEXT_DURATION` (Type), centred on the roller's centre line, e.g. "1 h 35 min" with small units: the one number on the screen. Replaced instantly on every step.
 6. 4dp: `TEXT_BODY` `secondary` end time, centred: "Until 21:40" ("Until tomorrow, 07:40" after midnight), replaced on every step.
 7. 16dp: DurationRoller, full width.
 8. 24dp: PrimaryButton accent "Lock for 1 h 35 min", label replaced instantly on every step. Goes to Undo. It is the only green element; the roller and segmented control are neutral.
 
-The end time recomputes every minute while Start is visible. When the two groups don't fit (large fonts), the content above the button scrolls with the 40dp minimum between them; the button stays pinned, and the scroll opens at the bottom so the duration and roller are in view.
+The end time recomputes every minute while Start is visible. When the two groups don't fit (large fonts), the content above the button scrolls with the 40dp minimum between them; the button stays pinned, and the scroll opens at the bottom so the duration and roller are in view. The scroll fades over 40dp at an edge with more content beyond it, so the pause choice above reads as there to scroll to and text never ends in a hard cut under the status bar.
 
 **Edge states:** a missing screen lock or notification permission after Setup (including after a lock ended because one was removed) shows that Setup step instead of Start.
 

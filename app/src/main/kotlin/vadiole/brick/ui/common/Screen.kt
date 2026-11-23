@@ -68,6 +68,8 @@ open class Screen(context: Context, val palette: Palette, align: Int) : LinearLa
         defaultFocusHighlightEnabled = false
         overScrollMode = OVER_SCROLL_IF_CONTENT_SCROLLS
         clipToPadding = false
+        isVerticalFadingEdgeEnabled = true
+        setFadingEdgeLength(px(40f))
     }
     val content = Column(context).apply { gravity = align }
     val bottom = Column(context)
