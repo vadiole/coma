@@ -124,42 +124,19 @@ Pause level choice. Source `B/SegmentedControl.kt` with the lock glyph and `Lock
 
 ### DurationRoller
 
-The only duration control: a horizontal ruler under a fixed centre line. Two rules, and nothing else:
+The only duration control: a plain horizontal ruler under a fixed centre line. The owner's rules: no numbers on the ruler, uniform and stable ticks, and a fast flick must look fast.
 
-1. **Under the finger the ruler is glued to it.** 16dp is always 5 min, whatever the speed, so a drag is exact and the number never jumps.
-2. **A flick spins it.** The ruler keeps the finger's speed and slows down by friction, with no cap on speed or distance. The faster it spins, the more one tick is worth: the ruler zooms out smoothly around the centre line (quarters, then hours, then 4 h marks) and zooms back in as it slows. A gentle flick moves about an hour, a firm one several hours, a hard one reaches 24 h.
+- **Ruler:** identical ticks 16dp apart (1.5dp × 16dp, `text` at 30%), no labels, no major ticks, nothing that changes with speed. Centre line: a fixed 3dp × 32dp pill in `text`. The view is 64dp tall and spans the full window width so a thumb in the side margin lands on it and never triggers Back; ticks are drawn inside the content column and fade over its outer 12%. The ruler ends at 5 min and at 24 h.
+- **Drag:** the ruler is glued to the finger and one tick is always 5 min, so a drag is exact. One `tick` haptic per change. Past either end it rubber-bands (0.15) and springs back.
+- **Flick:** released at 250 dp/s or more, the ruler keeps the finger's speed and slows by friction (0.3 s time constant), with no cap on speed. The faster it spins, the more one passing tick is worth: 5 min up to 600 dp/s, rising in proportion to speed up to 1 h per tick. The landing value is fixed at release: rounded to 5 min for a gentle flick, 15 min for a firm one, whole hours for a hard one, and always at least one step in the flick's direction. The number above counts in the same steps and never runs backwards; haptics are at least 24ms apart. A finger landing on a spinning ruler stops it.
+- **Slow release:** settles on the nearest 5 min.
+- **RTL:** values grow toward the end edge.
+- **Accessibility:** `SeekBar` class, label "Duration", `RangeInfo` 5 to 1440, `stateDescription` the spoken duration and end time. Scroll actions and arrow keys move one step that grows with the value (5 min below 1 h, 15 min below 4 h, then 1 h); Page Up and Down 1 h, Home and End the limits; one custom action per common value (15 and 30 min, 1, 2, 4, 8 and 24 h). These play no haptic.
+- **Reduced motion:** the ruler still follows the finger; settle and flick land instantly.
 
-The owner rejected the first version (speed tiers under the finger, magnetic stops, capped flings) as unpredictable. Speed-dependent zooming follows Igarashi and Hinckley, "Speed-dependent automatic zooming for browsing large documents" (UIST 2000). The maths lives in `RollerMotion.kt` and is unit tested; the view is `DurationRoller.kt`.
+The maths is in `RollerMotion.kt` (unit tested); its constants are first values to tune on a device.
 
-**Geometry**
-- The view spans the full window width so a thumb in the side margin still lands on it and never triggers Back; the whole view is excluded from the back gesture. Ticks and labels are drawn inside the content column and fade over its outer 12% on each side. Nothing is drawn past 5 min or 24 h.
-- Top to bottom: 12dp, the label line, 8dp, the tick row (20dp), 16dp. Labels sit above the ticks so the thumb never covers them.
-- Ticks exist at 5, 15, 30, 60, 120, 240 and 480 min intervals. A tick belongs to the largest interval that divides its value. An interval fades in as its spacing grows from 3dp to 8dp, and becomes a labelled, tall tick (1.5dp × 20dp at 70%, against 1dp × 8dp at 22%) as its spacing grows from 38dp to 46dp. At rest that gives 5 min ticks with a label every 15 min.
-- Labels `TEXT_SECONDARY` tnum in `secondary`: whole hours read "1 h", the marks between read "15", "30", "45", as on a ruler. A label within 20dp of the centre line draws at 40%, rising to full at 32dp, since the duration above already names it.
-- Centre line: a fixed 3dp × 32dp pill in `text`.
-
-**Drag.** Claimed when horizontal travel passes touch slop and exceeds vertical; kept until up or cancel. The value is the 5 min tick nearest the centre line, with one `tick` haptic per change. Past either end the ruler rubber-bands (0.15) and springs back.
-
-**Release.** Under 250 dp/s the ruler settles on the nearest 5 min. Otherwise it flicks:
-- Speed decays exponentially with a 0.3 s time constant until 20 dp/s.
-- One tick is worth `gain` × 5 min, where gain = speed / 600 dp/s, between 1 and 12. The zoom follows the gain with a 90ms lag.
-- The landing value is fixed at release, so a flick is deterministic: the projected distance, rounded to 5 min for a gentle flick (gain under 1.5), 15 min for a firm one (under 3) and whole hours for a hard one, and always at least one step in the flick's direction.
-- While it spins the number counts in the same steps and never runs backwards; `tick` haptics are at least 24ms apart.
-- A finger landing on a spinning ruler stops it there.
-
-**Tap.** A tap within 24dp of a labelled tick moves to it and plays `mark`. A tap elsewhere does nothing.
-
-**RTL.** Values grow toward the end edge; everything mirrors through `logicalX`.
-
-**Accessibility**
-- `SeekBar` class, label "Duration", `RangeInfo` 5 to 1440, `stateDescription` the spoken duration and end time.
-- Scroll forward and backward move one step that grows with the value (5 min below 1 h, 15 min below 4 h, then 1 h). Set progress rounds to 5 min. One custom action per common value: 15 and 30 min, 1, 2, 4, 8 and 24 h.
-- Keyboard: arrows move one such step, Page Up and Down 1 h, Home 5 min, End 24 h. Focus ring: a 36dp-tall pill around the tick row.
-- Key and TalkBack changes move the ruler without haptics.
-
-**Large fonts:** labels capped at 1.3×, the roller grows taller. **Reduced motion:** the ruler still follows the finger; settle, flick and tap land instantly.
-
-The flick constants (600 dp/s, gain 12, 0.3 s, the 1.5 and 3 thresholds) are first values in `RollerMotion`, to be tuned on a device.
+**Duration readout.** Above the roller, always `0h00m`: hours without padding, minutes with two digits, tabular figures, units at half size ("1h35m", "0h15m", "24h00m"), so the digits hold their places while the value changes. The Start button uses the same form: "Lock for 1h35m".
 
 ### SwapText
 
@@ -212,7 +189,7 @@ No alarms step: `USE_EXACT_ALARM` is granted at install on 33+, and `SCHEDULE_EX
 
 **Default:** the last duration and pause level; on first run 15 min and Any time. Rotating, a theme or font change and process death keep the duration and level on screen, even if they were never locked.
 
-**Choosing the duration** is one gesture on one control: drag the DurationRoller to adjust exactly, flick it to go far, or tap a labelled tick. The duration, its end time and the roller's centre line are stacked on one vertical axis, so the value, when it ends and the thing under the finger are one glance. There is no separate picker, sheet, mode or quick-choice row. There is no typed entry, which is where "15 h instead of 15 min" comes from (Lock Me Out review); 24 h needs a hard flick, and the end time and Undo show it before anything locks.
+**Choosing the duration** is one gesture on one control: drag the DurationRoller to adjust exactly, or flick it to go far. The duration, its end time and the roller's centre line are stacked on one vertical axis, so the value, when it ends and the thing under the finger are one glance. There is no separate picker, sheet, mode or quick-choice row. There is no typed entry, which is where "15 h instead of 15 min" comes from (Lock Me Out review); 24 h needs a hard flick, and the end time and Undo show it before anything locks.
 
 Layout, top to bottom, in two groups: everything to read (the choice of strictness, what it allows and the fixed rules) is anchored 40dp below the status bar, and the duration, roller and button are anchored at the bottom, in thumb reach. The spare height sits between the two groups, above the duration, so a large number has air above it and empty space never sits between two blocks of text (Google Clock and Apple Clock timers keep text together the same way; a bottom-aligned column left the top 40% of the screen empty and looked unanchored):
 1. `TEXT_SECONDARY` `secondary` "Pauses" in the section header style (Type), start-aligned.
@@ -318,8 +295,8 @@ A normal end posts nothing. The header chronometer counts to the lock end, or to
 | Button title change | 180ms: old label out over 70ms, new label in over 110ms, linear |
 | Segmented pill | spring stiffness 600, damping 0.8 |
 | Roller under the finger | follows 1:1, no animation; ends rubber-band d × (1 − 1 / (x × 0.15 / d + 1)) |
-| Roller settle and tap jump | exponential approach, 55ms time constant |
-| Roller flick | friction 0.3 s, zoom follows speed with a 90ms lag (DurationRoller Release) |
+| Roller settle | exponential approach, 55ms time constant |
+| Roller flick | friction 0.3 s, tick value follows speed (DurationRoller) |
 | Text state swap | exit 140ms `(0.4,0,1,1)`, enter 260ms `(0.32,0.72,0,1)` after 40ms |
 | Screen change | old content out over 140ms `(0.4,0,1,1)`, then new content in over 260ms `(0.32,0.72,0,1)`; the window colour blends with the new content, after the old is out |
 | Launch | the splash glyph fades out over 100ms linear, then the splash over 200ms `(0.4,0,1,1)` after 60ms in one piece, replacing the system's top-down reveal that showed the button last, so the glyph never sits over Start |
@@ -333,7 +310,7 @@ A normal end posts nothing. The header chronometer counts to the lock end, or to
 | Haptic | When |
 |---|---|
 | `tick` (`SEGMENT_FREQUENT_TICK` 34+, `CLOCK_TICK` 31–33) | each change of the roller value, at least 24ms apart |
-| `mark` (`SEGMENT_TICK` 34+, `CONTEXT_CLICK` 31–33) | a roller tap landing; hold touch down |
+| `mark` (`SEGMENT_TICK` 34+, `CONTEXT_CLICK` 31–33) | hold touch down |
 | `LONG_PRESS` | hold completes |
 
 At most one haptic per frame. Nothing else vibrates: no haptic on button taps, segmented changes, roller ends, keyboard or TalkBack changes, cancel, release, the lock at the end of Undo, or finish. A roller haptic marks the value changing, not the touch.

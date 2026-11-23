@@ -9,7 +9,6 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.os.Bundle
 import android.os.SystemClock
-import android.text.TextPaint
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.VelocityTracker
@@ -28,12 +27,6 @@ import kotlin.math.roundToInt
 class DurationRoller(context: Context, palette: Palette) : View(context) {
     var onValueChanged: ((Int) -> Unit)? = null
     var describe: ((Int) -> CharSequence)? = null
-    var label: (Int) -> String = { it.toString() }
-        set(value) {
-            field = value
-            labelCache.clear()
-            invalidate()
-        }
     var stopActionLabel: (Int) -> CharSequence = { it.toString() }
     var sideInsetLeft = 0
         set(value) {
@@ -54,48 +47,31 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
     private val density = resources.displayMetrics.density
     private val margin = dp(24f)
     private val maxColumn = dp(CONTENT_WIDTH)
-    private val rowHeight = dp(20f)
-    private val minorWidth = dp(1f)
-    private val minorHeight = dp(8f)
-    private val majorWidth = dp(1.5f)
+    private val spacing = dp(16f)
+    private val tickWidth = dp(1.5f)
+    private val tickHeight = dp(16f)
     private val centreWidth = dp(3f)
     private val centreHeight = dp(32f)
-    private val tapReach = dp(24f)
-    private val focusHeight = dp(36f)
+    private val focusHeight = dp(40f)
     private val focusInset = dp(8f)
-    private val centreClear = dp(20f)
-    private val centreFull = dp(32f)
-    private val tickFrom = dp(3f)
-    private val tickFull = dp(8f)
-    private val labelFrom = dp(38f)
-    private val labelFull = dp(46f)
 
     private val tickPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = palette.text
         strokeCap = Paint.Cap.ROUND
+        strokeWidth = tickWidth
     }
     private val centrePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = palette.text }
-    private val labelPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-        textSize = cappedSp(TEXT_SECONDARY)
-        fontFeatureSettings = "tnum"
-        textAlign = Paint.Align.CENTER
-        color = palette.secondary
-    }
-    private val labelColor = palette.secondary
     private val tickColor = palette.text
     private val focusPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = dp(2f)
         color = palette.text
     }
-    private val labelHeight = ceil(labelPaint.fontMetrics.let { it.descent - it.ascent }).toInt()
-    private val labelBaseline = dp(12f) - labelPaint.fontMetrics.ascent
-    private val rowCentre = dp(12f) + labelHeight + dp(8f) + rowHeight / 2f
-    private val desiredHeight = ceil(dp(12f) + labelHeight + dp(8f) + rowHeight + dp(16f)).toInt()
+    private val rowCentre = dp(16f) + centreHeight / 2f
+    private val desiredHeight = ceil(dp(16f) + centreHeight + dp(16f)).toInt()
     private val centreRect = RectF()
     private val focusRect = RectF()
     private val focusPath = Path()
-    private val labelCache = HashMap<Int, String>()
 
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
     private val maxVelocity = ViewConfiguration.get(context).scaledMaximumFlingVelocity.toFloat()
@@ -108,11 +84,12 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
 
     private var mode = IDLE
     private var position = 15f
-    private var zoom = 1f
+    private var scroll = 0f
+    private var scrollFrom = 0f
+    private var scrollTo = 0f
     private var fling: RollerMotion.Fling? = null
     private var shownFrom = 15
     private var settleTarget = 15
-    private var settleMark = false
     private var lastFrame = 0L
     private var looping = false
     private var lastTick = 0L
@@ -132,7 +109,6 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
         stop()
         value = DurationSteps.clamp(minutes - minutes % 5)
         position = value.toFloat()
-        zoom = 1f
         invalidate()
         if (notify) onValueChanged?.invoke(value)
     }
@@ -155,21 +131,9 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
     private val columnLeft: Float get() = max(margin + sideInsetLeft, (width - maxColumn) / 2f)
     private val columnRight: Float get() = min(width - margin - sideInsetRight, (width + maxColumn) / 2f)
     private val centreX: Float get() = (columnLeft + columnRight) / 2f
-    private val minutesPerPixel: Float get() = RollerMotion.MINUTES_PER_DP * zoom / density
+    private val minutesPerPixel: Float get() = RollerMotion.MINUTES_PER_DP / density
 
     private fun logicalX(x: Float) = if (isRtl) width - x else x
-
-    private fun smooth(x: Float, from: Float, to: Float): Float {
-        val t = ((x - from) / (to - from)).coerceIn(0f, 1f)
-        return t * t * (3f - 2f * t)
-    }
-
-    private fun levelOf(minutes: Int): Int {
-        for (i in LEVELS.indices.reversed()) if (minutes % LEVELS[i] == 0) return LEVELS[i]
-        return LEVELS[0]
-    }
-
-    private fun strength(level: Int, scale: Float): Float = if (level < LABEL_LEVEL) 0f else smooth(level / scale, labelFrom, labelFull)
 
     override fun onDraw(canvas: Canvas) {
         val left = columnLeft
@@ -178,32 +142,18 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
         val halfColumn = (right - left) / 2f
         val fadeStart = halfColumn * (1f - FADE_EDGE)
         val scale = minutesPerPixel
-        val lowest = max(DurationSteps.MIN.toFloat(), position - halfColumn * scale)
-        val highest = min(DurationSteps.MAX.toFloat(), position + halfColumn * scale)
-        val base = LEVELS.firstOrNull { it / scale >= tickFrom } ?: LEVELS.last()
-        var minutes = ceil(lowest / base).toInt() * base
-        while (minutes <= highest) {
-            val x = cx + (minutes - position) / scale
+        val offset = if (mode == FLING) scroll else position / 5f * spacing
+        val phase = offset - Math.floor((offset / spacing).toDouble()).toFloat() * spacing
+        val count = ceil(halfColumn / spacing).toInt() + 1
+        for (k in -count..count) {
+            val x = cx + k * spacing - phase
             val edge = fade(abs(x - cx), halfColumn, fadeStart)
-            val level = levelOf(minutes)
-            val presence = smooth(level / scale, tickFrom, tickFull) * edge
-            if (presence > 0.01f) {
-                val major = strength(level, scale)
-                val px = if (isRtl) width - x else x
-                val alpha = (MINOR_ALPHA + (MAJOR_ALPHA - MINOR_ALPHA) * major) * presence
-                val stroke = minorWidth + (majorWidth - minorWidth) * major
-                val h = minorHeight + (rowHeight - minorHeight) * major
-                tickPaint.color = withAlpha(tickColor, (255 * alpha).roundToInt())
-                tickPaint.strokeWidth = stroke
-                canvas.drawLine(px, rowCentre - h / 2f + stroke / 2f, px, rowCentre + h / 2f - stroke / 2f, tickPaint)
-                if (major > 0.01f) {
-                    val clear = ((abs(x - cx) - centreClear) / (centreFull - centreClear)).coerceIn(0f, 1f)
-                    val labelAlpha = major * edge * (CENTRE_LABEL_ALPHA + (1f - CENTRE_LABEL_ALPHA) * clear)
-                    labelPaint.color = withAlpha(labelColor, (255 * labelAlpha).roundToInt())
-                    canvas.drawText(labelCache.getOrPut(minutes) { label(minutes) }, px, labelBaseline, labelPaint)
-                }
-            }
-            minutes += base
+            if (edge <= 0.01f) continue
+            val minutes = position + (x - cx) * scale
+            if (minutes < DurationSteps.MIN - 2.5f || minutes > DurationSteps.MAX + 2.5f) continue
+            val px = if (isRtl) width - x else x
+            tickPaint.color = withAlpha(tickColor, (255 * TICK_ALPHA * edge).roundToInt())
+            canvas.drawLine(px, rowCentre - tickHeight / 2f + tickWidth / 2f, px, rowCentre + tickHeight / 2f - tickWidth / 2f, tickPaint)
         }
         val physicalCx = if (isRtl) width - cx else cx
         centreRect.set(physicalCx - centreWidth / 2f, rowCentre - centreHeight / 2f, physicalCx + centreWidth / 2f, rowCentre + centreHeight / 2f)
@@ -233,10 +183,16 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
                 tracker.addMovement(event)
                 pointerId = event.getPointerId(0)
                 caught = mode == FLING || mode == SETTLE
+                if (mode == FLING) {
+                    val turns = scroll / spacing
+                    position = (Math.floor((position / 5f).toDouble()).toFloat() + turns - Math.floor(turns.toDouble()).toFloat()) * 5f
+                }
                 if (caught) {
                     fling = null
+                    removeCallbacks(frame)
+                    looping = false
                     show(RollerMotion.nearest(position), haptic = false)
-                    loop()
+                    invalidate()
                 }
                 downX = logicalX(event.x)
                 downY = event.y
@@ -279,7 +235,7 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
     private fun lift(event: MotionEvent, index: Int) {
         tracker?.addMovement(event)
         when (mode) {
-            PENDING -> if (caught || index < 0 || !tap(logicalX(event.getX(index)))) settle(RollerMotion.nearest(position))
+            PENDING -> settle(RollerMotion.nearest(position))
             DRAGGING -> {
                 if (index >= 0) drag(logicalX(event.getX(index)))
                 release()
@@ -330,7 +286,7 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
             settle(RollerMotion.nearest(position))
             return
         }
-        val next = RollerMotion.Fling(position, velocity, zoom)
+        val next = RollerMotion.Fling(position, velocity)
         if (next.target == value && abs(next.target - position) < 2.5f) {
             settle(next.target)
             return
@@ -340,16 +296,18 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
             return
         }
         fling = next
+        scrollFrom = position / 5f * spacing
+        scroll = scrollFrom
+        scrollTo = ((scrollFrom + next.direction * next.glide * density) / spacing).roundToInt() * spacing
         shownFrom = value
         mode = FLING
         loop()
     }
 
-    private fun settle(target: Int, mark: Boolean = false) {
+    private fun settle(target: Int) {
         fling = null
         settleTarget = DurationSteps.clamp(target)
-        settleMark = mark
-        if (!animatorsEnabled || (position == settleTarget.toFloat() && zoom == 1f)) {
+        if (!animatorsEnabled || position == settleTarget.toFloat()) {
             land(settleTarget, haptic = false)
             return
         }
@@ -362,16 +320,12 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
         mode = IDLE
         position = target.toFloat()
         show(target, haptic, force = true)
-        if (settleMark) Haptics.mark(this)
-        settleMark = false
         invalidate()
-        if (zoom != 1f) loop()
     }
 
     private fun stop() {
         fling = null
         mode = IDLE
-        settleMark = false
         removeCallbacks(frame)
         looping = false
     }
@@ -395,7 +349,7 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
                 } else {
                     fling.advance(dt)
                     position = fling.value
-                    zoom = fling.zoom
+                    scroll = scrollFrom + (scrollTo - scrollFrom) * fling.progress
                     if (fling.finished) {
                         land(fling.target, haptic = true)
                     } else {
@@ -404,25 +358,16 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
                 }
             }
             SETTLE -> {
-                val before = position
                 position += (settleTarget - position) * (1f - exp(-dt / SETTLE_S))
-                val speed = abs(position - before) / dt / (RollerMotion.MINUTES_PER_DP * zoom)
-                relax(RollerMotion.gain(speed), dt)
                 if (abs(settleTarget - position) < minutesPerPixel * 0.5f) {
                     land(settleTarget, haptic = false)
                 } else {
                     show(RollerMotion.nearest(position), haptic = false)
                 }
             }
-            else -> relax(1f, dt)
         }
         invalidate()
-        if (mode == FLING || mode == SETTLE || zoom != 1f) loop()
-    }
-
-    private fun relax(target: Float, dt: Float) {
-        zoom += (target - zoom) * (1f - exp(-dt / RollerMotion.ZOOM_S))
-        if (target == 1f && zoom < 1.002f) zoom = 1f
+        if (mode == FLING || mode == SETTLE) loop()
     }
 
     private fun show(next: Int, haptic: Boolean, force: Boolean = false) {
@@ -436,23 +381,6 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
             lastTick = now
             Haptics.tick(this)
         }
-    }
-
-    private fun tap(x: Float): Boolean {
-        val scale = minutesPerPixel
-        val cx = centreX
-        val halfColumn = (columnRight - columnLeft) / 2f
-        if (fade(abs(x - cx), halfColumn, halfColumn * (1f - FADE_EDGE)) < 0.5f) return false
-        val at = position + (x - cx) * scale
-        for (level in LEVELS) {
-            if (strength(level, scale) < 0.5f) continue
-            val candidate = (at / level).roundToInt() * level
-            if (candidate < DurationSteps.MIN || candidate > DurationSteps.MAX) return false
-            if (abs((candidate - at) / scale) > tapReach || candidate == value) return false
-            settle(candidate, mark = true)
-            return true
-        }
-        return false
     }
 
     private fun jumpTo(target: Int): Boolean {
@@ -527,7 +455,6 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
         super.onDetachedFromWindow()
         val landed = if (mode == IDLE) value else if (mode == SETTLE || mode == FLING) heading else RollerMotion.nearest(position)
         stop()
-        zoom = 1f
         position = landed.toFloat()
         show(landed, haptic = false)
         tracker?.recycle()
@@ -540,11 +467,7 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
         const val DRAGGING = 2
         const val FLING = 3
         const val SETTLE = 4
-        const val LABEL_LEVEL = 15
-        val LEVELS = intArrayOf(5, 15, 30, 60, 120, 240, 480)
-        const val MINOR_ALPHA = 0.22f
-        const val MAJOR_ALPHA = 0.7f
-        const val CENTRE_LABEL_ALPHA = 0.4f
+        const val TICK_ALPHA = 0.3f
         const val FADE_EDGE = 0.12f
         const val RUBBER = 0.15f
         const val SETTLE_S = 0.055f

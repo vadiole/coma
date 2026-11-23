@@ -26,7 +26,6 @@ import vadiole.brick.ui.common.TEXT_DURATION
 import vadiole.brick.ui.common.body
 import vadiole.brick.ui.common.cappedSp
 import vadiole.brick.ui.common.formatEnd
-import vadiole.brick.ui.common.formatMinutes
 import vadiole.brick.ui.common.px
 import vadiole.brick.ui.common.secondary
 import vadiole.brick.ui.common.sp
@@ -34,7 +33,6 @@ import vadiole.brick.ui.common.spokenDuration
 import vadiole.brick.ui.common.fontMedium
 import vadiole.brick.ui.common.rule
 import vadiole.brick.ui.common.styled
-import java.text.NumberFormat
 import kotlin.math.max
 
 class StartScreen(
@@ -46,7 +44,6 @@ class StartScreen(
     private val onLock: (minutes: Int, preset: Preset) -> Unit,
 ) : Screen(context, palette, Gravity.TOP) {
     private var preset = preset
-    private val numbers = NumberFormat.getIntegerInstance()
 
     private val afterLine = Text(context).secondary(palette).apply {
         text = after.orEmpty()
@@ -83,12 +80,6 @@ class StartScreen(
     }
     private val roller = DurationRoller(context, palette).apply {
         setValue(minutes)
-        label = { m ->
-            when {
-                m % 60 == 0 -> context.getString(R.string.duration_hours, m / 60)
-                else -> numbers.format(m % 60)
-            }
-        }
         describe = { m -> context.getString(R.string.roller_state, spokenDuration(context, m * 60_000L), endText(m)) }
         stopActionLabel = { m -> context.getString(R.string.roller_set_to, spokenDuration(context, m * 60_000L)) }
         contentDescription = context.getString(R.string.roller_label)
@@ -155,7 +146,7 @@ class StartScreen(
     private fun render(levelChanged: Boolean) {
         val minutes = roller.value
         val ms = minutes * 60_000L
-        val text = formatMinutes(context, minutes)
+        val text = context.getString(R.string.start_duration, minutes / 60, minutes % 60)
         duration.text = units(text)
         until.text = context.getString(R.string.start_until, endText(minutes))
         button.title = context.getString(if (preset.rules.hasPauses) R.string.start_lock_for else R.string.start_lock_for_none, text)
@@ -167,13 +158,13 @@ class StartScreen(
     }
 
     private class DurationTitle(context: Context, palette: Palette) : TextView(context) {
-        private val widest = units(formatMinutes(context, 1435))
+        private val widest = units(context.getString(R.string.start_duration, 20, 0))
         private var fittedFor = -1
 
         init {
             styled(palette, TEXT_DURATION)
             letterSpacing = -0.02f
-            fontFeatureSettings = "pnum"
+            fontFeatureSettings = "tnum"
             maxLines = 1
             gravity = Gravity.CENTER
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO

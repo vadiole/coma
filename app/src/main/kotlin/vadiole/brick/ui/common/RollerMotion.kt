@@ -68,13 +68,13 @@ object RollerMotion {
 
     fun nearest(value: Float): Int = DurationSteps.clamp((value / 5f).roundToInt() * 5)
 
-    class Fling(private val start: Float, velocity: Float, zoom: Float) {
+    class Fling(private val start: Float, velocity: Float) {
         val direction = if (velocity > 0f) 1 else -1
         val target = target(start, velocity)
-        var zoom = zoom
-            private set
         var speed = abs(velocity)
             private set
+        private val launch = speed
+        private var zoom = 1f
         private var covered = 0f
         private var carry = 0f
         private val total: Float
@@ -92,6 +92,10 @@ object RollerMotion {
         }
 
         val finished: Boolean get() = speed <= REST
+
+        val glide: Float = FRICTION_S * max(0f, launch - REST)
+
+        val progress: Float get() = if (launch <= REST) 1f else ((launch - speed) / (launch - REST)).coerceIn(0f, 1f)
 
         val value: Float
             get() = if (finished || total <= 0f) target.toFloat() else start + (target - start) * min(1f, covered / total)

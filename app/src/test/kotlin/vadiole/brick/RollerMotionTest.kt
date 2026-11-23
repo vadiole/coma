@@ -57,7 +57,7 @@ class RollerMotionTest {
     fun theShownValueNeverRunsBackDuringAFlick() {
         for (velocity in listOf(700f, 1500f, 3000f, -700f, -1500f, -3000f)) {
             val start = 95
-            val fling = RollerMotion.Fling(start.toFloat(), velocity, 1f)
+            val fling = RollerMotion.Fling(start.toFloat(), velocity)
             var shown = start
             var steps = 0
             while (!fling.finished) {
@@ -76,7 +76,7 @@ class RollerMotionTest {
     @Test
     fun aFlickLandsOnTheSameValueAtAnyFrameRate() {
         for (rate in listOf(30f, 60f, 90f, 120f)) {
-            val fling = RollerMotion.Fling(15f, 1800f, 1f)
+            val fling = RollerMotion.Fling(15f, 1800f)
             while (!fling.finished) fling.advance(1f / rate)
             assertEquals(RollerMotion.target(15f, 1800f).toFloat(), fling.value, 0f)
         }
