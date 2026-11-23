@@ -56,7 +56,7 @@ class UndoScreen(
         guarded = true
         setOnClickListener { onCancel() }
     }
-    private val window = readingTime(UNDO_MS, controls = true)
+    private val window = readingTime(if (none || minutes >= LONG_MINUTES) LONG_UNDO_MS else UNDO_MS, controls = true)
     private var endsAt = 0L
     private var shown = -1
     private val tick = object : Runnable {
@@ -115,6 +115,8 @@ class UndoScreen(
 
     private companion object {
         const val UNDO_MS = 5_000L
+        const val LONG_UNDO_MS = 10_000L
+        const val LONG_MINUTES = 8 * 60
 
         fun seconds(ms: Long): Int = ((ms + 999) / 1000).toInt()
     }

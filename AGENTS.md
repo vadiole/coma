@@ -2,7 +2,7 @@ Brick: locks the whole phone for a chosen time through the system lock screen; a
 
 Main features:
 - Start: duration on the `DurationRoller`, a pause level (Any time, Hourly, 3 times, None) and the rules shown before the first lock. Needs Device Admin, a secure lock screen, notifications shown on the lock screen (the notification is the only way back to the pause control after a relock) and background use not restricted by battery settings.
-- Undo: a 5 second window after Start.
+- Undo: a 5 second window after Start, 10 s for None or 8 h and longer.
 - The lock: Device Admin `lockNow()` plus a foreground service that relocks every unlock outside a pause.
 - Pause: a 3 second hold on `LockActivity` (shown over the keyguard), then the user's own PIN; levels are a data list in `session/Presets.kt` (code calls a level a preset).
 - Home screen widget: idle opens Start, active opens Lock.

@@ -96,13 +96,13 @@ Lifting the finger cancels the hold and it starts over. The hold shows its progr
 
 ### Undo
 
-5 seconds, or longer when the system "Time to take action" setting asks for more. After "Lock for …" the app shows a full-screen countdown with one Cancel control; the phone locks when it reaches zero. Nothing is persisted as a session until then, so a process death during Undo means no session.
+5 seconds, or 10 seconds with None or for a lock of 8 h or more, where nothing else gets the phone back from a mistake; longer when the system "Time to take action" setting asks for more. With None the Start button already says "no pauses". After "Lock for …" the app shows a full-screen countdown with one Cancel control; the phone locks when it reaches zero. Nothing is persisted as a session until then, so a process death during Undo means no session.
 
 ### Screens
 
 1. **Setup** (first run, and whenever a requirement is missing): screen lock, what Brick does and the one permission and why, then the system Device Admin prompt. Notifications are required; Start is unreachable without them (DESIGN Setup step 3).
 2. **Start**: duration, pause level, and the rules in plain words: the exact end time, what stays usable (only what is true on every device: calls, emergency calls and the lock screen itself), how pausing works with this level's numbers. One button, "Lock for …".
-3. **Undo**: the 5 second window.
+3. **Undo**: the 5 or 10 second window.
 4. **Lock** (`LockActivity`, over the keyguard): time remaining, end time, the hold-to-pause control. During a pause: pause time remaining and "Lock again". After the end: finished.
 5. **Widget**: one size, 2×1. Idle: invites locking and opens Start. Active: counts down the time left, shows the end time and opens the session. No start happens from the widget itself.
 

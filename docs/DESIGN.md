@@ -257,7 +257,7 @@ Layout, top to bottom, in two groups: everything to read (the choice of strictne
 5. At least 40dp (the flexible space): `TEXT_DURATION` (Type), centred on the roller's centre line, e.g. "1 h 35 min" with small units: the one number on the screen. Replaced instantly on every step.
 6. 4dp: `TEXT_BODY` `secondary` end time, centred: "Until 21:40" ("Until tomorrow, 07:40" after midnight), replaced on every step.
 7. 16dp: DurationRoller, full width.
-8. 24dp: PrimaryButton accent "Lock for 1 h 35 min", label replaced instantly on every step. Goes to Undo. It is the only green element; the roller and segmented control are neutral.
+8. 24dp: PrimaryButton accent "Lock for 1 h 35 min"; with None "Lock for 1 h 35 min, no pauses", the words of the Undo title, so the strictest choice is named on the button that starts it. Label replaced instantly on every step and level change. Goes to Undo. It is the only green element; the roller and segmented control are neutral.
 
 The end time recomputes every minute while Start is visible. TalkBack: Start's pane title is the app name, so arriving on it is announced; after Cancel on Undo, accessibility focus moves to "Lock for …", since the button it was on is gone. When the two groups don't fit (large fonts), the content above the button scrolls with the 40dp minimum between them; the button stays pinned, and the scroll opens at the bottom so the duration and roller are in view. The scroll fades over 40dp at an edge with more content beyond it, so the pause choice above reads as there to scroll to and text never ends in a hard cut under the status bar.
 
@@ -268,8 +268,8 @@ The end time recomputes every minute while Start is visible. TalkBack: Start's p
 **Job:** catch a mistaken start, which is only possible if the choice is visible. Always dark.
 
 Layout: the group is centred in the space above the button, as on Lock.
-1. `TEXT_TITLE` "Locking for 8 h"; with None, "Locking for 8 h, no pauses", so a remembered None never locks unnoticed.
-2. 16dp from the caps (Space): `TEXT_HERO` digit, 5 → 1, one per second, swapped with SwapText (the one countdown that animates). The window is 5 s, or longer when the system "Time to take action" setting asks for more (`getRecommendedTimeoutMillis` with controls; WCAG 2.2.1); the digit and the announcement count from that.
+1. `TEXT_HEADLINE` "Locking for 8 h"; with None, "Locking for 8 h, no pauses", so a remembered None never locks unnoticed.
+2. 16dp from the caps (Space): `TEXT_HERO` digit, 5 → 1, one per second, swapped with SwapText (the one countdown that animates). The window is 5 s, and 10 s with None or for a lock of 8 h or more, where a mistake costs the most (review evidence: "15 hr instead of 15 min", a "mistakenly" started 21-day detox); longer when the system "Time to take action" setting asks for more (`getRecommendedTimeoutMillis` with controls; WCAG 2.2.1); the digit and the announcement count from that.
 3. 16dp below the baseline: `TEXT_BODY` `secondary`, wrapping: "Until tomorrow, 05:40." then the allowance sentence (Start); with None only the end time, since the title already says "no pauses".
 4. Bottom: PrimaryButton default "Cancel" (double-tap guard).
 

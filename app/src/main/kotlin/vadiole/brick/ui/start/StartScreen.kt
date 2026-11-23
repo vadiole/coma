@@ -147,7 +147,7 @@ class StartScreen(
         val text = formatMinutes(context, minutes)
         duration.text = units(text)
         until.text = context.getString(R.string.start_until, endText(minutes))
-        button.title = context.getString(R.string.start_lock_for, text)
+        button.title = context.getString(if (preset.rules.hasPauses) R.string.start_lock_for else R.string.start_lock_for_none, text)
         val reserve = Presets.all.map { Copy.allowanceParagraph(context, it, ms) }
         if (reserve != allowance.reserve) allowance.reserve = reserve
         allowance.show(Copy.allowanceParagraph(context, preset, ms), animate = levelChanged)
