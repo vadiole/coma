@@ -35,4 +35,13 @@ class CrashGuardTest {
         repeat(10) { times = CrashGuard.record(times, it * 1000L) }
         assertEquals(CrashGuard.LIMIT, times.size)
     }
+
+    @Test
+    fun `crashes stamped after now still count, failing open`() {
+        var times = emptyList<Long>()
+        times = CrashGuard.record(times, 20 * minute)
+        times = CrashGuard.record(times, 21 * minute)
+        times = CrashGuard.record(times, 2 * minute)
+        assertTrue(CrashGuard.tripped(times, 2 * minute))
+    }
 }

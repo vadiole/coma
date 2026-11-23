@@ -118,9 +118,14 @@ class SessionService : Service(), SessionStore.Listener {
     private fun polling(): Boolean = pollable && running === this && power.isInteractive
 
     private fun onTick() {
-        if (SystemClock.elapsedRealtime() - lastCheckpoint >= CHECKPOINT_MS) checkpoint()
-        engine.enforce()
-        update()
+        try {
+            if (SystemClock.elapsedRealtime() - lastCheckpoint >= CHECKPOINT_MS) checkpoint()
+            engine.enforce()
+            update()
+        } catch (e: RuntimeException) {
+            Log.e(TAG, "tick failed, ending the lock", e)
+            engine.end(EndReason.Fault)
+        }
     }
 
     private fun checkpoint() {

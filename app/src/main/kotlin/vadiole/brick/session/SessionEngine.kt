@@ -71,6 +71,10 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
     fun recordCrash() {
         val now = now()
         store.recordCrash(now.bootCount, now.elapsed)
+        if (CrashGuard.tripped(store.crashes(now.bootCount), now.elapsed) && store.read() != null) {
+            store.clearCrashes()
+            store.end(EndReason.Fault, now.wall, notify = false)
+        }
     }
 
     private fun networkTime(): Long? {
