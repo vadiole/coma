@@ -115,6 +115,7 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
     private var widestLabel = 0f
 
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
+    private val maxVelocity = ViewConfiguration.get(context).scaledMaximumFlingVelocity.toFloat()
     private var tracker: VelocityTracker? = null
     private var state = IDLE
     private var pointerId = MotionEvent.INVALID_POINTER_ID
@@ -415,7 +416,7 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
             MotionEvent.ACTION_MOVE -> {
                 val index = event.findPointerIndex(pointerId)
                 if (index < 0 || state == IDLE) return true
-                tracker?.addMovement(event)
+                if (state == DRAGGING) tracker?.addMovement(event)
                 val x = logicalX(event.getX(index))
                 when (state) {
                     PENDING -> {
@@ -424,6 +425,8 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
                         if (dx > touchSlop && dx > dy) {
                             state = DRAGGING
                             parent?.requestDisallowInterceptTouchEvent(true)
+                            tracker?.clear()
+                            tracker?.addMovement(event)
                             lastX = x
                             lastMoveTime = event.eventTime
                             if (BuildConfig.DEBUG) Log.d(TAG, "claimed at $value")
@@ -466,7 +469,7 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
         lastMoveTime = time
         val tracker = tracker
         if (tracker != null) {
-            tracker.computeCurrentVelocity(1000)
+            tracker.computeCurrentVelocity(1000, maxVelocity)
             speed = abs(tracker.getXVelocity(pointerId)) / density
         }
         updateTier()
@@ -536,7 +539,7 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
         val tracker = tracker
         var velocity = 0f
         if (tracker != null) {
-            tracker.computeCurrentVelocity(1000)
+            tracker.computeCurrentVelocity(1000, maxVelocity)
             val vx = tracker.getXVelocity(pointerId)
             velocity = -(if (isRtl) -vx else vx)
         }
