@@ -18,6 +18,7 @@ import vadiole.brick.ui.common.Screen
 import vadiole.brick.ui.common.SwapText
 import vadiole.brick.ui.common.TextButton
 import vadiole.brick.ui.common.animatorsEnabled
+import vadiole.brick.ui.common.balanced
 import vadiole.brick.ui.common.body
 import vadiole.brick.ui.common.countdownPattern
 import vadiole.brick.ui.common.fitHero
@@ -54,7 +55,7 @@ class LockScreen(context: Context, private val delegate: Delegate) : Screen(cont
         setOnClickListener { delegate.onLockAgain() }
     }
     private val finishedTitle = TextView(context).title(palette).apply { gravity = Gravity.CENTER }
-    private val finishedBody = TextView(context).body(palette).apply {
+    private val finishedBody = TextView(context).body(palette).balanced().apply {
         gravity = Gravity.CENTER
         setText(R.string.lock_finished_body)
     }
@@ -140,6 +141,7 @@ class LockScreen(context: Context, private val delegate: Delegate) : Screen(cont
         fit(state.leftMs)
         setHero(state.leftMs, state.endAt)
         subline.show(context.getString(R.string.lock_until, formatEnd(context, state.endAt)), animate = mode == Mode.Locked)
+        subline.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         val preset = session?.let { Presets.find(it.presetId) }
         val durationMs = session?.durationMs ?: 0L
         val pause = state.pause
@@ -172,6 +174,7 @@ class LockScreen(context: Context, private val delegate: Delegate) : Screen(cont
         fit(state.leftMs)
         footnote.show("", animate = false)
         showLine(false)
+        subline.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_AUTO
         if (state is LockState.Reserved) {
             setPauseHero(state.pauseMs)
             subline.show(context.getString(R.string.lock_starts_on_unlock), animate = true)
@@ -200,6 +203,7 @@ class LockScreen(context: Context, private val delegate: Delegate) : Screen(cont
         finishedTitle.text = context.getString(R.string.lock_finished_title, formatEnd(context, endedAt))
         footnote.show("", animate = false)
         showLine(false)
+        subline.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_AUTO
         setButton(if (keyguardLocked) ACTION_UNLOCK else ACTION_CLOSE, if (keyguardLocked) R.string.lock_unlock else R.string.lock_close, accent = false)
     }
 

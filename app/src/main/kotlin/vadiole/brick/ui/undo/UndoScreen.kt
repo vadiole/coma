@@ -14,6 +14,7 @@ import vadiole.brick.ui.common.PrimaryButton
 import vadiole.brick.ui.common.Screen
 import vadiole.brick.ui.common.SwapText
 import vadiole.brick.ui.common.TEXT_HERO
+import vadiole.brick.ui.common.balanced
 import vadiole.brick.ui.common.body
 import vadiole.brick.ui.common.cappedSp
 import vadiole.brick.ui.common.formatEnd
@@ -42,7 +43,7 @@ class UndoScreen(
         setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, cappedSp(TEXT_HERO))
         setLineHeight(cappedSp(TEXT_HERO).toInt())
     }.apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS }
-    private val detail = TextView(context).body(palette, palette.secondary).apply {
+    private val detail = TextView(context).body(palette, palette.secondary).balanced().apply {
         gravity = Gravity.CENTER
         text = listOf(
             context.getString(R.string.undo_until, formatEnd(context, System.currentTimeMillis() + ms)),
