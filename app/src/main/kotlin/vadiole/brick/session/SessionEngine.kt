@@ -214,7 +214,7 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
     fun showLock() {
         if (!canShowLock || settle()?.state !is LockState.Locked) return
         try {
-            context.startActivity(Intent(context, LockActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            context.startActivity(Intent(context, LockActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION))
         } catch (e: RuntimeException) {
             Log.w(TAG, "lock screen launch refused", e)
         }
