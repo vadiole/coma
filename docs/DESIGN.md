@@ -70,7 +70,7 @@ Button and segmented labels keep the sizes set inside their components (PrimaryB
 
 ### Space
 
-4dp grid. Steps used: 4, 8, 16, 24, 40. A hero number is always 8dp from the lines above and below it.
+4dp grid. Steps used: 4, 8, 16, 24, 40. A hero number is 16dp from its neighbouring lines, measured from the glyphs: from its cap top to the line box above and from its baseline to the line box below. Its own box is trimmed to the caps with negative margins, (line height − cap height) split by the font's metrics, because at line height 1.0 a box-to-box 8dp reads as about 30dp.
 - Side margins 24dp; content centred with Kit's `centreContent` (`CONTENT_WIDTH` 600dp).
 - Primary button's bottom edge sits 24dp above the navigation bar inset.
 - Touch targets at least 48×48dp.
@@ -259,8 +259,8 @@ The end time recomputes every minute while Start is visible. Content above the b
 
 Layout: the group is centred in the space above the button, as on Lock.
 1. `TEXT_TITLE` "Locking for 8 h"; with None, "Locking for 8 h, no pauses", so a remembered None never locks unnoticed.
-2. 8dp: `TEXT_HERO` digit, 5 → 1, one per second, swapped with SwapText (the one countdown that animates).
-3. 8dp: `TEXT_BODY` `secondary`, wrapping: "Until tomorrow, 05:40." then the allowance sentence (Start); with None only the end time, since the title already says "no pauses".
+2. 16dp from the caps (Space): `TEXT_HERO` digit, 5 → 1, one per second, swapped with SwapText (the one countdown that animates).
+3. 16dp below the baseline: `TEXT_BODY` `secondary`, wrapping: "Until tomorrow, 05:40." then the allowance sentence (Start); with None only the end time, since the title already says "no pauses".
 4. Bottom: PrimaryButton default "Cancel" (double-tap guard).
 
 TalkBack: on entry, accessibility focus moves to Cancel and the screen announces once "Locking for 8 hours in 5 seconds."; with None, "Locking for 8 hours with no pauses, in 5 seconds." The digit is not announced.
@@ -271,11 +271,11 @@ At zero the phone locks and the lock is saved; no haptic, since no touch caused 
 
 **Job:** show how long is left and the way out. Always dark, over the keyguard.
 
-Layout: the bottom block is, top to bottom, the footnote (reserved at the height of the longest footnote this lock can show, at least two `TEXT_SECONDARY` lines), 16dp, the control slot (the control's height, at least 56dp); the control's bottom edge sits 24dp above the navigation bar inset. The block keeps its height in every state, so the hero group, centred in the space above it, never moves.
+Layout: the bottom block is, top to bottom, the footnote slot (reserved at the height of the longest footnote this lock can show, at least two `TEXT_SECONDARY` lines and at least the 48dp of "Lock again", which shares it), 16dp, the control slot (the control's height, at least 56dp); the control's bottom edge sits 24dp above the navigation bar inset. The block keeps its height in every state, so the hero group, centred in the space above it, never moves.
 
 **Active, pause available**
 1. `TEXT_HERO` time left: "42:10" under an hour (M:SS), "1:42:10" from one hour (H:MM:SS). Plain TextView updated each second, not a live region; its content description is "42 minutes left, until 21:40", updated each minute.
-2. 8dp: `TEXT_BODY` `secondary` "Until 21:40"
+2. 16dp below the baseline: `TEXT_BODY` `secondary` "Until 21:40"
 3. Footnote, `secondary`, wrapping: the allowance sentence (Start); for 3 times with two or more pauses in the lock, the count comes first instead: "2 of 3 pauses left. One each hour, 1 min each." ("One an hour at most, 1 min each." from `h` = 4; plurals, the total is `min(3, h)`).
 4. Control slot: PrimaryButton hold, "Touch & hold to pause".
 
@@ -283,10 +283,10 @@ Layout: the bottom block is, top to bottom, the footnote (reserved at the height
 
 **Paused.** Same screen, no screen change. At completion the full green hold pill becomes the accent "Unlock" pill (title crossfade, the fill already matches), the hero group swaps with SwapText, and 400ms later `requestDismissKeyguard` is called, so "Paused 5:00" is seen before the bouncer. Paused ignores touches until the finger that held lifts.
 1. `TEXT_BODY` `secondary` "Paused"
-2. 8dp: `TEXT_HERO` pause left, M:SS, e.g. "0:41"
-3. 8dp: `TEXT_BODY` `secondary`: "Locks again at 20:46", or "Lock ends at 21:40" when the pause reaches the end.
+2. 16dp above the caps: `TEXT_HERO` pause left, M:SS, e.g. "0:41"
+3. 16dp below the baseline: `TEXT_BODY` `secondary`: "Locks again at 20:46", or "Lock ends at 21:40" when the pause reaches the end.
 4. **Waiting for unlock** (keyguard still locked, up to 60 s after completion; SPEC): the hero shows the full pause length, not counting, and line 3 reads "Starts when you unlock". Control slot: PrimaryButton accent "Unlock" (calls `requestDismissKeyguard` again). If nobody unlocks within 60 s, the pause is returned and the screen swaps back to Active.
-5. **Unlocked:** when the PIN starts the pause, Lock closes itself, so the pause goes to the phone and not to a Close tap; the notification counts the pause down. Opening Lock from the notification during the pause shows this state: the hero counts down. 40dp below line 3: TextButton "Lock again" (ends the pause and locks now); it never sits in the control slot, and its space is reserved while waiting so the group doesn't move at unlock. Control slot: PrimaryButton default "Close", which finishes the activity, so a repeated tap on "Unlock" lands on something harmless.
+5. **Unlocked:** when the PIN starts the pause, Lock closes itself, so the pause goes to the phone and not to a Close tap; the notification counts the pause down. Opening Lock from the notification during the pause shows this state: the hero counts down. TextButton "Lock again" (ends the pause and locks now) sits in the footnote slot, right above the control slot, so both actions are in thumb reach; it never sits in the control slot itself, and the slot keeps its height in every state. Control slot: PrimaryButton default "Close", which finishes the activity, so a repeated tap on "Unlock" lands on something harmless.
 6. When the pause ends with Paused on screen, it swaps (SwapText) to the matching Active state. When the lock ends during a pause, it goes to Finished.
 
 **Finished:**

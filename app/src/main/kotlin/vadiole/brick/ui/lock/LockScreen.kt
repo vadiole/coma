@@ -19,6 +19,7 @@ import vadiole.brick.ui.common.SwapText
 import vadiole.brick.ui.common.TextButton
 import vadiole.brick.ui.common.animatorsEnabled
 import vadiole.brick.ui.common.balanced
+import vadiole.brick.ui.common.capInsets
 import vadiole.brick.ui.common.body
 import vadiole.brick.ui.common.countdownPattern
 import vadiole.brick.ui.common.fitHero
@@ -30,6 +31,7 @@ import vadiole.brick.ui.common.px
 import vadiole.brick.ui.common.secondary
 import vadiole.brick.ui.common.spokenDuration
 import vadiole.brick.ui.common.title
+import vadiole.brick.ui.common.trimToCaps
 
 class LockScreen(context: Context, private val delegate: Delegate) : Screen(context, Palette(night = true), Gravity.CENTER_VERTICAL) {
     interface Delegate {
@@ -72,6 +74,10 @@ class LockScreen(context: Context, private val delegate: Delegate) : Screen(cont
         onHoldComplete = { delegate.onHoldComplete() }
         setOnClickListener { onControl() }
     }
+    private val notes = FrameLayout(context).apply {
+        addView(footnote, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
+        addView(lockAgain, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
+    }
     private val line = TextView(context).body(palette, palette.secondary).apply {
         gravity = Gravity.CENTER
         visibility = INVISIBLE
@@ -91,17 +97,12 @@ class LockScreen(context: Context, private val delegate: Delegate) : Screen(cont
 
     init {
         content.add(pausedLabel)
-        content.add(heroText, top = 8)
-        content.add(subline, top = 8)
-        content.add(lockAgain, top = 40)
+        content.add(heroText)
+        content.add(subline)
         content.add(finishedTitle)
         content.add(finishedBody, top = 8)
-        bottom.add(footnote)
+        bottom.add(notes)
         bottom.add(slot, top = 16)
-        (lockAgain.layoutParams as android.widget.LinearLayout.LayoutParams).apply {
-            width = android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
-            gravity = Gravity.CENTER_HORIZONTAL
-        }
     }
 
     fun render(state: LockState, keyguardLocked: Boolean, session: Session?) {
@@ -134,6 +135,7 @@ class LockScreen(context: Context, private val delegate: Delegate) : Screen(cont
         if (width <= 0) return
         heroText.fitHero(heroSample, width)
         fitted = true
+        trimHero()
     }
 
     private fun renderLocked(state: LockState.Locked, session: Session?) {
@@ -256,10 +258,10 @@ class LockScreen(context: Context, private val delegate: Delegate) : Screen(cont
             pausedLabel.visibility = if (paused) VISIBLE else GONE
             heroText.visibility = if (finished) GONE else VISIBLE
             subline.visibility = if (finished) GONE else VISIBLE
-            lockAgain.visibility = if (paused) INVISIBLE else GONE
+            lockAgain.visibility = INVISIBLE
             finishedTitle.visibility = if (finished) VISIBLE else GONE
             finishedBody.visibility = if (finished) VISIBLE else GONE
-            (heroText.layoutParams as android.widget.LinearLayout.LayoutParams).topMargin = if (paused) px(8f) else 0
+            trimHero()
             if (locked) controlAction = ACTION_NONE
         }
         if (previous == Mode.None || !isLaidOut || !animatorsEnabled) {
@@ -271,6 +273,10 @@ class LockScreen(context: Context, private val delegate: Delegate) : Screen(cont
             apply()
             content.animate().alpha(1f).setStartDelay(ENTER_DELAY_MS).setDuration(ENTER_MS).setInterpolator(ENTER).start()
         }.start()
+    }
+
+    private fun trimHero() {
+        heroText.trimToCaps(heroText.capInsets(), above = if (mode == Mode.Paused) HERO_GAP else 0, below = HERO_GAP)
     }
 
     private fun setHero(leftMs: Long, endAt: Long) {
@@ -293,6 +299,7 @@ class LockScreen(context: Context, private val delegate: Delegate) : Screen(cont
     }
 
     private companion object {
+        const val HERO_GAP = 16
         const val ACTION_NONE = 0
         const val ACTION_HOLD = 1
         const val ACTION_UNLOCK = 2

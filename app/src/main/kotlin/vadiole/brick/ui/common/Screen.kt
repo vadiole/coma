@@ -147,3 +147,30 @@ internal fun TextView.fitHero(sample: String, width: Int) {
     setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, max(size, min))
     setLineHeight(max(size, min).toInt())
 }
+
+internal fun TextView.capInsets(): IntArray {
+    val probe = TextView(context)
+    probe.includeFontPadding = false
+    probe.typeface = typeface
+    probe.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, textSize)
+    probe.setLineHeight(lineHeight)
+    probe.text = "0"
+    val unspecified = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+    probe.measure(unspecified, unspecified)
+    probe.layout(0, 0, probe.measuredWidth, probe.measuredHeight)
+    val bounds = android.graphics.Rect()
+    probe.paint.getTextBounds("0", 0, 1, bounds)
+    val baseline = probe.baseline
+    return intArrayOf(baseline + bounds.top, probe.measuredHeight - baseline)
+}
+
+internal fun View.trimToCaps(insets: IntArray, above: Int, below: Int) {
+    val params = layoutParams as? LinearLayout.LayoutParams ?: return
+    val top = px(above.toFloat()) - insets[0]
+    val bottom = px(below.toFloat()) - insets[1]
+    if (params.topMargin == top && params.bottomMargin == bottom) return
+    params.topMargin = top
+    params.bottomMargin = bottom
+    layoutParams = params
+}
+

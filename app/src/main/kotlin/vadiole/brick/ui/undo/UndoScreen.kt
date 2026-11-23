@@ -16,12 +16,14 @@ import vadiole.brick.ui.common.SwapText
 import vadiole.brick.ui.common.TEXT_HERO
 import vadiole.brick.ui.common.balanced
 import vadiole.brick.ui.common.body
+import vadiole.brick.ui.common.capInsets
 import vadiole.brick.ui.common.cappedSp
 import vadiole.brick.ui.common.formatEnd
 import vadiole.brick.ui.common.formatMinutes
 import vadiole.brick.ui.common.hero
 import vadiole.brick.ui.common.spokenDuration
 import vadiole.brick.ui.common.title
+import vadiole.brick.ui.common.trimToCaps
 import java.text.NumberFormat
 
 class UndoScreen(
@@ -72,8 +74,13 @@ class UndoScreen(
 
     init {
         content.add(heading)
-        content.add(digit, top = 8)
-        content.add(detail, top = 8)
+        content.add(digit)
+        content.add(detail)
+        val caps = TextView(context).hero(palette).apply {
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, cappedSp(TEXT_HERO))
+            setLineHeight(cappedSp(TEXT_HERO).toInt())
+        }.capInsets()
+        digit.trimToCaps(caps, above = 16, below = 16)
         bottom.add(cancel, top = 24)
         val spoken = spokenDuration(context, ms)
         val inSeconds = spokenDuration(context, UNDO_MS)
