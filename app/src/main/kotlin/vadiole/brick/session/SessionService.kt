@@ -28,7 +28,7 @@ class SessionService : Service(), SessionStore.Listener {
         override fun onReceive(context: Context, intent: Intent) {
             Log.d(TAG, "event ${intent.action}")
             when (intent.action) {
-                Intent.ACTION_USER_PRESENT -> engine.enforce(present = true)
+                Intent.ACTION_USER_PRESENT, Intent.ACTION_USER_UNLOCKED -> engine.enforce(present = true)
                 Intent.ACTION_SCREEN_ON -> {
                     checkpoint()
                     engine.enforce()
@@ -43,6 +43,7 @@ class SessionService : Service(), SessionStore.Listener {
         super.onCreate()
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_USER_PRESENT)
+            addAction(Intent.ACTION_USER_UNLOCKED)
             addAction(Intent.ACTION_SCREEN_ON)
             addAction(Intent.ACTION_TIME_CHANGED)
             addAction(Intent.ACTION_TIMEZONE_CHANGED)

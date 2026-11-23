@@ -31,6 +31,7 @@ class BrickApp : Application() {
         )
         store.addListener { BrickWidget.update(this) }
         engine.checkpoint()
+        engine.enforce()
         engine.syncService()
     }
 

@@ -104,6 +104,7 @@ class LockActivity : Activity(), LockScreen.Delegate, SessionStore.Listener {
             object : KeyguardManager.KeyguardDismissCallback() {
                 override fun onDismissSucceeded() {
                     Log.i(TAG, "keyguard dismissed")
+                    engine.enforce(present = true)
                     if (closeAfterDismiss) finish() else render()
                 }
 
