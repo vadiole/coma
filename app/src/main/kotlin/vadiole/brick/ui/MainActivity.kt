@@ -123,6 +123,8 @@ class MainActivity : Activity() {
     override fun onStop() {
         super.onStop()
         if (engine.state() is LockState.Active) {
+            if (Build.VERSION.SDK_INT >= 33) backCallback?.let { onBackInvokedDispatcher.unregisterOnBackInvokedCallback(it) }
+            backCallback = null
             finishWith()
             return
         }
