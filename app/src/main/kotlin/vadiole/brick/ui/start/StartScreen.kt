@@ -65,7 +65,13 @@ class StartScreen(
     }
     private val roller = DurationRoller(context, palette).apply {
         setValue(minutes)
-        label = { m -> if (m % 60 == 0) context.getString(R.string.duration_hours, m / 60) else numbers.format(m % 60) }
+        label = { m ->
+            when {
+                m % 60 == 0 -> context.getString(R.string.duration_hours, m / 60)
+                m < 60 -> numbers.format(m)
+                else -> context.getString(R.string.roller_hours_minutes, m / 60, m % 60)
+            }
+        }
         describe = { m -> context.getString(R.string.roller_state, spokenDuration(context, m * 60_000L), endText(m)) }
         stopActionLabel = { m -> context.getString(R.string.roller_set_to, spokenDuration(context, m * 60_000L)) }
         contentDescription = context.getString(R.string.roller_label)

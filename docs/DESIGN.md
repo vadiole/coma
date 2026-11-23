@@ -144,7 +144,7 @@ The only duration control: a horizontal ruler under a fixed centre line. The fin
 
 | Tier | One tick | Up from the tier below when above | Down to the tier below when under | Labels every |
 |---|---|---|---|---|
-| Fine | 5 min | | | 15 min: "1 h", "15", "30", "45", "2 h" |
+| Fine | 5 min | | | 15 min: "15", "30", "45", "1 h", "1 h 15", "1 h 30", … (from 1 h a quarter names its hour, so "45" never sits next to "24 h") |
 | Coarse | 15 min | 450 dp/s | 250 dp/s | 1 h: "1 h", "2 h" |
 | Fast | 1 h | 1500 dp/s | 900 dp/s | 4 h: "4 h", "8 h", … "24 h" |
 
