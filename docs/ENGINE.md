@@ -65,7 +65,7 @@ Allowed: any normal app API. Out: AccessibilityService, root, adb or Shizuku, De
 | C15 Task-hijack opt-in | reject | May break dialer and assistant | BAL doc |
 | C16 Overlay showing the countdown on the keyguard | reject | Never visible over the keyguard | 31, 37 |
 | D4 Battery Unrestricted | adopt as optional | FGS-start exemption, first step on OEM skins | 31, 37 |
-| D4 Direct `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` dialog | adopt as the battery fix, the settings list as fallback | One tap instead of a hunt through settings; the check is `isIgnoringBatteryOptimizations`, read live | 31, 37: the dialog and `IGNORE_BATTERY_OPTIMIZATION_SETTINGS` both resolve and open from outside Settings; allowlisting flips the check on the next read |
+| D4 Direct `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` dialog | dropped: the battery step was never built, and Play rejects the permission declared without a use | One tap instead of a hunt through settings; the check is `isIgnoringBatteryOptimizations`, read live | 31, 37: the dialog and `IGNORE_BATTERY_OPTIMIZATION_SETTINGS` both resolve and open from outside Settings; allowlisting flips the check on the next read |
 | D5 `TIME_SET`, `TIMEZONE_CHANGED`, `LOCALE_CHANGED` in manifest | adopt | Exempt restart points | 37; doc |
 | D5 `QUICKBOOT_POWERON` | defer | Unverified OEM action | none |
 | D6 Separate service process | reject | Complicates shared storage; service already survives Recents swipe | 37 |
@@ -92,13 +92,14 @@ The product doc allowed Device Admin only. The owner has since allowed more. Eve
 |---|---|---|---|
 | `SYSTEM_ALERT_WINDOW` ("Display over other apps") | So the timer and the pause show when the phone locks again, not only in the notification. Brick draws nothing over apps. | optional, recommended | Notification and tile remain the ways back |
 | `USE_EXACT_ALARM` (33+), `SCHEDULE_EXACT_ALARM` (31–32) | So Brick can restart itself within 10 minutes if Android stops it while the phone sleeps. | automatic, no Setup step | On 31–32 only if the user turns "Alarms & reminders" off: inexact `setAndAllowWhileIdle`, sticky restart, gap until the next wake |
-| Battery Unrestricted (`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` dialog, settings list as fallback) | So battery savers don't stop Brick in the middle of a lock. | optional | Background service starts can be refused |
 | `POST_PROMOTED_NOTIFICATIONS` (normal) | Pins the timer at the top of the lock screen on Android 16+. | automatic | Plain DEFAULT notification |
 | Quick Settings tile (`BIND_QUICK_SETTINGS_TILE` on our service) | A second way to the timer from the lock screen. | optional, user adds it | Notification only |
 
 Revoking the exact-alarm grant on 31–32 kills the app (doc), and revoking SAW or the battery setting only weakens recovery. None of them can trap anyone. Each is reachable only during a pause, like admin revocation, which already ends the lock.
 
 ## 4. Implementation plan
+
+Built: steps 1–10 and 13. Not built: step 11, the optional Setup steps (`SYSTEM_ALERT_WINDOW` is declared and used when granted, but nothing asks for it; the tile is never requested), and the interruption line of step 12, whose records are no longer stored; a force stop found on 35+ still ends the lock. `Readiness.kt`, which held the checks for steps 11, was removed unused.
 
 Each step is one commit, builds, and runs `assembleDebug lintDebug testDebugUnitTest`. Emulator checks run on API 31 and 37 AVDs with PIN 1111, never emulator-5554 while another workflow holds it.
 
@@ -135,7 +136,7 @@ Both emulators set to a Pixel's defaults: `lock_screen_show_silent_notifications
 | Quick Settings tile | Opens `LockActivity` from the locked shade with no PIN, also before the first unlock (37); idle, it opens Start |
 | Overlay launch (SAW) | Relock and boot land on `LockActivity`; without the grant the plain keyguard shows, no crash |
 | Boot | Service up before the first unlock; first unlock relocks within 0.4 s |
-| Readiness after a grant changes in the background | Every check reads live, so the next read after returning from Settings is current: overlay, battery allowlist, lock-screen setting, background restriction, notifications, tile; "Not now" survives a force stop and is ignored for blocking steps |
+| Setup after a grant changes in the background | Every check reads live, so the next read after returning from Settings is current: lock-screen setting, background restriction, notifications |
 | Widget | Provider registered for home and keyguard; not placed on a host here |
 
 Always-on display didn't render on the emulators, so whether the notification shows on AOD is unverified.

@@ -7,7 +7,7 @@ Product doc: `~/Documents/projects-metadata/brick/product.md`. This file resolve
 - `vadiole.brick`, single `:app` module, minimal profile: Views written in Kotlin, no XML layouts, no Compose, no AppCompat.
 - minSdk 31 (Android 12): widget APIs, system splash, one behaviour set for foreground services and exact alarms. targetSdk and compileSdk are the latest stable.
 - Dependencies: none unless one clearly beats writing the code. No coroutines needed; the app is event driven.
-- Permissions: `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, `POST_NOTIFICATIONS`, `POST_PROMOTED_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `SCHEDULE_EXACT_ALARM` up to Android 12L and `USE_EXACT_ALARM` from Android 13, `SYSTEM_ALERT_WINDOW`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, Device Admin with `<force-lock/>` only. No `INTERNET`, accessibility, usage access or full-screen intents. See docs/ENGINE.md.
+- Permissions: `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, `POST_NOTIFICATIONS`, `POST_PROMOTED_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `SCHEDULE_EXACT_ALARM` up to Android 12L and `USE_EXACT_ALARM` from Android 13, `SYSTEM_ALERT_WINDOW` (used when the person grants it; nothing asks for it yet), Device Admin with `<force-lock/>` only. No `INTERNET`, accessibility, usage access or full-screen intents. See docs/ENGINE.md.
 - Locale: English only for now, all text in `strings.xml`.
 
 ## How the lock works
@@ -56,7 +56,7 @@ Calls, emergency calls, alarms and whatever else the keyguard offers keep workin
 - The service is `START_STICKY` and re-reads state on every start. The app also re-syncs the service whenever any of its components wake (activity, widget update, receiver). Where Android refuses a foreground-service start from the background (`ForegroundServiceStartNotAllowedException`, e.g. a widget update), that is not a fault: it is caught and left to `START_STICKY` and the next allowed wake.
 - On every service start, if the session is active, not paused and the keyguard is not locked, it calls `lockNow()` at once, so a late boot receiver or a restart after the service was killed doesn't leave the phone open until the next unlock.
 - The wake alarm is a `PendingIntent` broadcast, so it survives process death and wakes the CPU. Every receiver wake saves a checkpoint, applies the unlock rule and restarts the service; if the start is refused it posts the notification itself and re-arms the alarm.
-- After process death the system restarts the service in about a second, and the restart locks if the phone is open. A force stop has no restart and clears alarms, so nothing locks again until the app is opened or the phone reboots.
+- After process death the system restarts the service in about a second, and the restart locks if the phone is open. A force stop has no restart and clears alarms, so nothing locks again until the app is opened or the phone reboots. On Android 15+ the next start reads that it was force stopped and ends the lock at the stop time (`EndReason.Stopped`); below 15 that record doesn't exist and the next start locks again.
 
 ### Edge cases to verify on the emulator, not assume
 

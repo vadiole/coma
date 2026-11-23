@@ -15,12 +15,4 @@ object Interruptions {
         return if (forceStopped || gap >= MIN_GAP_MS) Interruption(exit.at, gap, forceStopped) else null
     }
 
-    fun encode(list: List<Interruption>): String = list.joinToString(";") { "${it.at},${it.durationMs},${if (it.forceStopped) 1 else 0}" }
-
-    fun decode(text: String?): List<Interruption> = text.orEmpty().split(';').mapNotNull { item ->
-        val parts = item.split(',')
-        val at = parts.getOrNull(0)?.toLongOrNull() ?: return@mapNotNull null
-        val duration = parts.getOrNull(1)?.toLongOrNull() ?: return@mapNotNull null
-        Interruption(at, duration, parts.getOrNull(2) == "1")
-    }
 }
