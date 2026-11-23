@@ -1,7 +1,7 @@
 Brick: locks the whole phone for a chosen time through the system lock screen; a session can't be ended early, only paused for a few minutes behind a long press. Spec: [docs/SPEC.md](docs/SPEC.md); the product doc it derives from wins where they disagree.
 
 Main features:
-- Start: duration on the `DurationRoller`, a pause level (Any time, Hourly, 3 times, None) and the rules shown before the first lock. Needs Device Admin, a secure lock screen and notifications (the notification is the only way back to the pause control after a relock).
+- Start: duration on the `DurationRoller`, a pause level (Any time, Hourly, 3 times, None) and the rules shown before the first lock. Needs Device Admin, a secure lock screen, notifications shown on the lock screen (the notification is the only way back to the pause control after a relock) and background use not restricted by battery settings.
 - Undo: a 5 second window after Start.
 - The lock: Device Admin `lockNow()` plus a foreground service that relocks every unlock outside a pause.
 - Pause: a 3 second hold on `LockActivity` (shown over the keyguard), then the user's own PIN; levels are a data list in `session/Presets.kt` (code calls a level a preset).
@@ -10,14 +10,15 @@ Main features:
 
 ## Project
 
-- UI: Views in Kotlin, no XML layouts except the widget's `RemoteViews`, no AppCompat, no Compose. `ui/common` holds the kit copied from boing (`Palette`, `Kit`, `Metrics`, `Squircle`, `SpringAnimator`, `PrimaryButton`, `TextButton`, `SegmentedControl`, `SwapText`; keep them diffable against `~/Projects/boing/app/src/main/java/vadiole/boing/ui/common/`) plus Brick's own `DurationRoller` (+ pure stepping rules in `DurationSteps`, unit tested), `Haptics`, `Screen`/`Column` (edge-to-edge page: scrolling content, pinned bottom block, inset handling), `Copy` (allowance sentences and lock lines) and `Format` (times, durations, spoken text). Screens live in `ui/setup`, `ui/start`, `ui/undo`, `ui/lock`.
+- UI: Views in Kotlin, no XML layouts except the widget's `RemoteViews`, no AppCompat, no Compose. `ui/common` holds the kit copied from boing (`Palette`, `Kit`, `Metrics`, `Squircle`, `SpringAnimator`, `PrimaryButton`, `TextButton`, `SegmentedControl`, `SwapText`; keep them diffable against `~/Projects/boing/app/src/main/java/vadiole/boing/ui/common/`) plus Brick's own `DurationRoller` (+ pure stepping rules in `DurationSteps`, unit tested), `Haptics`, `Text` (a `TextView` that keeps single words off the last line), `Screen`/`Column` (edge-to-edge page: scrolling content, pinned bottom block, inset handling), `Copy` (allowance sentences and lock lines) and `Format` (times, durations, spoken text). Screens live in `ui/setup`, `ui/start`, `ui/undo`, `ui/lock`.
 - Two activities: `MainActivity` hosts Setup, Start and Undo, swapping screens with a crossfade and no back stack; `LockActivity` shows over the keyguard and is always dark. Both draw edge to edge and pad by insets themselves (the API 33 emulator does not force edge-to-edge).
 - Screens read `BrickApp.engine.state()` (the `LockState` read model) and listen through `SessionStore.Listener`; they never recompute pause rules.
 - Modules: single `:app`. minSdk 31, targetSdk 37.
 - Architecture: `SessionEngine` and `SessionStore` are app-scoped singletons on `BrickApp`; `Session.resolve` is the single source of truth for time and is unit tested in `SessionTest`.
 - State lives in device-protected storage; the app is `directBootAware`.
 - `Tuning.kt` exists per build type: debug has a 2 minute hour window and `LONG_PAUSE_MS` / `SHORT_PAUSE_MS` of 45 s / 30 s (release: 5 min / 1 min). The roller constants (speed bands, rest, fling, projection, rubber band) are the same in both.
-- Debug builds have `DebugGestures` (src/debug; a no-op in release): `adb shell am broadcast -a vadiole.brick.debug.GESTURE --ei set 60 --es g "-160:120:fling"` sets the roller and plays a synthetic drag (segments `dp:ms:shape`, shape `ease`, `fling`, `linear` or `rest`; negative dp moves the finger toward the start edge, raising the value). `adb shell input swipe` is a poor proxy: its events arrive in bursts, so speed reads 0 and the rest rule fires mid-swipe. Roller decisions log under the `DurationRoller` tag; "Show layout bounds" draws its speed trace.
+- `CrashGuard` ends a lock after 3 crashes in 10 minutes; `Session` keeps the end trusted before a reboot when the clock comes back behind the last checkpoint.
+- Debug builds have `DebugGestures` (src/debug; a no-op in release): `adb shell am broadcast -a vadiole.brick.debug.GESTURE --ei set 60 --es g "-160:120:fling"` sets the roller and plays a synthetic drag (a spec starting with a negative number is parsed by `am` as an option, so prefix it with `0:8:linear,`; segments `dp:ms:shape`, shape `ease`, `fling`, `linear` or `rest`; negative dp moves the finger toward the start edge, raising the value). `adb shell input swipe` is a poor proxy: its events arrive in bursts, so speed reads 0 and the rest rule fires mid-swipe. Roller decisions log under the `DurationRoller` tag; "Show layout bounds" draws its speed trace.
 - Dependencies: none at runtime; JUnit for tests. Inline in `app/build.gradle.kts`.
 - No comments or docs in code. Exception: critical info with a link to an issue or source.
 - User-visible text in `strings.xml`.
