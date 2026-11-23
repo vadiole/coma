@@ -127,8 +127,8 @@ Each layout file has the same ids, so one builder fills all three: `@android:id/
 
 | State | Title | Collapsed text | Expanded text (always shown on a Live Update) | Counts down to | Ongoing |
 |---|---|---|---|---|---|
-| Locked, pause available | "Locked until 21:40" | "Tap, then hold 3 s to pause" | "Tap, then touch & hold 3 s to pause. " + allowance sentence (+ " 2 of 3 left." for 3 times) | lock end | yes |
-| Locked, next pause later | "Locked until 21:40" | "Next pause at 21:00" | "Next pause at 21:00. " + allowance (+ count) | lock end | yes |
+| Locked, pause available | "Locked until 21:40" | "Tap, then hold 3 s to pause" | "Tap, then touch & hold 3 s to pause. " + allowance sentence, or Lock's footnote sentence "2 of 3 pauses left. 1 min each." when pauses are counted | lock end | yes |
+| Locked, next pause later | "Locked until 21:40" | "Next pause at 21:00" | "Next pause at 21:00. " + allowance, or the count sentence as above | lock end | yes |
 | Locked, none left | "Locked until 21:40" | "No pauses left" / "All 3 pauses used" / "No pauses. Calls still work." | same as collapsed | lock end | yes |
 | Waiting for unlock | "Locked until 21:40" | "Unlock to start the 5 min pause" | same | lock end | yes |
 | Paused | "Locks again at 20:46" | "Lock ends at 21:40" | "Lock ends at 21:40. Tap to lock again sooner." | pause end | yes |

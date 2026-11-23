@@ -115,21 +115,20 @@ object Copy {
             val line = unavailable(context, pause, session)
             return line to line
         }
-        val allowance = allowance(context, preset, session.durationMs)
         val rules = preset.rules.at(session.durationMs)
         val total = rules.pauseCount(session.durationMs)
-        val count = if (!hourly(preset, session.durationMs) && total != null && total >= 2) {
+        val rest = if (!hourly(preset, session.durationMs) && total != null && total >= 2) {
             val left = (pause as? Pause.Available)?.left ?: (total - session.usedPauses).coerceAtLeast(0)
-            " " + context.resources.getQuantityString(R.plurals.notification_left, total, left, total)
+            counted(context, preset, left, total)
         } else {
-            ""
+            allowance(context, preset, session.durationMs)
         }
         return if (pause is Pause.Available) {
             val hold = formatDuration(context, Presets.HOLD_MS)
-            context.getString(R.string.notification_hold, hold) to context.getString(R.string.notification_hold_expanded, hold) + " " + allowance + count
+            context.getString(R.string.notification_hold, hold) to context.getString(R.string.notification_hold_expanded, hold) + " " + rest
         } else {
             val line = unavailable(context, pause, session)
-            line to context.getString(R.string.notification_sentence, line) + " " + allowance + count
+            line to context.getString(R.string.notification_sentence, line) + " " + rest
         }
     }
 }

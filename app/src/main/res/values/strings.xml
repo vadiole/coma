@@ -161,10 +161,6 @@
         <item quantity="one">%1$d of %2$d&#160;pause left.</item>
         <item quantity="other">%1$d of %2$d&#160;pauses left.</item>
     </plurals>
-    <plurals name="notification_left">
-        <item quantity="one">%1$d of %2$d&#160;left.</item>
-        <item quantity="other">%1$d of %2$d&#160;left.</item>
-    </plurals>
     <plurals name="lock_all_used">
         <item quantity="one">The pause is used</item>
         <item quantity="other">All %d pauses used</item>

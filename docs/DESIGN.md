@@ -328,8 +328,8 @@ Channel "Lock timer", description "Keep this on Default. Silent hides the timer 
 
 | State | Title | Collapsed text | Expanded text |
 |---|---|---|---|
-| Locked, pause available | "Locked until 21:40" | "Tap, then hold 3 s to pause" | "Tap, then touch & hold 3 s to pause. " + the allowance sentence, + " 2 of 3 left." when pauses are counted |
-| Locked, next pause later | "Locked until 21:40" | "Next pause at 21:00" | "Next pause at 21:00. " + allowance (+ count) |
+| Locked, pause available | "Locked until 21:40" | "Tap, then hold 3 s to pause" | "Tap, then touch & hold 3 s to pause. " + the allowance sentence, or, when pauses are counted, Lock's footnote sentence "2 of 3 pauses left. 1 min each." |
+| Locked, next pause later | "Locked until 21:40" | "Next pause at 21:00" | "Next pause at 21:00. " + allowance, or the count sentence as above |
 | Locked, none left | "Locked until 21:40" | the Lock line: "No pauses left", "All 3 pauses used" or "No pauses. Calls still work." | same |
 | Waiting for unlock | "Locked until 21:40" | "Unlock to start the 5 min pause" | same |
 | Paused | "Locks again at 20:46" | "Lock ends at 21:40" | "Lock ends at 21:40. Tap to lock again sooner." |
