@@ -84,7 +84,7 @@ Seven pieces, copied from boing unless stated. Support files copied as-is: `B/Me
 
 **Haptics** are one new file, `Haptics.kt`, with two calls on a view, both through `View.performHapticFeedback` so the system touch-feedback setting applies (boing's `TickHaptic` and `HumHaptic` use `USAGE_ACCESSIBILITY`, which ignores it):
 - `tick(view)`: `SEGMENT_FREQUENT_TICK` on API 34+, `CLOCK_TICK` on 31–33.
-- `mark(view)`: `SEGMENT_TICK` on API 34+, `CLOCK_TICK` on 31–33.
+- `mark(view)`: `SEGMENT_TICK` on API 34+, `CONTEXT_CLICK` on 31–33, so a stop feels different from a step there too.
 
 ### PrimaryButton
 
@@ -346,7 +346,7 @@ No accent while a lock is active.
 | Haptic | When |
 |---|---|
 | `tick` (`SEGMENT_FREQUENT_TICK` 34+, `CLOCK_TICK` 31–33) | each Fine roller step; a Coarse step landing on a whole hour (DurationRoller Haptics) |
-| `mark` (`SEGMENT_TICK` 34+, `CLOCK_TICK` 31–33) | a roller step that lands on a stop, in any tier, instead of `tick`; a roller tap jump landing; hold touch down |
+| `mark` (`SEGMENT_TICK` 34+, `CONTEXT_CLICK` 31–33) | a roller step that lands on a stop, in any tier, instead of `tick`; a roller tap jump landing; hold touch down |
 | `LONG_PRESS` | hold completes |
 
 At most one haptic per frame. Nothing else vibrates: no haptic on button taps, segmented changes, roller tier changes, Fast steps off a stop, or ends, keyboard or TalkBack changes, cancel, release, the lock at the end of Undo, or finish. A roller haptic marks the value changing, not the touch.
