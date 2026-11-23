@@ -37,6 +37,7 @@ internal val fontSemibold: Typeface = Typeface.create(Typeface.DEFAULT, 600, fal
 internal const val TEXT_HERO = 88f
 internal const val TEXT_DURATION = 88f
 internal const val TEXT_TITLE = 28f
+internal const val TEXT_HEADLINE = 22f
 internal const val TEXT_BODY = 17f
 internal const val TEXT_CONTROL = 15f
 internal const val TEXT_SECONDARY = 13f

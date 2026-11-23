@@ -45,13 +45,14 @@ Contrast (WCAG): `lightInk` on `accent` 6.8 light, 4.6 dark; `secondary` on `bac
 
 System sans, Kit's typefaces: 400, 500 (`fontMedium`, segmented and TextButton labels only), 600 (`fontSemibold`, also the selected segmented label). Every string containing a digit sets `fontFeatureSettings = "tnum"`, except the Start duration (`TEXT_DURATION`). Multi-word text uses boing phrase breaking (`phrased` in `B/Kit.kt`).
 
-Sizes are Kit constants. Keep `TEXT_BODY` 17, `TEXT_CONTROL` 15, `TEXT_SECONDARY` 13; add three:
+Sizes are Kit constants. Keep `TEXT_BODY` 17, `TEXT_CONTROL` 15, `TEXT_SECONDARY` 13; add four:
 
 | Constant | Size / weight | Where |
 |---|---|---|
 | `TEXT_HERO` | 88sp / 400, line height 1.0, tracking −0.02em | Lock time left, pause time left, Undo digit |
 | `TEXT_DURATION` | 88sp / 400, the hero's size and weight, so the number keeps its style when it starts counting on Lock; line height 1.0, tracking −0.02em, proportional figures (`pnum`: the string is centred and replaced on every step, and a tabular "1" left a wider gap before "h" than after it); units ("h", "min") at 0.5× on the digits' baseline | Start duration |
-| `TEXT_TITLE` | 28sp / 600, line height 34sp, tracking −0.01em | Undo and Setup titles, Finished |
+| `TEXT_TITLE` | 28sp / 600, line height 34sp, tracking −0.01em | Setup titles, Finished |
+| `TEXT_HEADLINE` | 22sp / 500, line height 28sp, tracking −0.01em | Undo title, lighter than the digit under it so the digit leads (Principle 3) |
 | `TEXT_BODY` | 17sp / 400, line height 24sp | Setup paragraphs, supporting lines |
 | `TEXT_CONTROL` | 15sp / 400, line height 20sp | Start rules |
 | `TEXT_SECONDARY` | 13sp / 400 | Lock footnote, widget caption, Start's fixed rules, roller labels; the "Pauses" heading uses boing's section header style (B/Group.kt): 500, all caps, tracking 0.08em |

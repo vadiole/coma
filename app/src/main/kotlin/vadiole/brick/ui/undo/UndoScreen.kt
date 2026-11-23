@@ -24,7 +24,7 @@ import vadiole.brick.ui.common.formatMinutes
 import vadiole.brick.ui.common.hero
 import vadiole.brick.ui.common.readingTime
 import vadiole.brick.ui.common.spokenDuration
-import vadiole.brick.ui.common.title
+import vadiole.brick.ui.common.headline
 import vadiole.brick.ui.common.trimToCaps
 import java.text.NumberFormat
 
@@ -38,7 +38,7 @@ class UndoScreen(
     private val numbers = NumberFormat.getIntegerInstance()
     private val ms = minutes * 60_000L
     private val none = !preset.rules.hasPauses
-    private val heading = Text(context).title(palette).apply {
+    private val heading = Text(context).headline(palette).apply {
         gravity = Gravity.CENTER
         text = context.getString(if (none) R.string.undo_title_none else R.string.undo_title, formatMinutes(context, minutes))
     }

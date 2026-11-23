@@ -122,6 +122,11 @@ internal fun TextView.title(palette: Palette) = styled(palette, TEXT_TITLE, weig
     breakStrategy = android.graphics.text.LineBreaker.BREAK_STRATEGY_BALANCED
 }
 
+internal fun TextView.headline(palette: Palette) = styled(palette, TEXT_HEADLINE, weight = fontMedium, lineHeight = 28f).apply {
+    letterSpacing = -0.01f
+    breakStrategy = android.graphics.text.LineBreaker.BREAK_STRATEGY_BALANCED
+}
+
 internal fun TextView.body(palette: Palette, color: Int = palette.text) = styled(palette, TEXT_BODY, color, lineHeight = 24f)
 
 internal fun TextView.rule(palette: Palette) = styled(palette, TEXT_CONTROL, palette.secondary, lineHeight = 20f)
