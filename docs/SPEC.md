@@ -7,7 +7,7 @@ Product doc: `~/Documents/projects-metadata/brick/product.md`. This file resolve
 - `vadiole.brick`, single `:app` module, minimal profile: Views written in Kotlin, no XML layouts, no Compose, no AppCompat.
 - minSdk 31 (Android 12): widget APIs, system splash, one behaviour set for foreground services and exact alarms. targetSdk and compileSdk are the latest stable.
 - Dependencies: none unless one clearly beats writing the code. No coroutines needed; the app is event driven.
-- Permissions: `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, plus Device Admin with `<force-lock/>` only. No `INTERNET`, no overlay, no accessibility, no usage access, no exact alarms.
+- Permissions: `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, `POST_NOTIFICATIONS`, `POST_PROMOTED_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `SCHEDULE_EXACT_ALARM` up to Android 12L and `USE_EXACT_ALARM` from Android 13, `SYSTEM_ALERT_WINDOW`, Device Admin with `<force-lock/>` only. No `INTERNET`, accessibility, usage access or full-screen intents. See docs/ENGINE.md.
 - Locale: English only for now, all text in `strings.xml`.
 
 ## How the lock works
@@ -47,7 +47,7 @@ Calls, emergency calls, alarms and whatever else the keyguard offers keep workin
 - Same boot: `elapsedRealtime` decides. Clock changes do nothing; on `ACTION_TIME_CHANGED` / `ACTION_TIMEZONE_CHANGED` the stored wall-clock end is rewritten from the elapsed one so the shown end time stays true.
 - After a reboot: wall clock decides, using whichever of the rewritten end and the end fixed at start leaves more time, clamped so the remaining time is never longer than what was remaining at the last persisted checkpoint. Setting the clock back and rebooting therefore can't end a lock early; a clock that was already wrong before Start still can. A lock can never run long: when the clock after a reboot is behind the last checkpoint (reset to an old date, or set back during a pause), the end trusted before the reboot is kept, and as soon as the clock reaches that checkpoint again (network time, a manual fix) the time left is cut to it.
 - The same rule applies to the pause end.
-- Nothing that locks depends on a timer: `ACTION_SCREEN_ON`, `ACTION_USER_PRESENT` and the clock check on every wake do it. Without the exact-alarm permission, alarms on Android 12+ can arrive minutes late, so the notification and widget can be minutes stale while the screen is off; they are refreshed the moment it turns on.
+- Nothing that locks depends on a timer: `ACTION_SCREEN_ON`, `ACTION_USER_PRESENT` and the clock check on every wake do it. The wake alarm is exact and fires in Doze (`USE_EXACT_ALARM` on 13+, `SCHEDULE_EXACT_ALARM` on 12 and 12L), every 10 minutes and at the end, so a stopped service comes back while the phone sleeps. Only if the user turns "Alarms & reminders" off on Android 12 can it arrive minutes late; the notification and widget are refreshed the moment the screen turns on.
 - On Android 13+, network time from `SystemClock.currentNetworkTimeClock()` at start bounds the end across reboots.
 
 ### Reboot

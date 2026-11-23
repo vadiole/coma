@@ -171,11 +171,18 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
         if (syncService()) return
         val resolved = settle() ?: return
         SessionNotification.post(context, resolved.state)
-        scheduleWake(minOf(resolved.nextChangeMs, RETRY_MS))
+        scheduleWake(resolved.nextChangeMs)
     }
 
+    val canScheduleExactAlarms: Boolean get() = alarms.canScheduleExactAlarms()
+
     fun scheduleWake(inMs: Long) {
-        alarms.set(AlarmManager.ELAPSED_REALTIME_WAKEUP, SystemClock.elapsedRealtime() + inMs, wake)
+        val at = SystemClock.elapsedRealtime() + minOf(inMs, WATCHDOG_MS)
+        if (canScheduleExactAlarms) {
+            alarms.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, at, wake)
+        } else {
+            alarms.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, at, wake)
+        }
     }
 
     fun cancelWake() = alarms.cancel(wake)
@@ -220,7 +227,7 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
     private companion object {
         const val TAG = "SessionEngine"
         const val LOCK_DEBOUNCE_MS = 1_000L
-        const val RETRY_MS = 15 * 60_000L
+        const val WATCHDOG_MS = 10 * 60_000L
         const val LOCK_SCREEN_SHOW_NOTIFICATIONS = "lock_screen_show_notifications"
         const val LOCK_SCREEN_SHOW_SILENT = "lock_screen_show_silent_notifications"
     }
