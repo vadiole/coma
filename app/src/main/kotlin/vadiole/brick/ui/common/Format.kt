@@ -4,8 +4,6 @@ import android.content.Context
 import android.icu.text.MeasureFormat
 import android.icu.util.Measure
 import android.icu.util.MeasureUnit
-import android.text.BidiFormatter
-import android.text.TextDirectionHeuristics
 import android.text.format.DateFormat
 import vadiole.brick.R
 import java.time.Instant
@@ -13,9 +11,7 @@ import java.time.ZoneId
 import java.util.Date
 import java.util.Locale
 
-fun ltr(text: String): String = BidiFormatter.getInstance().unicodeWrap(text, TextDirectionHeuristics.LTR)
-
-fun formatTime(context: Context, wall: Long): String = ltr(DateFormat.getTimeFormat(context).format(Date(wall)))
+fun ltr(text: String): String = "\u2066$text\u2069"
 
 fun isLaterDay(wall: Long, now: Long = System.currentTimeMillis()): Boolean {
     val zone = ZoneId.systemDefault()
@@ -23,8 +19,8 @@ fun isLaterDay(wall: Long, now: Long = System.currentTimeMillis()): Boolean {
 }
 
 fun formatEnd(context: Context, wall: Long, now: Long = System.currentTimeMillis()): String {
-    val time = DateFormat.getTimeFormat(context).format(Date(wall))
-    return ltr(if (isLaterDay(wall, now)) context.getString(R.string.time_tomorrow, time) else time)
+    val time = ltr(DateFormat.getTimeFormat(context).format(Date(wall)).replace(' ', '\u00A0'))
+    return if (isLaterDay(wall, now)) context.getString(R.string.time_tomorrow, time) else time
 }
 
 fun formatAt(context: Context, wall: Long, at: Int, tomorrow: Int, now: Long = System.currentTimeMillis()): String =
