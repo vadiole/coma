@@ -141,7 +141,6 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
         val cx = centreX
         val halfColumn = (right - left) / 2f
         val fadeStart = halfColumn * (1f - FADE_EDGE)
-        val scale = minutesPerPixel
         val offset = if (mode == FLING) scroll else position / 5f * spacing
         val phase = offset - Math.floor((offset / spacing).toDouble()).toFloat() * spacing
         val count = ceil(halfColumn / spacing).toInt() + 1
@@ -149,8 +148,6 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
             val x = cx + k * spacing - phase
             val edge = fade(abs(x - cx), halfColumn, fadeStart)
             if (edge <= 0.01f) continue
-            val minutes = position + (x - cx) * scale
-            if (minutes < DurationSteps.MIN - 2.5f || minutes > DurationSteps.MAX + 2.5f) continue
             val px = if (isRtl) width - x else x
             tickPaint.color = withAlpha(tickColor, (255 * TICK_ALPHA * edge).roundToInt())
             canvas.drawLine(px, rowCentre - tickHeight / 2f + tickWidth / 2f, px, rowCentre + tickHeight / 2f - tickWidth / 2f, tickPaint)
