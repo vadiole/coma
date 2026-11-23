@@ -313,10 +313,12 @@ The group is centred in the space above the button, as on Lock. Opening Brick du
 
 | State | Title | Text | Chronometer to |
 |---|---|---|---|
-| Active, pause available | "Locked until 21:40" | "Tap, then hold to pause for 5 min" (the level's pause length; a tap alone opens Lock, so the text names the hold) | lock end |
-| Active, none available | "Locked until 21:40" | The Lock line: "Next pause at 21:00", "No pauses left", "All 3 pauses used" or "No pauses. Calls still work." | lock end |
-| Waiting for unlock | "Locked until 21:40" | "Unlock to start the 5 min pause" | lock end |
-| Paused | "Paused until 20:46" | "Tap to see the pause or lock again" | pause end |
+| Active, pause available | "Locked" | "Until 21:40. Tap, then hold to pause for 5 min." (the level's pause length; a tap alone opens Lock, so the text names the hold); when pauses are counted, "… for 1 min. 2 left." | lock end |
+| Active, none available | "Locked" | "Until 21:40. " then the Lock line: "Next pause at 21:00", "No pauses left", "All 3 pauses used" or "No pauses. Calls still work." | lock end |
+| Waiting for unlock | "Locked" | "Until 21:40. Unlock to start the 5 min pause." | lock end |
+| Paused | "Paused" | "Locks again at 20:46. Tap to see the pause or lock again." ("Lock ends at 21:40. …" when the pause reaches the end) | pause end |
+
+The title is one word and the end time sits in the text, so the header never puts a clock time next to the countdown ("Locked until 4:50 AM • 04:46" read as two times side by side).
 
 ### Widget
 

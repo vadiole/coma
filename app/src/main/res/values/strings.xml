@@ -4,11 +4,12 @@
 
     <string name="channel_session">Lock timer</string>
     <string name="channel_session_description">Shows the time left and the way to pause while the phone is locked.</string>
-    <string name="notification_locked_title">Locked until %1$s</string>
-    <string name="notification_available">Tap, then hold to pause for %1$s</string>
-    <string name="notification_reserved">Unlock to start the %1$s pause</string>
-    <string name="notification_paused_title">Paused until %1$s</string>
-    <string name="notification_paused_text">Tap to see the pause or lock again</string>
+    <string name="notification_locked_title">Locked</string>
+    <string name="notification_until">Until %1$s. %2$s</string>
+    <string name="notification_available">Tap, then hold to pause for %1$s.</string>
+    <string name="notification_reserved">Unlock to start the %1$s pause.</string>
+    <string name="notification_paused_title">Paused</string>
+    <string name="notification_paused_text">%1$s. Tap to see the pause or lock again.</string>
 
     <string name="admin_description">Used only to lock the screen during a lock you start.</string>
     <string name="admin_disable_warning">This ends the lock now, before %1$s.</string>
@@ -114,6 +115,10 @@
     <plurals name="lock_left_count">
         <item quantity="one">%1$d of %2$d pause left.</item>
         <item quantity="other">%1$d of %2$d pauses left.</item>
+    </plurals>
+    <plurals name="notification_available_left">
+        <item quantity="one">Tap, then hold to pause for %2$s. %1$d left.</item>
+        <item quantity="other">Tap, then hold to pause for %2$s. %1$d left.</item>
     </plurals>
     <plurals name="lock_all_used">
         <item quantity="one">The pause is used</item>

@@ -41,11 +41,12 @@ object Copy {
 
     fun footnote(context: Context, preset: Preset, durationMs: Long, pause: Pause.Available): String {
         if (hourly(preset, durationMs)) return context.getString(R.string.lock_hourly_ready, formatDuration(context, preset.rules.pauseMs))
-        val total = pause.total
-        val left = pause.left
-        if (left == null || total == null || total < 2) return allowance(context, preset, durationMs)
-        return counted(context, preset, left, total)
+        val left = counted(preset, durationMs, pause) ?: return allowance(context, preset, durationMs)
+        return counted(context, preset, left, pause.total ?: left)
     }
+
+    private fun counted(preset: Preset, durationMs: Long, pause: Pause.Available): Int? =
+        pause.left.takeIf { !hourly(preset, durationMs) && (pause.total ?: 0) >= 2 }
 
     fun footnotes(context: Context, preset: Preset, durationMs: Long): List<String> {
         if (hourly(preset, durationMs)) return listOf(context.getString(R.string.lock_hourly_ready, formatDuration(context, preset.rules.pauseMs)))
@@ -76,8 +77,15 @@ object Copy {
         Pause.NoPauses -> context.getString(R.string.lock_no_pauses)
     }
 
-    fun notificationText(context: Context, state: LockState.Locked, session: Session?): String = when (val pause = state.pause) {
-        is Pause.Available -> context.getString(R.string.notification_available, formatDuration(context, pause.pauseMs))
-        else -> unavailable(context, pause, session)
+    fun notificationText(context: Context, state: LockState.Locked, session: Session?): String {
+        val pause = state.pause
+        val preset = session?.let { Presets.find(it.presetId) }
+        val left = if (pause is Pause.Available && preset != null) counted(preset, session.durationMs, pause) else null
+        val rest = when {
+            pause !is Pause.Available -> unavailable(context, pause, session)
+            left != null -> context.resources.getQuantityString(R.plurals.notification_available_left, left, left, formatDuration(context, pause.pauseMs))
+            else -> context.getString(R.string.notification_available, formatDuration(context, pause.pauseMs))
+        }
+        return context.getString(R.string.notification_until, formatEnd(context, state.endAt), rest)
     }
 }

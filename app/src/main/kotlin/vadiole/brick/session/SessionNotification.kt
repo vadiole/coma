@@ -10,6 +10,7 @@ import vadiole.brick.BrickApp
 import vadiole.brick.R
 import vadiole.brick.ui.LockActivity
 import vadiole.brick.ui.common.Copy
+import vadiole.brick.ui.common.formatAt
 import vadiole.brick.ui.common.formatDuration
 import vadiole.brick.ui.common.formatEnd
 
@@ -62,17 +63,22 @@ object SessionNotification {
         val until: Long
         when (state) {
             is LockState.Paused -> {
-                title = context.getString(R.string.notification_paused_title, formatEnd(context, state.pauseEndAt))
-                text = context.getString(R.string.notification_paused_text)
+                title = context.getString(R.string.notification_paused_title)
+                val at = if (state.endsLock) {
+                    formatAt(context, state.endAt, R.string.lock_ends_at, R.string.lock_ends_at_tomorrow)
+                } else {
+                    formatAt(context, state.pauseEndAt, R.string.lock_locks_again, R.string.lock_locks_again_tomorrow)
+                }
+                text = context.getString(R.string.notification_paused_text, at)
                 until = state.pauseEndAt
             }
             is LockState.Reserved -> {
-                title = context.getString(R.string.notification_locked_title, end)
-                text = context.getString(R.string.notification_reserved, formatDuration(context, state.pauseMs))
+                title = context.getString(R.string.notification_locked_title)
+                text = context.getString(R.string.notification_until, end, context.getString(R.string.notification_reserved, formatDuration(context, state.pauseMs)))
                 until = state.endAt
             }
             is LockState.Locked -> {
-                title = context.getString(R.string.notification_locked_title, end)
+                title = context.getString(R.string.notification_locked_title)
                 text = Copy.notificationText(context, state, BrickApp.engine.store.read())
                 until = state.endAt
             }
