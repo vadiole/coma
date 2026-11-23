@@ -21,7 +21,7 @@ Source prefixes: **B** = `~/Projects/boing/app/src/main/java/vadiole/boing/ui/co
 | Token | Light | Dark | Used for |
 |---|---|---|---|
 | `background` | `#E9E7E1` | `#1B1B1D` | Window; label on the default PrimaryButton |
-| `card` | `#F6F5F1` | `#262628` | Active and paused widget background |
+| `card` | `#F6F5F1` | `#262628` | Widget background in the Paper variant of SURFACES S2 (the default is the system neutrals) |
 | `track` | `#D3D0C8` | `#343437` | Hold control base, segmented track, quiet PrimaryButton fill |
 | `text` | `#1B1B1C` | `#EDEDEB` | Primary text, hero numbers, default PrimaryButton fill, roller ticks and centre line |
 | `raised` | `#F6F5F1` | `#545458` | Segmented pill (a `text` pill was the brightest thing on Start, louder than the green button) |
@@ -37,7 +37,7 @@ Contrast (WCAG): `lightInk` on `accent` 6.8 light, 4.6 dark; `secondary` on `bac
 **Accent is used only for:**
 - the fill of the screen's one primary action: Setup "Continue" / "Try again" / "Turn on" / "Open settings" / "Add tile" / "Done", Start "Lock for …", Paused "Unlock";
 - the progress fill of the hold control;
-- the launcher icon background, the idle widget's fill (the tile is the button, as Apple Shortcuts' single-action tiles and Pixel Clock's timer widget are their colour), and the notification `setColor` (`#2C7D58`).
+- the launcher icon background, the widget glyph, and the notification `setColor` (`#2C7D58`).
 
 **Accent is never used for** text, numbers, icons inside the app, the duration roller (its centre line included), the segmented control, Undo, Finished, "Lock again", or any gradient or translucent tint.
 
@@ -70,7 +70,7 @@ Button and segmented labels keep the sizes set inside their components (PrimaryB
 ### Shape
 
 - **Pill:** a true full pill, corner radius exactly 50% of the measured height, so the ends are semicircles (owner confirmed). Drawn with `addSquircle` from `B/Squircle.kt` at radius h / 2, set when the size is known, as `PrimaryButton.onSizeChanged` already does; at that radius the shape must match `addRoundRect(rect, h / 2, h / 2)`, which is checked once in a screenshot. Heights grow with the label at large font sizes (56dp and 40dp are minimums), and the radius follows. Every button, the hold control, the segmented control and its pill, the roller's centre line and focus ring.
-- **Brick glyph:** three bricks in running bond: two 9 × 4.5 bricks on top, one centred below, 1.5 mortar between them, each brick's corner radius height / 8 (units of the notification size, 19.5 × 10.5 in all). A single rectangle read as the Do Not Disturb dash in the status bar and as a blank card on the launcher. Launcher icon 50dp wide; widget glyph 40 × 21.5dp; notification glyph 19.5 × 10.5dp, centred in its 24dp canvas, inside the status bar icon's 20dp live area.
+- **Brick glyph:** three bricks in running bond: two 9 × 4.5 bricks on top, one centred below, 1.5 mortar between them, each brick's corner radius height / 8 (units of the notification size, 19.5 × 10.5 in all). A single rectangle read as the Do Not Disturb dash in the status bar and as a blank card on the launcher. Launcher icon 50dp wide; widget glyph 24 × 12.9dp; notification glyph 19.5 × 10.5dp, centred in its 24dp canvas, inside the status bar icon's 20dp live area.
 - **Widget:** the system radius `android.R.dimen.system_app_widget_background_radius`.
 - No cards, no shadows, no elevation, no dividers. Layers separate by tone only.
 
@@ -204,7 +204,7 @@ Text that changes state. Source `B/SwapText.kt` as-is (exit 140ms, enter 260ms a
 
 ### Widget
 
-New, built with `RemoteViews`. 2×1 (`targetCellWidth` 2, `targetCellHeight` 1), resizable only wider, never below two cells (`minResizeWidth` 110dp), so it never lands as a tall one-cell card. Background `accent` when idle and `card` while a lock runs (following system theme, from resources), system widget radius, 16dp padding, content stacked and start-aligned, vertically centred, as the iOS Timer and Pixel Clock widgets align theirs.
+New, built with `RemoteViews`; defined in full in [SURFACES.md](SURFACES.md) (sizes from 1×1 up, three layouts by reported size, tokens, states and updates). The Widget screen section below summarises it.
 
 ### Launcher icon
 
@@ -228,7 +228,7 @@ Screen changes have no navigation stack: each screen replaces the window content
    - "Next, Android asks you to activate Brick as a device admin app. Brick uses it only to lock the screen. It has no internet access. You can turn it off in Settings when no lock is running. You can also turn it off during a pause, which ends the lock, and uninstalling Brick removes it."
 
    Button "Continue" opens the system prompt. **Declined:** the first paragraph becomes "Without device admin access, Brick can't lock the screen."; the second starts "When you try again, Android asks you…" instead of "Next, …" and keeps the rest, so the reassurance (only the screen lock, no internet, can be turned off) is still there for the person who hesitated; button "Try again".
-3. **Notifications** (required, see SPEC "Observed on the emulator"; skipped when permission is granted, the channel is enabled and the notification shows on the lock screen: the channel is not Secret, not Minimized, not Low while silent notifications are hidden there, and the global lock-screen notifications setting is on): title "Keep the timer on the lock screen", body "Brick's notification is the way back to the timer and the pause while the phone is locked. Brick sends no other notifications.", button "Continue" (system dialog). **Declined or channel blocked:** body becomes "Without notifications there's no way back to the pause after the phone locks again, so Brick can't lock yet."; the button stays "Continue" (the system dialog again) while Android can still ask, and becomes "Open settings" (the app's notification settings) once it can't. **Hidden on the lock screen:** body "Notifications are hidden on your lock screen. Show them in Settings so you can reach the pause.", button "Open settings". Start is not reachable until this step passes.
+3. **Notifications** (required, see SPEC "Observed on the emulator"; skipped when permission is granted, the channel is enabled and the notification shows on the lock screen: the channel is not Secret, not Minimized, not Low while silent notifications are hidden there, and the global lock-screen notifications setting is on): title "Keep the timer on the lock screen", body "Brick's notification is the way back to the timer and the pause while the phone is locked. Brick sends no other notifications, except to say a lock ended early." (SURFACES S4; without the notice the sentence ends at "no other notifications."), button "Continue" (system dialog). **Declined or channel blocked:** body becomes "Without notifications there's no way back to the pause after the phone locks again, so Brick can't lock yet."; the button stays "Continue" (the system dialog again) while Android can still ask, and becomes "Open settings" (the app's notification settings) once it can't. **Hidden on the lock screen:** body "Notifications are hidden on your lock screen. Show them in Settings so you can reach the pause.", button "Open settings". Start is not reachable until this step passes.
 4. **Background use** (only when battery settings restrict Brick, `ActivityManager.isBackgroundRestricted`): title "Let Brick run in the background", body "Battery settings restrict Brick, so Android would stop the lock partway. Allow background use to start a lock.", button "Open settings" (App info).
 
 Optional steps, in this order, each with the PrimaryButton and "Not now". A lock runs without them. Each is shown once: "Not now", a decline in a system dialog (tile, battery) or the requirement being met records it, and it doesn't come back, even after a force stop. Returning from Settings without granting leaves the step on screen for the person to grant or skip.
@@ -322,30 +322,30 @@ The group is centred in the space above the button, as on Lock. Opening Brick du
 
 ### Notification
 
-**Job:** the way back to Lock after any relock (SPEC "Observed on the emulator"). Rules for every state: channel "Lock timer", description "Shows the time left and the way to pause while the phone is locked.", channel id `lock`, `IMPORTANCE_DEFAULT` with no sound or vibration (a Low channel is hidden on the lock screen wherever silent notifications are hidden, the AOSP default; the earlier Low channel `session` is deleted), ongoing, `VISIBILITY_PUBLIC`; small icon the brick glyph as an alpha-only 24dp vector; `setColor(#2C7D58)`; a countdown chronometer (`setUsesChronometer(true)`, `setChronometerCountDown(true)`, `setWhen` the end shown), never typed seconds. A tap opens Lock. Reposted when dismissed (SPEC). There is no Pause action: a pause always goes through the hold.
+**Job:** the way back to Lock after any relock (SPEC "Observed on the emulator"), a Live Update on 36.1+, and a silent notice when a lock ends early. Defined in full in [SURFACES.md](SURFACES.md) Notification; this section keeps the channel and the rules other sections refer to.
 
-| State | Title | Text | Chronometer to |
+Channel "Lock timer", description "Shows the time left and the way to pause while the phone is locked.", channel id `lock`, `IMPORTANCE_DEFAULT` with no sound or vibration (a Low channel is hidden on the lock screen wherever silent notifications are hidden, the AOSP default; the earlier Low channel `session` is deleted), `VISIBILITY_PUBLIC`; small icon the brick glyph as an alpha-only 24dp vector; `setColor(#2C7D58)`; standard template with `BigTextStyle`; a countdown chronometer in the header (`setUsesChronometer(true)`, `setChronometerCountDown(true)`, `setWhen` the end shown), never typed seconds. A tap opens Lock. Reposted when dismissed (SPEC), without the Live Update for the rest of that lock. There is no Pause action: a pause always goes through the hold.
+
+| State | Title | Collapsed text | Expanded text |
 |---|---|---|---|
-| Active, pause available | "Locked" | "Until 21:40. Tap, then hold to pause for 5 min." (the level's pause length; a tap alone opens Lock, so the text names the hold); when pauses are counted, "… for 1 min. 2 left." | lock end |
-| Active, none available | "Locked" | "Until 21:40. " then the Lock line: "Next pause at 21:00", "No pauses left", "All 3 pauses used" or "No pauses. Calls still work." | lock end |
-| Waiting for unlock | "Locked" | "Until 21:40. Unlock to start the 5 min pause." | lock end |
-| Paused | "Paused" | "Locks again at 20:46. Tap to see the pause or lock again." ("Lock ends at 21:40. …" when the pause reaches the end) | pause end |
+| Locked, pause available | "Locked until 21:40" | "Tap, then hold 3 s to pause" | "Tap, then touch & hold 3 s to pause. " + the allowance sentence, + " 2 of 3 left." when pauses are counted |
+| Locked, next pause later | "Locked until 21:40" | "Next pause at 21:00" | "Next pause at 21:00. " + allowance (+ count) |
+| Locked, none left | "Locked until 21:40" | the Lock line: "No pauses left", "All 3 pauses used" or "No pauses. Calls still work." | same |
+| Waiting for unlock | "Locked until 21:40" | "Unlock to start the 5 min pause" | same |
+| Paused | "Locks again at 20:46" | "Lock ends at 21:40" | "Lock ends at 21:40. Tap to lock again sooner." |
+| Paused to the end | "Paused until 21:40" | "Then the lock ends." | same |
+| Ended early | "Lock ended early at 14:32" | the cause line (SURFACES) | same; not ongoing, no chronometer, clears itself an hour past the planned end, a tap opens Brick |
 
-The title is one word and the end time sits in the text, so the header never puts a clock time next to the countdown ("Locked until 4:50 AM • 04:46" read as two times side by side).
+A normal end posts nothing. The header chronometer counts to the lock end, or to the pause end while paused.
 
 ### Widget
 
-**Job:** a reminder that locking is there, and a way back into a lock. Nothing starts from the widget.
+**Job:** before a lock, when a lock started now would end; during a pause, how long until it locks again; after a lock, whether it ended as promised. Nothing starts from the widget. Defined in full in [SURFACES.md](SURFACES.md) Widget.
 
-| State | Content, stacked and start-aligned | Content description | Tap opens |
-|---|---|---|---|
-| Idle | on an `accent` fill: glyph (40 × 21.5dp, `lightInk`) top-start, lined up with the label's ink edge, and "Lock" 17sp/600 in `lightInk` bottom-start, matching the launcher icon, so the card's corners frame them and the whole tile reads as the button (Apple Shortcuts' single-action widget); the app name stays out of the widget and the launcher label already names it | "Open Brick to lock the phone" | Start |
-| Active | time left as a live countdown `Chronometer` (28sp/400 tnum `text`, the weight of Lock's countdown, shrinking to 16sp if it doesn't fit), 4dp, `TEXT_SECONDARY` "Until 21:40" in `secondary` | "Locked until 21:40" | Lock |
-| Paused | pause left as a live countdown, 4dp, "Paused until 20:46" ("Paused, lock ends at 21:40" when the pause reaches the end) | "Paused until 20:46" | Lock |
-
-The caption is one line in a fixed 20dp box that shrinks its text (down to 9sp) rather than wrap, so at 130% font the card still fits one cell row. The countdown is the system `Chronometer`, so it ticks without waking Brick; it pads minutes ("04:59"), unlike Lock's "4:59".
-
-No accent while a lock is active.
+- Sizes from 1×1 (`minResizeWidth`/`minResizeHeight` 40dp, target 2×1), three layouts by reported size (Compact, Row, Tall), the hero fitted per size and never autosized.
+- Colours: the system neutrals (`system_neutral1_50`/`900`, `system_neutral2_700`/`200`), the same in every state; the only colour is the `accent` glyph, shown idle (Tall) and before Setup.
+- Idle: "1 h 35 min lock ends at" over a `TextClock` running ahead by the remembered duration, with the allowance sentence as the line. Locked: "Locked until" over the static end, "1:42:10 left" as the line. Paused: "Locks again in" over a `Chronometer` countdown. Ended and Ended early stay until an hour past the planned end or until Brick opens.
+- Every number is a `TextClock` or `Chronometer`, so the launcher ticks it and Brick never wakes to redraw.
 
 ## Motion and haptics
 
@@ -389,7 +389,7 @@ At most one haptic per frame. Nothing else vibrates: no haptic on button taps, s
 
 ## Out of scope
 
-Onboarding tours, illustrations, cards, lists, settings screen, stats, streaks, sounds, custom fonts, a typography system, navigation library, predictive-back peek, per-digit rolling numbers, a keypad, drum wheels, a quick-choice row of durations, rate control by finger distance (iOS-style scrubbing), a picker sheet, editable or saved pause levels, a shorter maximum for any level, choosing an end time instead of a duration, extending a lock, starting from the widget, a separate rules screen, a 1×1 widget, notification actions.
+Onboarding tours, illustrations, cards, lists, settings screen, stats, streaks, sounds, custom fonts, a typography system, navigation library, predictive-back peek, per-digit rolling numbers, a keypad, drum wheels, a quick-choice row of durations, rate control by finger distance (iOS-style scrubbing), a picker sheet, editable or saved pause levels, a shorter maximum for any level, choosing an end time instead of a duration, extending a lock, starting from the widget, a separate rules screen, notification actions.
 
 ## Open taste calls
 

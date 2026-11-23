@@ -19,9 +19,11 @@ fun isLaterDay(wall: Long, now: Long = System.currentTimeMillis()): Boolean {
 }
 
 fun formatEnd(context: Context, wall: Long, now: Long = System.currentTimeMillis()): String {
-    val time = ltr(DateFormat.getTimeFormat(context).format(Date(wall)).replace(' ', '\u00A0'))
+    val time = formatTime(context, wall)
     return if (isLaterDay(wall, now)) context.getString(R.string.time_tomorrow, time) else time
 }
+
+fun formatTime(context: Context, wall: Long): String = ltr(DateFormat.getTimeFormat(context).format(Date(wall)).replace(' ', '\u00A0'))
 
 fun formatAt(context: Context, wall: Long, at: Int, tomorrow: Int, now: Long = System.currentTimeMillis()): String =
     context.getString(if (isLaterDay(wall, now)) tomorrow else at, formatEnd(context, wall, now))

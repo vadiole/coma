@@ -4,6 +4,7 @@ import android.content.Context
 import android.view.Gravity
 import android.view.animation.PathInterpolator
 import vadiole.brick.R
+import vadiole.brick.Tuning
 import vadiole.brick.session.Requirement
 import vadiole.brick.ui.common.Palette
 import vadiole.brick.ui.common.PrimaryButton
@@ -20,7 +21,7 @@ enum class SetupStep(val requirement: Requirement, val title: Int, val body: Int
     Admin(Requirement.Admin, R.string.setup_admin_title, intArrayOf(R.string.setup_admin_body, R.string.setup_admin_next), R.string.setup_continue),
     AdminDeclined(Requirement.Admin, R.string.setup_admin_title, intArrayOf(R.string.setup_admin_declined, R.string.setup_admin_retry), R.string.setup_try_again),
     AdminOff(Requirement.Admin, R.string.setup_admin_off_title, intArrayOf(R.string.setup_admin_off_body), R.string.setup_turn_on),
-    Notifications(Requirement.Notifications, R.string.setup_notifications_title, intArrayOf(R.string.setup_notifications_body), R.string.setup_continue),
+    Notifications(Requirement.Notifications, R.string.setup_notifications_title, intArrayOf(if (Tuning.END_NOTICE) R.string.setup_notifications_body_notice else R.string.setup_notifications_body), R.string.setup_continue),
     NotificationsRetry(Requirement.Notifications, R.string.setup_notifications_title, intArrayOf(R.string.setup_notifications_declined), R.string.setup_continue),
     NotificationsDeclined(Requirement.Notifications, R.string.setup_notifications_title, intArrayOf(R.string.setup_notifications_declined), R.string.setup_open_settings),
     NotificationsHidden(Requirement.LockScreenNotifications, R.string.setup_notifications_title, intArrayOf(R.string.setup_notifications_hidden), R.string.setup_open_settings),

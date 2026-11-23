@@ -76,7 +76,7 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
         store.recordCrash(now.bootCount, now.elapsed)
         if (CrashGuard.tripped(store.crashes(now.bootCount), now.elapsed) && store.read() != null) {
             store.clearCrashes()
-            store.end(EndReason.Fault, now.wall, notify = false)
+            store.end(EndReason.Fault, now.wall, notify = false, plannedEnd = store.read()?.endsAt(now) ?: now.wall)
         }
     }
 
@@ -186,9 +186,9 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
     }
 
     fun end(reason: EndReason, endedAt: Long = System.currentTimeMillis()) {
-        if (store.read() == null) return
+        val session = store.read() ?: return
         Log.i(TAG, "ended: $reason")
-        store.end(reason, endedAt)
+        store.end(reason, endedAt, plannedEnd = session.endsAt(now()))
     }
 
     fun lockNow(present: Boolean = false): Boolean = try {

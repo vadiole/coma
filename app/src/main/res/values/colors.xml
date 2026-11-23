@@ -5,6 +5,11 @@
     <color name="text">#1B1B1C</color>
     <color name="secondary">#67666C</color>
     <color name="accent">#156141</color>
-    <color name="light_ink">#F4F4F2</color>
     <color name="lock_background">#1B1B1D</color>
+    <color name="widget_card">@android:color/system_neutral1_50</color>
+    <color name="widget_text">@android:color/system_neutral1_900</color>
+    <color name="widget_secondary">@android:color/system_neutral2_700</color>
+    <color name="widget_card_paper">@color/card</color>
+    <color name="widget_text_paper">@color/text</color>
+    <color name="widget_secondary_paper">@color/secondary</color>
 </resources>

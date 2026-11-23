@@ -7,6 +7,7 @@ import android.app.NotificationManager
 import vadiole.brick.session.LockTile
 import vadiole.brick.session.SessionEngine
 import vadiole.brick.session.SessionNotification
+import vadiole.brick.session.SessionService
 import vadiole.brick.session.SessionStore
 import vadiole.brick.widget.BrickWidget
 
@@ -40,10 +41,14 @@ class BrickApp : Application() {
             engine.markProcess()
             BrickWidget.update(this)
             LockTile.refresh(this)
+            if (SessionService.running == null) SessionNotification.postNotice(this)
         }
         engine.checkpoint()
         engine.enforce()
         engine.syncService()
+        if (SessionService.running == null && store.read() == null) SessionNotification.postNotice(this)
+        BrickWidget.update(this)
+        BrickWidget.refreshPreview(this)
     }
 
     companion object {

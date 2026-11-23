@@ -15,4 +15,8 @@ object Tuning {
     const val ROLLER_PROJECTION = 0.06f
     const val ROLLER_RUBBER = 0.15f
     const val ROLLER_SPRING_STIFFNESS = 600f
+    val IDLE_WIDGET = IdleWidget.Clock
+    val WIDGET_COLOUR = WidgetColour.Dynamic
+    val CHIP = Chip.Plain
+    const val END_NOTICE = true
 }

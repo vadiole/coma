@@ -13,6 +13,7 @@ class SessionStore(context: Context) {
     private val storage = context.createDeviceProtectedStorageContext()
     private val prefs = storage.getSharedPreferences("session", Context.MODE_PRIVATE)
     private val settings = storage.getSharedPreferences("settings", Context.MODE_PRIVATE)
+    private val widgets = storage.getSharedPreferences("widgets", Context.MODE_PRIVATE)
     private val listeners = LinkedHashSet<Listener>()
 
     var lastDurationMs: Long
@@ -74,6 +75,36 @@ class SessionStore(context: Context) {
             if (value != tileAdded) settings.edit().putBoolean(KEY_TILE_ADDED, value).apply()
         }
 
+    var finishedSeen: Long
+        get() = settings.getLong(KEY_FINISHED_SEEN, 0L)
+        set(value) {
+            settings.edit().putLong(KEY_FINISHED_SEEN, value).apply()
+        }
+
+    var noticePosted: Long
+        get() = settings.getLong(KEY_NOTICE_POSTED, 0L)
+        set(value) {
+            settings.edit().putLong(KEY_NOTICE_POSTED, value).commit()
+        }
+
+    var demotedLock: Long
+        get() = settings.getLong(KEY_DEMOTED_LOCK, 0L)
+        set(value) {
+            settings.edit().putLong(KEY_DEMOTED_LOCK, value).apply()
+        }
+
+    var widgetPreview: String?
+        get() = settings.getString(KEY_WIDGET_PREVIEW, null)
+        set(value) {
+            settings.edit().putString(KEY_WIDGET_PREVIEW, value).apply()
+        }
+
+    fun widgetKey(id: Int): String? = widgets.getString(id.toString(), null)
+
+    fun setWidgetKey(id: Int, key: String?) {
+        widgets.edit().putString(id.toString(), key).apply()
+    }
+
     fun recordCrash(bootCount: Int, elapsed: Long) {
         val times = CrashGuard.record(crashes(bootCount), elapsed)
         settings.edit().putInt(KEY_CRASH_BOOT, bootCount).putString(KEY_CRASHES, times.joinToString(",")).commit()
@@ -117,7 +148,8 @@ class SessionStore(context: Context) {
     fun finished(): LockState.Finished? {
         if (!prefs.contains(KEY_ENDED_AT)) return null
         val reason = EndReason.entries.getOrNull(prefs.getInt(KEY_ENDED_REASON, -1)) ?: EndReason.Fault
-        return LockState.Finished(prefs.getLong(KEY_ENDED_AT, 0), reason)
+        val endedAt = prefs.getLong(KEY_ENDED_AT, 0)
+        return LockState.Finished(endedAt, reason, prefs.getLong(KEY_PLANNED_END, endedAt))
     }
 
     fun write(session: Session, notify: Boolean) {
@@ -141,11 +173,12 @@ class SessionStore(context: Context) {
         if (notify) notifyListeners()
     }
 
-    fun end(reason: EndReason, endedAt: Long, notify: Boolean = true) {
+    fun end(reason: EndReason, endedAt: Long, notify: Boolean = true, plannedEnd: Long = endedAt) {
         prefs.edit()
             .clear()
             .putLong(KEY_ENDED_AT, endedAt)
             .putInt(KEY_ENDED_REASON, reason.ordinal)
+            .putLong(KEY_PLANNED_END, maxOf(plannedEnd, endedAt))
             .commit()
         if (notify) notifyListeners()
     }
@@ -177,6 +210,11 @@ class SessionStore(context: Context) {
         const val KEY_NETWORK_END = "network_end"
         const val KEY_ENDED_AT = "ended_at"
         const val KEY_ENDED_REASON = "ended_reason"
+        const val KEY_PLANNED_END = "planned_end"
+        const val KEY_FINISHED_SEEN = "finished_seen"
+        const val KEY_NOTICE_POSTED = "notice_posted"
+        const val KEY_DEMOTED_LOCK = "demoted_lock"
+        const val KEY_WIDGET_PREVIEW = "widget_preview"
         const val KEY_DURATION = "duration"
         const val KEY_NOTIFICATIONS_ASKED = "notifications_asked"
         const val KEY_ADMIN_WAS_ACTIVE = "admin_was_active"

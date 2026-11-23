@@ -1,6 +1,6 @@
 # Notification and widget
 
-Replaces DESIGN.md's Notification and Widget sections once the open calls at the end are settled; built as recommended until then. Strings follow DESIGN Copy rules; "21:40" is the end-time formatter, "tomorrow" variant included.
+Replaces DESIGN.md's Notification and Widget sections, which now summarise this file; built as recommended until the open calls at the end are settled, except where Build notes say otherwise. Strings follow DESIGN Copy rules; "21:40" is the end-time formatter, "tomorrow" variant included.
 
 ## The idea
 
@@ -193,3 +193,22 @@ The notification is the surface during a lock; the home widget is the surface id
 - **S2** The widget colour: dynamic neutrals (recommended) or Brick's warm `card`.
 - **S3** The chip over an hour: adaptive "1h 42m" (recommended), "1:42:10", or the end time.
 - **S4** The fault-only notice, and the Setup line that goes with it (recommended).
+
+## Build notes
+
+Where the build differs from the sections above, and why. Each open call is one constant in `Tuning.kt` (`IDLE_WIDGET`, `WIDGET_COLOUR`, `CHIP`, `END_NOTICE`), so a variant is one debug edit away.
+
+- **S3 ships the plain chronometer.** On API 37 `MetricStyle` replaces the text with the metric: the promoted card shows "Locked until 9:47…", the label "Time left" and a large "1h 44m", and the hold hint is gone from the lock screen. Showing `when` without the chronometer (`Chip.Relative`) keeps the text and gives the adaptive chip, but the header then reads "in 1h". On the emulator the chip never shows while locked (the lock screen has none, and it is hidden while Lock is in front); in apps it only shows a pause, which is plain "00:24" in every variant. `Chip.Adaptive`, `Chip.Relative` and `Chip.EndTime` stay one constant away. S3 is still open.
+- **The glyph is the three-brick glyph at 24 × 12.9dp**, not a 24 × 12 bar: a single bar reads as Do Not Disturb (DESIGN Shape).
+- **Compact captions take up to 3 lines** ("Lock / ended / early at" did not fit 2 on a 1×1), and Waiting uses "Pause starts at unlock" there.
+- **Structure:** the centred states (never set up, the Name variant) use a fourth layout, `widget_centre` (glyph over a 17sp/600 label); a static time in 12-hour format puts its day period in `periodText`, a plain `TextView` beside the `period` `TextClock`. In Row the never-set-up state has no glyph, as the Glyph rule says; the Name variant shows it there.
+- **Captions and lines break balanced**, so "45 s pauses, no limit." wraps as "45 s pauses, / no limit." rather than leaving "limit." alone.
+- **`initialLayout` is a blank card** (`widget_loading`), so a 1×1 never shows the clipped 2×1 preview before the first push.
+- **Pushes are deduplicated by content per widget**, and the last pushed content is kept in device-protected storage, so a process start pushes only when something changed. Every process start runs the check: a lock ended by the crash guard writes the end with no listener, and the widget kept "Locked until" until the next push.
+- **Nothing is pushed before the first unlock:** `AppWidgetManager` throws "User 0 must be unlocked for widgets to be available". `USER_UNLOCKED` and `BOOT_COMPLETED` force a push.
+- **The refresh alarm is `setWindow(RTC)`**, non-wakeup; Android widens the window to 10 minutes, so the idle "tomorrow" switch and the end-state expiry can come up to 10 minutes late.
+- **The generated preview (35+) is sent** (`setWidgetPreview` returns true, the system writes the file) and is sent again when `getWidgetPreview` finds none, since a package update clears it; the Pixel launcher picker on the API 37 emulator still shows the static `previewLayout`.
+- **The ended-early notice opens Brick**, not Lock, so a missing Setup step is one tap away, and it cancels on tap.
+- **A force stop on 15+ (`Stopped`) has its own line:** "Brick was force stopped, so the lock ended."
+- **Not done here:** the line under the Lock hero still reads "Until 21:40" (DESIGN Lock), not "Locked until 21:40".
+

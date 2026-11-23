@@ -4,12 +4,18 @@
 
     <string name="channel_session">Lock timer</string>
     <string name="channel_session_description">Shows the time left and the way to pause while the phone is locked.</string>
-    <string name="notification_locked_title">Locked</string>
-    <string name="notification_until">Until %1$s. %2$s</string>
-    <string name="notification_available">Tap, then hold to pause for %1$s.</string>
-    <string name="notification_reserved">Unlock to start the %1$s pause.</string>
-    <string name="notification_paused_title">Paused</string>
-    <string name="notification_paused_text">%1$s. Tap to see the pause or lock again.</string>
+    <string name="notification_locked_title">Locked until %1$s</string>
+    <string name="notification_hold">Tap, then hold %1$s to pause</string>
+    <string name="notification_hold_expanded">Tap, then touch&#160;&amp;&#160;hold %1$s to pause.</string>
+    <string name="notification_sentence">%1$s.</string>
+    <string name="notification_reserved">Unlock to start the %1$s pause</string>
+    <string name="notification_paused_title">Locks again at %1$s</string>
+    <string name="notification_paused_title_tomorrow">Locks again %1$s</string>
+    <string name="notification_paused_expanded">%1$s. Tap to lock again sooner.</string>
+    <string name="notification_paused_end_title">Paused until %1$s</string>
+    <string name="notification_paused_end_text">Then the lock ends.</string>
+    <string name="notification_metric_left">Time left</string>
+    <string name="notification_ended_early">Lock ended early at %1$s</string>
 
     <string name="admin_description">Used only to lock the screen during a lock you start.</string>
     <string name="admin_disable_warning">This ends the lock now, before %1$s.</string>
@@ -26,6 +32,7 @@
     <string name="setup_admin_explanation">%1$s uses this only to lock the screen during a lock you start.</string>
     <string name="setup_notifications_title">Keep the timer on the lock screen</string>
     <string name="setup_notifications_body">%1$s’s notification is the way back to the timer and the pause while the phone is locked. %1$s sends no other notifications.</string>
+    <string name="setup_notifications_body_notice">%1$s’s notification is the way back to the timer and the pause while the phone is locked. %1$s sends no other notifications, except to say a lock ended early.</string>
     <string name="setup_notifications_declined">Without notifications there’s no way back to the pause after the phone locks again, so %1$s can’t lock yet.</string>
     <string name="setup_notifications_hidden">Notifications are hidden on your lock screen. Show them in Settings so you can reach the pause.</string>
     <string name="setup_background_title">Let %1$s run in the background</string>
@@ -106,14 +113,30 @@
     <string name="after_lock_force_stopped">%1$s was force stopped at %2$s, which ended the lock.</string>
     <string name="lock_finished_body">The phone won’t lock again until you start a new lock.</string>
 
-    <string name="widget_description">A shortcut to lock the phone, and the time left while it’s locked</string>
-    <string name="widget_idle">Lock</string>
-    <string name="widget_idle_description">Open %1$s to lock the phone</string>
-    <string name="widget_paused_locks">Paused until %1$s</string>
-    <string name="widget_paused_ends">Paused, lock ends at %1$s</string>
-    <string name="widget_paused_ends_tomorrow">Paused, lock ends %1$s</string>
-    <string name="widget_active_description">Locked until %1$s</string>
-    <string name="widget_paused_description">Paused until %1$s</string>
+    <string name="widget_description">Shows when a lock started now would end, and counts down a pause.</string>
+    <string name="widget_preview_caption">1&#160;h lock ends at</string>
+    <string name="widget_preview_time" translatable="false">21:40</string>
+    <string name="widget_setup">Set up %1$s</string>
+    <string name="widget_idle">%1$s lock ends at</string>
+    <string name="widget_idle_tomorrow">%1$s lock ends tomorrow at</string>
+    <string name="widget_idle_compact">%1$s lock</string>
+    <string name="widget_locked">Locked until</string>
+    <string name="widget_locked_tomorrow">Locked until tomorrow</string>
+    <string name="widget_left">%1$s left</string>
+    <string name="widget_waiting">Pause starts when you unlock</string>
+    <string name="widget_waiting_compact">Pause starts at unlock</string>
+    <string name="widget_paused">Locks again in</string>
+    <string name="widget_paused_end">Lock ends in</string>
+    <string name="widget_at">at %1$s</string>
+    <string name="widget_at_tomorrow">%1$s</string>
+    <string name="widget_ended">Lock ended at</string>
+    <string name="widget_ended_early">Lock ended early at</string>
+    <string name="end_fault">%1$s hit an error, so the lock ended.</string>
+    <string name="end_screen_lock">The screen lock was removed.</string>
+    <string name="end_admin">Device admin was turned off.</string>
+    <string name="end_notifications">The timer notification was turned off or hidden.</string>
+    <string name="end_restricted">Background use was restricted.</string>
+    <string name="end_stopped">%1$s was force stopped, so the lock ended.</string>
 
     <string name="time_tomorrow">tomorrow, %1$s</string>
     <string name="duration_seconds">%1$d&#160;s</string>
@@ -133,9 +156,9 @@
         <item quantity="one">%1$d of %2$d pause left.</item>
         <item quantity="other">%1$d of %2$d pauses left.</item>
     </plurals>
-    <plurals name="notification_available_left">
-        <item quantity="one">Tap, then hold to pause for %2$s. %1$d&#160;left.</item>
-        <item quantity="other">Tap, then hold to pause for %2$s. %1$d&#160;left.</item>
+    <plurals name="notification_left">
+        <item quantity="one">%1$d of %2$d left.</item>
+        <item quantity="other">%1$d of %2$d left.</item>
     </plurals>
     <plurals name="lock_all_used">
         <item quantity="one">The pause is used</item>

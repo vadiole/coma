@@ -2,6 +2,7 @@ package vadiole.brick.ui.common
 
 import android.content.Context
 import vadiole.brick.R
+import vadiole.brick.session.EndReason
 import vadiole.brick.session.Interruption
 import vadiole.brick.session.LockState
 import vadiole.brick.session.Pause
@@ -53,6 +54,15 @@ object Copy {
         }
     }
 
+    fun endCause(context: Context, reason: EndReason): String = when (reason) {
+        EndReason.Fault, EndReason.Time -> context.getString(R.string.end_fault, appName(context))
+        EndReason.ScreenLock -> context.getString(R.string.end_screen_lock)
+        EndReason.Admin -> context.getString(R.string.end_admin)
+        EndReason.Notifications -> context.getString(R.string.end_notifications)
+        EndReason.Restricted -> context.getString(R.string.end_restricted)
+        EndReason.Stopped -> context.getString(R.string.end_stopped, appName(context))
+    }
+
     fun howToPause(context: Context): String = context.getString(R.string.start_how, formatDuration(context, Presets.HOLD_MS))
 
     fun footnote(context: Context, preset: Preset, durationMs: Long, pause: Pause.Available): String {
@@ -93,15 +103,28 @@ object Copy {
         Pause.NoPauses -> context.getString(R.string.lock_no_pauses)
     }
 
-    fun notificationText(context: Context, state: LockState.Locked, session: Session?): String {
+    fun notificationTexts(context: Context, state: LockState.Locked, session: Session?): Pair<String, String> {
         val pause = state.pause
         val preset = session?.let { Presets.find(it.presetId) }
-        val left = if (pause is Pause.Available && preset != null) counted(preset, session.durationMs, pause) else null
-        val rest = when {
-            pause !is Pause.Available -> unavailable(context, pause, session)
-            left != null -> context.resources.getQuantityString(R.plurals.notification_available_left, left, left, formatDuration(context, pause.pauseMs))
-            else -> context.getString(R.string.notification_available, formatDuration(context, pause.pauseMs))
+        if (pause is Pause.NoneLeft || pause is Pause.NoPauses || preset == null) {
+            val line = unavailable(context, pause, session)
+            return line to line
         }
-        return context.getString(R.string.notification_until, formatEnd(context, state.endAt), rest)
+        val allowance = allowance(context, preset, session.durationMs)
+        val rules = preset.rules.at(session.durationMs)
+        val total = rules.pauseCount(session.durationMs)
+        val count = if (!hourly(preset, session.durationMs) && total != null && total >= 2) {
+            val left = (pause as? Pause.Available)?.left ?: (total - session.usedPauses).coerceAtLeast(0)
+            " " + context.resources.getQuantityString(R.plurals.notification_left, total, left, total)
+        } else {
+            ""
+        }
+        return if (pause is Pause.Available) {
+            val hold = formatDuration(context, Presets.HOLD_MS)
+            context.getString(R.string.notification_hold, hold) to context.getString(R.string.notification_hold_expanded, hold) + " " + allowance + count
+        } else {
+            val line = unavailable(context, pause, session)
+            line to context.getString(R.string.notification_sentence, line) + " " + allowance + count
+        }
     }
 }

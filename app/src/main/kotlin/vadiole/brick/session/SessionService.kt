@@ -45,7 +45,7 @@ class SessionService : Service(), SessionStore.Listener {
                 }
                 else -> checkpoint()
             }
-            update()
+            update(forceWidget = intent.action == Intent.ACTION_SCREEN_ON || intent.action == Intent.ACTION_USER_UNLOCKED)
         }
     }
 
@@ -90,19 +90,24 @@ class SessionService : Service(), SessionStore.Listener {
 
     override fun onSessionChanged() = update()
 
-    fun update() {
+    fun update(forceWidget: Boolean = false) {
         if (running !== this) return
         handler.removeCallbacks(tick)
         handler.removeCallbacks(poll)
         val resolved = engine.resolved()
-        BrickWidget.update(this)
+        BrickWidget.update(this, forceWidget)
         if (resolved == null) {
             Log.i(TAG, "no lock, stopping")
             pollable = false
             running = null
             engine.cancelWake()
-            stopForeground(STOP_FOREGROUND_REMOVE)
-            SessionNotification.cancel(this)
+            if (SessionNotification.hasNotice(this)) {
+                stopForeground(STOP_FOREGROUND_DETACH)
+                SessionNotification.postNotice(this)
+            } else {
+                stopForeground(STOP_FOREGROUND_REMOVE)
+                SessionNotification.cancel(this)
+            }
             stopSelf()
             return
         }

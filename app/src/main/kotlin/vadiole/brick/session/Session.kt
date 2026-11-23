@@ -35,7 +35,9 @@ sealed interface Pause {
 sealed interface LockState {
     data object Idle : LockState
 
-    data class Finished(val endedAt: Long, val reason: EndReason) : LockState
+    data class Finished(val endedAt: Long, val reason: EndReason, val plannedEnd: Long = endedAt) : LockState {
+        val early: Boolean get() = reason != EndReason.Time
+    }
 
     sealed interface Active : LockState {
         val endAt: Long

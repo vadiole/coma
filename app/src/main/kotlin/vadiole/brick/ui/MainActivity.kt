@@ -30,6 +30,7 @@ import vadiole.brick.ui.setup.SetupScreen
 import vadiole.brick.ui.setup.SetupStep
 import vadiole.brick.ui.start.StartScreen
 import vadiole.brick.ui.undo.UndoScreen
+import vadiole.brick.widget.BrickWidget
 
 class MainActivity : Activity() {
     private val engine get() = BrickApp.engine
@@ -81,7 +82,9 @@ class MainActivity : Activity() {
         DebugGestures.attach(this) { name -> SetupStep.entries.firstOrNull { it.name == name }?.let { showSetup(it, extra(it)) } ?: showStart(animate = true) }
         engine.syncService()
         if (engine.isAdminActive) store.adminWasActive = true
+        (engine.state() as? LockState.Finished)?.let { store.finishedSeen = it.endedAt }
         route()
+        BrickWidget.update(this)
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -91,6 +94,7 @@ class MainActivity : Activity() {
 
     override fun onPause() {
         DebugGestures.detach(this)
+        BrickWidget.update(this)
         super.onPause()
     }
 
@@ -214,6 +218,8 @@ class MainActivity : Activity() {
     private fun onLock(minutes: Int, preset: Preset) {
         store.lastDurationMs = minutes * 60_000L
         store.lastPreset = preset
+        BrickWidget.update(this)
+        BrickWidget.refreshPreview(this)
         if (!engine.canStart) {
             route()
             return

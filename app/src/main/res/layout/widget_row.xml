@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:clipToOutline="true"
+    android:padding="16dp">
+
+    <LinearLayout
+        tools:ignore="UselessParent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_vertical"
+        android:baselineAligned="false"
+        android:gravity="bottom"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/block"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <ImageView
+                android:id="@+id/captionGlyph"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_brick_widget"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/caption"
+                style="@style/Widget.Brick.Caption"
+                android:layout_marginBottom="4dp" />
+
+            <LinearLayout
+                android:id="@+id/heroRow"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/heroText"
+                    style="@style/Widget.Brick.Hero" />
+
+                <TextClock
+                    android:id="@+id/heroClock"
+                    style="@style/Widget.Brick.Hero" />
+
+                <Chronometer
+                    android:id="@+id/heroTimer"
+                    style="@style/Widget.Brick.Hero"
+                    android:countDown="true" />
+
+                <TextClock
+                    android:id="@+id/period"
+                    style="@style/Widget.Brick.Period" />
+
+                <TextView
+                    android:id="@+id/periodText"
+                    style="@style/Widget.Brick.Period" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/line"
+            style="@style/Widget.Brick.Caption"
+            android:layout_marginStart="8dp"
+            android:gravity="end" />
+
+        <Chronometer
+            android:id="@+id/lineTimer"
+            style="@style/Widget.Brick.Caption"
+            android:layout_marginStart="8dp"
+            android:countDown="true"
+            android:gravity="end" />
+    </LinearLayout>
+
+</FrameLayout>
