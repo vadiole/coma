@@ -63,7 +63,7 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
     private val minorWidth = dp(1f)
     private val minorHeight = dp(12f)
     private val majorWidth = dp(1.5f)
-    private val centreWidth = dp(2f)
+    private val centreWidth = dp(3f)
     private val centreHeight = dp(32f)
     private val tapReach = dp(24f)
     private val focusHeight = dp(36f)
@@ -307,7 +307,7 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
             val t = if (i == centre) Tier.Fine else tickTiers[i] ?: Tier.Fine
             val major = stop || DurationSteps.isLabelled(v, t)
             val tickAlpha = when {
-                stop -> 1f
+                stop -> STOP_ALPHA
                 major -> MAJOR_ALPHA
                 else -> MINOR_ALPHA
             }
@@ -795,6 +795,7 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
         const val MAX_TICKS = 48
         const val MINOR_ALPHA = 0.3f
         const val MAJOR_ALPHA = 0.6f
+        const val STOP_ALPHA = 0.8f
         const val FADE_EDGE = 0.12f
         const val FOCUS_ALPHA = 77
         const val LABEL_FADE_MS = 120L

@@ -132,9 +132,9 @@ The only duration control: a horizontal ruler under a fixed centre line. The fin
 - Ticks 16dp apart, round caps, in `text`, centred on the tick row:
   - minor 1dp × 12dp at 30% alpha;
   - labelled 1.5dp × 20dp at 60%;
-  - stop (15 min, 30 min, 1 h, 2 h, 4 h, 8 h, 24 h) at the labelled size and 100%, whether or not it carries a label.
+  - stop (15 min, 30 min, 1 h, 2 h, 4 h, 8 h, 24 h) at the labelled size and 80%, whether or not it carries a label.
 - Labels `TEXT_SECONDARY` tnum in `secondary`, centred on their tick. A tick carries a label only when its value is on the label grid of the tier that produced its step (table below), so a label always names the value that tick lands on.
-- Centre line: a fixed 2dp × 32dp pill in `text` at 100%, centred on the tick row, drawn over the ticks; it stops 2dp short of the labels.
+- Centre line: a fixed 3dp × 32dp pill in `text` at 100%, centred on the tick row, drawn over the ticks; it stops 2dp short of the labels. Twice a stop tick's width and brighter, so it never reads as one of them (taller would run into the labels).
 - Ticks and labels fade over the outer 12% of the content column on each side (alpha × (1 − t²)), so on a 312dp column every label within 9 ticks of the centre (the "1 h" label seen from 15 min) keeps at least half its alpha. Nothing is drawn past 5 min or 24 h; the ruler ends there.
 
 **Value and steps**
