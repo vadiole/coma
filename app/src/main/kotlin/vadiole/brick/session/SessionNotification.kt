@@ -39,6 +39,15 @@ object SessionNotification {
         posted = key
     }
 
+    fun markUnseen(context: Context, state: LockState.Active) {
+        if (!promotable() || canPromote(context)) return
+        val manager = context.getSystemService(NotificationManager::class.java)
+        if (manager.activeNotifications.none { it.id == ID }) return
+        val notification = build(context, state)
+        manager.notify(ID, notification)
+        posted = key(notification)
+    }
+
     fun posted(notification: Notification) {
         posted = key(notification)
     }

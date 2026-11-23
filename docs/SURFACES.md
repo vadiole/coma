@@ -142,7 +142,7 @@ Each layout file has the same ids, so one builder fills all three: `@android:id/
 ### Lock screen, Live Update, chip
 
 - **Promoted (36.1+):** expanded at the top of the shade and lock screen, on the always-on display, plus the chip.
-- **Not promoted** (before 36.1, demoted, Live Updates off): same content, collapsed on the lock screen, so the collapsed text carries the hold hint.
+- **Not promoted** (before 36.1, demoted, Live Updates off): same content, collapsed on the lock screen, so the collapsed text carries the hold hint. On 36.1+ it is reposted unchanged at every screen off, because the compact lock-screen style folds a notification the person has seen into the icon row until it is updated.
 - **Chip:** the header chronometer, with no `setShortCriticalText`. Recommended (S3): the adaptive format "1h 42m", "42m", then "2m 10s" in the last 3 minutes, ticking once a minute. API 37 has it for `MetricStyle` timers (`Metric.TimeDifference.forTimer(end, FORMAT_ADAPTIVE)`, `Notification.java:13002`, set through `setUseAdaptiveFormat` at :12641). If the plain "1:42:10" shows in full, skip `MetricStyle`. A pause always uses the plain "04:12": seconds matter while finishing a task. In apps the chip shows a pause, and any activity shown over the lock screen reveals it during the lock too: the in-call screen and a ringing Clock timer show the lock countdown "06:16" beside their own (37), so a call reads "00:02" next to it.
 - **Dismissed:** repost at once (the only way back to the pause), never promoted again for that lock, respecting the dismissed Live Update.
 

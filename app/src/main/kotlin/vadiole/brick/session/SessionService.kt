@@ -47,6 +47,7 @@ class SessionService : Service(), SessionStore.Listener {
                 else -> checkpoint()
             }
             update(forceWidget = intent.action == Intent.ACTION_SCREEN_ON || intent.action == Intent.ACTION_USER_UNLOCKED)
+            if (intent.action == Intent.ACTION_SCREEN_OFF) shown?.let { SessionNotification.markUnseen(context, it) }
         }
     }
 
