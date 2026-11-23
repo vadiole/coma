@@ -25,7 +25,9 @@ import vadiole.brick.ui.common.Screen
 import vadiole.brick.ui.common.animatorsEnabled
 import vadiole.brick.ui.common.blend
 import vadiole.brick.ui.common.edgeToEdge
+import vadiole.brick.ui.common.finishWith
 import vadiole.brick.ui.common.lightBars
+import vadiole.brick.ui.common.startCut
 import vadiole.brick.ui.setup.SetupScreen
 import vadiole.brick.ui.setup.SetupStep
 import vadiole.brick.ui.start.StartScreen
@@ -62,10 +64,19 @@ class MainActivity : Activity() {
         window.setBackgroundDrawable(null)
         setContentView(host)
         lightBars(!systemPalette.night)
-        if (Build.VERSION.SDK_INT >= 33) {
-            val callback = OnBackInvokedCallback { if (current?.onBack() != true) finish() }
-            backCallback = callback
-            onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, callback)
+    }
+
+    private fun syncBack() {
+        if (Build.VERSION.SDK_INT < 33) return
+        val wanted = current is UndoScreen
+        val callback = backCallback
+        if (wanted && callback == null) {
+            val next = OnBackInvokedCallback { current?.onBack() }
+            backCallback = next
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, next)
+        } else if (!wanted && callback != null) {
+            onBackInvokedDispatcher.unregisterOnBackInvokedCallback(callback)
+            backCallback = null
         }
     }
 
@@ -100,6 +111,10 @@ class MainActivity : Activity() {
 
     override fun onStop() {
         super.onStop()
+        if (engine.state() is LockState.Active) {
+            finishWith()
+            return
+        }
         if (current is UndoScreen) showStart(animate = false)
     }
 
@@ -136,8 +151,7 @@ class MainActivity : Activity() {
 
     private fun route() {
         if (engine.state() is LockState.Active) {
-            startActivity(Intent(this, LockActivity::class.java))
-            finish()
+            startCut(Intent(this, LockActivity::class.java))
             return
         }
         if (current is UndoScreen) return
@@ -235,19 +249,13 @@ class MainActivity : Activity() {
             showStart(animate = true)
             return
         }
-        startActivity(Intent(this, LockActivity::class.java).putExtra(LockActivity.EXTRA_LOCK, true))
-        if (Build.VERSION.SDK_INT >= 34) {
-            overrideActivityTransition(OVERRIDE_TRANSITION_OPEN, 0, 0)
-        } else {
-            @Suppress("DEPRECATION")
-            overridePendingTransition(0, 0)
-        }
-        finish()
+        startCut(Intent(this, LockActivity::class.java).putExtra(LockActivity.EXTRA_LOCK, true))
     }
 
     private fun show(screen: Screen, animate: Boolean) {
         val old = current
         current = screen
+        syncBack()
         val target = screen.palette.background
         val light = !screen.palette.night
         host.addView(screen, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))

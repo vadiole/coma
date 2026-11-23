@@ -10,6 +10,7 @@ import vadiole.brick.session.LockState
 import vadiole.brick.session.SessionStore
 import vadiole.brick.ui.common.Copy
 import vadiole.brick.ui.common.edgeToEdge
+import vadiole.brick.ui.common.finishWith
 import vadiole.brick.ui.common.lightBars
 import vadiole.brick.ui.lock.LockScreen
 
@@ -18,6 +19,8 @@ class LockActivity : Activity(), LockScreen.Delegate, SessionStore.Listener {
     private lateinit var screen: LockScreen
     private var lockOnResume = false
     private var closeAfterDismiss = false
+    private var dismissing = false
+    private var pauseOnDismiss = false
     private val tick = object : Runnable {
         override fun run() {
             val left = when (val state = render()) {
@@ -51,9 +54,11 @@ class LockActivity : Activity(), LockScreen.Delegate, SessionStore.Listener {
         tick.run()
         if (lockOnResume) {
             lockOnResume = false
-            window.decorView.post {
-                engine.lockNow()
-                engine.syncService()
+            window.decorView.viewTreeObserver.registerFrameCommitCallback {
+                window.decorView.postDelayed({
+                    engine.lockNow()
+                    engine.syncService()
+                }, LOCK_DELAY_MS)
             }
         } else {
             engine.syncService()
@@ -64,6 +69,11 @@ class LockActivity : Activity(), LockScreen.Delegate, SessionStore.Listener {
         engine.store.removeListener(this)
         window.decorView.removeCallbacks(tick)
         super.onPause()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && dismissing) render()
     }
 
     override fun onSessionChanged() {
@@ -90,12 +100,22 @@ class LockActivity : Activity(), LockScreen.Delegate, SessionStore.Listener {
         render()
     }
 
-    override fun onClose() = finish()
+    override fun onClose() = close()
+
+    private fun close() {
+        if (!isFinishing) finishWith(android.R.anim.fade_out)
+    }
 
     private fun render(): LockState {
         val state = engine.state()
         if (state == LockState.Idle) {
-            finish()
+            close()
+            return state
+        }
+        if (dismissing && (pauseOnDismiss && state is LockState.Paused || !engine.isKeyguardLocked && (closeAfterDismiss || state is LockState.Active))) {
+            dismissing = false
+            if (state is LockState.Reserved) engine.enforce(present = true)
+            close()
             return state
         }
         val after = if (state is LockState.Finished) Copy.afterLock(this, engine.interruptions()) else null
@@ -105,23 +125,28 @@ class LockActivity : Activity(), LockScreen.Delegate, SessionStore.Listener {
 
     private fun dismissKeyguard() {
         if (!engine.isKeyguardLocked) {
-            if (closeAfterDismiss) finish()
+            if (closeAfterDismiss) close()
             return
         }
+        dismissing = true
+        pauseOnDismiss = engine.state() is LockState.Reserved
         getSystemService(KeyguardManager::class.java).requestDismissKeyguard(
             this,
             object : KeyguardManager.KeyguardDismissCallback() {
                 override fun onDismissSucceeded() {
                     Log.i(TAG, "keyguard dismissed")
                     engine.enforce(present = true)
-                    if (closeAfterDismiss || engine.state() is LockState.Paused) finish() else render()
+                    dismissing = false
+                    if (closeAfterDismiss || engine.state() is LockState.Paused) close() else render()
                 }
 
                 override fun onDismissCancelled() {
-                    if (closeAfterDismiss) finish() else render()
+                    dismissing = false
+                    if (closeAfterDismiss) close() else render()
                 }
 
                 override fun onDismissError() {
+                    dismissing = false
                     render()
                 }
             },
@@ -131,6 +156,7 @@ class LockActivity : Activity(), LockScreen.Delegate, SessionStore.Listener {
     companion object {
         const val EXTRA_LOCK = "lock"
         private const val DISMISS_DELAY_MS = 400L
+        private const val LOCK_DELAY_MS = 300L
         private const val TAG = "LockActivity"
     }
 }

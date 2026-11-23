@@ -20,5 +20,6 @@
         <item name="android:enforceStatusBarContrast">false</item>
         <item name="android:windowLayoutInDisplayCutoutMode">always</item>
         <item name="android:windowSplashScreenBackground">@color/lock_background</item>
+        <item name="android:windowDisablePreview">true</item>
     </style>
 </resources>
