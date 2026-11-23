@@ -2,8 +2,13 @@ package vadiole.brick.session
 
 import vadiole.brick.Tuning
 
-class PresetRules(val pauseMs: Long, val windowMs: Long? = null, val cap: Int? = null) {
+class PresetRules(val pauseMs: Long, val windowMs: Long? = null, val cap: Int? = null, val floor: Int? = null) {
     val hasPauses: Boolean get() = cap != 0
+
+    fun at(durationMs: Long): PresetRules {
+        val windows = windows(durationMs) ?: return this
+        return if (floor != null && windows <= floor) PresetRules(pauseMs, cap = floor) else this
+    }
 
     fun windows(durationMs: Long): Int? = windowMs?.let { ((durationMs + it - 1) / it).toInt() }
 
@@ -97,7 +102,7 @@ data class Session(
             pauseEnd = pauseEnd,
             networkEnd = if (networkEnd == NONE && now.network != null) now.network + left else networkEnd,
         )
-        return Resolved(session, now, rules, left, offset)
+        return Resolved(session, now, rules.at(durationMs), left, offset)
     }
 
     companion object {

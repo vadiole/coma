@@ -24,7 +24,8 @@ class SessionTest {
     private val open = PresetRules(5 * minute)
     private val hourly = PresetRules(minute, windowMs = hour)
     private val three = PresetRules(3 * minute, cap = 3)
-    private val threeTimes = PresetRules(minute, windowMs = hour, cap = 3)
+    private val threeTimes = PresetRules(minute, cap = 3)
+    private val hourlyLevel = PresetRules(minute, windowMs = hour, floor = 3)
     private val sealed = PresetRules(0, cap = 0)
 
     private fun Clock.plus(ms: Long, wallShift: Long = 0) = Clock(wall + ms + wallShift, elapsed + ms, bootCount)
@@ -535,8 +536,8 @@ class SessionTest {
         val step = 60_000L
         for (durationMs in step..Session.MAX_DURATION_MS step step) {
             Presets.all.zipWithNext().forEach { (looser, stricter) ->
-                val a = looser.rules.pauseCount(durationMs) ?: Int.MAX_VALUE
-                val b = stricter.rules.pauseCount(durationMs) ?: Int.MAX_VALUE
+                val a = looser.rules.at(durationMs).pauseCount(durationMs) ?: Int.MAX_VALUE
+                val b = stricter.rules.at(durationMs).pauseCount(durationMs) ?: Int.MAX_VALUE
                 assertTrue("${stricter.id} allows more than ${looser.id} at $durationMs", b <= a)
                 assertTrue("${stricter.id} pauses longer than ${looser.id}", stricter.rules.pauseMs <= looser.rules.pauseMs)
             }
@@ -545,48 +546,46 @@ class SessionTest {
 
     @Test
     fun `pause counts follow the spec table`() {
-        assertNull(open.pauseCount(8 * hour))
-        assertEquals(listOf(1, 2, 8), listOf(45 * minute, 2 * hour, 8 * hour).map { hourly.pauseCount(it) })
-        assertEquals(listOf(1, 2, 3), listOf(45 * minute, 2 * hour, 8 * hour).map { threeTimes.pauseCount(it) })
-        assertEquals(listOf(0, 0, 0), listOf(45 * minute, 2 * hour, 8 * hour).map { sealed.pauseCount(it) })
-        for (h in 1..3) assertEquals(hourly.pauseCount(h * hour), threeTimes.pauseCount(h * hour))
-        assertEquals(4, hourly.pauseCount(4 * hour))
-        assertEquals(3, threeTimes.pauseCount(4 * hour))
-        assertEquals(3, threeTimes.pauseCount(3 * hour + 1))
-        assertEquals(1, threeTimes.windows(hour))
-        assertEquals(2, threeTimes.windows(hour + 1))
+        fun PresetRules.count(durationMs: Long) = at(durationMs).pauseCount(durationMs)
+        assertNull(open.count(8 * hour))
+        assertEquals(listOf(3, 3, 3, 4, 8), listOf(45 * minute, 2 * hour, 3 * hour, 3 * hour + 1, 8 * hour).map { hourlyLevel.count(it) })
+        assertEquals(listOf(3, 3, 3, 3, 3), listOf(5 * minute, 45 * minute, 2 * hour, 4 * hour, 8 * hour).map { threeTimes.count(it) })
+        assertEquals(listOf(0, 0, 0), listOf(45 * minute, 2 * hour, 8 * hour).map { sealed.count(it) })
+        assertNull(hourlyLevel.at(3 * hour).windowMs)
+        assertEquals(hour, hourlyLevel.at(3 * hour + 1).windowMs)
         assertEquals(5, PresetRules(minute, cap = 5).pauseCount(5 * minute))
     }
 
     @Test
-    fun `three times allows one pause per hour window and three in all`() {
-        var s = session(8 * hour)
-        assertEquals(Pause.Available(minute, 3, 3), (s.stateAt(start, threeTimes) as LockState.Locked).pause)
-        s = s.pauseAt(start.plus(10 * minute), threeTimes)
-        val waiting = s.stateAt(start.plus(20 * minute), threeTimes) as LockState.Locked
-        assertEquals(Pause.NotYet(start.wall + hour, 40 * minute), waiting.pause)
-        assertEquals(Pause.Available(minute, 2, 3), (s.stateAt(start.plus(hour), threeTimes) as LockState.Locked).pause)
-        s = s.pauseAt(start.plus(hour), threeTimes)
-        s = s.pauseAt(start.plus(5 * hour), threeTimes)
-        assertEquals(Pause.NoneLeft, (s.stateAt(start.plus(6 * hour), threeTimes) as LockState.Locked).pause)
-        assertNull(s.at(start.plus(6 * hour), threeTimes).reserve())
+    fun `three times allows three pauses at any time`() {
+        var s = session(hour)
+        var now = start
+        for (left in 3 downTo 1) {
+            assertEquals(Pause.Available(minute, left, 3), (s.stateAt(now, threeTimes) as LockState.Locked).pause)
+            s = s.pauseAt(now, threeTimes)
+            now = now.plus(2 * minute)
+        }
+        assertEquals(Pause.NoneLeft, (s.stateAt(now, threeTimes) as LockState.Locked).pause)
+        assertNull(s.at(now, threeTimes).reserve())
     }
 
     @Test
-    fun `three times counts only the pauses the remaining windows can still give`() {
-        val s = session(2 * hour)
-        assertEquals(Pause.Available(minute, 2, 2), (s.stateAt(start, threeTimes) as LockState.Locked).pause)
-        assertEquals(Pause.Available(minute, 1, 2), (s.stateAt(start.plus(hour), threeTimes) as LockState.Locked).pause)
-        val used = s.pauseAt(start.plus(hour + minute), threeTimes)
-        assertEquals(Pause.NoneLeft, (used.stateAt(start.plus(hour + 5 * minute), threeTimes) as LockState.Locked).pause)
+    fun `hourly gives a lock of three hours or less three pauses at any time`() {
+        var s = session(hour)
+        var now = start
+        repeat(3) {
+            assertTrue((s.stateAt(now, hourlyLevel) as LockState.Locked).pause is Pause.Available)
+            s = s.pauseAt(now, hourlyLevel)
+            now = now.plus(2 * minute)
+        }
+        assertEquals(Pause.NoneLeft, (s.stateAt(now, hourlyLevel) as LockState.Locked).pause)
     }
 
     @Test
-    fun `a three times pause counts in the hour where the hold completed`() {
-        val reserved = session(3 * hour).reserveAt(start.plus(hour - 10 * second), threeTimes)
-        val paused = reserved.beginAt(start.plus(hour + 10 * second), threeTimes)
-        val after = paused.stateAt(start.plus(hour + 2 * minute), threeTimes) as LockState.Locked
-        assertEquals(Pause.Available(minute, 2, 3), after.pause)
+    fun `hourly over three hours keeps one pause each hour`() {
+        val s = session(4 * hour).pauseAt(start.plus(10 * minute), hourlyLevel)
+        assertEquals(Pause.NotYet(start.wall + hour, 40 * minute), (s.stateAt(start.plus(20 * minute), hourlyLevel) as LockState.Locked).pause)
+        assertEquals(Pause.Available(minute, null, null), (s.stateAt(start.plus(hour), hourlyLevel) as LockState.Locked).pause)
     }
 
     @Test
@@ -634,7 +633,8 @@ class SessionTest {
         val (any, hourlyLevel, threeLevel, none) = Presets.all.map { it.rules }
         assertEquals(listOf(Tuning.LONG_PAUSE_MS, null, null), listOf(any.pauseMs, any.windowMs, any.cap))
         assertEquals(listOf(Tuning.SHORT_PAUSE_MS, Tuning.HOUR_MS, null), listOf(hourlyLevel.pauseMs, hourlyLevel.windowMs, hourlyLevel.cap))
-        assertEquals(listOf(Tuning.SHORT_PAUSE_MS, Tuning.HOUR_MS), listOf(threeLevel.pauseMs, threeLevel.windowMs))
+        assertEquals(3, hourlyLevel.floor)
+        assertEquals(listOf(Tuning.SHORT_PAUSE_MS, null), listOf(threeLevel.pauseMs, threeLevel.windowMs))
         assertEquals(3, threeLevel.cap)
         assertEquals(0, none.cap)
         assertFalse(none.hasPauses)

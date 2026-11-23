@@ -79,12 +79,12 @@ The lock is cut into hour windows from its start: `ceil(duration / 60 min)` of t
 | Level (label) | Pause length | Pauses allowed | 45 min / 2 h / 8 h lock |
 |---|---|---|---|
 | Any time | 5 min | unlimited | unlimited |
-| Hourly | 1 min | one in each hour window; unused ones do not carry over | 1 / 2 / 8 |
-| 3 times | 1 min | one in each hour window, `min(3, windows)` in all | 1 / 2 / 3 |
+| Hourly | 1 min | one in each hour window, unused ones do not carry over; with 3 windows or fewer, 3 at any time | 3 / 3 / 8 |
+| 3 times | 1 min | 3 in all, at any time | 3 / 3 / 3 |
 | None | none | none | 0 / 0 / 0 |
 
-- A level is three fields: pause length, whether pauses are limited to one per hour window, and a total cap (or none). Adding, removing or reordering a level stays a one-line change, and must keep the progression: at every duration each level allows no more pauses than the one before it, and no longer ones.
-- At 3 h or less, 3 times allows exactly what Hourly allows. Start, Undo and Lock state the same allowance sentence for both, and Start adds that locks over 3 h stop at 3 pauses (DESIGN Start), so the two segments never look broken. The difference appears from 4 h, where Hourly keeps one per hour and 3 times stops at three.
+- A level is four fields: pause length, whether pauses are limited to one per hour window, a total cap (or none), and a floor: below that many windows the hourly limit gives way to that many pauses at any time (Hourly's 3, so it never allows fewer than 3 times). Adding, removing or reordering a level stays a one-line change, and must keep the progression: at every duration each level allows no more pauses than the one before it, and no longer ones.
+- 3 times is 3 pauses in the whole lock, at any time, which is the owner's "3 unlocks in total" and what someone needs to fetch an email code twice in five minutes. Hourly keeps one per hour, but a lock of 3 h or less gets 3 at any time, so at every duration it allows at least as many as 3 times. At 3 h or less the two allow the same, Start states the same sentence for both, and Start adds for Hourly that locks over 3 h get one each hour (DESIGN Start). (Until round 3, 3 times was also one per hour window, so a 1 h lock gave one pause under a segment named "3 times".)
 - Start, Undo and Lock state the allowance with one sentence per level, count first (DESIGN "Allowance sentence").
 - With None, nothing on the lock screen opens the phone; calls and emergency calls are the only way out until the end time. Undo's title says "no pauses" so a remembered None never locks unnoticed.
 - When no pause is available the lock screen says so as a fact and says when the next one is (Hourly, 3 times between windows), that all are used (3 times) or that there are none (None). The hold control is not shown as something that might work.
