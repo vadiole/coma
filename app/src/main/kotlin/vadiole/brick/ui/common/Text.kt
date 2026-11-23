@@ -30,7 +30,8 @@ open class Text(context: Context) : TextView(context) {
         val lines = layout.lineCount
         if (lines < 2 || MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED) return
         val available = measuredWidth - compoundPaddingLeft - compoundPaddingRight
-        if (available <= 0 || layout.getLineWidth(lines - 1) >= available * ORPHAN) return
+        if (available <= 0) return
+        if (if (centred) layout.getLineWidth(lines - 1) >= available * ORPHAN else !orphan(layout, lines - 1)) return
         val step = max(1, available / 40)
         if (centred) {
             var total = 0f
@@ -49,13 +50,16 @@ open class Text(context: Context) : TextView(context) {
                 super.onMeasure(widthMeasureSpec, heightMeasureSpec)
                 val next = this.layout
                 if (next.lineCount > lines) break
-                if (next.getLineWidth(lines - 1) >= target * ORPHAN) return
+                if (!orphan(next, lines - 1)) return
                 target -= step
             }
         }
         squeeze(0)
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
+
+    private fun orphan(layout: android.text.Layout, line: Int): Boolean =
+        text.subSequence(layout.getLineStart(line), layout.getLineEnd(line)).trim().none { it == ' ' }
 
     private val centred: Boolean get() = gravity and Gravity.HORIZONTAL_GRAVITY_MASK == Gravity.CENTER_HORIZONTAL
 
