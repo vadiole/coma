@@ -124,79 +124,42 @@ Pause level choice. Source `B/SegmentedControl.kt` with the lock glyph and `Lock
 
 ### DurationRoller
 
-The only duration control: a horizontal ruler under a fixed centre line. The finger moves the ruler exactly; how much one tick is worth depends on how fast the finger moves, so a fast swipe sets it roughly and a slow drag adjusts by 5 min from there, in one gesture with no mode. A slow drag is always exact: it moves 5 min per tick and never flings. New, because nothing in the owner's code holds a bounded value on a horizontal tick strip; assembled from:
-- `T/ScrollWheelView.kt`: the horizontal tick drawing with its quadratic edge fade (alpha × (1 − t²)), and the drag claim (horizontal travel past touch slop and greater than vertical, then `requestDisallowInterceptTouchEvent(true)`), so it works inside Start's scroll view. Its fling is not copied: it derives velocity from frame `dt` and loses 4% per frame, so it behaves differently at 60 and 120 Hz.
-- `T/DrumRollerView.kt`: the bounded per-step clamp in `advanceSteps`, with its haptic replaced by the rules under Haptics below.
-- `B/Slider.kt`: the accessibility block (`SeekBar` class name, `RangeInfo`, scroll and set-progress actions, `stateDescription`), `logicalX` for RTL, `systemGestureExclusionRects`, the grab offset taken on the first move, and the debug overlay drawn when "Show layout bounds" is on.
-- `B/SpringAnimator.kt`: snap, fling, tap jump and spring back (start velocity, `min` / `max`).
-- `~/Projects/unicode/app/src/main/kotlin/vadiole/unicode/ui/table/FastScrollView.kt`: the re-anchor when precision changes (`anchorY` / `anchorProgress`, here an x anchor and a value). Its haptic timing (17 / 30 ms) and `LONG_PRESS` on a level change are not copied.
+The only duration control: a horizontal ruler under a fixed centre line. Two rules, and nothing else:
+
+1. **Under the finger the ruler is glued to it.** 16dp is always 5 min, whatever the speed, so a drag is exact and the number never jumps.
+2. **A flick spins it.** The ruler keeps the finger's speed and slows down by friction, with no cap on speed or distance. The faster it spins, the more one tick is worth: the ruler zooms out smoothly around the centre line (quarters, then hours, then 4 h marks) and zooms back in as it slows. A gentle flick moves about an hour, a firm one several hours, a hard one reaches 24 h.
+
+The owner rejected the first version (speed tiers under the finger, magnetic stops, capped flings) as unpredictable. Speed-dependent zooming follows Igarashi and Hinckley, "Speed-dependent automatic zooming for browsing large documents" (UIST 2000). The maths lives in `RollerMotion.kt` and is unit tested; the view is `DurationRoller.kt`.
 
 **Geometry**
-- The view spans the full window width, edge to edge (0 to 360dp on a 360dp phone), so a thumb landing in the side margin still lands on the roller and never triggers Back. Ticks and labels are drawn only inside the content column: the 24dp side margins, capped at `CONTENT_WIDTH` and centred.
-- Top to bottom: 12dp, the label line, 8dp, the tick row (20dp, the labelled tick's height), 16dp. About 72dp at default font; larger labels make it taller. Labels sit above the ticks so a thumb coming from below never covers them.
-- Ticks 16dp apart, round caps, in `text`, centred on the tick row, in two weights only:
-  - minor 1dp × 8dp at 22% alpha;
-  - labelled, and stop (15 min, 30 min, 1 h, 2 h, 4 h, 8 h, 24 h) whether or not it carries a label, 1.5dp × 20dp at 70%. A stop is told apart by its label and its haptic. A tick whose label was thinned out draws as minor, so every tall tick off a stop is named.
-- Labels `TEXT_SECONDARY` tnum in `secondary`, centred on their tick. A tick carries a label only when its value is on the label grid of the tier that produced its step (table below), so a label always names the value that tick lands on. A label whose tick is within 20dp of the centre line draws at 40%, rising to full at 32dp, so the next label never reads as the current value; the duration above already names it.
-- Centre line: a fixed 3dp × 32dp pill in `text` at 100%, centred on the tick row, drawn over the ticks; it stops 2dp short of the labels. Twice a stop tick's width and brighter, so it never reads as one of them (taller would run into the labels).
-- Ticks and labels fade over the outer 12% of the content column on each side (alpha × (1 − t²)), so on a 312dp column every label within 9 ticks of the centre (the "1 h" label seen from 15 min) keeps at least half its alpha. Nothing is drawn past 5 min or 24 h; the ruler ends there.
+- The view spans the full window width so a thumb in the side margin still lands on it and never triggers Back; the whole view is excluded from the back gesture. Ticks and labels are drawn inside the content column and fade over its outer 12% on each side. Nothing is drawn past 5 min or 24 h.
+- Top to bottom: 12dp, the label line, 8dp, the tick row (20dp), 16dp. Labels sit above the ticks so the thumb never covers them.
+- Ticks exist at 5, 15, 30, 60, 120, 240 and 480 min intervals. A tick belongs to the largest interval that divides its value. An interval fades in as its spacing grows from 3dp to 8dp, and becomes a labelled, tall tick (1.5dp × 20dp at 70%, against 1dp × 8dp at 22%) as its spacing grows from 38dp to 46dp. At rest that gives 5 min ticks with a label every 15 min.
+- Labels `TEXT_SECONDARY` tnum in `secondary`: whole hours read "1 h", the marks between read "15", "30", "45", as on a ruler. A label within 20dp of the centre line draws at 40%, rising to full at 32dp, since the duration above already names it.
+- Centre line: a fixed 3dp × 32dp pill in `text`.
 
-**Value and steps**
-- The value is whole minutes from 5 to 1440, always a multiple of 5. It is the tick nearest the centre line: it changes, with its haptic, when the ruler passes halfway between two ticks, so lifting the finger without a fling never changes the number.
-- Each drawn tick is the value after n steps from the current one at the current tier and range gates, so the ruler always shows where a drag at this speed lands.
-- Speed is the horizontal component of `VelocityTracker.computeCurrentVelocity(1000, scaledMaximumFlingVelocity)` in dp/s, read on every move. The tracker starts empty at the move that claims the drag, so the touch slop crossed before the claim never reads as speed. It already averages about the last 100ms, so tier changes use speed bands only, with no timers.
+**Drag.** Claimed when horizontal travel passes touch slop and exceeds vertical; kept until up or cancel. The value is the 5 min tick nearest the centre line, with one `tick` haptic per change. Past either end the ruler rubber-bands (0.15) and springs back.
 
-| Tier | One tick | Up from the tier below when above | Down to the tier below when under | Labels every |
-|---|---|---|---|---|
-| Fine | 5 min | | | 15 min: "15", "30", "45", "1 h", "1 h 15", "1 h 30", … (from 1 h a quarter names its hour, so "45" never sits next to "24 h") |
-| Coarse | 15 min | 600 dp/s | 300 dp/s | 1 h: "1 h", "2 h" |
-| Fast | 1 h | 2800 dp/s | 1800 dp/s | 4 h: "4 h", "8 h", … "24 h" |
+**Release.** Under 250 dp/s the ruler settles on the nearest 5 min. Otherwise it flicks:
+- Speed decays exponentially with a 0.3 s time constant until 20 dp/s.
+- One tick is worth `gain` × 5 min, where gain = speed / 600 dp/s, between 1 and 12. The zoom follows the gain with a 90ms lag.
+- The landing value is fixed at release, so a flick is deterministic: the projected distance, rounded to 5 min for a gentle flick (gain under 1.5), 15 min for a firm one (under 3) and whole hours for a hard one, and always at least one step in the flick's direction.
+- While it spins the number counts in the same steps and never runs backwards; `tick` haptics are at least 24ms apart.
+- A finger landing on a spinning ruler stops it there.
 
-- Every drag starts in Fine. The tier returns to Fine on `ACTION_DOWN` and whenever 80ms or more pass between two move events (by `eventTime`), because many devices send no moves while the finger rests, and the first step after a pause must be 5 min.
-- The first three steps after the drag starts, or after a return to Fine by a rest, are always Fine, whatever the speed. A brisk nudge of up to three ticks (2 h → 1 h 45 min) is therefore always exact. 1 h steps come almost only from a fling: at 1000 dp/s a drag stays in 15 min steps.
-- Reversing during a drag returns to Fine with the same three Fine steps, so correcting an overshoot always moves 5 min at a time.
-- One tier at a time. A tier change takes effect at the next step: the ruler re-anchors on the current value, ticks keep their places (spacing never changes), and labels crossfade over 120ms.
-- The first step in a coarser tier goes to the next multiple of its grid in the drag direction (1 h 35 min → 1 h 45 min in Coarse, → 2 h in Fast); later steps add a whole grid step. Slowing down continues in 5 min steps from the round value: set roughly, then adjust.
-- Range gates: a Coarse step must land at 30 min or more, a Fast step at 2 h or more; otherwise the step uses the highest tier whose result is in range, and its tick is labelled by that tier's grid. Short durations always move by 5 min, and a fast drag down from 8 h falls to 15 min steps below 2 h and 5 min steps below 30 min.
-- Reach: a slow drag across half a 360dp screen is about 55 min; a swipe plus a fling reaches 24 h.
-- Labels sit at least the widest label + 16dp apart, and never closer than 48dp; where they don't fit, every other label is dropped, never a stop's. Whether a label is dropped depends only on its value and its tier: its own width and its two grid neighbours' widths. So a label never appears or disappears as the ruler scrolls; at default font Fine keeps "15", "30", "45" and drops "1 h 15", "1 h 45" and on.
+**Tap.** A tap within 24dp of a labelled tick moves to it and plays `mark`. A tap elsewhere does nothing.
 
-**Release**
-- A fling needs all of: the tier at release is Coarse or Fast, the last step was made in Coarse or Fast, and the release speed is 600 dp/s or more in the direction of the last step. Otherwise, including a release against the last step, the ruler springs to the current value's tick and the value doesn't change. A Fine release never flings.
-- Coarse fling: projected travel is v × 0.06 s, capped at one view width, walked in steps as a Coarse drag would take them (range gates included) and clamped to 5 min and 24 h. If the target is within one Coarse step of a stop, either side, it lands on the stop; otherwise a target above 1 h lands on the nearest whole hour beyond the current value, so a fling never ends on a value like 3 h 30.
-- Reach: a fling, Coarse or Fast, lands at most two stops beyond the value where the finger went down (1 h reaches 4 h at most, 8 h reaches 24 h, 24 h flicked down reaches 4 h); when the drag itself already passed that limit, the release lands on the first stop at or ahead of the value in the flick direction (5 h flicked up lands on 8 h), never on one behind it, so a hard flick never ends on an odd value or springs against the finger. 24 h is therefore a second deliberate flick from 4 h or 8 h, never an ordinary flick from 1 h, which is how "15 h instead of 15 min" mistakes and a 24 h None by accident happen. A drag itself is never limited.
-- Fast fling: the same projection walked in Fast steps gives a target; the fling lands on the stop nearest that target among the stops 2 h, 4 h, 8 h and 24 h that lie beyond the current value in the fling direction. If there is none (flinging down at 2 h or below), it lands as a Coarse fling would; flinging up at 24 h snaps. A fast fling gets roughly there; a slow drag adjusts.
-- The ruler springs to the landing tick from the release velocity; each tick passing the centre line changes the value, with the haptics below.
-- Spring for snap, fling, tap jump and spring back: `B/SpringAnimator.kt`, stiffness 600, damping ratio 1, so it never overshoots a value.
-- A finger landing during any spring stops it where it is, without a haptic; the value is the nearest tick, and the next release snaps or flings as above. A tap that reaches no tick, a vertical scroll or a cancel after such a landing snaps to the nearest tick.
-- When the ruler comes to rest, after a snap, fling, tap jump or spring back, it returns to the Fine grid with the 120ms label crossfade, so at rest it always shows what the next touch does.
-
-**Tap.** A tap (up before touch slop is passed) within 24dp horizontally of a labelled or stop tick drawn at 50% alpha or more, anywhere in the roller's height, springs to it: a 48dp-wide target. The value runs through the ticks on the way without haptics, and one `mark` plays on landing. A tap anywhere else does nothing. There is no separate quick-choice row: the remembered duration means most locks need no change at all.
-
-**Ends.** Dragging past 5 min or 24 h moves the ruler by d × (1 − 1 / (x × 0.15 / d + 1)), x the overshoot, d the view width, and it springs back on release. Moving back from an overshoot moves the ruler 1:1 from where it is drawn, so the value changes as soon as the ruler is back on its last tick, not after the finger retraces the whole overshoot. No haptic for hitting an end beyond the step that reached it.
-
-**Haptics.** One haptic per step at most, by the tier that made the step, so feedback never turns into a buzz:
-- Fine: `tick` on every step.
-- Coarse: `tick` only on a step that lands on a whole hour.
-- Fast: nothing, except on stops.
-- A step that lands on a stop plays `mark` instead, in every tier; `tick` and `mark` never both play for one step.
-- A fling uses the tier it was released in. At most one per frame, none before the drag is claimed, none for tier changes, keyboard or TalkBack input.
-
-**Gestures and RTL**
-- Once the drag is claimed the roller keeps it until up or cancel, whatever the angle, since a one-handed thumb moves in an arc. Before the claim, vertical drags pass through to Start's scroll view. `ACTION_CANCEL` snaps to the nearest tick. A second pointer is ignored; when the first finger lifts while a second stays down, that is the release. Long press does nothing.
-- The whole view, full window width and full height, is excluded from the back gesture, under the system's 200dp per edge.
-- Values increase toward the end edge (right in LTR, left in RTL), as on a ruler: dragging toward the start edge raises the value. RTL mirrors everything through `logicalX`; labels and the value keep the left-to-right isolate from Copy rules.
+**RTL.** Values grow toward the end edge; everything mirrors through `logicalX`.
 
 **Accessibility**
-- `SeekBar` class, label "Duration", `RangeInfo` 5 to 1440, `stateDescription` the spoken duration and end time: "1 hour 35 minutes, until 21:40". The duration and end time text above are not focusable, since the roller speaks both.
-- Scroll forward and backward (TalkBack swipes, volume keys) move one step that grows with the value: forward +5 min below 1 h, +15 min from 1 h to below 4 h, +1 h from 4 h; backward −5 min up to 1 h, −15 min up to 4 h, −1 h above; results land on that step's grid. Set progress rounds to the nearest 5 min.
-- One custom action per stop, in order: "Set to 15 minutes", "Set to 30 minutes", "Set to 1 hour", 2, 4, 8 and "Set to 24 hours". Any stop is one action away.
-- Keyboard: the arrow toward the end edge raises by one such step and the other lowers, Page Up and Page Down ±1 h, Home 5 min, End 24 h. Focus ring: the segmented control's ring (2dp stroke, `text` at full opacity) as a 48dp-tall pill around the tick row, inset 8dp from the content column's sides.
-- Changes from keys or TalkBack move the ruler with the snap spring and play no haptic.
+- `SeekBar` class, label "Duration", `RangeInfo` 5 to 1440, `stateDescription` the spoken duration and end time.
+- Scroll forward and backward move one step that grows with the value (5 min below 1 h, 15 min below 4 h, then 1 h). Set progress rounds to 5 min. One custom action per common value: 15 and 30 min, 1, 2, 4, 8 and 24 h.
+- Keyboard: arrows move one such step, Page Up and Down 1 h, Home 5 min, End 24 h. Focus ring: a 36dp-tall pill around the tick row.
+- Key and TalkBack changes move the ruler without haptics.
 
-**Large fonts:** labels capped at 1.3×, the roller grows taller, and labels thin out as above. **Reduced motion** (`animatorsEnabled` false): the ruler still follows the finger; snap, fling, tap jump and spring back are instant (a fling jumps to its target with one `tick`, or `mark` on a stop), and the label crossfade is instant.
+**Large fonts:** labels capped at 1.3×, the roller grows taller. **Reduced motion:** the ruler still follows the finger; settle, flick and tap land instantly.
 
-The speed bands, the 80ms rest, the three Fine steps, the 600 dp/s fling minimum, the 0.06 s projection and the 0.15 rubber band are first values, kept as named constants in `Tuning.kt` and tuned on a device. For that, the debug overlay also draws the last 2 s of speed as a trace, coloured by tier, with the band thresholds as lines.
+The flick constants (600 dp/s, gain 12, 0.3 s, the 1.5 and 3 thresholds) are first values in `RollerMotion`, to be tuned on a device.
 
 ### SwapText
 
@@ -249,7 +212,7 @@ No alarms step: `USE_EXACT_ALARM` is granted at install on 33+, and `SCHEDULE_EX
 
 **Default:** the last duration and pause level; on first run 15 min and Any time. Rotating, a theme or font change and process death keep the duration and level on screen, even if they were never locked.
 
-**Choosing the duration** is one gesture on one control: drag the DurationRoller, fast to go far, slow to adjust by 5 min, or tap a labelled stop. The duration, its end time and the roller's centre line are stacked on one vertical axis, so the value, when it ends and the thing under the finger are one glance. There is no separate picker, sheet, mode or quick-choice row. There is no typed entry, which is where "15 h instead of 15 min" comes from (Lock Me Out review); 24 h needs a deliberate fast swipe and fling, and the end time and Undo show it before anything locks.
+**Choosing the duration** is one gesture on one control: drag the DurationRoller to adjust exactly, flick it to go far, or tap a labelled tick. The duration, its end time and the roller's centre line are stacked on one vertical axis, so the value, when it ends and the thing under the finger are one glance. There is no separate picker, sheet, mode or quick-choice row. There is no typed entry, which is where "15 h instead of 15 min" comes from (Lock Me Out review); 24 h needs a hard flick, and the end time and Undo show it before anything locks.
 
 Layout, top to bottom, in two groups: everything to read (the choice of strictness, what it allows and the fixed rules) is anchored 40dp below the status bar, and the duration, roller and button are anchored at the bottom, in thumb reach. The spare height sits between the two groups, above the duration, so a large number has air above it and empty space never sits between two blocks of text (Google Clock and Apple Clock timers keep text together the same way; a bottom-aligned column left the top 40% of the screen empty and looked unanchored):
 1. `TEXT_SECONDARY` `secondary` "Pauses" in the section header style (Type), start-aligned.
@@ -355,8 +318,8 @@ A normal end posts nothing. The header chronometer counts to the lock end, or to
 | Button title change | 180ms: old label out over 70ms, new label in over 110ms, linear |
 | Segmented pill | spring stiffness 600, damping 0.8 |
 | Roller under the finger | follows 1:1, no animation; ends rubber-band d × (1 − 1 / (x × 0.15 / d + 1)) |
-| Roller snap, fling, tap jump, spring back | spring stiffness 600, damping ratio 1; fling only from Coarse or Fast at 600 dp/s or more, travel v × 0.06 s capped at one view width, Fast flings land on a stop |
-| Roller tier change | labels crossfade 120ms linear; tiers follow speed bands, no timers |
+| Roller settle and tap jump | exponential approach, 55ms time constant |
+| Roller flick | friction 0.3 s, zoom follows speed with a 90ms lag (DurationRoller Release) |
 | Text state swap | exit 140ms `(0.4,0,1,1)`, enter 260ms `(0.32,0.72,0,1)` after 40ms |
 | Screen change | old content out over 140ms `(0.4,0,1,1)`, then new content in over 260ms `(0.32,0.72,0,1)`; the window colour blends with the new content, after the old is out |
 | Launch | the splash glyph fades out over 100ms linear, then the splash over 200ms `(0.4,0,1,1)` after 60ms in one piece, replacing the system's top-down reveal that showed the button last, so the glyph never sits over Start |
@@ -369,11 +332,11 @@ A normal end posts nothing. The header chronometer counts to the lock end, or to
 
 | Haptic | When |
 |---|---|
-| `tick` (`SEGMENT_FREQUENT_TICK` 34+, `CLOCK_TICK` 31–33) | each Fine roller step; a Coarse step landing on a whole hour (DurationRoller Haptics) |
-| `mark` (`SEGMENT_TICK` 34+, `CONTEXT_CLICK` 31–33) | a roller step that lands on a stop, in any tier, instead of `tick`; a roller tap jump landing; hold touch down |
+| `tick` (`SEGMENT_FREQUENT_TICK` 34+, `CLOCK_TICK` 31–33) | each change of the roller value, at least 24ms apart |
+| `mark` (`SEGMENT_TICK` 34+, `CONTEXT_CLICK` 31–33) | a roller tap landing; hold touch down |
 | `LONG_PRESS` | hold completes |
 
-At most one haptic per frame. Nothing else vibrates: no haptic on button taps, segmented changes, roller tier changes, Fast steps off a stop, or ends, keyboard or TalkBack changes, cancel, release, the lock at the end of Undo, or finish. A roller haptic marks the value changing, not the touch.
+At most one haptic per frame. Nothing else vibrates: no haptic on button taps, segmented changes, roller ends, keyboard or TalkBack changes, cancel, release, the lock at the end of Undo, or finish. A roller haptic marks the value changing, not the touch.
 
 ## Copy rules
 
@@ -406,9 +369,6 @@ Built as recommended until the owner says otherwise.
 
 Where the build differs from this brief, and why. Each was found on the emulator, not on paper.
 
-- **Roller projection 0.06 s, not 0.12 s.** At 0.12 s a light 160dp flick from 1 h projected 19 hour steps, so almost every Fast fling landed on 24 h and almost every downward one on 2 h. With the speed bands, whole-hour landings and reach rule now in Release, measured with synthetic 90 ms flicks (`DebugGestures`): from 1 h, 80dp lands on 3 h, 100–140dp on 4 h, 160dp on 8 h, and 200dp on 24 h only because the drag itself already reached 10 h; from 8 h, 160dp down lands on 2 h; from 24 h, 140dp down lands on 8 h. A slow 145dp drag over 900 ms moves 1 h to 1 h 40, all in 5 min steps.
-- **A fling needs its last step to have been Coarse or Fast, not only the speed tier at release.** A brisk two-tick nudge (2 h to 1 h 50) raises the speed tier during its two guaranteed Fine steps, and with the brief's rule it then flung 45 min away. Now a drag that only ever stepped Fine never flings, which is what "a small nudge is always exact" needs.
-- **A Fast fling with no Fast stop ahead lands like a Coarse fling** (the nearest stop within one Coarse step of the projection) instead of snapping. Flinging down from 8 h passes 2 h during the drag itself, and a snap then left the value wherever the finger lifted; now a hard flick down reaches 30 or 15 min.
 - **The Device Admin description drops the app name** ("Used only to lock the screen during a lock you start."): a manifest string can't take the name placeholder, and the system prints the app name right above it.
 - **The Lock hero group crossfades as one block** between Active, Paused and Finished (exit 140ms, enter 260ms after 40ms, the SwapText curves) instead of a SwapText per line, because the lines above and below the hero appear and disappear and a per-line blur would move them through each other. Lines that change in place (the line under the hero, the footnote) use SwapText.
 - **Setup steps crossfade as one block** instead of a SwapText per line, for the same reason: a step's paragraph count changes, and a paragraph disappearing under a per-line swap made the button area and the lines below jump.

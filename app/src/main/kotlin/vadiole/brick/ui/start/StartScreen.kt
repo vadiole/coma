@@ -86,8 +86,7 @@ class StartScreen(
         label = { m ->
             when {
                 m % 60 == 0 -> context.getString(R.string.duration_hours, m / 60)
-                m < 60 -> numbers.format(m)
-                else -> context.getString(R.string.roller_hours_minutes, m / 60, m % 60)
+                else -> numbers.format(m % 60)
             }
         }
         describe = { m -> context.getString(R.string.roller_state, spokenDuration(context, m * 60_000L), endText(m)) }

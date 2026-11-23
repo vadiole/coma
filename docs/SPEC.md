@@ -68,7 +68,7 @@ Calls, emergency calls, alarms and whatever else the keyguard offers keep workin
 
 ### Durations
 
-5 minutes to 24 hours, the same maximum for every pause level. Set with one horizontal roller (DESIGN "DurationRoller") in 5 minute steps; a faster drag steps by 15 min or 1 h, so the finger's speed sets the step size, not a mode or a second control. A slow drag always moves by exactly 5 min and never flings, so adjusting is predictable. Stops at 15 min, 30 min, 1 h, 2 h, 4 h, 8 h and 24 h replace the quick choices: a fast fling lands on a stop, a fling at middle speed lands on one when it ends within a step of it and otherwise on a whole hour above 1 h, a tap on a stop jumps there, and stops get their own haptic. No typed entry. The last used duration and pause level are remembered; the first run starts at 15 min and Any time. The 24 hour cap is what stops the "21-day session" mistake.
+5 minutes to 24 hours, the same maximum for every pause level. Set with one horizontal roller (DESIGN "DurationRoller") in 5 minute steps. Under the finger the ruler moves exactly, 5 min per tick at any speed. A flick spins it with momentum and no speed cap; the faster it spins the more each tick is worth, and a hard flick lands on a whole hour. A tap on a labelled tick jumps there. No typed entry. The last used duration and pause level are remembered; the first run starts at 15 min and Any time. The 24 hour cap is what stops the "21-day session" mistake.
 
 ### Pause levels
 
@@ -108,7 +108,7 @@ Lifting the finger cancels the hold and it starts over. The hold shows its progr
 
 ### Design direction
 
-Calm, dark-first, almost empty. One accent at most, large numerals, generous space, no illustrations, no guilt, no celebration. Light and dark themes both supported. Motion is spring based, short, interruptible, and respects the animator duration scale. Haptics mark the duration roller's steps (thinned at speed, so they never buzz), the start of a hold and its completion. TalkBack, large fonts and RTL work on every screen; the hold-to-pause has an accessible equivalent that keeps the same wait.
+Calm, dark-first, almost empty. One accent at most, large numerals, generous space, no illustrations, no guilt, no celebration. Light and dark themes both supported. Motion is spring based, short, interruptible, and respects the animator duration scale. Haptics mark the duration roller's steps (spaced at speed, so they never buzz), the start of a hold and its completion. TalkBack, large fonts and RTL work on every screen; the hold-to-pause has an accessible equivalent that keeps the same wait.
 
 ## Not doing
 
