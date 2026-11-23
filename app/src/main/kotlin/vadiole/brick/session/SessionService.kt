@@ -12,6 +12,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
 import vadiole.brick.BrickApp
@@ -19,10 +20,19 @@ import vadiole.brick.widget.BrickWidget
 
 class SessionService : Service(), SessionStore.Listener {
     private val engine get() = BrickApp.engine
+    private val power by lazy { getSystemService(PowerManager::class.java) }
     private val handler = Handler(Looper.getMainLooper())
     private val tick = Runnable { onTick() }
+    private val poll = object : Runnable {
+        override fun run() {
+            if (!polling()) return
+            if (engine.sinceLockMs > POLL_GRACE_MS && !engine.isDeviceLocked) engine.enforce(present = true)
+            handler.postDelayed(this, POLL_MS)
+        }
+    }
     private var lastCheckpoint = 0L
     private var foreground = false
+    private var pollable = false
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -70,6 +80,7 @@ class SessionService : Service(), SessionStore.Listener {
     override fun onDestroy() {
         if (running === this) running = null
         handler.removeCallbacks(tick)
+        handler.removeCallbacks(poll)
         engine.store.removeListener(this)
         unregisterReceiver(receiver)
         super.onDestroy()
@@ -82,10 +93,12 @@ class SessionService : Service(), SessionStore.Listener {
     fun update() {
         if (running !== this) return
         handler.removeCallbacks(tick)
+        handler.removeCallbacks(poll)
         val resolved = engine.resolved()
         BrickWidget.update(this)
         if (resolved == null) {
             Log.i(TAG, "no lock, stopping")
+            pollable = false
             running = null
             engine.cancelWake()
             stopForeground(STOP_FOREGROUND_REMOVE)
@@ -98,7 +111,11 @@ class SessionService : Service(), SessionStore.Listener {
         val next = resolved.nextChangeMs.coerceAtLeast(MIN_DELAY_MS)
         handler.postDelayed(tick, minOf(next, CHECKPOINT_MS))
         engine.scheduleWake(next)
+        pollable = resolved.state !is LockState.Paused
+        if (polling()) handler.postDelayed(poll, POLL_MS)
     }
+
+    private fun polling(): Boolean = pollable && running === this && power.isInteractive
 
     private fun onTick() {
         if (SystemClock.elapsedRealtime() - lastCheckpoint >= CHECKPOINT_MS) checkpoint()
@@ -137,6 +154,8 @@ class SessionService : Service(), SessionStore.Listener {
         private const val TAG = "SessionService"
         private const val CHECKPOINT_MS = 60_000L
         private const val MIN_DELAY_MS = 250L
+        private const val POLL_MS = 200L
+        private const val POLL_GRACE_MS = 1_000L
 
         var running: SessionService? = null
             private set

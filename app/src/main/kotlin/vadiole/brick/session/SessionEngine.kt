@@ -11,6 +11,8 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
@@ -29,11 +31,20 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
     val admin = ComponentName(context, AdminReceiver::class.java)
+    private val handler = Handler(Looper.getMainLooper())
     private var lastLock = Long.MIN_VALUE / 2
+    private var retryPresent = false
+    private val retry = Runnable {
+        val present = retryPresent
+        retryPresent = false
+        enforce(present && !isDeviceLocked)
+    }
 
     val isAdminActive: Boolean get() = policy.isAdminActive(admin)
     val isLockScreenSecure: Boolean get() = keyguard.isDeviceSecure
     val isKeyguardLocked: Boolean get() = keyguard.isKeyguardLocked
+    val isDeviceLocked: Boolean get() = keyguard.isDeviceLocked
+    val sinceLockMs: Long get() = SystemClock.elapsedRealtime() - lastLock
     val notificationsEnabled: Boolean
         get() = notifications.areNotificationsEnabled() &&
             notifications.getNotificationChannel(SessionNotification.CHANNEL_ID)?.importance != NotificationManager.IMPORTANCE_NONE
@@ -106,12 +117,12 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
 
     fun enforce(present: Boolean = false) {
         val resolved = settle() ?: return
-        if (!present && isKeyguardLocked) return
+        if (!present && isDeviceLocked) return
         when (val action = resolved.unlocked(present)) {
             Enforcement.Stay -> Unit
             Enforcement.Lock -> {
                 Log.i(TAG, if (present) "unlocked outside a pause, locking" else "open outside a pause, locking")
-                lockNow()
+                lockNow(present)
             }
             is Enforcement.Begin -> {
                 store.write(action.session, notify = true)
@@ -126,11 +137,15 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
         store.end(reason, endedAt)
     }
 
-    fun lockNow(): Boolean = try {
+    fun lockNow(present: Boolean = false): Boolean = try {
         val elapsed = SystemClock.elapsedRealtime()
         if (elapsed - lastLock >= LOCK_DEBOUNCE_MS) {
             lastLock = elapsed
             policy.lockNow()
+        } else {
+            retryPresent = retryPresent || present
+            handler.removeCallbacks(retry)
+            handler.postDelayed(retry, lastLock + LOCK_DEBOUNCE_MS - elapsed)
         }
         true
     } catch (e: SecurityException) {
