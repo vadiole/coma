@@ -376,7 +376,7 @@ Built as recommended until the owner says otherwise.
 
 Where the build differs from this brief, and why. Each was found on the emulator, not on paper.
 
-- **Roller projection 0.06 s, not 0.12 s.** At 0.12 s a light 160dp flick from 1 h projected 19 hour steps, so almost every Fast fling landed on 24 h and almost every downward one on 2 h. At 0.06 s a light flick from 1 h lands on 2 h, a medium one on 8 h and a hard one on 24 h.
+- **Roller projection 0.06 s, not 0.12 s.** At 0.12 s a light 160dp flick from 1 h projected 19 hour steps, so almost every Fast fling landed on 24 h and almost every downward one on 2 h. At 0.06 s, measured from 1 h with synthetic 8 ms flicks: 60dp lands on 2 h, 80dp on 2 h 45 (a Coarse fling), 100–130dp on 8 h, 160dp and up on 24 h; 160dp down from 8 h lands on 15 min.
 - **A fling needs its last step to have been Coarse or Fast, not only the speed tier at release.** A brisk two-tick nudge (2 h to 1 h 50) raises the speed tier during its two guaranteed Fine steps, and with the brief's rule it then flung 45 min away. Now a drag that only ever stepped Fine never flings, which is what "a small nudge is always exact" needs.
 - **A Fast fling with no Fast stop ahead lands like a Coarse fling** (the nearest stop within one Coarse step of the projection) instead of snapping. Flinging down from 8 h passes 2 h during the drag itself, and a snap then left the value wherever the finger lifted; now a hard flick down reaches 30 or 15 min.
 - **"Unused pauses don't carry over." is left out when the lock has one hour window**, since there is no later hour to carry a pause to.
@@ -384,4 +384,7 @@ Where the build differs from this brief, and why. Each was found on the emulator
 - **The Lock hero group crossfades as one block** between Active, Paused and Finished (exit 140ms, enter 260ms after 40ms, the SwapText curves) instead of a SwapText per line, because the lines above and below the hero appear and disappear and a per-line blur would move them through each other. Lines that change in place (the line under the hero, the footnote) use SwapText.
 - **Footnote and Lock lines are centred**, matching the centred hero group; the brief doesn't say.
 - **API 31–32:** `ValueAnimator.getDurationScale()` is API 33, so on 31–32 the spring and screen motion read the scale as 1 or 0 (animations on or off); a custom scale such as 0.5× is not followed there. The segmented control's "Pauses" group title is spoken only on API 34+ (`containerTitle`).
-
+- **The roller's keyboard focus ring is 36dp tall, not 48dp**, so it frames the ticks without covering the labels above them.
+- **The widget's caption and time shrink to fit** (13→9sp and 22→12sp) and the widget is resizable: the launcher placed the 2×1 widget in one cell on the API 33 emulator and the time was cut to "12:".
+- **On Lock, TalkBack reads the end time once:** the countdown's description already says "until …", so the line under it is hidden from TalkBack while locked (it is read while paused, where it says something new).
+- **Titles and centred body lines use balanced line breaking**, so a two-line title or sentence doesn't leave one word on its last line.
