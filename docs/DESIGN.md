@@ -50,7 +50,7 @@ Sizes are Kit constants. Keep `TEXT_BODY` 17, `TEXT_CONTROL` 15, `TEXT_SECONDARY
 | Constant | Size / weight | Where |
 |---|---|---|
 | `TEXT_HERO` | 88sp / 400, line height 1.0, tracking −0.02em | Lock time left, pause time left, Undo digit |
-| `TEXT_DURATION` | 72sp / 500, line height 1.0, tracking −0.02em, proportional figures (`pnum`: the string is centred and replaced on every step, and a tabular "1" left a wider gap before "h" than after it); units ("h", "min") at 0.5× and 400 on the digits' baseline | Start duration |
+| `TEXT_DURATION` | 88sp / 400, the hero's size and weight, so the number keeps its style when it starts counting on Lock; line height 1.0, tracking −0.02em, proportional figures (`pnum`: the string is centred and replaced on every step, and a tabular "1" left a wider gap before "h" than after it); units ("h", "min") at 0.5× on the digits' baseline | Start duration |
 | `TEXT_TITLE` | 28sp / 600, line height 34sp, tracking −0.01em | Undo and Setup titles, Finished |
 | `TEXT_BODY` | 17sp / 400, line height 24sp | Setup paragraphs, supporting lines |
 | `TEXT_CONTROL` | 15sp / 400, line height 20sp | Start rules |
@@ -59,7 +59,7 @@ Sizes are Kit constants. Keep `TEXT_BODY` 17, `TEXT_CONTROL` 15, `TEXT_SECONDARY
 Button and segmented labels keep the sizes set inside their components (PrimaryButton 17sp/600, TextButton and segmented 15sp). Line height and tracking for hero and title are set where each view is built; there is no typography system.
 
 - Hero never wraps: one line, font scale capped at 1.3×. Its size is fitted once when Lock opens, to the widest string that visit can show (the starting time left with every digit measured as "8", e.g. `88:88:88`, `8:88:88` or `88:88`), shrinking down to 48sp to fit the content width, and kept until Lock closes, Paused included. So "10:00:00" → "9:59:59" and "1:00:00" → "59:59" never change the size. At 88sp, 10 h and longer already shrinks on a 360dp phone.
-- The Start duration never wraps: one line, font scale capped at 1.3×, shrinks to fit the content width down to 20sp. The longest value is "23 h 55 min"; with small units it fits at 72sp on a 360dp phone, so the fit rarely runs.
+- The Start duration never wraps: one line, font scale capped at 1.3×, shrinks to fit the content width down to 20sp. The longest value is "23 h 55 min"; with small units it fits a 360dp phone at about 85sp.
 
 - Segmented labels: font scale capped at 1.3×, measured at 600 so the selected label fits too. When a label doesn't fit its segment with 8dp on each side, every label first shrinks together in 0.5sp steps down to 14sp (scaled), so they shrink to 14sp before wrapping; a label that still doesn't fit keeps 15sp and wraps to two lines at a word break, and the track and pill grow with it; all segments keep one height. Labels never ellipsize. A number stays with its word through a non-breaking space ("3 times"), so it counts as one word. Only a word wider than its segment shrinks every label together in 0.5sp steps, down to 13dp unscaled, so a label never breaks inside a word ("Hourl / y" at 13sp × 1.3 on a 320dp phone). "Any time" wraps from 130% font on a 360dp phone; at 200% on 320dp the labels shrink.
 - Roller labels: font scale capped at 1.3×; the roller grows taller with them (DurationRoller).

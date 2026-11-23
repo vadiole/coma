@@ -3,12 +3,10 @@ package vadiole.brick.ui.start
 import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Build
-import android.graphics.Typeface
 import android.text.Layout
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.RelativeSizeSpan
-import android.text.style.TypefaceSpan
 import android.view.Gravity
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
@@ -162,7 +160,7 @@ class StartScreen(
         private var fittedFor = -1
 
         init {
-            styled(palette, TEXT_DURATION, weight = fontMedium)
+            styled(palette, TEXT_DURATION)
             letterSpacing = -0.02f
             fontFeatureSettings = "pnum"
             maxLines = 1
@@ -202,7 +200,6 @@ class StartScreen(
                 val from = i
                 while (i < text.length && !text[i].isDigit()) i++
                 spanned.setSpan(RelativeSizeSpan(0.5f), from, i, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                spanned.setSpan(TypefaceSpan(Typeface.DEFAULT), from, i, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             }
             return spanned
         }
