@@ -46,6 +46,7 @@ class SetupScreen(
     private val name = context.getString(R.string.app_name)
     private val heading = Text(context).title(palette)
     private val paragraphs = List(3) { Text(context).body(palette) }
+    private val block = listOf(heading) + paragraphs
     private val notNow = TextButton(context, palette, context.getString(R.string.setup_not_now)).apply {
         visibility = INVISIBLE
         setOnClickListener { step?.takeIf { it.optional && !switching }?.let(onSkip) }
@@ -79,29 +80,36 @@ class SetupScreen(
         if (pending?.first == next && pending?.second == extra) return
         if (pending == null && step == next && this.extra == extra) return
         if (step == null || !isLaidOut || !isShown || !animatorsEnabled) {
-            content.animate().cancel()
+            block.forEach { it.animate().cancel() }
             notNow.animate().cancel()
             pending = null
             switching = false
             apply(next, extra)
-            content.alpha = 1f
+            block.forEach { it.alpha = 1f }
             notNow.alpha = 1f
             return
         }
         val running = pending != null
         pending = next to extra
-        button.title = context.getString(next.button)
         if (running) return
         switching = true
-        content.animate().cancel()
-        content.animate().alpha(0f).setStartDelay(0L).setDuration(EXIT_MS).setInterpolator(EXIT).withEndAction {
-            val (target, more) = pending ?: return@withEndAction
-            pending = null
-            apply(target, more)
-            content.animate().alpha(1f).setStartDelay(ENTER_DELAY_MS).setDuration(ENTER_MS).setInterpolator(ENTER).withEndAction {
-                switching = false
-            }.start()
-        }.start()
+        val keepTitle = heading.text == context.getString(next.title, name)
+        val fading = if (keepTitle) paragraphs else block
+        fading.forEach { it.animate().cancel() }
+        fading.forEachIndexed { i, view ->
+            view.animate().alpha(0f).setStartDelay(0L).setDuration(EXIT_MS).setInterpolator(EXIT).withEndAction(if (i > 0) null else Runnable {
+                val (target, more) = pending ?: return@Runnable
+                pending = null
+                apply(target, more)
+                fading.forEachIndexed { j, faded ->
+                    faded.animate().cancel()
+                    faded.alpha = 0f
+                    faded.animate().alpha(1f).setStartDelay(ENTER_DELAY_MS).setDuration(ENTER_MS).setInterpolator(ENTER).withEndAction(if (j > 0) null else Runnable {
+                        switching = false
+                    }).start()
+                }
+            }).start()
+        }
         if (notNow.visibility == VISIBLE && !next.optional) {
             notNow.animate().cancel()
             notNow.animate().alpha(0f).setStartDelay(0L).setDuration(EXIT_MS).setInterpolator(EXIT).start()
