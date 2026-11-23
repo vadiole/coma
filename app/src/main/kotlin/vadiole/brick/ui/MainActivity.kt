@@ -114,6 +114,7 @@ class MainActivity : Activity() {
         (engine.state() as? LockState.Finished)?.let { store.finishedSeen = it.endedAt }
         route()
         BrickWidget.update(this)
+        BrickWidget.refreshPreview(this)
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {

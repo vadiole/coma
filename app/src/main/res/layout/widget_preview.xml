@@ -22,11 +22,25 @@
             android:text="@string/widget_preview_caption"
             android:visibility="visible" />
 
-        <TextView
-            style="@style/Widget.Brick.Hero"
-            android:text="@string/widget_preview_time"
-            android:textSize="32sp"
-            android:visibility="visible" />
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:baselineAligned="true"
+            android:orientation="horizontal">
+
+            <TextClock
+                style="@style/Widget.Brick.Hero"
+                android:format12Hour="@string/widget_preview_time_12"
+                android:format24Hour="@string/widget_preview_time"
+                android:textSize="32sp"
+                android:visibility="visible" />
+
+            <TextClock
+                style="@style/Widget.Brick.Period"
+                android:format12Hour="@string/widget_preview_period_12"
+                android:format24Hour="@string/widget_preview_period_24"
+                android:visibility="visible" />
+        </LinearLayout>
     </LinearLayout>
 
 </FrameLayout>

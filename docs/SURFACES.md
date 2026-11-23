@@ -106,8 +106,8 @@ Each layout file has the same ids, so one builder fills all three: `@android:id/
 
 | API | Difference |
 |---|---|
-| 31–34 | Static `previewLayout`: Row, Idle, "1 h lock ends at" / "21:40", with the system neutrals |
-| 35+ | `setWidgetPreview` with the real Idle RemoteViews, so the picker shows the live clock. Re-sent when the duration changes. It is limited to 2 per hour, and a `false` result is skipped. A force stop replaces the widget with the app icon; accepted |
+| 31–34 | Static `previewLayout`: Row, Idle, "1 h lock ends at" / "21:40", with the system neutrals; the time is a `TextClock` with quoted literal formats, so it reads "9:40 PM" on a 12-hour phone |
+| 35+ | `setWidgetPreview` with the real Idle RemoteViews, so the picker shows the live clock. Re-sent when the duration changes. It is limited to 2 per hour, and a `false` result is skipped; it is tried again at every process start, on boot and when Start opens, whenever none is present. A force stop replaces the widget with the app icon; accepted |
 | 36.1+ phones | Lock screen widget host (Pixel 16 QPR2, by press reports). Same layouts, usually the Tall class. Nothing depends on it |
 | all | Dynamic colour is always available (minSdk 31) |
 
