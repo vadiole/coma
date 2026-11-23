@@ -4,10 +4,12 @@ import android.Manifest
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.AppOpsManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.view.animation.PathInterpolator
 import android.widget.FrameLayout
 import android.window.OnBackInvokedCallback
@@ -47,6 +49,7 @@ class MainActivity : Activity() {
     private val systemPalette get() = Palette(resources.configuration.isNightModeActive)
     private var backCallback: OnBackInvokedCallback? = null
     private var restoredMinutes = 0
+    private var overlayWatch: AppOpsManager.OnOpChangedListener? = null
     private var restoredPreset: Preset? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -97,6 +100,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        stopWatchingOverlay()
         DebugGestures.attach(this) { name -> SetupStep.entries.firstOrNull { it.name == name }?.let { showSetup(it, extra(it)) } ?: showStart(animate = true) }
         engine.syncService()
         if (engine.isAdminActive) store.adminWasActive = true
@@ -136,6 +140,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        stopWatchingOverlay()
         if (Build.VERSION.SDK_INT >= 33) backCallback?.let { onBackInvokedDispatcher.unregisterOnBackInvokedCallback(it) }
         super.onDestroy()
     }
@@ -218,9 +223,31 @@ class MainActivity : Activity() {
                 route()
             }
             SetupStep.TileManual -> onSetupSkip(step)
+            SetupStep.Overlay -> if (readiness.fix(this, step.requirement)) watchOverlay() else onSetupSkip(step)
             SetupStep.Battery, SetupStep.BatteryAgain -> if (!readiness.fix(this, step.requirement, REQUEST_BATTERY)) onSetupSkip(step)
             else -> if (!readiness.fix(this, step.requirement) && step.optional) onSetupSkip(step)
         }
+    }
+
+    private fun watchOverlay() {
+        if (overlayWatch != null) return
+        val listener = AppOpsManager.OnOpChangedListener { _, pkg ->
+            if (pkg == packageName) host.postDelayed(::returnFromOverlay, OVERLAY_SETTLE_MS)
+        }
+        overlayWatch = listener
+        getSystemService(AppOpsManager::class.java).startWatchingMode(AppOpsManager.OPSTR_SYSTEM_ALERT_WINDOW, packageName, listener)
+    }
+
+    private fun returnFromOverlay() {
+        if (overlayWatch == null || !Settings.canDrawOverlays(this)) return
+        stopWatchingOverlay()
+        startActivity(Intent(this, MainActivity::class.java))
+    }
+
+    private fun stopWatchingOverlay() {
+        val listener = overlayWatch ?: return
+        overlayWatch = null
+        getSystemService(AppOpsManager::class.java).stopWatchingMode(listener)
     }
 
     private fun onSetupSkip(step: SetupStep) {
@@ -331,6 +358,7 @@ class MainActivity : Activity() {
         const val SCREEN_MS = 260L
         const val EXIT_MS = 140L
         const val ENTER_DELAY_MS = EXIT_MS
+        const val OVERLAY_SETTLE_MS = 300L
         const val SPLASH_EXIT_MS = 200L
         val ENTER = PathInterpolator(0.32f, 0.72f, 0f, 1f)
         val EXIT = PathInterpolator(0.4f, 0f, 1f, 1f)
