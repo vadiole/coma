@@ -108,6 +108,7 @@ class StartScreen(
     }
 
     var fromUndo = false
+    private var pinned = true
 
     val minutes: Int get() = roller.value
     val selected: Preset get() = preset
@@ -127,7 +128,13 @@ class StartScreen(
         bottom.add(button, top = 24)
         accessibilityPaneTitle = Copy.appName(context)
         render(levelChanged = false)
+        scroll.setOnScrollChangeListener { _, _, y, _, _ -> pinned = y >= maxScroll() }
+        val keepPinned = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> if (pinned) scroll.scrollTo(0, maxScroll()) }
+        content.addOnLayoutChangeListener(keepPinned)
+        scroll.addOnLayoutChangeListener(keepPinned)
     }
+
+    private fun maxScroll(): Int = max(0, content.height - scroll.height + scroll.paddingTop + scroll.paddingBottom)
 
     @SuppressLint("AccessibilityFocus")
     override fun onShown() {
@@ -137,7 +144,6 @@ class StartScreen(
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         minuteTick.run()
-        scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
     }
 
     override fun onDetachedFromWindow() {
