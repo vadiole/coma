@@ -68,7 +68,7 @@ Calls, emergency calls, alarms and whatever else the keyguard offers keep workin
 
 ### Durations
 
-5 minutes to 24 hours, the same maximum for every pause level. Set with one horizontal roller (DESIGN "DurationRoller") in 5 minute steps; a faster drag steps by 15 min or 1 h, so the finger's speed sets the step size, not a mode or a second control. A slow drag always moves by exactly 5 min and never flings, so adjusting is predictable. Stops at 15 min, 30 min, 1 h, 2 h, 4 h, 8 h and 24 h replace the quick choices: a fast fling lands on a stop, a fling at middle speed lands on one when it ends within a step of it, a tap on a stop jumps there, and stops get their own haptic. No typed entry. The last used duration and pause level are remembered; the first run starts at 15 min and Any time. The 24 hour cap is what stops the "21-day session" mistake.
+5 minutes to 24 hours, the same maximum for every pause level. Set with one horizontal roller (DESIGN "DurationRoller") in 5 minute steps; a faster drag steps by 15 min or 1 h, so the finger's speed sets the step size, not a mode or a second control. A slow drag always moves by exactly 5 min and never flings, so adjusting is predictable. Stops at 15 min, 30 min, 1 h, 2 h, 4 h, 8 h and 24 h replace the quick choices: a fast fling lands on a stop, a fling at middle speed lands on one when it ends within a step of it and otherwise on a whole hour above 1 h, a tap on a stop jumps there, and stops get their own haptic. No typed entry. The last used duration and pause level are remembered; the first run starts at 15 min and Any time. The 24 hour cap is what stops the "21-day session" mistake.
 
 ### Pause levels
 
