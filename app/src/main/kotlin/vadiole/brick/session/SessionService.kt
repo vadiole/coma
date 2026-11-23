@@ -116,7 +116,7 @@ class SessionService : Service(), SessionStore.Listener {
         if (!foreground) enterForeground(SessionNotification.build(this, resolved.state))
         SessionNotification.post(this, resolved.state)
         val next = resolved.nextChangeMs.coerceAtLeast(MIN_DELAY_MS)
-        handler.postDelayed(tick, minOf(next, CHECKPOINT_MS))
+        handler.postDelayed(tick, minOf(next, if (resolved.state is LockState.Paused) PAUSED_TICK_MS else CHECKPOINT_MS))
         engine.scheduleWake(next)
         pollable = resolved.state !is LockState.Paused
         if (polling()) handler.postDelayed(poll, POLL_MS)
@@ -165,6 +165,7 @@ class SessionService : Service(), SessionStore.Listener {
     companion object {
         private const val TAG = "SessionService"
         private const val CHECKPOINT_MS = 60_000L
+        private const val PAUSED_TICK_MS = 5_000L
         private const val MIN_DELAY_MS = 250L
         private const val POLL_MS = 200L
         private const val POLL_GRACE_MS = 1_000L
