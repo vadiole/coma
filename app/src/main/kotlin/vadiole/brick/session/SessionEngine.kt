@@ -1,5 +1,6 @@
 package vadiole.brick.session
 
+import android.app.ActivityManager
 import android.app.AlarmManager
 import android.app.KeyguardManager
 import android.app.Notification
@@ -18,6 +19,7 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
     private val keyguard = context.getSystemService(KeyguardManager::class.java)
     private val notifications = context.getSystemService(NotificationManager::class.java)
     private val alarms = context.getSystemService(AlarmManager::class.java)
+    private val activities = context.getSystemService(ActivityManager::class.java)
     private val wake = PendingIntent.getBroadcast(
         context,
         1,
@@ -41,7 +43,8 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
                 channel.importance == NotificationManager.IMPORTANCE_LOW && secure(LOCK_SCREEN_SHOW_SILENT) == 0
         }
     val notificationsHidden: Boolean get() = channelHidden || secure(LOCK_SCREEN_SHOW_NOTIFICATIONS) == 0
-    val canStart: Boolean get() = isAdminActive && isLockScreenSecure && notificationsEnabled && !notificationsHidden
+    val isBackgroundRestricted: Boolean get() = activities.isBackgroundRestricted
+    val canStart: Boolean get() = isAdminActive && isLockScreenSecure && notificationsEnabled && !notificationsHidden && !isBackgroundRestricted
 
     private fun secure(key: String) = Settings.Secure.getInt(context.contentResolver, key, 1)
 
@@ -155,6 +158,7 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
             !isAdminActive -> EndReason.Admin
             !isLockScreenSecure -> EndReason.ScreenLock
             !notificationsEnabled || notificationsHidden -> EndReason.Notifications
+            isBackgroundRestricted -> EndReason.Restricted
             else -> null
         }
         if (missing != null) {

@@ -8,6 +8,7 @@ import android.app.admin.DevicePolicyManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -127,6 +128,7 @@ class MainActivity : Activity() {
         }
         !engine.notificationsEnabled -> if (notificationsDeclined || store.notificationsAsked && !canAskNotifications()) SetupStep.NotificationsDeclined else SetupStep.Notifications
         engine.notificationsHidden -> SetupStep.NotificationsHidden
+        engine.isBackgroundRestricted -> SetupStep.Background
         else -> null
     }
 
@@ -146,6 +148,7 @@ class MainActivity : Activity() {
             SetupStep.Notifications -> askNotifications()
             SetupStep.NotificationsDeclined -> if (canAskNotifications()) askNotifications() else openNotificationSettings()
             SetupStep.NotificationsHidden -> openLockScreenNotificationSettings()
+            SetupStep.Background -> open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
         }
     }
 

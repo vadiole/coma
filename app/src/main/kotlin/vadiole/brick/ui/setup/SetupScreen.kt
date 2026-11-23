@@ -19,6 +19,7 @@ enum class SetupStep(val title: Int, val body: Int, val next: Int, val button: I
     Notifications(R.string.setup_notifications_title, R.string.setup_notifications_body, 0, R.string.setup_continue),
     NotificationsDeclined(R.string.setup_notifications_title, R.string.setup_notifications_declined, 0, R.string.setup_open_settings),
     NotificationsHidden(R.string.setup_notifications_title, R.string.setup_notifications_hidden, 0, R.string.setup_open_settings),
+    Background(R.string.setup_background_title, R.string.setup_background_body, 0, R.string.setup_open_settings),
 }
 
 class SetupScreen(context: Context, palette: Palette, private val onAction: (SetupStep) -> Unit) : Screen(context, palette, Gravity.TOP) {

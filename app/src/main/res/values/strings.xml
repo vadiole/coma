@@ -27,6 +27,8 @@
     <string name="setup_notifications_body">%1$s’s notification is the way back to the timer and the pause while the phone is locked. %1$s sends no other notifications.</string>
     <string name="setup_notifications_declined">Without notifications there’s no way back to the pause after the phone locks again, so %1$s can’t lock yet.</string>
     <string name="setup_notifications_hidden">Notifications are hidden on your lock screen. Show them in Settings so you can reach the pause.</string>
+    <string name="setup_background_title">Let %1$s run in the background</string>
+    <string name="setup_background_body">Battery settings restrict %1$s, so Android would stop the lock partway. Allow background use to start a lock.</string>
     <string name="setup_continue">Continue</string>
     <string name="setup_try_again">Try again</string>
     <string name="setup_turn_on">Turn on</string>
