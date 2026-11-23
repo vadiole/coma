@@ -97,7 +97,7 @@ The one button. Source `B/PrimaryButton.kt` with two colour parameters added, a 
 - **Double-tap guard:** a button that appears where another screen's button was (Cancel on Undo, "Lock for …" back on Start) ignores a touch whose down event came before it was attached or within `ViewConfiguration.getDoubleTapTimeout()` of it.
 
 **Hold mode** (Lock only). Ported from `U/HoldActionCell.kt` with these changes: 3000ms instead of 1000ms (SPEC), fill clipped to the pill path, one `mark` haptic on touch down instead of a tick every 100ms (SPEC: haptics mark the start), `LONG_PRESS` on completion kept as unicode has it, and the long-click listener removed so no path skips the wait. Unicode's drain (180ms, `DecelerateInterpolator(1.8f)`) and tap nudge (to 15% over 60ms, back over 180ms) are kept.
-- Base `track`, progress `accent` from the start edge (left in LTR, right in RTL). Label `lightInk`.
+- Base `track`, progress `accent` from the start edge (left in LTR, right in RTL). Label `lightInk`. No press scale: the pill keeps its size for the whole hold, so its edges stay on the column; the fill is the feedback.
 - Touch down changes the label from "Touch & hold to pause" to "Pausing in 3", then 2, then 1, at each whole second remaining.
 - Completion: see Lock > Paused. No fade-out.
 - Release, slop exit, focus loss or `ACTION_CANCEL` before completion: the fill drains and the label returns. No haptic, no message.
