@@ -57,6 +57,17 @@ class SegmentedControl(
     private var layoutWidth = -1
     private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = palette.track }
     private val pillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = palette.text }
+    var pillColor: Int
+        get() = pillPaint.color
+        set(value) {
+            pillPaint.color = value
+            invalidate()
+        }
+    var pillInk: Int = palette.background
+        set(value) {
+            field = value
+            invalidate()
+        }
     private val focusPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = dp(2f)
@@ -244,10 +255,12 @@ class SegmentedControl(
         canvas.drawPath(pillPath, pillPaint)
 
         drawLabels(canvas, palette.text, 0, count - 1)
-        val save = canvas.save()
-        canvas.clipPath(pillPath)
-        drawLabels(canvas, palette.background, floor(pill).toInt().coerceAtLeast(0), ceil(pill).toInt().coerceAtMost(count - 1))
-        canvas.restoreToCount(save)
+        if (pillInk != palette.text) {
+            val save = canvas.save()
+            canvas.clipPath(pillPath)
+            drawLabels(canvas, pillInk, floor(pill).toInt().coerceAtLeast(0), ceil(pill).toInt().coerceAtMost(count - 1))
+            canvas.restoreToCount(save)
+        }
 
         val focused = segments.indexOfFirst { it.isFocused }
         if (focused >= 0) {
