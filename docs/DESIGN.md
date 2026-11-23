@@ -317,7 +317,7 @@ The group is centred in the space above the button, as on Lock. Opening Brick du
 
 | State | Content, stacked and centred | Content description | Tap opens |
 |---|---|---|---|
-| Idle | glyph (24×12dp, `accent`), 8dp, the app name (`app_name`) 17sp/600 `text` | "Open Brick to lock the phone" | Start |
+| Idle | glyph (24×12dp, `accent`), 8dp, "Lock" `TEXT_SECONDARY` in `secondary` (the glyph is the mark; the app name stays out of the widget and the launcher label already names it) | "Open Brick to lock the phone" | Start |
 | Active | `TEXT_SECONDARY` "Until" ("Until tomorrow" after midnight) in `secondary`, "21:40" 22sp/600 tnum `text` | "Locked until 21:40" | Lock |
 | Paused | `TEXT_SECONDARY` "Paused until" in `secondary`, "20:46" 22sp/600 tnum `text` | "Paused until 20:46" | Lock |
 
