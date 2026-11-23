@@ -87,9 +87,10 @@ class PrimaryButton(
             field = value
             if (animateTitle && isLaidOut && isShown && animatorsEnabled) {
                 fading?.cancel()
-                if (titleAlpha > 0.5f) leaving = titleLayout
+                if (titleAlpha >= TITLE_OUT) leaving = titleLayout
                 fading = ValueAnimator.ofFloat(0f, 1f).apply {
                     duration = 180L
+                    interpolator = null
                     addUpdateListener {
                         titleAlpha = it.animatedValue as Float
                         invalidate()
@@ -490,7 +491,7 @@ class PrimaryButton(
         val titleLeft = if (rtl) width - start - layout.width else start
         val old = leaving
         if (old != null && titleAlpha < 1f) {
-            titlePaint.color = withAlpha(foreground, (255 * (1f - 2f * titleAlpha).coerceAtLeast(0f)).toInt())
+            titlePaint.color = withAlpha(foreground, (255 * (1f - titleAlpha / TITLE_OUT).coerceAtLeast(0f)).toInt())
             canvas.save()
             canvas.translate(if (rtl) width - start - old.width else start, cy - old.height / 2f)
             old.draw(canvas)
@@ -498,7 +499,7 @@ class PrimaryButton(
         } else {
             leaving = null
         }
-        titlePaint.color = withAlpha(foreground, (255 * titleAlpha).toInt())
+        titlePaint.color = withAlpha(foreground, (255 * ((titleAlpha - TITLE_OUT) / (1f - TITLE_OUT)).coerceIn(0f, 1f)).toInt())
         canvas.save()
         canvas.translate(titleLeft, cy - layout.height / 2f)
         layout.draw(canvas)
@@ -570,6 +571,7 @@ class PrimaryButton(
 
     private companion object {
         const val FOCUS_INSET = 4f
+        const val TITLE_OUT = 70f / 180f
         val CONFIRM_KEYS = intArrayOf(KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER, KeyEvent.KEYCODE_SPACE)
         const val PRESSED_SCALE = 0.97f
         const val PRESS_STIFFNESS = 2500f

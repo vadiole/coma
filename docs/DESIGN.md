@@ -99,7 +99,7 @@ The one button. Source `B/PrimaryButton.kt` with two colour parameters added, a 
 - **Quiet** (Lock's Close, Finished's Unlock and Close): `fill = track`, `ink = text`. On the always-dark Lock a `text` fill is a near-white slab, the brightest object on the phone at night; quiet matches the hold pill, so the bottom slot goes grey, green, grey.
 - **Accent:** pass `fill = accent`, `ink = lightInk`.
 - Height at least 56dp, growing with the label (existing); hold included. Width: the content width.
-- Label, press spring (scale 0.97, stiffness 2500, damping 0.55), 180ms title crossfade, `Button` accessibility: existing code. A fill change (accent to default) runs with the title crossfade. No colour change on press, no haptic on tap.
+- Label, press spring (scale 0.97, stiffness 2500, damping 0.55), 180ms title change (the old label fades out over 70ms, then the new one in over 110ms, so two labels never overlap), `Button` accessibility: existing code. A fill change (accent to default) runs with the title change. Setup changes the label as its block starts to fade out. No colour change on press, no haptic on tap.
 - `busy`, `trailing` and disabled stay in the file; no screen uses them.
 - **Double-tap guard:** a button that appears where another screen's button was (Cancel on Undo, "Lock for …" back on Start) ignores a touch whose down event came before it was attached or within `ViewConfiguration.getDoubleTapTimeout()` of it.
 
@@ -352,7 +352,7 @@ A normal end posts nothing. The header chronometer counts to the lock end, or to
 | What | Values |
 |---|---|
 | Button press | scale 0.97, spring stiffness 2500, damping 0.55 |
-| Button title change | crossfade 180ms |
+| Button title change | 180ms: old label out over 70ms, new label in over 110ms, linear |
 | Segmented pill | spring stiffness 600, damping 0.8 |
 | Roller under the finger | follows 1:1, no animation; ends rubber-band d × (1 − 1 / (x × 0.15 / d + 1)) |
 | Roller snap, fling, tap jump, spring back | spring stiffness 600, damping ratio 1; fling only from Coarse or Fast at 600 dp/s or more, travel v × 0.06 s capped at one view width, Fast flings land on a stop |

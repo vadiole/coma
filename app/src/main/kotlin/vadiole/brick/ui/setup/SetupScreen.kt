@@ -89,6 +89,7 @@ class SetupScreen(
         }
         val running = pending != null
         pending = next to extra
+        button.title = context.getString(next.button)
         if (running) return
         switching = true
         content.animate().cancel()
