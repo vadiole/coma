@@ -108,6 +108,7 @@ The one button. Source `B/PrimaryButton.kt` with two colour parameters added, a 
 - Completion: see Lock > Paused. No fade-out.
 - Release, the finger moving more than 16dp outside the pill, focus loss or `ACTION_CANCEL` before completion: the fill drains and the label returns. No haptic, no message. A thumb drifting while it rests on the pill does not cancel.
 - TalkBack: the click action (`ACTION_CLICK`) is labelled "Pause for 5 minutes after waiting 3 seconds" (the level's pause length). Double tap starts the same 3000ms fill; `stateDescription` reads "Pausing in 3 seconds", 2, 1. A second double tap cancels and sets it to "Pause cancelled".
+- Keyboard (WCAG 2.1.1): holding Enter, Space or D-pad centre runs the same 3000ms hold as a finger, and releasing early drains it. Every PrimaryButton draws a focus ring when focused from a keyboard (2.4.7): a 2dp pill stroke in its label colour, inset 4dp, so it contrasts with any fill.
 
 ### TextButton
 

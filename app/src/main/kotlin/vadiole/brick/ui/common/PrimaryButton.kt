@@ -16,6 +16,7 @@ import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.TextUtils
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
@@ -170,6 +171,12 @@ class PrimaryButton(
         fontFeatureSettings = "tnum"
     }
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val focusPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = dp(2f)
+    }
+    private val focusPath = Path()
+    private val focusRect = RectF()
     private val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val path = Path()
     private val rect = RectF()
@@ -239,6 +246,7 @@ class PrimaryButton(
     init {
         isClickable = true
         isFocusable = true
+        defaultFocusHighlightEnabled = false
     }
 
     override fun onAttachedToWindow() {
@@ -272,6 +280,20 @@ class PrimaryButton(
                 if (SystemClock.uptimeMillis() - holdStartedAt >= holdMs) finishHold() else releaseHold(nudge = true)
             }
             MotionEvent.ACTION_CANCEL -> if (holding) releaseHold(nudge = false)
+        }
+        return true
+    }
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        if (holdMs <= 0L || keyCode !in CONFIRM_KEYS || !isEnabled) return super.onKeyDown(keyCode, event)
+        if (event.repeatCount == 0 && !holding) startHold(accessibility = false)
+        return true
+    }
+
+    override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
+        if (holdMs <= 0L || keyCode !in CONFIRM_KEYS) return super.onKeyUp(keyCode, event)
+        if (holding && !holdByAccessibility) {
+            if (SystemClock.uptimeMillis() - holdStartedAt >= holdMs) finishHold() else releaseHold(nudge = true)
         }
         return true
     }
@@ -491,6 +513,14 @@ class PrimaryButton(
             canvas.drawText(text, x, cy - (trailingPaint.descent() + trailingPaint.ascent()) / 2f, trailingPaint)
         }
         if (busyProgress > 0f) drawDots(canvas, foreground, if (rtl) slotStart else slotStart + slot - dotsWidth, cy)
+        if (isFocused && !isInTouchMode) {
+            val inset = dp(FOCUS_INSET)
+            focusRect.set(inset, inset, width - inset, height - inset)
+            focusPath.rewind()
+            focusPath.addSquircle(focusRect, focusRect.height() / 2f)
+            focusPaint.color = foreground
+            canvas.drawPath(focusPath, focusPaint)
+        }
         canvas.restoreToCount(save)
     }
 
@@ -539,6 +569,8 @@ class PrimaryButton(
     }
 
     private companion object {
+        const val FOCUS_INSET = 4f
+        val CONFIRM_KEYS = intArrayOf(KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER, KeyEvent.KEYCODE_SPACE)
         const val PRESSED_SCALE = 0.97f
         const val PRESS_STIFFNESS = 2500f
         const val PRESS_DAMPING = 0.55f
