@@ -47,7 +47,7 @@ class SegmentedControl(
     private var current = 0
 
     private val baseTextSize = cappedSp(if (nested) TEXT_NESTED else TEXT_CONTROL)
-    private val minTextSize = cappedSp(TEXT_SECONDARY).coerceAtMost(baseTextSize)
+    private val minTextSize = dp(TEXT_SECONDARY).coerceAtMost(baseTextSize)
     private val textPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize = baseTextSize
         typeface = fontMedium
