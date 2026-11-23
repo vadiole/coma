@@ -69,7 +69,7 @@ class LockScreen(context: Context, private val delegate: Delegate) : Screen(cont
     }
     private val footnote = SwapText(context) {
         secondary(palette)
-        gravity = Gravity.CENTER
+        gravity = Gravity.CENTER_HORIZONTAL or Gravity.BOTTOM
     }
     private val control = PrimaryButton(context, palette, "", fill = palette.track, ink = palette.lightInk).apply {
         progressColor = palette.accent

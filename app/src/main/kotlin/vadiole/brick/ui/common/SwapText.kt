@@ -4,6 +4,7 @@ import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.RenderEffect
 import android.graphics.Shader
+import android.view.Gravity
 import android.view.View
 import android.view.animation.PathInterpolator
 import android.widget.FrameLayout
@@ -32,7 +33,7 @@ class SwapText(context: Context, style: TextView.() -> Unit) : FrameLayout(conte
     init {
         clipChildren = false
         clipToPadding = false
-        for (face in faces) addView(face.view, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { setMargins(-bleed, -bleed, -bleed, -bleed) })
+        for (face in faces) addView(face.view, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, face.view.gravity and Gravity.VERTICAL_GRAVITY_MASK).apply { setMargins(-bleed, -bleed, -bleed, -bleed) })
         faces[1].show(0f)
         faces[1].view.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
     }
