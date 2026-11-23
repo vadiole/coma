@@ -54,13 +54,18 @@ class UndoScreen(
     }
     private val cancel = PrimaryButton(context, palette, context.getString(R.string.undo_cancel)).apply {
         guarded = true
-        setOnClickListener { onCancel() }
+        setOnClickListener {
+            stop()
+            onCancel()
+        }
     }
     private val window = readingTime(if (none || minutes >= LONG_MINUTES) LONG_UNDO_MS else UNDO_MS, controls = true)
     private var endsAt = 0L
     private var shown = -1
+    private var stopped = false
     private val tick = object : Runnable {
         override fun run() {
+            if (stopped) return
             val left = endsAt - SystemClock.uptimeMillis()
             if (left <= 0) {
                 onElapsed()
@@ -93,9 +98,17 @@ class UndoScreen(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        if (stopped) return
         endsAt = SystemClock.uptimeMillis() + window
         shown = seconds(window)
         postDelayed(tick, window - (shown - 1) * 1000L)
+    }
+
+    override fun onLeave() = stop()
+
+    private fun stop() {
+        stopped = true
+        removeCallbacks(tick)
     }
 
     @SuppressLint("AccessibilityFocus")

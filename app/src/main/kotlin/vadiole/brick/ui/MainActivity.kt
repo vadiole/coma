@@ -282,6 +282,7 @@ class MainActivity : Activity() {
     }
 
     private fun startLock() {
+        if (current !is UndoScreen) return
         if (!engine.start(store.lastDurationMs, store.lastPreset)) {
             showStart(animate = true)
             return
@@ -291,6 +292,7 @@ class MainActivity : Activity() {
 
     private fun show(screen: Screen, animate: Boolean) {
         val old = current
+        old?.onLeave()
         current = screen
         syncBack()
         val target = screen.palette.background

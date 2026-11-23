@@ -104,6 +104,8 @@ open class Screen(context: Context, val palette: Palette, align: Int) : LinearLa
 
     open fun onShown() = Unit
 
+    open fun onLeave() = Unit
+
     open fun onBack(): Boolean = false
 }
 
