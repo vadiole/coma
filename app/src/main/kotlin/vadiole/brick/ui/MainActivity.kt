@@ -61,6 +61,11 @@ class MainActivity : Activity() {
             adminDeclined = savedInstanceState.getBoolean(STATE_ADMIN_DECLINED)
             notificationsDeclined = savedInstanceState.getBoolean(STATE_NOTIFICATIONS_DECLINED)
         }
+        if (engine.state() is LockState.Active) {
+            startCut(Intent(this, LockActivity::class.java))
+            finishWith()
+            return
+        }
         edgeToEdge()
         host = FrameLayout(this)
         backgroundColor = systemPalette.background
