@@ -23,6 +23,7 @@ import java.time.Instant
 object SessionNotification {
     const val CHANNEL_ID = "lock"
     const val ID = 1
+    private const val NOTICE_ID = 2
     private const val TAG = "SessionNotification"
     private const val ACCENT = 0xFF2C7D58.toInt()
     private const val NOTICE_MS = 60 * 60_000L
@@ -183,10 +184,8 @@ object SessionNotification {
             .build()
     }
 
-    fun hasNotice(context: Context): Boolean {
-        val store = BrickApp.engine.store
-        val finished = store.finished() ?: return false
-        return store.noticePosted != finished.endedAt && notice(context, finished) != null
+    fun cancelNotice(context: Context) {
+        context.getSystemService(NotificationManager::class.java).cancel(NOTICE_ID)
     }
 
     fun postNotice(context: Context) {
@@ -194,9 +193,8 @@ object SessionNotification {
         val finished = store.finished() ?: return
         if (store.noticePosted == finished.endedAt) return
         val notification = notice(context, finished) ?: return
-        posted = null
         try {
-            context.getSystemService(NotificationManager::class.java).notify(ID, notification)
+            context.getSystemService(NotificationManager::class.java).notify(NOTICE_ID, notification)
             store.noticePosted = finished.endedAt
         } catch (e: RuntimeException) {
             Log.w(TAG, "ended notice refused", e)

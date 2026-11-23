@@ -98,6 +98,7 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
         val session = Session.start(now(), durationMs, preset.id) ?: return false
         store.clearCrashes()
         store.interruptions = emptyList()
+        SessionNotification.cancelNotice(context)
         store.write(session, notify = true)
         Log.i(TAG, "started ${preset.id} for ${durationMs / 1000}s")
         return true

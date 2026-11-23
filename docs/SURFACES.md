@@ -136,7 +136,7 @@ Each layout file has the same ids, so one builder fills all three: `@android:id/
 | Ended early | "Lock ended early at 14:32" | the cause line (widget table) | same | none, `setShowWhen(false)` | no |
 | Ended | cancelled | | | | |
 
-- **Ended early** reuses the id after `stopForeground(STOP_FOREGROUND_DETACH)`, silent, `setTimeoutAfter` to one hour past the planned end. When notifications are the cause, only the widget says it. Setup's line becomes "Brick sends no other notifications, except to say a lock ended early." (S4).
+- **Ended early** posts on its own id, so removing the lock notification can't take it, silent, cancelled when the next lock starts, `setTimeoutAfter` to one hour past the planned end. When notifications are the cause, only the widget says it. Setup's line becomes "Brick sends no other notifications, except to say a lock ended early." (S4).
 - **Normal end:** nothing posted; Lock and the widget say it.
 
 ### Lock screen, Live Update, chip

@@ -95,19 +95,16 @@ class SessionService : Service(), SessionStore.Listener {
         handler.removeCallbacks(tick)
         handler.removeCallbacks(poll)
         val resolved = engine.resolved()
+        if (running !== this) return
         BrickWidget.update(this, forceWidget)
         if (resolved == null) {
             Log.i(TAG, "no lock, stopping")
             pollable = false
             running = null
             engine.cancelWake()
-            if (SessionNotification.hasNotice(this)) {
-                stopForeground(STOP_FOREGROUND_DETACH)
-                SessionNotification.postNotice(this)
-            } else {
-                stopForeground(STOP_FOREGROUND_REMOVE)
-                SessionNotification.cancel(this)
-            }
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            SessionNotification.cancel(this)
+            SessionNotification.postNotice(this)
             stopSelf()
             return
         }
