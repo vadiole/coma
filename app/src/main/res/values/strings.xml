@@ -3,7 +3,7 @@
     <string name="app_name">Brick</string>
 
     <string name="channel_session">Lock timer</string>
-    <string name="channel_session_description">Shows the time left and the way to pause while the phone is locked.</string>
+    <string name="channel_session_description">Keep this on Default. Silent hides the timer from the lock screen and ends the lock.</string>
     <string name="notification_locked_title">Locked until %1$s</string>
     <string name="notification_hold">Tap, then hold %1$s to pause</string>
     <string name="notification_hold_expanded">Tap, then touch&#160;&amp;&#160;hold %1$s to pause.</string>
@@ -35,6 +35,7 @@
     <string name="setup_notifications_body_notice">%1$s’s notification is the way back to the timer and the pause while the phone is locked. %1$s sends no other notifications, except to say a lock ended early.</string>
     <string name="setup_notifications_declined">Without notifications there’s no way back to the pause after the phone locks again, so %1$s can’t lock yet.</string>
     <string name="setup_notifications_hidden">Notifications are hidden on your lock screen. Show them in Settings so you can reach the pause.</string>
+    <string name="setup_notifications_channel">%1$s’s timer notification is set to Silent or hidden from the lock screen, so the pause can’t be reached. Set it back to Default in Settings.</string>
     <string name="setup_background_title">Let %1$s run in the background</string>
     <string name="setup_background_body">Battery settings restrict %1$s, so Android would stop the lock partway. Allow background use to start a lock.</string>
     <string name="setup_overlay_title">Show the timer when the phone locks again</string>
@@ -42,6 +43,7 @@
     <string name="setup_overlay_next">In Settings this is “Display over other apps”: find %1$s in the list and turn it on. %1$s never draws over your apps.</string>
     <string name="setup_tile_title">Add %1$s to Quick Settings</string>
     <string name="setup_tile_body">It’s another way to the timer from the lock screen: swipe down and tap %1$s.</string>
+    <string name="setup_tile_wide">Pick the wide tile to see when the lock ends.</string>
     <string name="setup_tile_manual">Edit Quick Settings and drag %1$s in.</string>
     <string name="setup_battery_title">Keep %1$s running</string>
     <string name="setup_battery_body">Some phones stop apps to save battery, which can leave the phone unlocked partway through a lock.</string>

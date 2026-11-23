@@ -25,6 +25,7 @@ enum class SetupStep(val requirement: Requirement, val title: Int, val body: Int
     NotificationsRetry(Requirement.Notifications, R.string.setup_notifications_title, intArrayOf(R.string.setup_notifications_declined), R.string.setup_continue),
     NotificationsDeclined(Requirement.Notifications, R.string.setup_notifications_title, intArrayOf(R.string.setup_notifications_declined), R.string.setup_open_settings),
     NotificationsHidden(Requirement.LockScreenNotifications, R.string.setup_notifications_title, intArrayOf(R.string.setup_notifications_hidden), R.string.setup_open_settings),
+    ChannelHidden(Requirement.LockScreenNotifications, R.string.setup_notifications_title, intArrayOf(R.string.setup_notifications_channel), R.string.setup_open_settings),
     Background(Requirement.Background, R.string.setup_background_title, intArrayOf(R.string.setup_background_body), R.string.setup_open_settings),
     Overlay(Requirement.Overlay, R.string.setup_overlay_title, intArrayOf(R.string.setup_overlay_body, R.string.setup_overlay_next), R.string.setup_open_settings),
     Tile(Requirement.Tile, R.string.setup_tile_title, intArrayOf(R.string.setup_tile_body), R.string.setup_add_tile),

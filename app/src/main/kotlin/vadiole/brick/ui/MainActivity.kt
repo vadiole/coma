@@ -173,7 +173,7 @@ class MainActivity : Activity() {
                 canAskNotifications() -> SetupStep.NotificationsRetry
                 else -> SetupStep.NotificationsDeclined
             }
-            Requirement.LockScreenNotifications -> SetupStep.NotificationsHidden
+            Requirement.LockScreenNotifications -> if (engine.channelHidden) SetupStep.ChannelHidden else SetupStep.NotificationsHidden
             Requirement.Background -> SetupStep.Background
             Requirement.Overlay -> SetupStep.Overlay
             Requirement.Tile -> if (readiness.canRequestTile) SetupStep.Tile else SetupStep.TileManual
@@ -182,6 +182,7 @@ class MainActivity : Activity() {
     }
 
     private fun extra(step: SetupStep): String? {
+        if (step == SetupStep.Tile && Build.VERSION.SDK_INT >= 36) return getString(R.string.setup_tile_wide)
         if (step.requirement != Requirement.Battery) return null
         val maker = Build.MANUFACTURER.lowercase()
         val hint = when {
