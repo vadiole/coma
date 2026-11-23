@@ -45,6 +45,7 @@ class BrickApp : Application() {
         }
         engine.checkpoint()
         engine.enforce()
+        if (engine.isKeyguardLocked) engine.showLock()
         engine.syncService()
         if (SessionService.running == null && store.read() == null) SessionNotification.postNotice(this)
         BrickWidget.update(this)
