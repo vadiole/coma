@@ -10,6 +10,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.view.animation.LinearInterpolator
 import android.view.animation.PathInterpolator
 import android.widget.FrameLayout
 import android.window.OnBackInvokedCallback
@@ -71,7 +72,8 @@ class MainActivity : Activity() {
             if (!animatorsEnabled) {
                 splash.remove()
             } else {
-                splash.animate().alpha(0f).setDuration(SPLASH_EXIT_MS).setInterpolator(EXIT).withEndAction { splash.remove() }.start()
+                splash.iconView?.animate()?.alpha(0f)?.setDuration(SPLASH_ICON_MS)?.setInterpolator(LinearInterpolator())?.start()
+                splash.animate().alpha(0f).setStartDelay(SPLASH_DELAY_MS).setDuration(SPLASH_EXIT_MS).setInterpolator(EXIT).withEndAction { splash.remove() }.start()
             }
         }
     }
@@ -365,6 +367,8 @@ class MainActivity : Activity() {
         const val ENTER_DELAY_MS = EXIT_MS
         const val OVERLAY_SETTLE_MS = 300L
         const val SPLASH_EXIT_MS = 200L
+        const val SPLASH_ICON_MS = 100L
+        const val SPLASH_DELAY_MS = 60L
         val ENTER = PathInterpolator(0.32f, 0.72f, 0f, 1f)
         val EXIT = PathInterpolator(0.4f, 0f, 1f, 1f)
     }
