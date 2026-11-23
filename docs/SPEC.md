@@ -96,7 +96,7 @@ Lifting the finger cancels the hold and it starts over. The hold shows its progr
 
 ### Undo
 
-5 seconds. After "Lock for …" the app shows a full-screen countdown with one Cancel control; the phone locks when it reaches zero. Nothing is persisted as a session until then, so a process death during Undo means no session.
+5 seconds, or longer when the system "Time to take action" setting asks for more. After "Lock for …" the app shows a full-screen countdown with one Cancel control; the phone locks when it reaches zero. Nothing is persisted as a session until then, so a process death during Undo means no session.
 
 ### Screens
 

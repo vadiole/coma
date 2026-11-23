@@ -22,6 +22,7 @@ import vadiole.brick.ui.common.cappedSp
 import vadiole.brick.ui.common.formatEnd
 import vadiole.brick.ui.common.formatMinutes
 import vadiole.brick.ui.common.hero
+import vadiole.brick.ui.common.readingTime
 import vadiole.brick.ui.common.spokenDuration
 import vadiole.brick.ui.common.title
 import vadiole.brick.ui.common.trimToCaps
@@ -55,6 +56,7 @@ class UndoScreen(
         guarded = true
         setOnClickListener { onCancel() }
     }
+    private val window = readingTime(UNDO_MS, controls = true)
     private var endsAt = 0L
     private var shown = -1
     private val tick = object : Runnable {
@@ -64,7 +66,7 @@ class UndoScreen(
                 onElapsed()
                 return
             }
-            val second = ((left + 999) / 1000).toInt()
+            val second = seconds(left)
             if (second != shown) {
                 shown = second
                 digit.show(numbers.format(second), animate = true)
@@ -84,16 +86,16 @@ class UndoScreen(
         digit.trimToCaps(caps, above = 16, below = 16)
         bottom.add(cancel, top = 24)
         val spoken = spokenDuration(context, ms)
-        val inSeconds = spokenDuration(context, UNDO_MS)
+        val inSeconds = spokenDuration(context, window)
         accessibilityPaneTitle = context.getString(if (none) R.string.undo_announce_none else R.string.undo_announce, spoken, inSeconds)
-        digit.show(numbers.format(UNDO_MS / 1000), animate = false)
+        digit.show(numbers.format(seconds(window)), animate = false)
     }
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-        endsAt = SystemClock.uptimeMillis() + UNDO_MS
-        shown = (UNDO_MS / 1000).toInt()
-        postDelayed(tick, 1000L)
+        endsAt = SystemClock.uptimeMillis() + window
+        shown = seconds(window)
+        postDelayed(tick, window - (shown - 1) * 1000L)
     }
 
     @SuppressLint("AccessibilityFocus")
@@ -113,5 +115,7 @@ class UndoScreen(
 
     private companion object {
         const val UNDO_MS = 5_000L
+
+        fun seconds(ms: Long): Int = ((ms + 999) / 1000).toInt()
     }
 }

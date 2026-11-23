@@ -268,7 +268,7 @@ The end time recomputes every minute while Start is visible. When the two groups
 
 Layout: the group is centred in the space above the button, as on Lock.
 1. `TEXT_TITLE` "Locking for 8 h"; with None, "Locking for 8 h, no pauses", so a remembered None never locks unnoticed.
-2. 16dp from the caps (Space): `TEXT_HERO` digit, 5 → 1, one per second, swapped with SwapText (the one countdown that animates).
+2. 16dp from the caps (Space): `TEXT_HERO` digit, 5 → 1, one per second, swapped with SwapText (the one countdown that animates). The window is 5 s, or longer when the system "Time to take action" setting asks for more (`getRecommendedTimeoutMillis` with controls; WCAG 2.2.1); the digit and the announcement count from that.
 3. 16dp below the baseline: `TEXT_BODY` `secondary`, wrapping: "Until tomorrow, 05:40." then the allowance sentence (Start); with None only the end time, since the title already says "no pauses".
 4. Bottom: PrimaryButton default "Cancel" (double-tap guard).
 
