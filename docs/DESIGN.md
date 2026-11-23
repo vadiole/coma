@@ -239,7 +239,7 @@ Layout, top to bottom. The content above the button is bottom-aligned, so the ro
    - Every level except None: "Pause from the timer notification: touch & hold 3 s, then unlock with your PIN, pattern or password. Fingerprint and face unlock may not work."
    - "The lock can't be ended early. Calls and emergency calls still work."
 
-   **Allowance sentence.** One sentence per level, count first, used word for word on Start, Undo and the Lock footnote, so the number is the first thing read. `h` is the number of hour windows (SPEC "Pause levels"); counts use plurals.
+   **Allowance sentence.** One sentence per level, count first, used word for word on Start, Undo and the Lock footnote (which leads with the count for 3 times), so the number is the first thing read. `h` is the number of hour windows (SPEC "Pause levels"); counts use plurals.
    - Any time: "5 min pauses, no limit."
    - Hourly: "%d pauses of 1 min, one each hour."; when `h` is 1, "1 pause of 1 min."
    - 3 times: at `h` ≤ 3 the Hourly sentence, since the allowance is the same; from `h` = 4, "3 pauses of 1 min, one an hour at most."
@@ -276,7 +276,7 @@ Layout: the bottom block is, top to bottom, the footnote (reserved at the height
 **Active, pause available**
 1. `TEXT_HERO` time left: "42:10" under an hour (M:SS), "1:42:10" from one hour (H:MM:SS). Plain TextView updated each second, not a live region; its content description is "42 minutes left, until 21:40", updated each minute.
 2. 8dp: `TEXT_BODY` `secondary` "Until 21:40"
-3. Footnote, `secondary`, wrapping: the allowance sentence (Start); for 3 times followed by "%1$d of %2$d left." (plurals, `%2$d` is `min(3, h)`).
+3. Footnote, `secondary`, wrapping: the allowance sentence (Start); for 3 times with two or more pauses in the lock, the count comes first instead: "2 of 3 pauses left. One each hour, 1 min each." ("One an hour at most, 1 min each." from `h` = 4; plurals, the total is `min(3, h)`).
 4. Control slot: PrimaryButton hold, "Touch & hold to pause".
 
 **Active, pause not available:** the footnote is empty and the control slot holds one centred `TEXT_BODY` line in `text`: Hourly, and 3 times with pauses left, "Next pause at 21:00", or "No pauses left" when the next hour starts at or after the end; 3 times used up "All %d pauses used" (plurals, `min(3, h)`; one: "The pause is used"); None "No pauses. Calls still work." When an hour window's pause becomes available the line swaps (SwapText) back to the control and footnote.

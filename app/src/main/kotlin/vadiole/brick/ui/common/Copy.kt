@@ -47,18 +47,23 @@ object Copy {
     fun howToPause(context: Context): String = context.getString(R.string.start_how, formatDuration(context, Presets.HOLD_MS))
 
     fun footnote(context: Context, preset: Preset, durationMs: Long, pause: Pause.Available): String {
-        val sentence = allowance(context, preset, durationMs)
-        val left = pause.left
         val total = pause.total
-        if (left == null || total == null) return sentence
-        return sentence + " " + context.resources.getQuantityString(R.plurals.lock_left_count, total, left, total)
+        val left = pause.left
+        if (left == null || total == null || total < 2) return allowance(context, preset, durationMs)
+        return counted(context, preset, durationMs, left, total)
     }
 
     fun footnotes(context: Context, preset: Preset, durationMs: Long): List<String> {
-        val sentence = allowance(context, preset, durationMs)
-        val total = preset.rules.pauseCount(durationMs) ?: return listOf(sentence)
-        if (preset.rules.cap == null) return listOf(sentence)
-        return (0..total).map { sentence + " " + context.resources.getQuantityString(R.plurals.lock_left_count, total, it, total) }
+        val total = preset.rules.pauseCount(durationMs)
+        if (total == null || total < 2 || preset.rules.cap == null) return listOf(allowance(context, preset, durationMs))
+        return (0..total).map { counted(context, preset, durationMs, it, total) }
+    }
+
+    private fun counted(context: Context, preset: Preset, durationMs: Long, left: Int, total: Int): String {
+        val pause = formatDuration(context, preset.rules.pauseMs)
+        val windows = preset.rules.windows(durationMs)
+        val rule = if (windows != null && total < windows) R.string.lock_rule_capped else R.string.lock_rule_hourly
+        return context.resources.getQuantityString(R.plurals.lock_left_count, total, left, total) + " " + context.getString(rule, pause)
     }
 
     fun unavailable(context: Context, pause: Pause, session: Session?): String = when (pause) {

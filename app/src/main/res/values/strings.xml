@@ -69,6 +69,8 @@
     <string name="lock_next_pause_tomorrow">Next pause %1$s</string>
     <string name="lock_no_pauses_left">No pauses left</string>
     <string name="lock_no_pauses">No pauses. Calls still work.</string>
+    <string name="lock_rule_hourly">One each hour, %1$s each.</string>
+    <string name="lock_rule_capped">One an hour at most, %1$s each.</string>
     <string name="lock_paused">Paused</string>
     <string name="lock_locks_again">Locks again at %1$s</string>
     <string name="lock_locks_again_tomorrow">Locks again %1$s</string>
@@ -109,8 +111,8 @@
         <item quantity="other">Locks over %1$d h stop at %2$d pauses.</item>
     </plurals>
     <plurals name="lock_left_count">
-        <item quantity="one">%1$d of %2$d left.</item>
-        <item quantity="other">%1$d of %2$d left.</item>
+        <item quantity="one">%1$d of %2$d pause left.</item>
+        <item quantity="other">%1$d of %2$d pauses left.</item>
     </plurals>
     <plurals name="lock_all_used">
         <item quantity="one">The pause is used</item>
