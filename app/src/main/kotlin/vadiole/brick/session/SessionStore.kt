@@ -44,6 +44,12 @@ class SessionStore(context: Context) {
         return settings.getString(KEY_CRASHES, null)?.split(',')?.mapNotNull(String::toLongOrNull).orEmpty()
     }
 
+    var skipped: Set<String>
+        get() = settings.getStringSet(KEY_SKIPPED, null).orEmpty().toSet()
+        set(value) {
+            settings.edit().putStringSet(KEY_SKIPPED, value).apply()
+        }
+
     var tileAdded: Boolean
         get() = settings.getBoolean(KEY_TILE_ADDED, false)
         set(value) {
@@ -159,5 +165,6 @@ class SessionStore(context: Context) {
         const val KEY_CRASHES = "crashes"
         const val KEY_CRASH_BOOT = "crash_boot"
         const val KEY_TILE_ADDED = "tile_added"
+        const val KEY_SKIPPED = "skipped"
     }
 }

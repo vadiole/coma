@@ -34,8 +34,8 @@ Allowed: any normal app API. Out: AccessibilityService, root, adb or Shizuku, De
 | A6/D2 `systemExempted` FGS type | reject | The platform accepts it for Brick on 34+, but it buys nothing: background restriction demotes and stops it exactly like `specialUse`, and it has no boot-ban advantage; the type doesn't exist on 31–33 | 37: `startForeground` with the type succeeds (admin, `USE_EXACT_ALARM`, `FOREGROUND_SERVICE_SYSTEM_EXEMPTED`); with `RUN_ANY_IN_BACKGROUND ignore` both a `systemExempted` and the `specialUse` service lost foreground within 10 s and were stopped at 60 s |
 | A7 Admin reconcile on start | in place | `settle()` checks `isAdminActive` on every read | code |
 | A8 Force stop on 15+ fails open | accept | No API recovers; Force stop is disabled for an admin anyway | 37: `wasForceStopped` true, button greyed |
-| A9 `setMaximumTimeToLock`, blocking `onDisableRequested` | reject | Residue after a crash; malware pattern | code calls only `lockNow` |
-| A10 Pay to quit | reject | Play's ransomware example | product doc |
+| A9 `setMaximumTimeToLock`, blocking `onDisableRequested` | reject | A persistent policy outlives a crash or uninstall race and keeps locking; a blocked disable request traps the person | code calls only `lockNow` |
+| A10 Pay to quit | reject | Needs payments and accounts, which the product rules out, and makes leaving a lock depend on money | product doc |
 | B1 `isDeviceLocked` instead of `isKeyguardLocked` | adopt | `isKeyguardLocked` is true 0.5 s before the device locks | 37 |
 | B2 Retry a debounced `lockNow` | adopt | A second request within 1 s is dropped today | code |
 | B3 `enforce()` from `BrickApp.onCreate` | adopt | A broadcast-started process can't start the FGS and nothing relocks | 31: phone stayed open with process alive |
@@ -64,8 +64,8 @@ Allowed: any normal app API. Out: AccessibilityService, root, adb or Shizuku, De
 | C14 System-sent PendingIntents only | in place | No `MODE_BACKGROUND_ACTIVITY_START_ALLOWED` | 37 |
 | C15 Task-hijack opt-in | reject | May break dialer and assistant | BAL doc |
 | C16 Overlay showing the countdown on the keyguard | reject | Never visible over the keyguard | 31, 37 |
-| D4 Battery Unrestricted via settings | adopt as optional | FGS-start exemption, first step on OEM skins | 31, 37 |
-| D4 Direct `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` dialog | reject | A phone lock isn't in Play's acceptable uses | Play policy |
+| D4 Battery Unrestricted | adopt as optional | FGS-start exemption, first step on OEM skins | 31, 37 |
+| D4 Direct `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` dialog | adopt as the battery fix, the settings list as fallback | One tap instead of a hunt through settings; the check is `isIgnoringBatteryOptimizations`, read live | 31, 37: the dialog and `IGNORE_BATTERY_OPTIMIZATION_SETTINGS` both resolve and open from outside Settings; allowlisting flips the check on the next read |
 | D5 `TIME_SET`, `TIMEZONE_CHANGED`, `LOCALE_CHANGED` in manifest | adopt | Exempt restart points | 37; doc |
 | D5 `QUICKBOOT_POWERON` | defer | Unverified OEM action | none |
 | D6 Separate service process | reject | Complicates shared storage; service already survives Recents swipe | 37 |
@@ -92,7 +92,7 @@ The product doc allowed Device Admin only. The owner has since allowed more. Eve
 |---|---|---|---|
 | `SYSTEM_ALERT_WINDOW` ("Display over other apps") | So the timer and the pause show when the phone locks again, not only in the notification. Brick draws nothing over apps. | optional, recommended | Notification and tile remain the ways back |
 | `USE_EXACT_ALARM` (33+), `SCHEDULE_EXACT_ALARM` (31–32) | So Brick can restart itself within 10 minutes if Android stops it while the phone sleeps. | automatic, no Setup step | On 31–32 only if the user turns "Alarms & reminders" off: inexact `setAndAllowWhileIdle`, sticky restart, gap until the next wake |
-| Battery Unrestricted (settings list, no permission) | So battery savers don't stop Brick in the middle of a lock. | optional | Background service starts can be refused |
+| Battery Unrestricted (`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` dialog, settings list as fallback) | So battery savers don't stop Brick in the middle of a lock. | optional | Background service starts can be refused |
 | `POST_PROMOTED_NOTIFICATIONS` (normal) | Pins the timer at the top of the lock screen on Android 16+. | automatic | Plain DEFAULT notification |
 | Quick Settings tile (`BIND_QUICK_SETTINGS_TILE` on our service) | A second way to the timer from the lock screen. | optional, user adds it | Notification only |
 

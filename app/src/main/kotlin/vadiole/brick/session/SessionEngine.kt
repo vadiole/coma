@@ -2,8 +2,8 @@ package vadiole.brick.session
 
 import android.app.ActivityManager
 import android.app.AlarmManager
-import android.app.KeyguardManager
 import android.app.Notification
+import android.app.KeyguardManager
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.admin.DevicePolicyManager
@@ -32,6 +32,7 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
     val admin = ComponentName(context, AdminReceiver::class.java)
+    val readiness by lazy { Readiness(context, this) }
     private val handler = Handler(Looper.getMainLooper())
     private var lastLock = Long.MIN_VALUE / 2
     private var retryPresent = false
@@ -46,8 +47,9 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
     val isKeyguardLocked: Boolean get() = keyguard.isKeyguardLocked
     val isDeviceLocked: Boolean get() = keyguard.isDeviceLocked
     val sinceLockMs: Long get() = SystemClock.elapsedRealtime() - lastLock
+    val appNotificationsEnabled: Boolean get() = notifications.areNotificationsEnabled()
     val notificationsEnabled: Boolean
-        get() = notifications.areNotificationsEnabled() &&
+        get() = appNotificationsEnabled &&
             notifications.getNotificationChannel(SessionNotification.CHANNEL_ID)?.importance != NotificationManager.IMPORTANCE_NONE
     val channelHidden: Boolean
         get() {
