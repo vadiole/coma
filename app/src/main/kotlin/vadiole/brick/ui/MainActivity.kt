@@ -203,7 +203,7 @@ class MainActivity : Activity() {
     }
 
     private fun extra(step: SetupStep): String? {
-        if (step == SetupStep.Tile && Build.VERSION.SDK_INT >= 36) return getString(R.string.setup_tile_wide)
+        if (step == SetupStep.Tile) return listOfNotNull(getString(R.string.setup_tile_wide).takeIf { Build.VERSION.SDK_INT >= 36 }, getString(R.string.setup_tile_move)).joinToString(" ")
         if (step.requirement != Requirement.Battery) return null
         val maker = Build.MANUFACTURER.lowercase()
         val hint = when {

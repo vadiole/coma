@@ -44,6 +44,7 @@
     <string name="setup_tile_title">Add %1$s to Quick Settings</string>
     <string name="setup_tile_body">It’s another way to the timer from the lock screen: swipe down and tap %1$s.</string>
     <string name="setup_tile_wide">Pick the wide tile to see when the lock ends.</string>
+    <string name="setup_tile_move">If Android adds it at the end, drag it to the first page so it’s one swipe away.</string>
     <string name="setup_tile_manual">Edit Quick Settings and drag %1$s in.</string>
     <string name="setup_battery_title">Keep %1$s running</string>
     <string name="setup_battery_body">Some phones stop apps to save battery, which can leave the phone unlocked partway through a lock.</string>
