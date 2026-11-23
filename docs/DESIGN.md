@@ -169,7 +169,7 @@ The only duration control: a horizontal ruler under a fixed centre line. The fin
 
 **Tap.** A tap (up before touch slop is passed) within 24dp horizontally of a labelled or stop tick drawn at 50% alpha or more, anywhere in the roller's height, springs to it: a 48dp-wide target. The value runs through the ticks on the way without haptics, and one `mark` plays on landing. A tap anywhere else does nothing. There is no separate quick-choice row: the remembered duration means most locks need no change at all.
 
-**Ends.** Dragging past 5 min or 24 h moves the ruler by d × (1 − 1 / (x × 0.15 / d + 1)), x the overshoot, d the view width, and it springs back on release. No haptic for hitting an end beyond the step that reached it.
+**Ends.** Dragging past 5 min or 24 h moves the ruler by d × (1 − 1 / (x × 0.15 / d + 1)), x the overshoot, d the view width, and it springs back on release. Moving back from an overshoot moves the ruler 1:1 from where it is drawn, so the value changes as soon as the ruler is back on its last tick, not after the finger retraces the whole overshoot. No haptic for hitting an end beyond the step that reached it.
 
 **Haptics.** One haptic per step at most, by the tier that made the step, so feedback never turns into a buzz:
 - Fine: `tick` on every step.

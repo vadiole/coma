@@ -287,7 +287,21 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
         }
     }
 
-    private fun rubber(x: Float): Float {
+    private fun pull(from: Float, delta: Float): Float {
+        val upper = from > 0f && lastTick == centre && delta < 0f
+        val lower = from < 0f && firstTick == centre && delta > 0f
+        if (!upper && !lower) return from + delta
+        val sign = if (upper) 1f else -1f
+        val shown = rubber(from * sign) + delta * sign
+        return if (shown > 0f) unrubber(shown) * sign else shown * sign
+    }
+
+    private fun unrubber(y: Float): Float {
+        val d = width.toFloat().coerceAtLeast(1f)
+        return y / (Tuning.ROLLER_RUBBER * (1f - y / d).coerceAtLeast(0.001f))
+    }
+
+        private fun rubber(x: Float): Float {
         val d = width.toFloat().coerceAtLeast(1f)
         return d * (1f - 1f / (x * Tuning.ROLLER_RUBBER / d + 1f))
     }
@@ -477,7 +491,7 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
         }
         updateTier()
         trace(time)
-        raw -= x - lastX
+        raw = pull(raw, lastX - x)
         lastX = x
         advance()
         invalidate()
