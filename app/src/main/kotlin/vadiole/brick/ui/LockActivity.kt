@@ -19,8 +19,12 @@ class LockActivity : Activity(), LockScreen.Delegate, SessionStore.Listener {
     private var closeAfterDismiss = false
     private val tick = object : Runnable {
         override fun run() {
-            render()
-            window.decorView.postDelayed(this, 1000L - System.currentTimeMillis() % 1000L)
+            val left = when (val state = render()) {
+                is LockState.Paused -> state.pauseLeftMs
+                is LockState.Active -> state.leftMs
+                else -> 1000L
+            }
+            window.decorView.postDelayed(this, (left - 1).coerceAtLeast(0L) % 1000L + 1L)
         }
     }
     private val dismiss = Runnable { dismissKeyguard() }
@@ -61,7 +65,9 @@ class LockActivity : Activity(), LockScreen.Delegate, SessionStore.Listener {
         super.onPause()
     }
 
-    override fun onSessionChanged() = render()
+    override fun onSessionChanged() {
+        render()
+    }
 
     override fun onHoldComplete() {
         if (!engine.reserve()) {
@@ -85,13 +91,14 @@ class LockActivity : Activity(), LockScreen.Delegate, SessionStore.Listener {
 
     override fun onClose() = finish()
 
-    private fun render() {
+    private fun render(): LockState {
         val state = engine.state()
         if (state == LockState.Idle) {
             finish()
-            return
+            return state
         }
         screen.render(state, engine.isKeyguardLocked, engine.store.read())
+        return state
     }
 
     private fun dismissKeyguard() {
@@ -112,7 +119,9 @@ class LockActivity : Activity(), LockScreen.Delegate, SessionStore.Listener {
                     if (closeAfterDismiss) finish() else render()
                 }
 
-                override fun onDismissError() = render()
+                override fun onDismissError() {
+                    render()
+                }
             },
         )
     }

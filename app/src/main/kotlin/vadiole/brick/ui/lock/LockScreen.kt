@@ -239,7 +239,7 @@ class LockScreen(context: Context, private val delegate: Delegate) : Screen(cont
             incoming.alpha = 1f
             return
         }
-        outgoing.animate().alpha(0f).setDuration(EXIT_MS).setInterpolator(EXIT).withEndAction {
+        outgoing.animate().alpha(0f).setStartDelay(0L).setDuration(EXIT_MS).setInterpolator(EXIT).withEndAction {
             outgoing.visibility = INVISIBLE
             outgoing.alpha = 1f
         }.start()
@@ -270,7 +270,7 @@ class LockScreen(context: Context, private val delegate: Delegate) : Screen(cont
             return
         }
         content.animate().cancel()
-        content.animate().alpha(0f).setDuration(EXIT_MS).setInterpolator(EXIT).withEndAction {
+        content.animate().alpha(0f).setStartDelay(0L).setDuration(EXIT_MS).setInterpolator(EXIT).withEndAction {
             apply()
             content.animate().alpha(1f).setStartDelay(ENTER_DELAY_MS).setDuration(ENTER_MS).setInterpolator(ENTER).start()
         }.start()
