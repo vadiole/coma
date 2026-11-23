@@ -38,6 +38,7 @@
     <string name="setup_tile_manual">Edit Quick Settings and drag %1$s in.</string>
     <string name="setup_battery_title">Keep %1$s running</string>
     <string name="setup_battery_body">Some phones stop apps to save battery, which can leave the phone unlocked partway through a lock.</string>
+    <string name="setup_battery_again">Android stopped %1$s during the last lock, so the phone wasn’t locked for part of it.</string>
     <string name="setup_battery_next">Next, Android asks whether %1$s can always run in the background.</string>
     <string name="setup_battery_samsung">On Samsung phones, also add %1$s to Never sleeping apps in battery settings.</string>
     <string name="setup_battery_xiaomi">On Xiaomi phones, also turn on Autostart for %1$s and lock it in Recents.</string>
@@ -101,6 +102,8 @@
     <string name="lock_again">Lock again</string>
     <string name="lock_close">Close</string>
     <string name="lock_finished_title">Lock ended at %1$s</string>
+    <string name="after_lock_stopped">Android stopped %1$s at %2$s for %3$s, so the phone wasn’t locked then.</string>
+    <string name="after_lock_force_stopped">%1$s was force stopped at %2$s, which ended the lock.</string>
     <string name="lock_finished_body">The phone won’t lock again until you start a new lock.</string>
 
     <string name="widget_description">A shortcut to lock the phone, and the time left while it’s locked</string>

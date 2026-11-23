@@ -137,6 +137,7 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
             if (found != null) {
                 Log.i(TAG, "interrupted at ${found.at} for ${found.durationMs / 1000}s, force stopped ${found.forceStopped}")
                 store.interruptions += found
+                readiness.onInterrupted(found)
                 if (found.forceStopped) end(EndReason.Stopped, found.at)
             }
         }

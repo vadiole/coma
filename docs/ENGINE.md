@@ -101,7 +101,7 @@ Revoking the exact-alarm grant on 31–32 kills the app (doc), and revoking SAW 
 
 ## 4. Implementation plan
 
-Built: all 13 steps. Setup asks for every requirement through `Readiness`: the blocking checks, then the optional steps 4, 5 and 7 below (step 6 is dropped: `USE_EXACT_ALARM` is granted at install); "Not now" is stored in `skipped`.
+Built: all 13 steps. Setup asks for every requirement through `Readiness`: the blocking checks, then the optional steps 4, 5 and 7 below (step 6 is dropped: `USE_EXACT_ALARM` is granted at install); "Not now" is stored in `skipped`, and an interruption brings a skipped battery step back once (`revived`). Lock Finished and Start show the interruption line from `SessionStore.interruptions`.
 
 Each step is one commit, builds, and runs `assembleDebug lintDebug testDebugUnitTest`. Emulator checks run on API 31 and 37 AVDs with PIN 1111, never emulator-5554 while another workflow holds it.
 

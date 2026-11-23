@@ -67,6 +67,10 @@ class LockScreen(context: Context, private val delegate: Delegate) : Screen(cont
         gravity = Gravity.CENTER
         setText(R.string.lock_finished_body)
     }
+    private val afterLine = Text(context).secondary(palette).balanced().apply {
+        gravity = Gravity.CENTER
+        visibility = GONE
+    }
     private val footnote = SwapText(context) {
         secondary(palette)
         gravity = Gravity.CENTER_HORIZONTAL or Gravity.BOTTOM
@@ -101,6 +105,7 @@ class LockScreen(context: Context, private val delegate: Delegate) : Screen(cont
     private var spokenMinute = -1L
     private var lineShown = false
     private var announce = false
+    private var afterText: String? = null
 
     init {
         content.add(pausedLabel)
@@ -109,18 +114,19 @@ class LockScreen(context: Context, private val delegate: Delegate) : Screen(cont
         content.add(balance, top = HERO_GAP)
         content.add(finishedTitle)
         content.add(finishedBody, top = 12)
+        content.add(afterLine, top = 16)
         bottom.add(notes)
         bottom.add(slot, top = 16)
     }
 
-    fun render(state: LockState, keyguardLocked: Boolean, session: Session?) {
+    fun render(state: LockState, keyguardLocked: Boolean, session: Session?, after: String? = null) {
         val preset = session?.let { Presets.find(it.presetId) }
         if (preset != null && footnote.reserve.isEmpty() && state is LockState.Active) {
             footnote.reserve = Copy.footnotes(context, preset, session.durationMs) + "\n"
         }
         when (state) {
-            LockState.Idle -> renderFinished(null, keyguardLocked)
-            is LockState.Finished -> renderFinished(state, keyguardLocked)
+            LockState.Idle -> renderFinished(null, keyguardLocked, after)
+            is LockState.Finished -> renderFinished(state, keyguardLocked, after)
             is LockState.Locked -> renderLocked(state, session)
             is LockState.Reserved -> renderPaused(state, keyguardLocked, reserved = true)
             is LockState.Paused -> renderPaused(state, keyguardLocked, reserved = false)
@@ -215,8 +221,12 @@ class LockScreen(context: Context, private val delegate: Delegate) : Screen(cont
         )
     }
 
-    private fun renderFinished(state: LockState.Finished?, keyguardLocked: Boolean) {
+    private fun renderFinished(state: LockState.Finished?, keyguardLocked: Boolean, after: String?) {
+        afterText = after
+        afterLine.text = after.orEmpty()
+        val wasFinished = mode == Mode.Finished
         switchMode(Mode.Finished)
+        if (wasFinished) afterLine.visibility = if (after.isNullOrEmpty()) GONE else VISIBLE
         val endedAt = state?.endedAt ?: System.currentTimeMillis()
         finishedTitle.text = context.getString(R.string.lock_finished_title, formatEnd(context, endedAt))
         footnote.show("", animate = false)
@@ -279,6 +289,7 @@ class LockScreen(context: Context, private val delegate: Delegate) : Screen(cont
             lockAgain.visibility = INVISIBLE
             finishedTitle.visibility = if (finished) VISIBLE else GONE
             finishedBody.visibility = if (finished) VISIBLE else GONE
+            afterLine.visibility = if (finished && !afterText.isNullOrEmpty()) VISIBLE else GONE
             trimHero()
             if (locked) controlAction = ACTION_NONE
         }

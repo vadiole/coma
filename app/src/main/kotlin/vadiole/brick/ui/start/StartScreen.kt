@@ -42,11 +42,16 @@ class StartScreen(
     palette: Palette,
     minutes: Int,
     preset: Preset,
+    after: String?,
     private val onLock: (minutes: Int, preset: Preset) -> Unit,
 ) : Screen(context, palette, Gravity.TOP) {
     private var preset = preset
     private val numbers = NumberFormat.getIntegerInstance()
 
+    private val afterLine = Text(context).secondary(palette).apply {
+        text = after.orEmpty()
+        visibility = if (after.isNullOrEmpty()) GONE else VISIBLE
+    }
     private val heading = Text(context).secondary(palette).apply {
         setText(R.string.start_pauses)
         typeface = fontMedium
@@ -109,7 +114,8 @@ class StartScreen(
 
     init {
         topGap = px(40f)
-        content.add(heading)
+        content.add(afterLine)
+        content.add(heading, top = if (after.isNullOrEmpty()) 0 else 24)
         content.add(levels, top = 8)
         content.add(allowance, top = 16)
         content.add(final, top = 16)

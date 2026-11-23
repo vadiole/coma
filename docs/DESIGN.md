@@ -235,7 +235,7 @@ Optional steps, in this order, each with the PrimaryButton and "Not now". A lock
 
 5. **Display over other apps** (`Settings.canDrawOverlays`): title "Show the timer when the phone locks again", body "Then the timer and the pause come up first each time the phone locks, not only in the notification." / "In Settings this is “Display over other apps”: find Brick in the list and turn it on. Brick never draws over your apps.", button "Open settings" (`ACTION_MANAGE_OVERLAY_PERMISSION`, which opens the list on 31+).
 6. **Quick Settings tile** (added, as `LockTile` reports): title "Add Brick to Quick Settings", body "It’s another way to the timer from the lock screen: swipe down and tap Brick.", button "Add tile" (`requestAddTileService`, 33+). On 31–32, where no app can ask, the body adds "Edit Quick Settings and drag Brick in." and the button is "Done"; adding the tile from the shade moves on by itself.
-7. **Battery** (`isIgnoringBatteryOptimizations`): title "Keep Brick running", body "Some phones stop apps to save battery, which can leave the phone unlocked partway through a lock." / "Next, Android asks whether Brick can always run in the background.", plus on Samsung "On Samsung phones, also add Brick to Never sleeping apps in battery settings." and on Xiaomi "On Xiaomi phones, also turn on Autostart for Brick and lock it in Recents."; button "Continue" (the system `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` dialog, the battery optimisation list where it can't open).
+7. **Battery** (`isIgnoringBatteryOptimizations`): title "Keep Brick running", body "Some phones stop apps to save battery, which can leave the phone unlocked partway through a lock." / "Next, Android asks whether Brick can always run in the background.", plus on Samsung "On Samsung phones, also add Brick to Never sleeping apps in battery settings." and on Xiaomi "On Xiaomi phones, also turn on Autostart for Brick and lock it in Recents."; button "Continue" (the system `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` dialog, the battery optimisation list where it can't open). **After an interruption:** when the after-lock line says Android stopped Brick and this step was skipped, it comes back once, with the first paragraph "Android stopped Brick during the last lock, so the phone wasn’t locked for part of it."
 
 No alarms step: `USE_EXACT_ALARM` is granted at install on 33+, and `SCHEDULE_EXACT_ALARM` is granted by default on 31–32.
 
@@ -270,6 +270,8 @@ Layout, top to bottom, in two groups: everything to read (the choice of strictne
 8. 24dp: PrimaryButton accent "Lock for 1 h 35 min"; with None "Lock for 1 h 35 min, no pauses", the words of the Undo title, so the strictest choice is named on the button that starts it. Label replaced instantly on every step and level change. Goes to Undo. It is the only green element; the roller and segmented control are neutral.
 
 The end time recomputes every minute while Start is visible. TalkBack: Start's pane title is the app name, so arriving on it is announced; after Cancel on Undo, accessibility focus moves to "Lock for …", since the button it was on is gone. When the two groups don't fit (large fonts), the content above the button scrolls with the 40dp minimum between them; the button stays pinned, and the scroll opens at the bottom so the duration and roller are in view. The scroll fades over 40dp at an edge with more content beyond it, so the pause choice above reads as there to scroll to and text never ends in a hard cut under the status bar.
+
+**After a lock that Android interrupted:** the after-lock line (Lock > Finished) sits first in the reading group, `TEXT_SECONDARY` `secondary`, start-aligned, 24dp above "Pauses". Shown while the interruption happened today and until the next lock starts.
 
 **Edge states:** a missing screen lock or notification permission after Setup (including after a lock ended because one was removed) shows that Setup step instead of Start.
 
@@ -313,6 +315,7 @@ Layout: the bottom block is, top to bottom, the footnote slot (reserved at the h
 **Finished:**
 1. `TEXT_TITLE` "Lock ended at 21:40"
 2. 12dp: `TEXT_BODY` `secondary` "The phone won't lock again until you start a new lock."
+   - 16dp: the after-lock line, `TEXT_SECONDARY` `secondary`, centred, from the engine's interruption records, one sentence per interruption: "Android stopped Brick at 14:32 for 3 min, so the phone wasn’t locked then." (the gap rounded to the nearest minute), or "Brick was force stopped at 14:32, which ended the lock." Hidden when there is none.
 3. Bottom: PrimaryButton quiet "Unlock". Calls `requestDismissKeyguard` and finishes the activity when its callback reports success or cancel. When the keyguard is already unlocked (the lock ended during an unlocked pause), the button is "Close" and finishes the activity.
 
 The group is centred in the space above the button, as on Lock. Opening Brick during a pause shows Paused. Start is never reachable during a lock.

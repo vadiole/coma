@@ -8,6 +8,7 @@ import android.util.Log
 import vadiole.brick.BrickApp
 import vadiole.brick.session.LockState
 import vadiole.brick.session.SessionStore
+import vadiole.brick.ui.common.Copy
 import vadiole.brick.ui.common.edgeToEdge
 import vadiole.brick.ui.common.lightBars
 import vadiole.brick.ui.lock.LockScreen
@@ -97,7 +98,8 @@ class LockActivity : Activity(), LockScreen.Delegate, SessionStore.Listener {
             finish()
             return state
         }
-        screen.render(state, engine.isKeyguardLocked, engine.store.read())
+        val after = if (state is LockState.Finished) Copy.afterLock(this, engine.interruptions()) else null
+        screen.render(state, engine.isKeyguardLocked, engine.store.read(), after)
         return state
     }
 

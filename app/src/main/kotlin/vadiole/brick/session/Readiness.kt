@@ -54,6 +54,18 @@ class Readiness(private val context: Context, private val engine: SessionEngine)
         Requirement.entries.filter { !it.blocking && isMet(it) }.forEach(::skip)
     }
 
+    fun isRevived(requirement: Requirement): Boolean = requirement.name in store.revived
+
+    fun onInterrupted(interruption: Interruption) {
+        if (!interruption.forceStopped) revive(Requirement.Battery)
+    }
+
+    private fun revive(requirement: Requirement) {
+        if (!isSkipped(requirement) || isRevived(requirement) || isMet(requirement)) return
+        store.revived += requirement.name
+        store.skipped -= requirement.name
+    }
+
     @SuppressLint("BatteryLife")
     fun fixIntents(requirement: Requirement): List<Intent> = when (requirement) {
         Requirement.Admin -> listOf(

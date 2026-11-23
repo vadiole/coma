@@ -2,6 +2,7 @@ package vadiole.brick.ui.common
 
 import android.content.Context
 import vadiole.brick.R
+import vadiole.brick.session.Interruption
 import vadiole.brick.session.LockState
 import vadiole.brick.session.Pause
 import vadiole.brick.session.Preset
@@ -36,6 +37,21 @@ object Copy {
 
     fun allowanceParagraph(context: Context, preset: Preset, durationMs: Long): String =
         (listOf(allowance(context, preset, durationMs)) + allowanceExtras(context, preset, durationMs)).joinToString(" ")
+
+    fun afterLock(context: Context, interruptions: List<Interruption>, now: Long = System.currentTimeMillis()): String? {
+        val name = appName(context)
+        val today = interruptions.filter { it.at <= now && !isLaterDay(now, it.at) }
+        if (today.isEmpty()) return null
+        return today.joinToString(" ") {
+            val at = formatEnd(context, it.at, now)
+            if (it.forceStopped) {
+                context.getString(R.string.after_lock_force_stopped, name, at)
+            } else {
+                val minutes = ((it.durationMs + 30_000L) / 60_000L).coerceAtLeast(1L)
+                context.getString(R.string.after_lock_stopped, name, at, formatDuration(context, minutes * 60_000L))
+            }
+        }
+    }
 
     fun howToPause(context: Context): String = context.getString(R.string.start_how, formatDuration(context, Presets.HOLD_MS))
 

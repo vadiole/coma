@@ -19,6 +19,7 @@ import vadiole.brick.session.LockState
 import vadiole.brick.session.Preset
 import vadiole.brick.session.Presets
 import vadiole.brick.session.Requirement
+import vadiole.brick.ui.common.Copy
 import vadiole.brick.ui.common.Palette
 import vadiole.brick.ui.common.Screen
 import vadiole.brick.ui.common.animatorsEnabled
@@ -158,7 +159,7 @@ class MainActivity : Activity() {
             Requirement.Background -> SetupStep.Background
             Requirement.Overlay -> SetupStep.Overlay
             Requirement.Tile -> if (readiness.canRequestTile) SetupStep.Tile else SetupStep.TileManual
-            Requirement.Battery -> SetupStep.Battery
+            Requirement.Battery -> if (readiness.isRevived(Requirement.Battery)) SetupStep.BatteryAgain else SetupStep.Battery
         }
     }
 
@@ -191,7 +192,7 @@ class MainActivity : Activity() {
                 route()
             }
             SetupStep.TileManual -> onSetupSkip(step)
-            SetupStep.Battery -> if (!readiness.fix(this, step.requirement, REQUEST_BATTERY)) onSetupSkip(step)
+            SetupStep.Battery, SetupStep.BatteryAgain -> if (!readiness.fix(this, step.requirement, REQUEST_BATTERY)) onSetupSkip(step)
             else -> if (!readiness.fix(this, step.requirement) && step.optional) onSetupSkip(step)
         }
     }
@@ -207,7 +208,7 @@ class MainActivity : Activity() {
         val preset = restoredPreset ?: store.lastPreset
         restoredMinutes = 0
         restoredPreset = null
-        show(StartScreen(this, systemPalette, minutes, preset, ::onLock), animate)
+        show(StartScreen(this, systemPalette, minutes, preset, Copy.afterLock(this, engine.interruptions()), ::onLock), animate)
     }
 
     private fun onLock(minutes: Int, preset: Preset) {

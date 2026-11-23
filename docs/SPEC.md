@@ -100,10 +100,10 @@ Lifting the finger cancels the hold and it starts over. The hold shows its progr
 
 ### Screens
 
-1. **Setup** (first run, and whenever a requirement is missing): screen lock, what Brick does and the one permission and why, then the system Device Admin prompt, notifications (the runtime permission on 13+) shown on the lock screen, and background use not restricted; Start is unreachable without them. Then three optional steps, each shown once with "Not now": Display over other apps, the Quick Settings tile and the battery optimisation exemption. See DESIGN Setup.
+1. **Setup** (first run, and whenever a requirement is missing): screen lock, what Brick does and the one permission and why, then the system Device Admin prompt, notifications (the runtime permission on 13+) shown on the lock screen, and background use not restricted; Start is unreachable without them. Then three optional steps, each shown once with "Not now": Display over other apps, the Quick Settings tile and the battery optimisation exemption. A skipped optional step comes back once when the after-lock line names the problem it would have fixed (Android stopping Brick: the battery step). See DESIGN Setup.
 2. **Start**: duration, pause level, and the rules in plain words: the exact end time, what stays usable (only what is true on every device: calls, emergency calls and the lock screen itself), how pausing works with this level's numbers. One button, "Lock for …".
 3. **Undo**: the 5 or 10 second window.
-4. **Lock** (`LockActivity`, over the keyguard): time remaining, end time, the hold-to-pause control. During a pause: pause time remaining and "Lock again". After the end: finished.
+4. **Lock** (`LockActivity`, over the keyguard): time remaining, end time, the hold-to-pause control. During a pause: pause time remaining and "Lock again". After the end: finished, with a line for each time Android stopped Brick during the lock, read from the process exit records (ENGINE E1, E2); Start repeats it that day.
 5. **Widget**: one size, 2×1. Idle: invites locking and opens Start. Active: counts down the time left, shows the end time and opens the session. No start happens from the widget itself.
 
 ### Design direction

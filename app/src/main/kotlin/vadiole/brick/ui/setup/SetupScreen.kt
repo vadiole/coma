@@ -29,6 +29,7 @@ enum class SetupStep(val requirement: Requirement, val title: Int, val body: Int
     Tile(Requirement.Tile, R.string.setup_tile_title, intArrayOf(R.string.setup_tile_body), R.string.setup_add_tile),
     TileManual(Requirement.Tile, R.string.setup_tile_title, intArrayOf(R.string.setup_tile_body, R.string.setup_tile_manual), R.string.setup_done),
     Battery(Requirement.Battery, R.string.setup_battery_title, intArrayOf(R.string.setup_battery_body, R.string.setup_battery_next), R.string.setup_continue),
+    BatteryAgain(Requirement.Battery, R.string.setup_battery_title, intArrayOf(R.string.setup_battery_again, R.string.setup_battery_next), R.string.setup_continue),
     ;
 
     val optional: Boolean get() = !requirement.blocking
