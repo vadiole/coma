@@ -61,7 +61,7 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
     private val maxColumn = dp(CONTENT_WIDTH)
     private val rowHeight = dp(20f)
     private val minorWidth = dp(1f)
-    private val minorHeight = dp(12f)
+    private val minorHeight = dp(8f)
     private val majorWidth = dp(1.5f)
     private val centreWidth = dp(3f)
     private val centreHeight = dp(32f)
@@ -93,7 +93,7 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
     private val labelHeight = ceil(labelPaint.fontMetrics.let { it.descent - it.ascent }).toInt()
     private val labelBaseline = dp(12f) - labelPaint.fontMetrics.ascent
     private val rowCentre = dp(12f) + labelHeight + dp(8f) + rowHeight / 2f
-    private val desiredHeight = ceil(dp(12f) + labelHeight + dp(8f) + rowHeight + dp(32f)).toInt()
+    private val desiredHeight = ceil(dp(12f) + labelHeight + dp(8f) + rowHeight + dp(16f)).toInt()
     private val centreRect = RectF()
     private val focusRect = RectF()
     private val focusPath = Path()
@@ -322,11 +322,7 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
             val stop = DurationSteps.isStop(v)
             val t = if (i == centre) Tier.Fine else tickTiers[i] ?: Tier.Fine
             val major = stop || DurationSteps.isLabelled(v, t)
-            val tickAlpha = when {
-                stop -> STOP_ALPHA
-                major -> MAJOR_ALPHA
-                else -> MINOR_ALPHA
-            }
+            val tickAlpha = if (major) MAJOR_ALPHA else MINOR_ALPHA
             val px = if (isRtl) width - x else x
             tickPaint.color = withAlpha(tickColor, (255 * tickAlpha * alpha).roundToInt())
             tickPaint.strokeWidth = if (major) majorWidth else minorWidth
@@ -830,9 +826,8 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
         const val TICK = 1
         const val MARK = 2
         const val MAX_TICKS = 48
-        const val MINOR_ALPHA = 0.3f
-        const val MAJOR_ALPHA = 0.6f
-        const val STOP_ALPHA = 0.8f
+        const val MINOR_ALPHA = 0.22f
+        const val MAJOR_ALPHA = 0.7f
         const val FADE_EDGE = 0.12f
         const val FOCUS_ALPHA = 77
         const val LABEL_FADE_MS = 120L
