@@ -22,6 +22,7 @@ import vadiole.brick.DebugGestures
 import vadiole.brick.R
 import vadiole.brick.session.LockState
 import vadiole.brick.session.Preset
+import vadiole.brick.session.Presets
 import vadiole.brick.session.SessionNotification
 import vadiole.brick.ui.common.Palette
 import vadiole.brick.ui.common.Screen
@@ -45,9 +46,17 @@ class MainActivity : Activity() {
     private var notificationsDeclined = false
     private val systemPalette get() = Palette(resources.configuration.isNightModeActive)
     private var backCallback: OnBackInvokedCallback? = null
+    private var restoredMinutes = 0
+    private var restoredPreset: Preset? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState != null) {
+            restoredMinutes = savedInstanceState.getInt(STATE_MINUTES)
+            restoredPreset = Presets.find(savedInstanceState.getString(STATE_PRESET))
+            adminDeclined = savedInstanceState.getBoolean(STATE_ADMIN_DECLINED)
+            notificationsDeclined = savedInstanceState.getBoolean(STATE_NOTIFICATIONS_DECLINED)
+        }
         edgeToEdge()
         host = FrameLayout(this)
         backgroundColor = systemPalette.background
@@ -86,6 +95,16 @@ class MainActivity : Activity() {
     override fun onStop() {
         super.onStop()
         if (current is UndoScreen) showStart(animate = false)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        (current as? StartScreen)?.let {
+            outState.putInt(STATE_MINUTES, it.minutes)
+            outState.putString(STATE_PRESET, it.selected.id)
+        }
+        outState.putBoolean(STATE_ADMIN_DECLINED, adminDeclined)
+        outState.putBoolean(STATE_NOTIFICATIONS_DECLINED, notificationsDeclined)
     }
 
     override fun onDestroy() {
@@ -159,7 +178,11 @@ class MainActivity : Activity() {
 
     private fun showStart(animate: Boolean) {
         if (current is StartScreen) return
-        show(StartScreen(this, systemPalette, (store.lastDurationMs / 60_000L).toInt(), store.lastPreset, ::onLock), animate)
+        val minutes = restoredMinutes.takeIf { it > 0 } ?: (store.lastDurationMs / 60_000L).toInt()
+        val preset = restoredPreset ?: store.lastPreset
+        restoredMinutes = 0
+        restoredPreset = null
+        show(StartScreen(this, systemPalette, minutes, preset, ::onLock), animate)
     }
 
     private fun onLock(minutes: Int, preset: Preset) {
@@ -279,6 +302,10 @@ class MainActivity : Activity() {
     private companion object {
         const val REQUEST_ADMIN = 1
         const val REQUEST_NOTIFICATIONS = 2
+        const val STATE_MINUTES = "minutes"
+        const val STATE_PRESET = "preset"
+        const val STATE_ADMIN_DECLINED = "admin_declined"
+        const val STATE_NOTIFICATIONS_DECLINED = "notifications_declined"
         const val SCREEN_MS = 260L
         const val EXIT_MS = 140L
         const val ACTION_NOTIFICATION_SETTINGS = "android.settings.NOTIFICATION_SETTINGS"

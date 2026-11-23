@@ -232,7 +232,7 @@ Screen changes have no navigation stack: each screen replaces the window content
 
 **Job:** choose how long and how strict, read the rules, lock. Opening the app and pressing the button is a complete flow.
 
-**Default:** the last duration and pause level; on first run 15 min and Any time.
+**Default:** the last duration and pause level; on first run 15 min and Any time. Rotating, a theme or font change and process death keep the duration and level on screen, even if they were never locked.
 
 **Choosing the duration** is one gesture on one control: drag the DurationRoller, fast to go far, slow to adjust by 5 min, or tap a labelled stop. The duration, its end time and the roller's centre line are stacked on one vertical axis, so the value, when it ends and the thing under the finger are one glance. There is no separate picker, sheet, mode or quick-choice row. There is no typed entry, which is where "15 h instead of 15 min" comes from (Lock Me Out review); 24 h needs a deliberate fast swipe and fling, and the end time and Undo show it before anything locks.
 
