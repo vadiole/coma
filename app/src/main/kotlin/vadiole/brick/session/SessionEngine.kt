@@ -54,6 +54,11 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
         bootCount = Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, -1),
     )
 
+    fun recordCrash() {
+        val now = now()
+        store.recordCrash(now.bootCount, now.elapsed)
+    }
+
     fun state(): LockState = settle()?.state ?: store.finished() ?: LockState.Idle
 
     fun resolved(): Resolved? = settle()
@@ -61,6 +66,7 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
     fun start(durationMs: Long, preset: Preset): Boolean {
         if (!canStart || settle() != null) return false
         val session = Session.start(now(), durationMs, preset.id) ?: return false
+        store.clearCrashes()
         store.write(session, notify = true)
         Log.i(TAG, "started ${preset.id} for ${durationMs / 1000}s")
         return true
@@ -163,6 +169,11 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
         }
         if (missing != null) {
             end(missing, now.wall)
+            return null
+        }
+        if (CrashGuard.tripped(store.crashes(now.bootCount), now.elapsed)) {
+            store.clearCrashes()
+            end(EndReason.Fault, now.wall)
             return null
         }
         val rules = Presets.find(stored.presetId)?.rules

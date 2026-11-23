@@ -39,6 +39,20 @@ class SessionStore(context: Context) {
             settings.edit().putBoolean(KEY_NOTIFICATIONS_ASKED, value).apply()
         }
 
+    fun crashes(bootCount: Int): List<Long> {
+        if (settings.getInt(KEY_CRASH_BOOT, -1) != bootCount) return emptyList()
+        return settings.getString(KEY_CRASHES, null)?.split(',')?.mapNotNull(String::toLongOrNull).orEmpty()
+    }
+
+    fun recordCrash(bootCount: Int, elapsed: Long) {
+        val times = CrashGuard.record(crashes(bootCount), elapsed)
+        settings.edit().putInt(KEY_CRASH_BOOT, bootCount).putString(KEY_CRASHES, times.joinToString(",")).commit()
+    }
+
+    fun clearCrashes() {
+        settings.edit().remove(KEY_CRASHES).remove(KEY_CRASH_BOOT).commit()
+    }
+
     fun read(): Session? {
         if (!prefs.contains(KEY_END_WALL)) return null
         val session = try {
@@ -127,5 +141,7 @@ class SessionStore(context: Context) {
         const val KEY_DURATION = "duration"
         const val KEY_NOTIFICATIONS_ASKED = "notifications_asked"
         const val KEY_ADMIN_WAS_ACTIVE = "admin_was_active"
+        const val KEY_CRASHES = "crashes"
+        const val KEY_CRASH_BOOT = "crash_boot"
     }
 }

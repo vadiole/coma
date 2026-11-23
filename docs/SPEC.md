@@ -38,7 +38,7 @@ Calls, emergency calls, alarms and whatever else the keyguard offers keep workin
 - Turning off Brick's notifications (permission revoked or channel blocked) or hiding them from the lock screen (channel Secret, Minimized, or Low while silent notifications are hidden; the global lock-screen notifications setting off) ends the session, since without them there is no way back to the pause. Like revoking Device Admin, this is only reachable during a pause. Setup checks the same conditions before Start.
 - Removing the screen lock or setting it to None or Swipe during a session ends the session, since `lockNow()` would then lock nothing. With only `<force-lock/>` there is no broadcast for it, so it is caught at the next check: the 60 s tick while awake, screen on, unlock or the pause end. Opening Brick afterwards shows the missing Setup step.
 - Restricting Brick's background use in battery settings ends the session and blocks Start (Setup step), since Android then stops the foreground service and its alarms about a minute later and nothing relocks (docs/ENGINE.md D9).
-- Any internal fault (service cannot start, admin missing, corrupt state) fails open: the session ends.
+- Any internal fault (service cannot start, admin missing, corrupt state, three crashes within 10 minutes) fails open: the session ends. Android waits 30 to 60 minutes before restarting a service that crashed twice, so a crash loop would otherwise leave a stored lock that nothing enforces.
 - A session cannot start unless Device Admin is active.
 
 ### Time

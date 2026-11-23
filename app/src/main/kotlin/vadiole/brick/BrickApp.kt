@@ -14,6 +14,11 @@ class BrickApp : Application() {
         super.onCreate()
         val store = SessionStore(this)
         engine = SessionEngine(this, store)
+        val crash = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, error ->
+            runCatching { engine.recordCrash() }
+            crash?.uncaughtException(thread, error)
+        }
         val notifications = getSystemService(NotificationManager::class.java)
         notifications.deleteNotificationChannel(OLD_CHANNEL_ID)
         notifications.createNotificationChannel(
