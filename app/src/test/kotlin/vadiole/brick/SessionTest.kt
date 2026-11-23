@@ -639,4 +639,31 @@ class SessionTest {
         assertEquals(0, none.cap)
         assertFalse(none.hasPauses)
     }
+
+    @Test
+    fun `network time bounds the end across a reboot with the clock set back`() {
+        val net = 7_000_000_000L
+        val startNet = Clock(start.wall, start.elapsed, start.bootCount, network = net)
+        val stale = Session.start(startNet, 8 * hour, "x", minDuration)!!.at(Clock(start.wall + 2 * hour, start.elapsed + 2 * hour, start.bootCount, net + 2 * hour), open).session
+        assertEquals(6 * hour, stale.remaining)
+        val afterReboot = Clock(start.wall + 5 * hour - 2 * hour, 5_000L, start.bootCount + 1, network = net + 5 * hour)
+        assertEquals(3 * hour, stale.at(afterReboot, open).left)
+        assertNull(stale.resolve(Clock(start.wall + 6 * hour, 5_000L, start.bootCount + 1, network = net + 8 * hour), open))
+    }
+
+    @Test
+    fun `without network time the time left never exceeds the checkpoint`() {
+        val stale = session(8 * hour).at(start.plus(2 * hour), open).session
+        assertEquals(Session.NONE, stale.networkEnd)
+        assertEquals(5 * hour, stale.at(rebooted(start.wall + 5 * hour - 2 * hour), open).left)
+        assertEquals(6 * hour, stale.at(rebooted(start.wall - 10 * hour), open).left)
+    }
+
+    @Test
+    fun `network time found after the start bounds the rest of the lock`() {
+        val net = 7_000_000_000L
+        val later = session(hour).at(Clock(start.wall + 10 * minute, start.elapsed + 10 * minute, start.bootCount, net), open).session
+        assertEquals(net + 50 * minute, later.networkEnd)
+        assertEquals(10 * minute, later.at(Clock(start.wall, 5_000L, start.bootCount + 1, net + 40 * minute), open).left)
+    }
 }

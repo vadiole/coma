@@ -10,7 +10,7 @@ class PresetRules(val pauseMs: Long, val windowMs: Long? = null, val cap: Int? =
     fun pauseCount(durationMs: Long): Int? = listOfNotNull(windows(durationMs), cap).minOrNull()
 }
 
-class Clock(val wall: Long, val elapsed: Long, val bootCount: Int)
+class Clock(val wall: Long, val elapsed: Long, val bootCount: Int, val network: Long? = null)
 
 enum class EndReason { Time, Admin, Notifications, ScreenLock, Fault, Restricted }
 
@@ -60,6 +60,7 @@ data class Session(
     val pauseEnd: Long = NONE,
     val trustEnd: Long = NONE,
     val trustFrom: Long = NONE,
+    val networkEnd: Long = NONE,
 ) {
     val isValid: Boolean
         get() = durationMs in 1..MAX_DURATION_MS && remaining in 0..durationMs && usedPauses >= 0 &&
@@ -71,7 +72,9 @@ data class Session(
 
     fun left(now: Clock): Long {
         val left = minOf(if (sameBoot(now)) endElapsed - now.elapsed else maxOf(endWall, startEndWall) - now.wall, remaining)
-        return if (trusts(now)) minOf(left, trustEnd - now.wall) else left
+        val trusted = if (trusts(now)) minOf(left, trustEnd - now.wall) else left
+        val network = now.network ?: return trusted
+        return if (networkEnd == NONE) trusted else minOf(trusted, networkEnd - network)
     }
 
     fun endsAt(now: Clock): Long = now.wall + left(now)
@@ -92,6 +95,7 @@ data class Session(
             remaining = left,
             reservedAt = reservedAt,
             pauseEnd = pauseEnd,
+            networkEnd = if (networkEnd == NONE && now.network != null) now.network + left else networkEnd,
         )
         return Resolved(session, now, rules, left, offset)
     }
@@ -111,6 +115,7 @@ data class Session(
                 endElapsed = now.elapsed + durationMs,
                 bootCount = now.bootCount,
                 remaining = durationMs,
+                networkEnd = now.network?.plus(durationMs) ?: NONE,
             )
         }
     }

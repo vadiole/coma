@@ -10,9 +10,11 @@ import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
+import java.time.DateTimeException
 
 class SessionEngine(private val context: Context, val store: SessionStore) {
     private val policy = context.getSystemService(DevicePolicyManager::class.java)
@@ -52,11 +54,21 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
         wall = System.currentTimeMillis(),
         elapsed = SystemClock.elapsedRealtime(),
         bootCount = Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, -1),
+        network = networkTime(),
     )
 
     fun recordCrash() {
         val now = now()
         store.recordCrash(now.bootCount, now.elapsed)
+    }
+
+    private fun networkTime(): Long? {
+        if (Build.VERSION.SDK_INT < 33) return null
+        return try {
+            SystemClock.currentNetworkTimeClock().millis()
+        } catch (_: DateTimeException) {
+            null
+        }
     }
 
     fun state(): LockState = settle()?.state ?: store.finished() ?: LockState.Idle
