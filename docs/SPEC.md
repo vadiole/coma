@@ -35,7 +35,7 @@ Calls, emergency calls, alarms and whatever else the keyguard offers keep workin
 
 - The pause allowance is the person's own choice, made before starting and stated in numbers on Start. Within that allowance pause always works. Outside it (3 times used up, None, between hour windows) the phone stays locked until the end time; calls and emergency calls still work.
 - Deactivating Device Admin (possible during a pause) ends the session cleanly. `onDisableRequested` says so in one sentence.
-- Turning off Brick's notifications (permission revoked or channel blocked) ends the session, since without them there is no way back to the pause. A channel switched back on in Settings returns at the importance the user picks there (default, not low); the Setup check only needs it enabled and visible on the lock screen.
+- Turning off Brick's notifications (permission revoked or channel blocked) or hiding them from the lock screen (channel Secret, Minimized, or Low while silent notifications are hidden; the global lock-screen notifications setting off) ends the session, since without them there is no way back to the pause. Like revoking Device Admin, this is only reachable during a pause. Setup checks the same conditions before Start.
 - Removing the screen lock or setting it to None or Swipe during a session ends the session, since `lockNow()` would then lock nothing. With only `<force-lock/>` there is no broadcast for it, so it is caught at the next check: the 60 s tick while awake, screen on, unlock or the pause end. Opening Brick afterwards shows the missing Setup step.
 - Any internal fault (service cannot start, admin missing, corrupt state) fails open: the session ends.
 - A session cannot start unless Device Admin is active.
@@ -59,7 +59,6 @@ Calls, emergency calls, alarms and whatever else the keyguard offers keep workin
 ### Edge cases to verify on the emulator, not assume
 
 - An incoming call during a session, and the return to the lock screen after it.
-- Whether the global "notifications on lock screen" setting can be read, so Setup can catch it; the channel's own lock-screen visibility can.
 - Process death during a session, during a pause, and during Undo.
 - Tapping the widget while a session is active opens the session, not Start.
 

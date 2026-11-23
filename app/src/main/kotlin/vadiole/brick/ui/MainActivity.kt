@@ -4,8 +4,6 @@ import android.Manifest
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.app.Activity
-import android.app.Notification
-import android.app.NotificationManager
 import android.app.admin.DevicePolicyManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -128,19 +126,13 @@ class MainActivity : Activity() {
             else -> SetupStep.Admin
         }
         !engine.notificationsEnabled -> if (notificationsDeclined || store.notificationsAsked && !canAskNotifications()) SetupStep.NotificationsDeclined else SetupStep.Notifications
-        notificationsHidden() -> SetupStep.NotificationsHidden
+        engine.notificationsHidden -> SetupStep.NotificationsHidden
         else -> null
     }
 
     private fun canAskNotifications(): Boolean =
         Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
             shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)
-
-    private fun notificationsHidden(): Boolean {
-        val channel = getSystemService(NotificationManager::class.java).getNotificationChannel(SessionNotification.CHANNEL_ID)
-        if (channel?.lockscreenVisibility == Notification.VISIBILITY_SECRET) return true
-        return Settings.Secure.getInt(contentResolver, LOCK_SCREEN_SHOW_NOTIFICATIONS, 1) == 0
-    }
 
     private fun showSetup(step: SetupStep) {
         val screen = current as? SetupScreen ?: SetupScreen(this, systemPalette, ::onSetupAction).also { show(it, animate = current != null) }
@@ -258,8 +250,7 @@ class MainActivity : Activity() {
     }
 
     private fun openLockScreenNotificationSettings() {
-        val channel = getSystemService(NotificationManager::class.java).getNotificationChannel(SessionNotification.CHANNEL_ID)
-        if (channel?.lockscreenVisibility == Notification.VISIBILITY_SECRET) {
+        if (engine.channelHidden) {
             open(
                 Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
                     .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
@@ -282,7 +273,6 @@ class MainActivity : Activity() {
         const val REQUEST_NOTIFICATIONS = 2
         const val SCREEN_MS = 260L
         const val EXIT_MS = 140L
-        const val LOCK_SCREEN_SHOW_NOTIFICATIONS = "lock_screen_show_notifications"
         const val ACTION_NOTIFICATION_SETTINGS = "android.settings.NOTIFICATION_SETTINGS"
         val ENTER = PathInterpolator(0.32f, 0.72f, 0f, 1f)
         val EXIT = PathInterpolator(0.4f, 0f, 1f, 1f)

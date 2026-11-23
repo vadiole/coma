@@ -14,11 +14,13 @@ class BrickApp : Application() {
         super.onCreate()
         val store = SessionStore(this)
         engine = SessionEngine(this, store)
-        getSystemService(NotificationManager::class.java).createNotificationChannel(
+        val notifications = getSystemService(NotificationManager::class.java)
+        notifications.deleteNotificationChannel(OLD_CHANNEL_ID)
+        notifications.createNotificationChannel(
             NotificationChannel(
                 SessionNotification.CHANNEL_ID,
                 getString(R.string.channel_session),
-                NotificationManager.IMPORTANCE_LOW,
+                NotificationManager.IMPORTANCE_DEFAULT,
             ).apply {
                 description = getString(R.string.channel_session_description)
                 setSound(null, null)
@@ -33,6 +35,8 @@ class BrickApp : Application() {
     }
 
     companion object {
+        private const val OLD_CHANNEL_ID = "session"
+
         lateinit var engine: SessionEngine
             private set
     }

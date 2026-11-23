@@ -2,6 +2,7 @@ package vadiole.brick.session
 
 import android.app.AlarmManager
 import android.app.KeyguardManager
+import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.admin.DevicePolicyManager
@@ -32,7 +33,17 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
     val notificationsEnabled: Boolean
         get() = notifications.areNotificationsEnabled() &&
             notifications.getNotificationChannel(SessionNotification.CHANNEL_ID)?.importance != NotificationManager.IMPORTANCE_NONE
-    val canStart: Boolean get() = isAdminActive && isLockScreenSecure && notificationsEnabled
+    val channelHidden: Boolean
+        get() {
+            val channel = notifications.getNotificationChannel(SessionNotification.CHANNEL_ID) ?: return false
+            return channel.lockscreenVisibility == Notification.VISIBILITY_SECRET ||
+                channel.importance == NotificationManager.IMPORTANCE_MIN ||
+                channel.importance == NotificationManager.IMPORTANCE_LOW && secure(LOCK_SCREEN_SHOW_SILENT) == 0
+        }
+    val notificationsHidden: Boolean get() = channelHidden || secure(LOCK_SCREEN_SHOW_NOTIFICATIONS) == 0
+    val canStart: Boolean get() = isAdminActive && isLockScreenSecure && notificationsEnabled && !notificationsHidden
+
+    private fun secure(key: String) = Settings.Secure.getInt(context.contentResolver, key, 1)
 
     fun now() = Clock(
         wall = System.currentTimeMillis(),
@@ -143,7 +154,7 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
         val missing = when {
             !isAdminActive -> EndReason.Admin
             !isLockScreenSecure -> EndReason.ScreenLock
-            !notificationsEnabled -> EndReason.Notifications
+            !notificationsEnabled || notificationsHidden -> EndReason.Notifications
             else -> null
         }
         if (missing != null) {
@@ -164,5 +175,7 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
         const val TAG = "SessionEngine"
         const val LOCK_DEBOUNCE_MS = 1_000L
         const val RETRY_MS = 15 * 60_000L
+        const val LOCK_SCREEN_SHOW_NOTIFICATIONS = "lock_screen_show_notifications"
+        const val LOCK_SCREEN_SHOW_SILENT = "lock_screen_show_silent_notifications"
     }
 }

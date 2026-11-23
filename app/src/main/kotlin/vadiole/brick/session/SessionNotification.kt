@@ -13,7 +13,7 @@ import vadiole.brick.ui.common.formatDuration
 import vadiole.brick.ui.common.formatEnd
 
 object SessionNotification {
-    const val CHANNEL_ID = "session"
+    const val CHANNEL_ID = "lock"
     const val ID = 1
     private const val ACCENT = 0xFF2C7D58.toInt()
 
