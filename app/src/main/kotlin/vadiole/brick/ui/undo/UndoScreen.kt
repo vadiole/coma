@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.os.SystemClock
 import android.view.Gravity
+import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.TextView
 import vadiole.brick.R
@@ -48,9 +49,10 @@ class UndoScreen(
         setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, cappedSp(TEXT_HERO))
         setLineHeight(cappedSp(TEXT_HERO).toInt())
     }.apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS }
+    private val window = windowMs(this, minutes, preset)
     private val detail = Text(context).body(palette, palette.secondary).balanced().apply {
         gravity = Gravity.CENTER
-        val until = context.getString(R.string.undo_until, formatEnd(context, System.currentTimeMillis() + ms))
+        val until = context.getString(R.string.undo_until, formatEnd(context, System.currentTimeMillis() + lead + window + ms))
         text = if (none) until else until + " " + Copy.allowance(context, preset, ms)
     }
     private val cancel = PrimaryButton(context, palette, context.getString(R.string.undo_cancel)).apply {
@@ -60,7 +62,6 @@ class UndoScreen(
             onCancel()
         }
     }
-    private val window = readingTime(if (none || minutes >= LONG_MINUTES) LONG_UNDO_MS else UNDO_MS, controls = true)
     private var endsAt = 0L
     private var shown = -1
     private var stopped = false
@@ -129,11 +130,14 @@ class UndoScreen(
         return true
     }
 
-    private companion object {
-        const val UNDO_MS = 5_000L
-        const val LONG_UNDO_MS = 10_000L
-        const val LONG_MINUTES = 8 * 60
+    companion object {
+        private const val UNDO_MS = 5_000L
+        private const val LONG_UNDO_MS = 10_000L
+        private const val LONG_MINUTES = 8 * 60
 
-        fun seconds(ms: Long): Int = ((ms + 999) / 1000).toInt()
+        fun windowMs(view: View, minutes: Int, preset: Preset): Long =
+            view.readingTime(if (!preset.rules.hasPauses || minutes >= LONG_MINUTES) LONG_UNDO_MS else UNDO_MS, controls = true)
+
+        private fun seconds(ms: Long): Int = ((ms + 999) / 1000).toInt()
     }
 }

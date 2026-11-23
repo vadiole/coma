@@ -34,6 +34,7 @@ import vadiole.brick.ui.common.spokenDuration
 import vadiole.brick.ui.common.fontMedium
 import vadiole.brick.ui.common.rule
 import vadiole.brick.ui.common.styled
+import vadiole.brick.ui.undo.UndoScreen
 import java.text.NumberFormat
 import kotlin.math.max
 
@@ -152,7 +153,7 @@ class StartScreen(
         super.onDetachedFromWindow()
     }
 
-    private fun endText(minutes: Int) = formatEnd(context, System.currentTimeMillis() + minutes * 60_000L)
+    private fun endText(minutes: Int) = formatEnd(context, System.currentTimeMillis() + UndoScreen.windowMs(this, minutes, preset) + minutes * 60_000L)
 
     private fun render(levelChanged: Boolean) {
         val minutes = roller.value
