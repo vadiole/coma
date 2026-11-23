@@ -280,7 +280,7 @@ class MainActivity : Activity() {
         old.animate().cancel()
         old.animate().alpha(0f).setDuration(EXIT_MS).setInterpolator(EXIT).withEndAction { host.removeView(old) }.start()
         screen.alpha = 0f
-        screen.animate().alpha(1f).setDuration(SCREEN_MS).setInterpolator(ENTER).withEndAction { screen.onShown() }.start()
+        screen.animate().alpha(1f).setStartDelay(ENTER_DELAY_MS).setDuration(SCREEN_MS).setInterpolator(ENTER).withEndAction { screen.onShown() }.start()
         val from = backgroundColor
         if (from != target) {
             var flipped = false
@@ -330,6 +330,7 @@ class MainActivity : Activity() {
         const val STATE_NOTIFICATIONS_DECLINED = "notifications_declined"
         const val SCREEN_MS = 260L
         const val EXIT_MS = 140L
+        const val ENTER_DELAY_MS = EXIT_MS
         const val SPLASH_EXIT_MS = 200L
         val ENTER = PathInterpolator(0.32f, 0.72f, 0f, 1f)
         val EXIT = PathInterpolator(0.4f, 0f, 1f, 1f)

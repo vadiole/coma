@@ -214,7 +214,7 @@ Adaptive icon. Background `#156141`. Foreground: the brick glyph in solid `#F4F4
 
 Times below ("21:40") come from the end-time formatter in Copy rules. Durations follow Copy rules.
 
-Screen changes have no navigation stack: each screen replaces the window content with a 260ms crossfade on `(0.32, 0.72, 0, 1)`, the old content fading out over the first 140ms on `(0.4, 0, 1, 1)`. Back on Setup or Start leaves the app; Back on Undo cancels.
+Screen changes have no navigation stack: each screen replaces the window content with the old content fading out over 140ms on `(0.4, 0, 1, 1)` and the new content fading in over the next 260ms on `(0.32, 0.72, 0, 1)`, so two big numbers never overlap. Back on Setup or Start leaves the app; Back on Undo cancels.
 
 ### Setup
 
@@ -358,7 +358,7 @@ A normal end posts nothing. The header chronometer counts to the lock end, or to
 | Roller snap, fling, tap jump, spring back | spring stiffness 600, damping ratio 1; fling only from Coarse or Fast at 600 dp/s or more, travel v × 0.06 s capped at one view width, Fast flings land on a stop |
 | Roller tier change | labels crossfade 120ms linear; tiers follow speed bands, no timers |
 | Text state swap | exit 140ms `(0.4,0,1,1)`, enter 260ms `(0.32,0.72,0,1)` after 40ms |
-| Screen change | crossfade 260ms `(0.32,0.72,0,1)`, old content out over 140ms `(0.4,0,1,1)` |
+| Screen change | old content out over 140ms `(0.4,0,1,1)`, then new content in over 260ms `(0.32,0.72,0,1)`; the window colour blends over 260ms from the start |
 | Launch | the splash fades out over 200ms `(0.4,0,1,1)` in one piece, replacing the system's top-down reveal that showed the button last |
 | Hold fill | 3000ms linear in; drain and nudge as unicode (`DecelerateInterpolator(1.8f)`) |
 | Hold complete to bouncer | 400ms; time, not animation, so not scaled |
