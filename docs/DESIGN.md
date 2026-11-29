@@ -157,6 +157,7 @@ Where the build differs from the prototype, and why.
 - The offer's "5 locks after Not now" counts every credited lock, interrupted ones included (`lockCount`).
 - Landscape: Start scrolls, pinned to the bottom; Undo's cookie shrinks to 128 dp and its detail rows scroll.
 - The full-screen timer sheet's mini lock uses the lock palette.
+- In landscape-short windows the full-screen timer sheet drops its mini lock so the title and steps fit; the prototype has no landscape frame.
 - A lock until a time less than the minimum away shows Undo and then isn't started (SPEC Open).
 
 **Lock screen and the end**

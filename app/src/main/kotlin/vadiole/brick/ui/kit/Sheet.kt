@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Insets
+import android.graphics.text.LineBreaker
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.VelocityTracker
@@ -76,6 +77,8 @@ abstract class Sheet(context: Context, protected val colors: Colors, title: Int)
         isVerticalScrollBarEnabled = false
         isNestedScrollingEnabled = true
         clipToPadding = false
+        isVerticalFadingEdgeEnabled = true
+        setFadingEdgeLength(dp(FADE))
         addView(content, MATCH_PARENT, WRAP_CONTENT)
     }
 
@@ -140,6 +143,7 @@ abstract class Sheet(context: Context, protected val colors: Colors, title: Int)
         heading = text(context, Type.headlineMedium.emphasized(), colors.onSurface).apply {
             text = title
             isAccessibilityHeading = true
+            breakStrategy = LineBreaker.BREAK_STRATEGY_BALANCED
         }
         intro.addView(heading, linear())
         paragraphs.forEachIndexed { index, paragraph ->
@@ -192,10 +196,10 @@ abstract class Sheet(context: Context, protected val colors: Colors, title: Int)
             if (!short) actions.minimumHeight = dp(gap + 2 * BUTTON + STACK_GAP) + actions.paddingBottom
         } else {
             actions.minimumHeight = 0
-            actions.gravity = Gravity.NO_GRAVITY
+            actions.gravity = Gravity.END
             actions.orientation = LinearLayout.HORIZONTAL
-            secondary?.let { actions.addView(it, linear(0, WRAP_CONTENT, weight = 1f, top = dp(gap))) }
-            primary?.let { actions.addView(it, linear(0, WRAP_CONTENT, weight = 1f, top = dp(gap), start = dp(ACTION_GAP))) }
+            secondary?.let { actions.addView(it, linear(WRAP_CONTENT, WRAP_CONTENT, top = dp(gap))) }
+            primary?.let { actions.addView(it, linear(WRAP_CONTENT, WRAP_CONTENT, top = dp(gap), start = if (secondary != null) dp(ACTION_GAP) else 0)) }
         }
     }
 
@@ -395,6 +399,7 @@ abstract class Sheet(context: Context, protected val colors: Colors, title: Int)
         const val TOP_GAP = 56
         const val SHORT_GAP = 8
         const val ACTION_GAP = 8
+        const val FADE = 24
         const val STACK_GAP = 4
         const val BUTTON = 56
         const val SIDE = 24

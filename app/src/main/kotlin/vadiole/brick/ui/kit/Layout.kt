@@ -59,10 +59,18 @@ class Scroller(context: Context, child: View) : ScrollView(context) {
         isVerticalScrollBarEnabled = false
         isFocusable = false
         clipToPadding = false
+        isVerticalFadingEdgeEnabled = true
+        setFadingEdgeLength(dp(FADE))
         addView(child, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.CENTER_HORIZONTAL))
     }
 
     override fun shouldDelayChildPressedState() = false
+
+    override fun getTopFadingEdgeStrength() = 0f
+
+    private companion object {
+        const val FADE = 24
+    }
 }
 
 class Split(context: Context, private val lead: View, private val trail: View, private val gap: Int) : android.view.ViewGroup(context) {
@@ -160,6 +168,8 @@ class Reveal(context: Context, private val child: View, private val gap: Int) : 
 
 class Actions(context: Context) : LinearLayout(context) {
     private var bars = Insets.NONE
+    private val buttons = ArrayList<View>()
+    private var row = false
 
     var pinned = true
         set(value) {
@@ -178,22 +188,45 @@ class Actions(context: Context) : LinearLayout(context) {
     }
 
     fun add(button: View): View {
-        addView(button, linear(top = if (childCount == 0) 0 else dp(GAP)))
+        buttons += button
+        arrange()
         visibility = VISIBLE
         return button
     }
 
+    private fun arrange() {
+        removeAllViews()
+        if (row) {
+            orientation = HORIZONTAL
+            gravity = Gravity.END
+            buttons.asReversed().forEachIndexed { index, button -> addView(button, linear(WRAP_CONTENT, WRAP_CONTENT, start = if (index == 0) 0 else dp(GAP))) }
+        } else {
+            orientation = VERTICAL
+            gravity = Gravity.NO_GRAVITY
+            buttons.forEachIndexed { index, button -> addView(button, linear(top = if (index == 0) 0 else dp(GAP))) }
+        }
+        pad()
+    }
+
     private fun pad() {
         val bottom = if (pinned) bars.bottom else 0
-        setPadding(dp(16), dp(24), dp(16), dp(16) + bottom)
+        setPadding(dp(16), dp(if (row) 16 else 24), dp(16), dp(16) + bottom)
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val configuration = resources.configuration
+        val short = configuration.screenWidthDp >= SHORT_MIN_WIDTH && configuration.screenHeightDp < SHORT_MAX_HEIGHT
+        if (short != row) {
+            row = short
+            arrange()
+        }
         super.onMeasure(capped(widthMeasureSpec, bars, Column.MAX_WIDTH), heightMeasureSpec)
     }
 
     private companion object {
         const val GAP = 8
+        const val SHORT_MIN_WIDTH = 600
+        const val SHORT_MAX_HEIGHT = 480
     }
 }
 

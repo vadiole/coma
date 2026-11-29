@@ -24,9 +24,11 @@ import vadiole.brick.ui.kit.text
 import vadiole.brick.ui.setup.Maker
 
 class FullScreenTimerSheet(context: Context, colors: Colors, onOpen: () -> Unit) : Sheet(context, colors, R.string.offer_title) {
+    private val mini = MiniLock(context, Colors.lock(context))
+
     init {
         header(context.getText(R.string.offer_title), context.getText(R.string.overlay_body))
-        intro.addView(MiniLock(context, Colors.lock(context)), 0, linear(dp(112), dp(168), gravity = Gravity.CENTER_HORIZONTAL, bottom = dp(16)))
+        intro.addView(mini, 0, linear(dp(112), dp(168), gravity = Gravity.CENTER_HORIZONTAL, bottom = dp(16)))
         val steps = StepList(context, colors)
         Maker.current.overlay.forEach { steps.step(context.getText(it)) }
         detail.addView(steps, linear(MATCH_PARENT, WRAP_CONTENT))
@@ -35,6 +37,11 @@ class FullScreenTimerSheet(context: Context, colors: Colors, onOpen: () -> Unit)
         val later = ActionButton(context, colors, ActionButton.Kind.Text, ActionButton.Size.Medium, R.string.kit_not_now)
         later.setOnClickListener { dismiss() }
         actions(open, later)
+    }
+
+    override fun arrange(short: Boolean) {
+        mini.visibility = if (short) GONE else VISIBLE
+        super.arrange(short)
     }
 
     private class MiniLock(context: Context, colors: Colors) : LinearLayout(context) {
