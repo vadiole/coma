@@ -1,6 +1,7 @@
 package vadiole.brick.ui.kit
 
 import android.content.Context
+import android.graphics.Canvas
 import android.text.Layout
 import android.text.TextPaint
 import android.util.TypedValue
@@ -36,6 +37,29 @@ class FitText(context: Context, private val style: TextStyle, color: Int, privat
             }
         }
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        val natural = paint.fontMetricsInt.let { it.descent - it.ascent }
+        if (natural > lineHeight && MeasureSpec.getMode(heightMeasureSpec) != MeasureSpec.EXACTLY) {
+            val box = maxOf(lineHeight + paddingTop + paddingBottom, minimumHeight)
+            setMeasuredDimension(measuredWidth, resolveSize(box, heightMeasureSpec))
+        }
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        val natural = paint.fontMetricsInt.let { it.descent - it.ascent }
+        val box = height - paddingTop - paddingBottom
+        if (natural <= box) {
+            super.onDraw(canvas)
+            return
+        }
+        val lineTop = when (gravity and Gravity.VERTICAL_GRAVITY_MASK) {
+            Gravity.BOTTOM -> box - lineHeight
+            Gravity.CENTER_VERTICAL -> (box - lineHeight) / 2
+            else -> 0
+        }
+        val save = canvas.save()
+        canvas.translate(0f, lineTop + (lineHeight - natural) / 2f)
+        super.onDraw(canvas)
+        canvas.restoreToCount(save)
     }
 
     private fun sp(value: Float) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, value, resources.displayMetrics)
