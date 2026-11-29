@@ -5,10 +5,12 @@ import android.app.Activity
 import android.app.ActivityOptions
 import android.app.KeyguardManager
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import android.util.Log
 import android.widget.FrameLayout
+import android.window.SplashScreen
 import vadiole.brick.BrickApp
 import vadiole.brick.session.EndEarly
 import vadiole.brick.session.LockState
@@ -250,7 +252,8 @@ class LockActivity : Activity(), LockScreen.Delegate, SessionStore.Listener {
         leaving = true
         engine.acknowledge()
         val options = ActivityOptions.makeCustomAnimation(this, android.R.anim.fade_in, android.R.anim.fade_out)
-        startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), options.toBundle())
+        if (Build.VERSION.SDK_INT >= 33) options.setSplashScreenStyle(SplashScreen.SPLASH_SCREEN_STYLE_SOLID_COLOR)
+        startActivity(Intent(this, MainActivity::class.java).putExtra(MainActivity.EXTRA_FROM_LOCK, true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), options.toBundle())
         finishWith(android.R.anim.fade_out)
     }
 

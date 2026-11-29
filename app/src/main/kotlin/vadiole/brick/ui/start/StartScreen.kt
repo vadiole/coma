@@ -157,7 +157,7 @@ class StartScreen(
         if (!counting) paintTotal(info, pending = info.gain != null)
         slot.show(card(info), animate = isAttachedToWindow && isShown)
         paint()
-        if (info.gain != null && isAttachedToWindow) post { countUp() }
+        if (info.gain != null && hasWindowFocus()) post { countUp() }
     }
 
     private fun paintTotal(info: StartInfo, pending: Boolean) {
@@ -265,7 +265,12 @@ class StartScreen(
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         paint()
-        if (engine.startInfo().gain != null) post { countUp() }
+        if (hasWindowFocus() && engine.startInfo().gain != null) post { countUp() }
+    }
+
+    override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
+        super.onWindowFocusChanged(hasWindowFocus)
+        if (hasWindowFocus && engine.startInfo().gain != null) post { countUp() }
     }
 
     override fun onDetachedFromWindow() {

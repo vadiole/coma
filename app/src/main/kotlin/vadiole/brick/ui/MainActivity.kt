@@ -118,7 +118,7 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
         val restored = savedInstanceState?.getBundle(STATE_NAV)?.let(nav::restore) ?: false
         if (!restored) route()
         splashScreen.setOnExitAnimationListener { splash ->
-            if (!animatorsEnabled || savedInstanceState != null) {
+            if (!animatorsEnabled || savedInstanceState != null || intent.getBooleanExtra(EXTRA_FROM_LOCK, false)) {
                 splash.remove()
             } else {
                 splash.iconView?.animate()?.alpha(0f)?.setDuration(SPLASH_ICON_MS)?.setInterpolator(LinearInterpolator())?.start()
@@ -503,6 +503,7 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
     }
 
     companion object {
+        const val EXTRA_FROM_LOCK = "vadiole.brick.extra.FROM_LOCK"
         private const val REQUEST_ADMIN = 1
         private const val REQUEST_NOTIFICATIONS = 2
         private const val REQUEST_BATTERY = 3
