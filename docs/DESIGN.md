@@ -38,7 +38,7 @@ The design is the HTML prototype at `docs/ui-draft/index.html` (v4). It is the s
 Settled with the owner. Reopen only with new evidence.
 
 **Layout and components**
-- Buttons side by side (landscape-short windows only) are right-aligned with the confirming action last, 8 dp apart (M3 AlertDialog). Stacked buttons are full width, primary on top, 4 dp apart, 56 dp tall.
+- Buttons side by side (landscape-short windows only) are right-aligned with the confirming action last, 8 dp apart (M3 AlertDialog). Stacked buttons are full width, primary on top, 4 dp apart, 56 dp tall. A text button under another button (End early, Keep locked, Not now, Dismiss) is stacked the same way: full width and 56 dp tall, so its touch area and press shape match the button above.
 - Sheets, M3 values where Compose has them and bugged's where it doesn't: container SurfaceContainerLow, 28 dp top corners, scrim 32% black, max width 640 dp, handle 32×4 dp OnSurfaceVariant with 22 dp above and below; content 24 dp from the sides; title headlineMedium emphasized; 12 dp to the body (bodyMedium); 16 dp from body to a step list; 24 dp from body to buttons; 16 dp plus the navigation bar under the last button.
 - A disabled tonal button holds the pause slot when no pause is available ("Next pause at 21:00", "No pauses left", "No emergency pause"): container onSurface at 10%, label at 38%. Same size and place as Emergency pause, so the slot never changes shape.
 - The lock screen has five fixed rows: label, time, line, main action, second action. Each keeps its height when empty.

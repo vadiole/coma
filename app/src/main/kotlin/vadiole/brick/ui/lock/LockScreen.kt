@@ -486,7 +486,7 @@ class LockScreen(context: Context, private val colors: Colors, private val deleg
             val column = if (wide) min(room / 2, dp(Column.MAX_WIDTH)) else min(width - 2 * max(bars.left, bars.right), dp(Column.MAX_WIDTH))
             val inner = column - 2 * dp(SIDE)
             slot.measure(exactly(inner), exactly(dp(BUTTON)))
-            under.measure(atMost(inner), exactly(dp(BUTTON)))
+            under.measure(exactly(inner), exactly(dp(BUTTON)))
             label.measure(exactly(inner), atMost(height))
             sub.measure(exactly(inner), atMost(height))
             hero.measure(exactly(inner), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
@@ -530,7 +530,7 @@ class LockScreen(context: Context, private val colors: Colors, private val deleg
         const val GAP = 16
         const val PAD = 40
         const val BUTTON = 56
-        const val UNDER_GAP = 8
+        const val UNDER_GAP = 4
         const val SHAPE_ROOM = 16
         const val SHORT = 480
         const val OUT_MS = 80L

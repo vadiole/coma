@@ -203,7 +203,7 @@ class Actions(context: Context) : LinearLayout(context) {
         } else {
             orientation = VERTICAL
             gravity = Gravity.NO_GRAVITY
-            buttons.forEachIndexed { index, button -> addView(button, linear(top = if (index == 0) 0 else dp(GAP))) }
+            buttons.forEachIndexed { index, button -> addView(button, linear(top = if (index == 0) 0 else dp(STACK_GAP))) }
         }
         pad()
     }
@@ -225,6 +225,7 @@ class Actions(context: Context) : LinearLayout(context) {
 
     private companion object {
         const val GAP = 8
+        const val STACK_GAP = 4
         const val SHORT_MIN_WIDTH = 600
         const val SHORT_MAX_HEIGHT = 480
     }
