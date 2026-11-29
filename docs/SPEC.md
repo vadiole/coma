@@ -33,13 +33,13 @@ Chosen on Start for each lock. The hold is 3 s at every level.
 
 - Levels are data (`session/Presets.kt`). At every duration each level allows no more pauses, and no longer ones, than the level above it.
 - Taking a pause: Emergency pause opens a sheet; holding "Hold to pause" for 3 s (lifting starts it over) asks for the PIN. The pause starts at the unlock and runs until unlock + pause length or the lock's end, whichever is first. It counts in the hour window where the hold completed.
-- Backing out of the PIN shows Pause ready: Unlock asks again, Keep locked gives the pause back, and with no unlock within 60 s of the hold the pause is given back.
+- After the hold the PIN is asked at once and the pause starts when it succeeds. Backing out of the PIN shows Pause ready: Unlock asks again, Keep locked gives the pause back, and with no unlock within 60 s of the hold the pause is given back.
 - During a pause, Lock now ends it at once; the pause stays used. When a pause ends the phone locks.
 - When no pause is available the pause button is disabled and says why: "Next pause at 21:00" (the start of the next hour window, rounded up to the minute), "No pauses left", or "No emergency pause".
 
 ## Ending early and Strict locks
 
-- Without Strict locks, End early is on the lock screen in every locked state, except during a pause, Pause ready, the wait itself, and the last 5 min of a lock.
+- Without Strict locks, End early is on the lock screen in every locked state, except Pause ready, the wait itself, and the last 5 min of a lock. During a pause it ends the pause and starts the wait.
 - End early asks to confirm; "End in 5 min" starts a 5 min wait shown as Ending early. The phone stays locked during the wait and no emergency pause is offered. Keep locked cancels the wait and the lock goes on as before. When the wait ends, the lock ends early.
 - Strict locks, a switch in Settings, off by default, removes End early. Settings is unreachable during a lock, so a change applies from the next lock.
 - No setting can stop device admin being turned off during a pause (see below). Copy never says a Strict lock can't be escaped.
@@ -48,7 +48,7 @@ Chosen on Start for each lock. The hold is 3 s at every level.
 
 - At the end time the lock stops locking. The phone keeps its own lock screen; Brick never turns the screen on, sounds or vibrates with the screen off.
 - The end screen shows over the lock screen: the time locked and Done. It stays until Done and never times out. The time locked is from the start to the end, pauses included.
-- Its top label: none when the screen was on at zero, "Ended at 21:40" when picked up later, "Ended early" after the wait.
+- Its top label: none when the person watched it reach zero (the lock screen was showing with the screen on), "Ended at 21:40" whenever it was picked up later, "Ended early" after the wait.
 - With the full-screen timer on, the end screen opens at zero, behind the screen-off lock screen. Without it: if the lock screen was on top, it turns into the end screen; otherwise the lock notification becomes "1 h 35 min locked · Ended at 21:40", and its tap opens the end screen.
 - Done asks for the PIN if the phone is locked and closes on success; if the PIN is cancelled the end screen stays. Leaving it with Home once the phone is unlocked counts as Done. Done, or opening Brick, removes the notification.
 - One confirm haptic plays when the end screen settles, only while it is visible.
@@ -74,7 +74,7 @@ Chosen on Start for each lock. The hold is 3 s at every level.
 
 ## Full-screen timer
 
-- Optional, a switch in Settings, offered once on Start after the first lock ends ("Not now" dismisses it for good). Turning it on sends the person to the system "Display over other apps" list.
+- Optional, a switch in Settings (on by default, effective only with the permission), offered on Start after the first lock ends; "Not now" brings it back once, 5 locks later, with "Don't ask again". Turning it on sends the person to the system "Display over other apps" list.
 - With it, waking the phone during a lock shows the lock screen after every relock, at the end of a pause, after a reboot and after Brick is restarted. The notification gets an Emergency pause button, and the end screen opens at zero.
 - Without it, the lock screen opens by itself only when the lock starts; afterwards it is one tap on the notification.
 - It shows only while a lock runs. Copy never says Brick never draws over other apps: the lock screen can show over the open app for a moment before the relock.
@@ -92,7 +92,7 @@ Chosen on Start for each lock. The hold is 3 s at every level.
 
 - Device admin can only be turned off in system Settings, so during a lock only in an emergency pause. Doing so ends the lock early at once (`DeviceAdminReceiver.onDisabled`), Strict locks included.
 - During a lock the system's deactivate dialog carries a one-sentence warning that this ends the lock now (`onDisableRequested`).
-- Start then shows "Lock ended early at 19:12" with "Turning off locking in your phone's Settings ends any lock." and Dismiss and Allow locking.
+- Start then shows "Lock ended early at 19:12" with "Locking was turned off in Settings." and Allow locking and Dismiss. Allow locking walks the missing setup steps and returns to Start.
 
 ## Uninstall
 
@@ -101,8 +101,8 @@ Chosen on Start for each lock. The hold is 3 s at every level.
 
 ## Open
 
-- A lock until a time less than 5 min away: not designed.
-- Quick Settings tile: the build has one and a Setup step for it; v4 shows neither.
+- A lock until a time less than 5 min away: not designed. The build shows Undo and then refuses the start, back on Start.
+- Quick Settings tile: the build keeps the tile (no Setup step); v4 doesn't show it.
 - Device checks owed: a disabled notification action, a lock-screen widget tap opening the lock screen without the PIN, Play Store uninstall with admin active, and Samsung and Xiaomi rendering of the notification.
 - The name: Brick LLC has an app and trademark filings in this category. `applicationId` is fixed once published.
 - What each manufacturer's lock screen offers, and behaviour under Xiaomi, Samsung, Vivo, Oppo and OnePlus battery managers.

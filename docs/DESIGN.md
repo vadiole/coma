@@ -10,7 +10,7 @@ The design is the HTML prototype at `docs/ui-draft/index.html` (v4). It is the s
 
 **The HUD** sets what every frame shows: theme, wallpaper (each wallpaper is a sampled Material dynamic colour scheme, `SCHEMES`), phone (Pixel, Samsung or Xiaomi steps in guides), widget state, Ending early (Allowed or Strict), Full-screen timer (Off or On), slow motion 4×, comments. Keys: D theme, W wallpaper, P phone, S widget state, E ending early, F full-screen timer, V widget variant, X worst-case widget text, K end-of-lock version, N notification template, C comment, B back in the live phone, Esc leave comment mode. Query parameters `theme`, `wallpaper`, `phone` and `widgets` preset the HUD.
 
-**Variants:** chips under a frame switch between versions. The default is the chosen one; the others stay for comparison until the owner removes them. Current switches and their chosen value: end of a lock Shape (K; Ring, Type), notification template Android 17 (N; Platform says which API levels get the custom and the standard Android 12–16 versions), lock timer Clock (Units), End early Always (When no pause), after the hold This screen (Straight to the pause), End early during a pause No, offer copy A, first-run title "Your first lock", widget lead Duration (V; Lock label, End time), presets Connected (Shapes).
+**Variants:** chips under a frame switch between versions. The default is the chosen one; the others stay for comparison until the owner removes them. Current switches and their chosen value: end of a lock Shape (K; Ring, Type), notification template Android 17 (N; Platform says which API levels get the custom and the standard Android 12–16 versions), lock timer Clock (Units), End early Always (When no pause), offer copy A, first-run title "Your first lock", widget lead Duration (V; Lock label, End time), presets Connected (Shapes).
 
 **Comments:** C, then click anything. A pin stores the text, the element (its `data-c` name and text), the frame and every HUD and variant setting at that moment. Replies go in the pin's `reply`; resolved pins show a tick.
 
@@ -38,16 +38,16 @@ The design is the HTML prototype at `docs/ui-draft/index.html` (v4). It is the s
 Settled with the owner. Reopen only with new evidence.
 
 **Layout and components**
-- Buttons side by side are right-aligned with the confirming action last, 8 dp apart (M3 AlertDialog): "Not now · Turn on", "Dismiss · Keep Brick running". Stacked buttons are full width, primary on top, 4 dp apart, 56 dp tall.
+- Buttons side by side (landscape-short windows only) are right-aligned with the confirming action last, 8 dp apart (M3 AlertDialog). Stacked buttons are full width, primary on top, 4 dp apart, 56 dp tall.
 - Sheets, M3 values where Compose has them and bugged's where it doesn't: container SurfaceContainerLow, 28 dp top corners, scrim 32% black, max width 640 dp, handle 32×4 dp OnSurfaceVariant with 22 dp above and below; content 24 dp from the sides; title headlineMedium emphasized; 12 dp to the body (bodyMedium); 16 dp from body to a step list; 24 dp from body to buttons; 16 dp plus the navigation bar under the last button.
 - A disabled tonal button holds the pause slot when no pause is available ("Next pause at 21:00", "No pauses left", "No emergency pause"): container onSurface at 10%, label at 38%. Same size and place as Emergency pause, so the slot never changes shape.
 - The lock screen has five fixed rows: label, time, line, main action, second action. Each keeps its height when empty.
-- One card at most above Start's controls (stopped, admin off, or the full-screen timer offer). Cards have no close icon; the text button dismisses.
+- One card at most above Start's controls (stopped, admin off, or the full-screen timer offer). Cards have no close icon; the text button dismisses. Card buttons are stacked full width, the primary on top, as in the sheets.
 
 **Lock screen and pause**
 - The hold lives inside the Emergency pause sheet, which states this lock's pause length, that the end time doesn't move, and what is left: "2 pauses left after this one.", "This is your last pause.", "The next one is at 21:00." The label is "Hold to pause".
-- Paused has one button, Lock now. Back and Home already close the screen.
-- No End early during a pause (it would make the 5 min wait skippable), none during the wait, none in the last 5 min. Outside Strict it shows in every other locked state, so leaving is never discovered late.
+- After the hold the PIN comes straight away and the pause starts on success; Pause ready is only the fallback (PIN cancelled, or the lock screen came back during the pause).
+- Paused has Lock now, plus End early. End early during a pause ends the pause and starts the wait, so the wait never runs with the phone open. No End early during Pause ready, the wait, or the last 5 min. Outside Strict it shows in every other locked state, so leaving is never discovered late.
 - Pause ready keeps counting the lock, not the pause, so it never looks like a stalled timer.
 - No emergency pause: "No emergency pause" with the pause icon crossed out and "You can still answer calls." on Undo; a disabled button on the lock screen.
 
@@ -58,7 +58,7 @@ Settled with the owner. Reopen only with new evidence.
 **Start and Settings**
 - Welcome is one value screen; setup steps come at the first Lock tap, only the ones this phone needs, and the last goes straight to Undo.
 - Start's title is the total time locked; after a lock it counts up with a "+1 h 35 min" pill.
-- The full-screen timer is offered once, as a card on Start after the first lock, never in setup: it's secondary and its system name sounds alarming, so it's taught in context with a preview (NN/g permission requests; Android "Request special permissions").
+- The full-screen timer is offered as a card on Start after the first lock, never in setup, and once more 5 locks after "Not now" (with "Don't ask again"): it's secondary and its system name sounds alarming, so it's taught in context with a preview (NN/g permission requests; Android "Request special permissions").
 - Settings: Strict locks ("Locks can't end early."), Full-screen timer, Uninstall Brick ("Uninstalling from the home screen fails while locking is allowed."), Privacy policy, Rate on Google Play, Send feedback. Footer "Version 1.0 (1) · Made by @vadiole", @vadiole linking to https://vadiole.me. No Version row.
 
 **Notification and widgets**
@@ -141,4 +141,33 @@ Facts the design depends on. "31" and "37" mean observed on that API level's emu
 
 ## Deviations
 
-Where the build differs from the prototype, and why. None recorded yet: the v4 screens aren't built.
+Where the build differs from the prototype, and why.
+
+**Everywhere**
+- System fonts (Roboto on AOSP) instead of Google Sans Flex: bundling the font needs an asset and a licence decision. Hero units and the end shape's number sit slightly differently.
+- Links are 48 dp tall (standalone links and Settings link rows), about 14 dp more than the prototype's text-height link, to meet the touch target.
+- No keyboard focus ring on buttons and rows; the prototype's `secondary` outline isn't drawn.
+- The 3-line list row (88 dp) isn't enforced: rows grow with their text. Sheets don't keep the prototype's 120 dp minimum actions block.
+- On the API 37 emulator the error-container roles come out more saturated than the prototype's sampled schemes; they are the system's dynamic colours, unchanged.
+- Placeholder links, to confirm before release: privacy policy, Play listing and feedback email are constants in `ui/settings/SettingsScreen.kt`.
+- The Settings footer reads the build's real version, not "1.0 (1)".
+
+**Start, Setup, Undo**
+- Ends caused by a missing screen lock or notifications get a card with Dismiss only: the prototype has copy for the stopped and admin-off cards, not these.
+- The offer's "5 locks after Not now" counts every credited lock, interrupted ones included (`lockCount`).
+- The roller keeps its own edge fade, not the prototype's mask gradient.
+- Landscape: Start scrolls, pinned to the bottom; Undo's cookie shrinks to 128 dp and its detail rows scroll.
+- The full-screen timer sheet's mini lock uses the lock palette.
+- A lock until a time less than the minimum away shows Undo and then isn't started (SPEC Open).
+
+**Lock screen and the end**
+- Coming back to the lock screen during a running pause (phone locked again) shows Pause ready: the hero counts the lock, the line is the real "Locks again at …", and Keep locked ends the pause; the pause stays used.
+- The end screen's label follows whether the person watched it reach zero (lock screen resumed with the screen on), not a fixed delay, so an end that happened with the screen off always says "Ended at".
+- At 393 dp width the 296 dp end shape is a little smaller relative to the screen than in the 360 dp frame.
+- The kept time's units are styled by splitting digits from the rest, so a locale that puts the unit before the number is untested.
+- Done hands over to Start with a crossfade; for a moment the starting window of `MainActivity` (plain surface) shows between the dark end screen and Start, because `MainActivity` finishes itself while a lock runs.
+
+**Notification and widgets**
+- The chronometer comes from the system: "04:08" with a leading zero under an hour, where the prototype shows "4:08"; the status bar chip likewise.
+- Weight 500 text in `RemoteViews` uses duplicate views, since `textFontWeight` isn't remotable; text sizes are capped by measuring.
+- The Quick Settings tile is kept (no Setup step); the prototype doesn't show one.
