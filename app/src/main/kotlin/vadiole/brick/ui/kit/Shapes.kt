@@ -216,4 +216,10 @@ fun mixColor(from: Int, to: Int, fraction: Float): Int = Color.argb(
     lerp(Color.blue(from).toFloat(), Color.blue(to).toFloat(), fraction).toInt(),
 )
 
+fun blendColor(from: Int, to: Int, fraction: Float): Int {
+    val start = if (Color.alpha(from) == 0) to and 0xFFFFFF else from
+    val end = if (Color.alpha(to) == 0) from and 0xFFFFFF else to
+    return mixColor(start, end, fraction)
+}
+
 fun withAlpha(color: Int, fraction: Float): Int = (color and 0xFFFFFF) or ((fraction * 255).toInt().coerceIn(0, 255) shl 24)

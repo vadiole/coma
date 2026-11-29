@@ -22,6 +22,11 @@ object Motion {
     val effectsDefault = SpringSpec(1600f, 1f)
     val effectsSlow = SpringSpec(800f, 1f)
 
+    val standard: TimeInterpolator = PathInterpolator(0.2f, 0f, 0f, 1f)
+    val decelerate: TimeInterpolator = PathInterpolator(0f, 0f, 0f, 1f)
+    val accelerate: TimeInterpolator = PathInterpolator(0.3f, 0f, 0.8f, 0.15f)
+    val fade: TimeInterpolator = PathInterpolator(0.34f, 0.8f, 0.34f, 1f)
+
     val emphasized: TimeInterpolator = PathInterpolator(
         Path().apply {
             moveTo(0f, 0f)
