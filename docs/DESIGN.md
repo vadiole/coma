@@ -161,7 +161,7 @@ Where the build differs from the prototype, and why.
 - A lock until a time less than the minimum away shows Undo and then isn't started (SPEC Open).
 
 **Lock screen and the end**
-- Coming back to the lock screen during a running pause (phone locked again) shows Pause ready: the hero counts the lock, the line is the real "Locks again at …", and Keep locked ends the pause; the pause stays used.
+- Coming back to the lock screen during a running pause (phone locked again) shows Pause ready: the hero counts the lock, the line is the real "Locks again at …", and Keep locked ends the pause; the pause stays used. The notification shows the same face while the keyguard is locked (Pause ready, the lock's countdown, Unlock behind the PIN); it follows within one paused tick (5 s) of the keyguard locking.
 - The end screen's label follows whether the person watched it reach zero (lock screen resumed with the screen on), not a fixed delay, so an end that happened with the screen off always says "Ended at".
 - At 393 dp width the 296 dp end shape is a little smaller relative to the screen than in the 360 dp frame.
 - The kept time's units are styled by splitting digits from the rest, so a locale that puts the unit before the number is untested.

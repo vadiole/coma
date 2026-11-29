@@ -95,18 +95,25 @@ object SessionNotification {
                 context.getString(R.string.notification_ready),
                 until,
                 state.endAt,
-                action(context, R.string.notification_unlock, NotificationActions.ACTION_UNLOCK).setAuthenticationRequired(true).build(),
+                unlock(context),
             )
-            is LockState.Paused -> Card(
-                context.getString(R.string.notification_paused),
-                if (state.endsLock) {
+            is LockState.Paused -> {
+                val line = if (state.endsLock) {
                     context.getString(R.string.lock_ends_at, formatEnd(context, state.endAt))
                 } else {
                     context.getString(R.string.notification_locks_again, formatEnd(context, state.pauseEndAt))
-                },
-                if (state.endsLock) state.endAt else state.pauseEndAt,
-                action(context, R.string.notification_lock_now, NotificationActions.ACTION_LOCK).build(),
-            )
+                }
+                if (BrickApp.engine.isKeyguardLocked) {
+                    Card(context.getString(R.string.notification_ready), line, state.endAt, unlock(context))
+                } else {
+                    Card(
+                        context.getString(R.string.notification_paused),
+                        line,
+                        if (state.endsLock) state.endAt else state.pauseEndAt,
+                        action(context, R.string.notification_lock_now, NotificationActions.ACTION_LOCK).build(),
+                    )
+                }
+            }
             is LockState.EndingEarly -> Card(
                 context.getString(R.string.notification_ending_title),
                 context.getString(R.string.notification_ending_text, formatEnd(context, state.endsEarlyAt)),
@@ -115,6 +122,9 @@ object SessionNotification {
             )
         }
     }
+
+    private fun unlock(context: Context): Notification.Action =
+        action(context, R.string.notification_unlock, NotificationActions.ACTION_UNLOCK).setAuthenticationRequired(true).build()
 
     private fun pauseAction(context: Context, pause: Pause): Notification.Action? = when (pause) {
         is Pause.Available -> if (BrickApp.engine.canShowLock) action(context, R.string.notification_emergency_pause, NotificationActions.ACTION_PAUSE).build() else null
