@@ -13,7 +13,8 @@ class EventReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val action = intent.action
         if (action == ACTION_WIDGET) {
-            BrickWidget.update(context, force = true)
+            val pending = goAsync()
+            BrickWidget.update(context, force = true, done = pending::finish)
             return
         }
         if (action !in ACTIONS) return
@@ -22,8 +23,9 @@ class EventReceiver : BroadcastReceiver() {
         BrickApp.engine.onWake()
         if (action == Intent.ACTION_LOCKED_BOOT_COMPLETED) BrickApp.engine.showLock()
         if (action in WIDGET_ACTIONS) {
-            BrickWidget.update(context, force = true)
             BrickWidget.refreshPreview(context)
+            val pending = goAsync()
+            BrickWidget.update(context, force = true, done = pending::finish)
         }
     }
 

@@ -20,6 +20,7 @@ import vadiole.brick.BrickApp
 import vadiole.brick.session.EventReceiver
 import vadiole.brick.session.LockPlan
 import java.time.ZoneId
+import java.util.concurrent.Executors
 
 open class WidgetProvider : AppWidgetProvider() {
     enum class Kind { Lock, Presets, Total }
@@ -27,11 +28,13 @@ open class WidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         BrickApp.engine.checkpoint()
         BrickApp.engine.syncService()
-        BrickWidget.update(context, force = true)
+        val pending = goAsync()
+        BrickWidget.update(context, force = true, done = pending::finish)
     }
 
     override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) {
-        BrickWidget.update(context, force = true)
+        val pending = goAsync()
+        BrickWidget.update(context, force = true, done = pending::finish)
     }
 
     override fun onDeleted(context: Context, ids: IntArray) {
@@ -44,7 +47,14 @@ class BrickWidget : WidgetProvider() {
     companion object {
         private const val TAG = "BrickWidget"
         private const val REFRESH_WINDOW_MS = 600_000L
+        private const val DAY_MS = 24 * 60 * 60_000L
         private val pushed = HashMap<Int, String>()
+        private val worker = Executors.newSingleThreadExecutor { task ->
+            Thread({
+                Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
+                task.run()
+            }, "widgets")
+        }
         private val PREVIEWS = mapOf(
             WidgetProvider.Kind.Lock to listOf(SizeF(70f, 70f), SizeF(150f, 70f), SizeF(150f, 150f), SizeF(300f, 70f)),
             WidgetProvider.Kind.Presets to listOf(SizeF(150f, 150f), SizeF(300f, 70f), SizeF(300f, 150f)),
@@ -61,15 +71,28 @@ class BrickWidget : WidgetProvider() {
         )
 
         fun forget(context: Context, id: Int) {
-            pushed.remove(id)
-            BrickApp.engine.store.setWidgetKey(id, null)
+            worker.execute {
+                pushed.remove(id)
+                BrickApp.engine.store.setWidgetKey(id, null)
+            }
         }
 
-        fun update(context: Context, force: Boolean = false) {
-            if (!context.getSystemService(UserManager::class.java).isUserUnlocked) return
+        fun update(context: Context, force: Boolean = false, done: () -> Unit = {}) {
+            if (!context.getSystemService(UserManager::class.java).isUserUnlocked) return done()
+            val app = context.applicationContext
+            val status = WidgetStatus.of()
+            worker.execute {
+                try {
+                    push(app, status, force)
+                } finally {
+                    done()
+                }
+            }
+        }
+
+        private fun push(context: Context, status: WidgetStatus?, force: Boolean) {
             try {
                 val manager = AppWidgetManager.getInstance(context) ?: return
-                val status = WidgetStatus.of()
                 val store = BrickApp.engine.store
                 val views = WidgetViews(context)
                 val shared = "$status|${store.lastDurationMs}|${store.lastPlan?.encode()}|${store.totalMs}|${config(context)}"
@@ -93,8 +116,7 @@ class BrickWidget : WidgetProvider() {
         }
 
         fun push(context: Context, id: Int) {
-            pushed.remove(id)
-            BrickApp.engine.store.setWidgetKey(id, null)
+            forget(context, id)
             update(context)
         }
 
@@ -123,14 +145,23 @@ class BrickWidget : WidgetProvider() {
         }
 
         fun refreshPreview(context: Context) {
-            if (Build.VERSION.SDK_INT < 35 || !context.getSystemService(UserManager::class.java).isUserUnlocked) return
+            if (!context.getSystemService(UserManager::class.java).isUserUnlocked) return
+            val app = context.applicationContext
+            worker.execute { generatePreview(app) }
+        }
+
+        private fun generatePreview(context: Context) {
+            if (Build.VERSION.SDK_INT < 35) return
             try {
                 val store = BrickApp.engine.store
                 val manager = AppWidgetManager.getInstance(context) ?: return
                 val key = "4|${store.lastDurationMs}|${store.lastPlan?.encode()}|${store.totalMs / 60_000L}|${config(context)}"
-                val views = WidgetViews(context)
+                val stored = store.widgetPreview
+                val refused = "$key|${System.currentTimeMillis() / DAY_MS}"
+                if (stored == refused) return
                 val present = manager.getWidgetPreview(component(context, WidgetProvider.Kind.Lock), Process.myUserHandle(), AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN) != null
-                if (present && store.widgetPreview == key) return
+                if (present && stored == key) return
+                val views = WidgetViews(context)
                 var done = true
                 for ((kind, sizes) in PREVIEWS) {
                     val preview = when (kind) {
@@ -141,7 +172,7 @@ class BrickWidget : WidgetProvider() {
                     val categories = AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN or AppWidgetProviderInfo.WIDGET_CATEGORY_KEYGUARD
                     done = manager.setWidgetPreview(component(context, kind), categories, preview) && done
                 }
-                if (done) store.widgetPreview = key
+                store.widgetPreview = if (done) key else refused
             } catch (e: RuntimeException) {
                 Log.w(TAG, "widget preview refused", e)
             }

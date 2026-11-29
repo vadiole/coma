@@ -524,8 +524,9 @@ internal class WidgetViews(val context: Context) {
         val now = System.currentTimeMillis()
         val (before, after) = context.getString(template).split("%1\$s").let { it[0] to it.getOrElse(1) { "" } }
         setViewVisibility(id, View.VISIBLE)
-        setCharSequence(id, "setFormat24Hour", quote(before) + DateFormat.getBestDateTimePattern(locale, "Hm") + quote(after))
-        setCharSequence(id, "setFormat12Hour", quote(before) + DateFormat.getBestDateTimePattern(locale, "hm") + quote(after))
+        val (hm24, hm12) = patterns(locale)
+        setCharSequence(id, "setFormat24Hour", quote(before) + hm24 + quote(after))
+        setCharSequence(id, "setFormat12Hour", quote(before) + hm12 + quote(after))
         setString(id, "setTimeZone", IdleClock.zoneId(now, durationMs, zone))
         if (ink != null) setColorStateList(id, "setTextColor", ink)
     }
@@ -608,6 +609,14 @@ internal class WidgetViews(val context: Context) {
             Tile(R.id.tile2, R.id.cap2, R.id.value2, R.id.rich2, R.id.sub2),
             Tile(R.id.tile3, R.id.cap3, R.id.value3, R.id.rich3, R.id.sub3),
         )
+
+        @Volatile
+        private var patternCache: Triple<Locale, String, String>? = null
+
+        private fun patterns(locale: Locale): Pair<String, String> {
+            val cached = patternCache?.takeIf { it.first == locale } ?: Triple(locale, DateFormat.getBestDateTimePattern(locale, "Hm"), DateFormat.getBestDateTimePattern(locale, "hm")).also { patternCache = it }
+            return cached.second to cached.third
+        }
 
         fun units(text: String, ratio: Float): CharSequence {
             val spannable = SpannableString(text)

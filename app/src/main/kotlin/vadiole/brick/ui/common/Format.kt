@@ -53,7 +53,15 @@ fun spokenDuration(context: Context, ms: Long): String {
     if (minutes > 0) parts += Measure(minutes, MeasureUnit.MINUTE)
     if (seconds > 0 || parts.isEmpty()) parts += Measure(seconds, MeasureUnit.SECOND)
     val locale = context.resources.configuration.locales[0] ?: Locale.getDefault()
-    return MeasureFormat.getInstance(locale, MeasureFormat.FormatWidth.WIDE).formatMeasures(*parts.toTypedArray())
+    return measureFormat(locale).formatMeasures(*parts.toTypedArray())
+}
+
+@Volatile
+private var measureCache: Pair<Locale, MeasureFormat>? = null
+
+private fun measureFormat(locale: Locale): MeasureFormat {
+    measureCache?.takeIf { it.first == locale }?.let { return it.second }
+    return MeasureFormat.getInstance(locale, MeasureFormat.FormatWidth.WIDE).also { measureCache = locale to it }
 }
 
 fun formatCountdown(ms: Long): String {

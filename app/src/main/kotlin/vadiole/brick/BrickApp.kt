@@ -48,7 +48,6 @@ class BrickApp : Application() {
         engine.syncService()
         if (SessionService.running == null && store.read() == null) SessionNotification.postNotice(this)
         BrickWidget.update(this)
-        BrickWidget.refreshPreview(this)
     }
 
     companion object {

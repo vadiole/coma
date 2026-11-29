@@ -410,7 +410,6 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
         route()
         noticeOverlay()
         BrickWidget.update(this)
-        BrickWidget.refreshPreview(this)
     }
 
     override fun onPause() {
@@ -428,6 +427,7 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
     override fun onStop() {
         super.onStop()
         visible = false
+        BrickWidget.refreshPreview(this)
         if (!::nav.isInitialized) return
         if (engine.route().showsLock) {
             finishWith()
