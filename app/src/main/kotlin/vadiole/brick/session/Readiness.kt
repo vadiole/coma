@@ -2,15 +2,11 @@ package vadiole.brick.session
 
 import android.annotation.SuppressLint
 import android.app.Activity
-import android.app.StatusBarManager
 import android.app.admin.DevicePolicyManager
 import android.content.ActivityNotFoundException
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.graphics.drawable.Icon
 import android.net.Uri
-import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
 import vadiole.brick.R
@@ -22,12 +18,10 @@ enum class Requirement(val blocking: Boolean) {
     LockScreenNotifications(true),
     Background(true),
     Overlay(false),
-    Tile(false),
     Battery(false),
 }
 
 class Readiness(private val context: Context, private val engine: SessionEngine) {
-    private val store get() = engine.store
     private val power = context.getSystemService(PowerManager::class.java)
     private val packageUri get() = Uri.fromParts("package", context.packageName, null)
 
@@ -38,33 +32,10 @@ class Readiness(private val context: Context, private val engine: SessionEngine)
         Requirement.LockScreenNotifications -> !engine.notificationsHidden
         Requirement.Background -> !engine.isBackgroundRestricted
         Requirement.Overlay -> Settings.canDrawOverlays(context)
-        Requirement.Tile -> store.tileAdded
         Requirement.Battery -> power.isIgnoringBatteryOptimizations(context.packageName)
     }
 
-    fun missing(): List<Requirement> = Requirement.entries.filter { !isMet(it) && !isSkipped(it) }
-
-    fun isSkipped(requirement: Requirement): Boolean = !requirement.blocking && requirement.name in store.skipped
-
-    fun skip(requirement: Requirement) {
-        if (!requirement.blocking && !isSkipped(requirement)) store.skipped += requirement.name
-    }
-
-    fun settleOptional() {
-        Requirement.entries.filter { !it.blocking && isMet(it) }.forEach(::skip)
-    }
-
-    fun isRevived(requirement: Requirement): Boolean = requirement.name in store.revived
-
-    fun onInterrupted(interruption: Interruption) {
-        if (!interruption.forceStopped) revive(Requirement.Battery)
-    }
-
-    private fun revive(requirement: Requirement) {
-        if (!isSkipped(requirement) || isRevived(requirement) || isMet(requirement)) return
-        store.revived += requirement.name
-        store.skipped -= requirement.name
-    }
+    fun missing(): List<Requirement> = Requirement.entries.filter { it.blocking && !isMet(it) }
 
     @SuppressLint("BatteryLife")
     fun fixIntents(requirement: Requirement): List<Intent> = when (requirement) {
@@ -86,7 +57,6 @@ class Readiness(private val context: Context, private val engine: SessionEngine)
         )
         Requirement.Background -> listOf(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri))
         Requirement.Overlay -> listOf(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, packageUri), Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION))
-        Requirement.Tile -> emptyList()
         Requirement.Battery -> listOf(
             Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, packageUri),
             Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
@@ -104,23 +74,6 @@ class Readiness(private val context: Context, private val engine: SessionEngine)
             }
         }
         return false
-    }
-
-    val canRequestTile: Boolean get() = Build.VERSION.SDK_INT >= 33
-
-    fun requestTile(onResult: (Boolean) -> Unit) {
-        if (Build.VERSION.SDK_INT < 33) return onResult(false)
-        context.getSystemService(StatusBarManager::class.java).requestAddTileService(
-            ComponentName(context, LockTile::class.java),
-            context.getString(R.string.app_name),
-            Icon.createWithResource(context, R.drawable.ic_notification),
-            context.mainExecutor,
-        ) { result ->
-            val added = result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED ||
-                result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED
-            if (added) store.tileAdded = true
-            onResult(added)
-        }
     }
 
     private fun channelSettings() = Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
