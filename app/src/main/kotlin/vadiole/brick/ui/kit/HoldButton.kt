@@ -15,7 +15,6 @@ import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.animation.DecelerateInterpolator
 import android.widget.Button
-import vadiole.brick.ui.common.Haptics
 import kotlin.math.ceil
 import kotlin.math.max
 

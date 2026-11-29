@@ -10,7 +10,7 @@ import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.LinearLayout
 import android.widget.TextView
 import vadiole.brick.R
-import vadiole.brick.ui.common.DurationRoller
+import vadiole.brick.ui.kit.DurationRoller
 import vadiole.brick.ui.kit.ActionButton
 import vadiole.brick.ui.kit.Badge
 import vadiole.brick.ui.kit.ButtonGroup

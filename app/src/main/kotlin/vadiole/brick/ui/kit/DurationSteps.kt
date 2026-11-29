@@ -1,4 +1,4 @@
-package vadiole.brick.ui.common
+package vadiole.brick.ui.kit
 
 import kotlin.math.ceil
 import kotlin.math.floor

@@ -12,7 +12,6 @@ import android.util.Log
 import android.widget.RemoteViews
 import vadiole.brick.BrickApp
 import vadiole.brick.R
-import vadiole.brick.Tuning
 import vadiole.brick.ui.LockActivity
 import vadiole.brick.ui.MainActivity
 import vadiole.brick.ui.common.Copy
@@ -206,7 +205,7 @@ object SessionNotification {
     }
 
     private fun notice(context: Context, finished: LockState.Finished): Notification? {
-        if (!Tuning.END_NOTICE || finished.kind != EndKind.Interrupted || finished.reason == EndReason.Notifications) return null
+        if (finished.kind != EndKind.Interrupted || finished.reason == EndReason.Notifications) return null
         val left = finished.plannedEnd + NOTICE_MS - System.currentTimeMillis()
         if (left <= 0) return null
         val cause = Copy.endCause(context, finished.reason)

@@ -23,7 +23,7 @@ import vadiole.brick.session.Presets
 import vadiole.brick.session.StartCard
 import vadiole.brick.session.StartInfo
 import vadiole.brick.ui.common.Copy
-import vadiole.brick.ui.common.DurationRoller
+import vadiole.brick.ui.kit.DurationRoller
 import vadiole.brick.ui.common.formatDuration
 import vadiole.brick.ui.common.formatEnd
 import vadiole.brick.ui.common.formatMinutes

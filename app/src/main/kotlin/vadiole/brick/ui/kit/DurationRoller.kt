@@ -1,4 +1,4 @@
-package vadiole.brick.ui.common
+package vadiole.brick.ui.kit
 
 import android.annotation.SuppressLint
 import android.content.Context
@@ -24,7 +24,6 @@ import kotlin.math.exp
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
-import vadiole.brick.ui.kit.Colors
 
 class DurationRoller(context: Context, colors: Colors) : View(context) {
     var onValueChanged: ((Int) -> Unit)? = null
@@ -48,7 +47,7 @@ class DurationRoller(context: Context, colors: Colors) : View(context) {
 
     private val density = resources.displayMetrics.density
     private val margin = dp(24f)
-    private val maxColumn = dp(CONTENT_WIDTH)
+    private val maxColumn = dp(Column.MAX_WIDTH.toFloat())
     private val spacing = dp(16f)
     private val tickWidth = dp(1.5f)
     private val tickHeight = dp(16f)
@@ -149,7 +148,7 @@ class DurationRoller(context: Context, colors: Colors) : View(context) {
             val edge = fade(abs(x - cx), halfColumn, fadeStart)
             if (edge > 0.01f) {
                 val px = if (isRtl) width - x else x
-                tickPaint.color = withAlpha(tickColor, (255 * edge).roundToInt())
+                tickPaint.color = withAlpha(tickColor, edge)
                 canvas.drawLine(px, rowCentre - tickHeight / 2f + tickWidth / 2f, px, rowCentre + tickHeight / 2f - tickWidth / 2f, tickPaint)
             }
             minutes += 5
@@ -462,3 +461,5 @@ class DurationRoller(context: Context, colors: Colors) : View(context) {
         const val TICK_GAP_MS = 24L
     }
 }
+
+private val View.isRtl: Boolean get() = layoutDirection == View.LAYOUT_DIRECTION_RTL

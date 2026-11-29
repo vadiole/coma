@@ -851,9 +851,6 @@ class SessionTest {
         assertTrue(LockState.Finished(1L, EndReason.Time).needsDone)
         assertTrue(LockState.Finished(1L, EndReason.Early).needsDone)
         assertFalse(LockState.Finished(1L, EndReason.Admin).needsDone)
-        val finished = LockState.Finished(start.wall, EndReason.Time)
-        assertFalse(finished.isLate(start.wall + 59 * second))
-        assertTrue(finished.isLate(start.wall + minute))
     }
 
     @Test

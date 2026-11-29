@@ -53,12 +53,6 @@ sealed interface LockState {
             }
 
         val needsDone: Boolean get() = kind != EndKind.Interrupted
-
-        fun isLate(now: Long): Boolean = now - endedAt >= LATE_MS
-
-        companion object {
-            const val LATE_MS = 60_000L
-        }
     }
 
     sealed interface Active : LockState {

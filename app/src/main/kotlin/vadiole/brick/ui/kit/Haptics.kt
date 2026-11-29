@@ -1,4 +1,4 @@
-package vadiole.brick.ui.common
+package vadiole.brick.ui.kit
 
 import android.os.Build
 import android.view.HapticFeedbackConstants

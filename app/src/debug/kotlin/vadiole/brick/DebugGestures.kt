@@ -12,7 +12,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import vadiole.brick.catalog.CatalogActivity
-import vadiole.brick.ui.common.DurationRoller
+import vadiole.brick.ui.kit.DurationRoller
 
 object DebugGestures {
     private const val ACTION = "vadiole.brick.debug.GESTURE"

@@ -11,7 +11,7 @@ import android.widget.TextView
 import vadiole.brick.BrickApp
 import vadiole.brick.R
 import vadiole.brick.session.LockPlan
-import vadiole.brick.ui.common.DurationRoller
+import vadiole.brick.ui.kit.DurationRoller
 import vadiole.brick.ui.common.formatDuration
 import vadiole.brick.ui.common.formatTime
 import vadiole.brick.ui.common.spokenDuration

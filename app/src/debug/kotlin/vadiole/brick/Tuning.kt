@@ -6,5 +6,4 @@ object Tuning {
     const val LONG_PAUSE_MS = 45_000L
     const val SHORT_PAUSE_MS = 30_000L
     const val EARLY_WAIT_MS = 30_000L
-    const val END_NOTICE = true
 }

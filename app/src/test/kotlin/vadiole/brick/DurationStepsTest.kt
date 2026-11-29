@@ -2,7 +2,7 @@ package vadiole.brick
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import vadiole.brick.ui.common.DurationSteps
+import vadiole.brick.ui.kit.DurationSteps
 
 class DurationStepsTest {
     @Test

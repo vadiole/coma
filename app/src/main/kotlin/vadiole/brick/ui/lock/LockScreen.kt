@@ -11,7 +11,7 @@ import vadiole.brick.session.EndEarly
 import vadiole.brick.session.EndKind
 import vadiole.brick.session.LockState
 import vadiole.brick.session.Pause
-import vadiole.brick.ui.common.Haptics
+import vadiole.brick.ui.kit.Haptics
 import vadiole.brick.ui.common.formatAt
 import vadiole.brick.ui.common.formatCountdown
 import vadiole.brick.ui.common.formatDuration

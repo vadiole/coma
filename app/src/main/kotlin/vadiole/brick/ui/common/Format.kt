@@ -68,13 +68,3 @@ fun formatCountdown(ms: Long): String {
     }
     return ltr(text)
 }
-
-fun countdownPattern(ms: Long): String {
-    val hours = ((ms + 999) / 1000) / 3600
-    val digits = when {
-        hours >= 10 -> "88:88:88"
-        hours >= 1 -> "8:88:88"
-        else -> "88:88"
-    }
-    return ltr(digits.map { if (it == '8') String.format(Locale.getDefault(), "%d", 8) else it.toString() }.joinToString(""))
-}
