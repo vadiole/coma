@@ -197,14 +197,14 @@ class Actions(context: Context) : LinearLayout(context) {
     }
 }
 
-class Scaffold(context: Context, private val colors: Colors, val bar: TopBar? = null, scroll: Boolean = true) : LinearLayout(context) {
+class Scaffold(context: Context, private val colors: Colors, val bar: TopBar? = null, scroll: Boolean = true, fill: Boolean = false) : LinearLayout(context) {
     val column = Column(context).apply {
         setPadding(dp(16), 0, dp(16), 0)
         clipToPadding = false
         clipChildren = false
     }
     val actions = Actions(context)
-    private val scroller: Scroller? = if (scroll) Scroller(context, column) else null
+    private val scroller: Scroller? = if (scroll) Scroller(context, column).apply { isFillViewport = fill } else null
     private var bars = Insets.NONE
 
     init {
