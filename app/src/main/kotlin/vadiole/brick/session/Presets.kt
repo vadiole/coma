@@ -16,7 +16,7 @@ object Presets {
         Preset("none", R.string.preset_none, PresetRules(0L, cap = 0)),
     )
 
-    val default: Preset get() = all.first()
+    val default: Preset get() = all[1]
 
     fun find(id: String?): Preset? = all.firstOrNull { it.id == id }
 }

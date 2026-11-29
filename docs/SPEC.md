@@ -7,7 +7,7 @@ Example times assume now is 20:05.
 ## A lock
 
 - A lock keeps the phone behind the system lock screen from its start until its end time. Every unlock outside an emergency pause is locked again at once. Calls, emergency calls and whatever the lock screen itself offers keep working.
-- Duration: 5 min to 24 h, in 5 min steps on Start. The last used duration and pause level are remembered; the first run opens at 15 min and Any time.
+- Duration: 5 min to 24 h, in 5 min steps on Start. The last used duration and pause level are remembered; the first run opens at 1 h and Hourly.
 - The end time is fixed when the lock starts. Pauses, restarts, reboots and clock changes never move it later. When the time can't be trusted, the lock ends early, never late (ENGINE "Time across a reboot").
 - Unlocking after a relock takes the PIN, pattern or password; fingerprint and face don't work, because `lockNow()` requires strong auth on the next unlock.
 - A lock needs, and Brick asks at the first Lock tap for only what is missing, in this order: a screen lock (PIN, pattern or password), device admin, notifications allowed, notifications shown on the lock screen, background use not restricted by battery settings. Each return from Settings or a system dialog reads them again.

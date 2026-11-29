@@ -33,7 +33,10 @@ Main features:
 ```
 ./gradlew assembleDebug lintDebug testDebugUnitTest testReleaseUnitTest 2>&1 | tee /tmp/gradle-build.log | tail -40
 ANDROID_SERIAL=emulator-5554 ./gradlew installDebug && adb -s emulator-5554 shell am start -n vadiole.brick.debug/vadiole.brick.ui.MainActivity
+./gradlew assembleAlpha 2>&1 | tee /tmp/gradle-alpha.log | tail -40
 ```
+
+- The alpha build is the one to share or to test on a phone: release code and timings with R8, installed as `vadiole.brick.alpha`. It shares `src/release/kotlin`.
 
 - After a task or fix, build, install and launch the app, then check `adb logcat` for crashes.
 - Test only on an emulator: this app locks the phone it runs on. Pass `-s <emulator-serial>` to every adb command and `ANDROID_SERIAL` to Gradle install tasks. Set a PIN first: `adb -s <serial> shell locksettings set-pin 1111`.

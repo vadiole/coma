@@ -146,6 +146,7 @@ Where the build differs from the prototype, and why.
 **Everywhere**
 - System fonts (Roboto on AOSP) instead of Google Sans Flex: bundling the font needs an asset and a licence decision. Hero units and the end shape's number sit slightly differently.
 - Links are 48 dp tall (standalone links and Settings link rows), about 14 dp more than the prototype's text-height link, to meet the touch target.
+- After the hold and the PIN, the phone opens to wherever the person was (usually the home screen), not to the Paused screen: the pause exists to use the phone. Opening Brick during the pause shows Paused.
 - No keyboard focus ring on buttons and rows; the prototype's `secondary` outline isn't drawn.
 - The 3-line list row (88 dp) isn't enforced: rows grow with their text. Sheets don't keep the prototype's 120 dp minimum actions block.
 - On the API 37 emulator the error-container roles come out more saturated than the prototype's sampled schemes; they are the system's dynamic colours, unchanged.

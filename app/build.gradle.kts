@@ -33,6 +33,17 @@ android {
             vcsInfo.include = false
             signingConfig = signingConfigs.getByName("debug")
         }
+        create("alpha") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".alpha"
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
+
+    sourceSets {
+        getByName("alpha") {
+            kotlin.directories.add("src/release/kotlin")
+        }
     }
 
     packaging {

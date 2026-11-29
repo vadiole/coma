@@ -17,7 +17,7 @@ class SessionStore(context: Context) {
     private val listeners = LinkedHashSet<Listener>()
 
     var lastDurationMs: Long
-        get() = settings.getLong(KEY_DURATION, 15 * 60_000L)
+        get() = settings.getLong(KEY_DURATION, 60 * 60_000L)
         set(value) {
             settings.edit().putLong(KEY_DURATION, value).apply()
         }
