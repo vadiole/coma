@@ -153,7 +153,7 @@ Where the build differs from the prototype, and why.
 - The Settings footer reads the build's real version, not "1.0 (1)".
 
 **Start, Setup, Undo**
-- Ends caused by a missing screen lock or notifications get a card with Dismiss only: the prototype has copy for the stopped and admin-off cards, not these.
+- Ends caused by a missing screen lock, notifications or an error get a card with Dismiss only: the prototype has copy for the stopped and admin-off cards, not these, and battery settings don't fix an error.
 - The offer's "5 locks after Not now" counts every credited lock, interrupted ones included (`lockCount`).
 - Landscape: Start scrolls, pinned to the bottom; Undo's cookie shrinks to 128 dp and its detail rows scroll.
 - The full-screen timer sheet's mini lock uses the lock palette.
