@@ -1,5 +1,6 @@
 package vadiole.brick.ui.kit
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.view.MotionEvent
 import android.widget.FrameLayout
@@ -33,6 +34,12 @@ abstract class Destination(context: Context) : FrameLayout(context) {
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 
+    @SuppressLint("ClickableViewAccessibility")
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        super.onTouchEvent(event)
+        return true
+    }
+
     protected open fun arrange(short: Boolean) = Unit
 
     open fun refresh() = Unit
@@ -42,6 +49,5 @@ abstract class Screen(context: Context, colors: Colors, title: Int) : Destinatio
     init {
         accessibilityPaneTitle = context.getString(title)
         setBackgroundColor(colors.surface)
-        isClickable = true
     }
 }

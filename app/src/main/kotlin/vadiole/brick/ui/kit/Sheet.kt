@@ -95,9 +95,11 @@ abstract class Sheet(context: Context, protected val colors: Colors, title: Int)
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
             super.onMeasure(capped(widthMeasureSpec, bars, MAX_WIDTH), heightMeasureSpec)
         }
+
+        @SuppressLint("ClickableViewAccessibility")
+        override fun onTouchEvent(event: MotionEvent) = true
     }.apply {
         orientation = LinearLayout.VERTICAL
-        isClickable = true
         accessibilityPaneTitle = context.getString(title)
         background = RoundDrawable(colors.surfaceContainerLow).apply {
             top = dp(28f)
@@ -132,7 +134,6 @@ abstract class Sheet(context: Context, protected val colors: Colors, title: Int)
 
     init {
         clipChildren = false
-        isClickable = true
         addView(scrim, MATCH_PARENT, MATCH_PARENT)
         addView(panel, LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL))
         onBars {
