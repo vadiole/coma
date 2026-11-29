@@ -11,6 +11,7 @@ import android.util.Log
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import vadiole.brick.catalog.CatalogActivity
 import vadiole.brick.ui.common.DurationRoller
 
 object DebugGestures {
@@ -23,6 +24,10 @@ object DebugGestures {
         detach(activity)
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
+                if (intent.hasExtra("catalog")) {
+                    activity.startActivity(Intent(activity, CatalogActivity::class.java).putExtra(CatalogActivity.EXTRA_LOCK, intent.getBooleanExtra("lock", false)))
+                    return
+                }
                 intent.getStringExtra("step")?.let {
                     showStep(it)
                     return

@@ -174,4 +174,8 @@
 
     <string name="tile_until">Until %1$s</string>
     <string name="tile_paused_until">Paused until %1$s</string>
+    <string name="kit_back">Back</string>
+    <string name="kit_close">Close</string>
+    <string name="kit_dismiss">Dismiss</string>
+    <string name="kit_not_now">Not now</string>
 </resources>

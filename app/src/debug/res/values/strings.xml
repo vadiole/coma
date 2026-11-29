@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_title">Kit catalog</string>
+    <string name="catalog_lock_scheme">Switch to the lock scheme</string>
+    <string name="catalog_colors">Colour roles</string>
+    <string name="catalog_type">Type scale</string>
+    <string name="catalog_buttons">Buttons</string>
+    <string name="catalog_buttons_disabled">Buttons, disabled</string>
+    <string name="catalog_buttons_pressed">Buttons, pressed</string>
+    <string name="catalog_icon_buttons">Icon buttons: standard, filled, tonal, outlined, surface; then disabled and pressed</string>
+    <string name="catalog_top_bars">Top bars</string>
+    <string name="catalog_lists">Lists</string>
+    <string name="catalog_switches">Switches: off, on, pressed, disabled</string>
+    <string name="catalog_group">Connected button group</string>
+    <string name="catalog_cards">Cards</string>
+    <string name="catalog_steps">Steps and links</string>
+    <string name="catalog_hold">Hold to confirm: idle, half way, live</string>
+    <string name="catalog_badges">Badges and icons</string>
+    <string name="catalog_roller">Duration roller</string>
+    <string name="catalog_lock">Lock scheme</string>
+    <string name="catalog_navigation">Navigation</string>
+    <string name="catalog_push">Push a setup screen</string>
+    <string name="catalog_sheet">Open the emergency pause sheet</string>
+    <string name="catalog_guide">Open the keep running sheet</string>
+
+    <string name="catalog_filled">Filled</string>
+    <string name="catalog_tonal">Tonal</string>
+    <string name="catalog_outlined">Outlined</string>
+    <string name="catalog_text">Text</string>
+    <string name="catalog_lock_for">Lock for 1\u00a0h 35\u00a0min</string>
+    <string name="catalog_choose">Choose how long</string>
+    <string name="catalog_settings">Settings</string>
+    <string name="catalog_total">3 h 32 min locked</string>
+    <string name="catalog_delta">+1 h 35 min</string>
+    <string name="catalog_count">1 of 2</string>
+
+    <string name="catalog_strict">Strict locks</string>
+    <string name="catalog_strict_sub">Locks can’t end early.</string>
+    <string name="catalog_overlay">Full-screen timer</string>
+    <string name="catalog_overlay_sub">Shows the timer when you wake the phone during a lock.</string>
+    <string name="catalog_uninstall">Uninstall Brick</string>
+    <string name="catalog_uninstall_sub">Android won’t uninstall Brick any other way.</string>
+    <string name="catalog_privacy">Privacy policy</string>
+    <string name="catalog_rate">Rate on Google Play</string>
+    <string name="catalog_feedback">Send feedback</string>
+    <string name="catalog_until">Until 21:40</string>
+    <string name="catalog_pause">Emergency pause</string>
+    <string name="catalog_pause_rule">1 min, once an hour</string>
+    <string name="catalog_version">Version</string>
+    <string name="catalog_version_value">1.0 (1)</string>
+    <string name="catalog_stopped_row">Brick was stopped during your last lock</string>
+
+    <string name="catalog_level_any">Any time</string>
+    <string name="catalog_level_hourly">Hourly</string>
+    <string name="catalog_level_three">3 times</string>
+    <string name="catalog_level_none">None</string>
+
+    <string name="catalog_offer_title">See the timer full screen</string>
+    <string name="catalog_offer_body">Wake the phone during a lock and the timer is already there.</string>
+    <string name="catalog_turn_on">Turn on</string>
+    <string name="catalog_stopped_title">Your last lock ended early</string>
+    <string name="catalog_stopped_body">Your phone stopped Brick in the background.</string>
+    <string name="catalog_keep_running">Keep Brick running</string>
+    <string name="catalog_dismiss">Dismiss</string>
+
+    <string name="catalog_step_one">In App info, tap <b>App battery usage</b>, then <b>Allow background usage</b>, and choose <b>Unrestricted</b></string>
+    <string name="catalog_step_two">Find <b>Brick</b> in the list and turn on <b>Allow display over other apps</b></string>
+    <string name="catalog_link">More steps on dontkillmyapp.com</string>
+    <string name="catalog_made_by">Version 1.0 (1) · Made by %1$s</string>
+    <string name="catalog_author">\@vadiole</string>
+
+    <string name="catalog_hold_idle">Hold to pause</string>
+    <string name="catalog_hold_counting">Pausing in %1$d</string>
+
+    <string name="catalog_paused">Paused</string>
+    <string name="catalog_hero">3:41</string>
+    <string name="catalog_locks_again">Locks again at 20:09</string>
+    <string name="catalog_lock_now">Lock now</string>
+    <string name="catalog_no_pauses">No pauses left</string>
+    <string name="catalog_end_early">End early</string>
+
+    <string name="catalog_setup_title">Lock your phone for 1\u00a0h</string>
+    <string name="catalog_setup_body_1">The next screen asks to activate a device admin app. It allows one thing: locking the screen.</string>
+    <string name="catalog_setup_body_2">To uninstall later, use <b>Uninstall Brick</b> in Brick’s Settings.</string>
+    <string name="catalog_open_settings">Open the settings screen</string>
+
+    <string name="catalog_sheet_title">Emergency pause</string>
+    <string name="catalog_sheet_body">Your phone opens for 1 min, then locks again. The lock still ends at 21:40. After this one, the next is at 21:00.</string>
+    <string name="catalog_keep_locked">Keep locked</string>
+    <string name="catalog_guide_title">Keep Brick running</string>
+    <string name="catalog_guide_body">Your phone can stop apps in the background to save battery. These settings keep your locks running.</string>
+    <string name="catalog_allow_background">Allow background use</string>
+
+    <string-array name="catalog_roles">
+        <item>primary</item>
+        <item>onPrimary</item>
+        <item>primaryContainer</item>
+        <item>onPrimaryContainer</item>
+        <item>secondary</item>
+        <item>onSecondary</item>
+        <item>secondaryContainer</item>
+        <item>onSecondaryContainer</item>
+        <item>surface</item>
+        <item>surfaceContainerLow</item>
+        <item>surfaceContainer</item>
+        <item>surfaceContainerHigh</item>
+        <item>surfaceContainerHighest</item>
+        <item>onSurface</item>
+        <item>onSurfaceVariant</item>
+        <item>outline</item>
+        <item>outlineVariant</item>
+        <item>error</item>
+        <item>onError</item>
+        <item>errorContainer</item>
+        <item>onErrorContainer</item>
+    </string-array>
+
+    <string-array name="catalog_styles">
+        <item>Display small</item>
+        <item>Headline large</item>
+        <item>Headline medium</item>
+        <item>Headline small</item>
+        <item>Title large</item>
+        <item>Title medium</item>
+        <item>Title small</item>
+        <item>Body large</item>
+        <item>Body medium</item>
+        <item>Body small</item>
+        <item>Label large</item>
+        <item>Label medium</item>
+        <item>Label small</item>
+    </string-array>
+</resources>

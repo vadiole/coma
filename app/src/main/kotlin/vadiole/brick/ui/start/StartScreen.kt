@@ -16,6 +16,7 @@ import vadiole.brick.session.Preset
 import vadiole.brick.session.Presets
 import vadiole.brick.ui.common.Copy
 import vadiole.brick.ui.common.DurationRoller
+import vadiole.brick.ui.kit.Colors
 import vadiole.brick.ui.common.Palette
 import vadiole.brick.ui.common.PrimaryButton
 import vadiole.brick.ui.common.Screen
@@ -80,7 +81,7 @@ class StartScreen(
         gravity = Gravity.CENTER
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
     }
-    private val roller = DurationRoller(context, palette).apply {
+    private val roller = DurationRoller(context, Colors.of(context)).apply {
         setValue(minutes)
         describe = { m -> context.getString(R.string.roller_state, spokenDuration(context, m * 60_000L), endText(m)) }
         stopActionLabel = { m -> context.getString(R.string.roller_set_to, spokenDuration(context, m * 60_000L)) }

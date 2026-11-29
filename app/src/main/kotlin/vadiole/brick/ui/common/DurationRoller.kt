@@ -24,8 +24,9 @@ import kotlin.math.exp
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
+import vadiole.brick.ui.kit.Colors
 
-class DurationRoller(context: Context, palette: Palette) : View(context) {
+class DurationRoller(context: Context, colors: Colors) : View(context) {
     var onValueChanged: ((Int) -> Unit)? = null
     var describe: ((Int) -> CharSequence)? = null
     var stopActionLabel: (Int) -> CharSequence = { it.toString() }
@@ -57,16 +58,16 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
     private val focusInset = dp(8f)
 
     private val tickPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = palette.text
+        color = colors.outline
         strokeCap = Paint.Cap.ROUND
         strokeWidth = tickWidth
     }
-    private val centrePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = palette.text }
-    private val tickColor = palette.text
+    private val centrePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = colors.onSurface }
+    private val tickColor = colors.outline
     private val focusPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = dp(2f)
-        color = palette.text
+        strokeWidth = dp(3f)
+        color = colors.secondary
     }
     private val rowCentre = dp(16f) + centreHeight / 2f
     private val desiredHeight = ceil(dp(16f) + centreHeight + dp(16f)).toInt()
@@ -148,7 +149,7 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
             val edge = fade(abs(x - cx), halfColumn, fadeStart)
             if (edge > 0.01f) {
                 val px = if (isRtl) width - x else x
-                tickPaint.color = withAlpha(tickColor, (255 * TICK_ALPHA * edge).roundToInt())
+                tickPaint.color = withAlpha(tickColor, (255 * edge).roundToInt())
                 canvas.drawLine(px, rowCentre - tickHeight / 2f + tickWidth / 2f, px, rowCentre + tickHeight / 2f - tickWidth / 2f, tickPaint)
             }
             minutes += 5
@@ -453,7 +454,6 @@ class DurationRoller(context: Context, palette: Palette) : View(context) {
         const val DRAGGING = 2
         const val FLING = 3
         const val SETTLE = 4
-        const val TICK_ALPHA = 0.3f
         const val MINUTES_PER_DP = 5f / 16f
         const val FLING_MIN = 250f
         const val FADE_EDGE = 0.12f
