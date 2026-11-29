@@ -58,6 +58,14 @@ class SessionStore(context: Context) {
             notifyListeners()
         }
 
+    var offerDismissedAt: Int
+        get() = settings.getInt(KEY_OFFER_DISMISSED_AT, -1)
+        set(value) {
+            if (value == offerDismissedAt) return
+            settings.edit().putInt(KEY_OFFER_DISMISSED_AT, value).commit()
+            notifyListeners()
+        }
+
     var welcomed: Boolean
         get() = settings.getBoolean(KEY_WELCOMED, false)
         set(value) {
@@ -322,6 +330,7 @@ class SessionStore(context: Context) {
         const val KEY_FULL_SCREEN = "full_screen_timer"
         const val KEY_OFFER_DONE = "offer_done"
         const val KEY_WELCOMED = "welcomed"
+        const val KEY_OFFER_DISMISSED_AT = "offer_dismissed_at"
         const val KEY_TOTAL = "total"
         const val KEY_LOCK_COUNT = "lock_count"
         const val KEY_GAIN_FROM = "gain_from"

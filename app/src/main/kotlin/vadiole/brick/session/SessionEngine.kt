@@ -131,7 +131,12 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
             totalMs = store.totalMs,
             lockCount = store.lockCount,
             gain = store.gain,
-            card = StartCard.pick(finished, store.interruptions, StartCard.offerDue(store.lockCount, store.offerDone, fullScreenTimer)),
+            card = StartCard.pick(
+                finished,
+                store.interruptions,
+                StartCard.offerDue(store.lockCount, store.offerDone, fullScreenTimer, store.offerDismissedAt),
+                offerAgain = store.offerDismissedAt >= 0,
+            ),
             setup = readiness.missing().filter { it.blocking },
             durationMs = store.lastDurationMs,
             preset = store.lastPreset,
@@ -153,7 +158,7 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
     }
 
     fun dismissOffer() {
-        store.offerDone = true
+        if (store.offerDismissedAt >= 0) store.offerDone = true else store.offerDismissedAt = store.lockCount
     }
 
     fun acknowledge(): LockState.Finished? {

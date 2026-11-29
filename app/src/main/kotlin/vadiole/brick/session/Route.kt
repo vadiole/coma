@@ -84,17 +84,20 @@ sealed interface StartCard {
 
     data class Stopped(val interruptions: List<Interruption>) : StartCard
 
-    data object Offer : StartCard
+    data class Offer(val again: Boolean = false) : StartCard
 
     companion object {
-        fun pick(finished: LockState.Finished?, interruptions: List<Interruption>, offerDue: Boolean): StartCard? = when {
+        const val OFFER_AGAIN_AFTER = 5
+
+        fun pick(finished: LockState.Finished?, interruptions: List<Interruption>, offerDue: Boolean, offerAgain: Boolean = false): StartCard? = when {
             finished != null && finished.kind == EndKind.Interrupted -> Ended(finished)
             interruptions.isNotEmpty() -> Stopped(interruptions)
-            offerDue -> Offer
+            offerDue -> Offer(offerAgain)
             else -> null
         }
 
-        fun offerDue(lockCount: Int, offerDone: Boolean, fullScreenTimer: Boolean): Boolean = lockCount > 0 && !offerDone && !fullScreenTimer
+        fun offerDue(lockCount: Int, offerDone: Boolean, fullScreenTimer: Boolean, dismissedAt: Int = -1): Boolean =
+            lockCount > 0 && !offerDone && !fullScreenTimer && (dismissedAt < 0 || lockCount - dismissedAt >= OFFER_AGAIN_AFTER)
     }
 }
 
