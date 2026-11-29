@@ -108,7 +108,8 @@
         <receiver
             android:name=".widget.BrickWidget"
             android:directBootAware="true"
-            android:exported="false">
+            android:exported="false"
+            android:label="@string/widget_lock_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -116,6 +117,47 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_info" />
         </receiver>
+
+        <receiver
+            android:name=".widget.PresetsWidget"
+            android:directBootAware="true"
+            android:exported="false"
+            android:label="@string/widget_presets_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_presets_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.TotalWidget"
+            android:directBootAware="true"
+            android:exported="false"
+            android:label="@string/widget_total_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_total_info" />
+        </receiver>
+
+        <activity
+            android:name=".widget.WidgetConfigActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:taskAffinity="${applicationId}.widget">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <receiver
+            android:name=".session.NotificationActions"
+            android:directBootAware="true"
+            android:exported="false" />
     </application>
 
 </manifest>

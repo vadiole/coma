@@ -7,6 +7,11 @@
             android:exported="true"
             android:theme="@style/Theme.Brick" />
 
+        <activity
+            android:name="vadiole.brick.widget.WidgetGallery"
+            android:exported="true"
+            android:theme="@style/Theme.Brick" />
+
         <receiver
             android:name="vadiole.brick.DebugState"
             android:directBootAware="true"
