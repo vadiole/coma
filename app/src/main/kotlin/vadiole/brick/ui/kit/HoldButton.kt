@@ -3,6 +3,7 @@ package vadiole.brick.ui.kit
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
@@ -13,7 +14,6 @@ import android.util.TypedValue
 import android.view.MotionEvent
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
-import android.view.animation.DecelerateInterpolator
 import android.widget.Button
 import kotlin.math.ceil
 import kotlin.math.max
@@ -39,6 +39,9 @@ class HoldButton(context: Context, private val colors: Colors, private val idle:
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val ink = TextPaint(Paint.ANTI_ALIAS_FLAG)
     private val frame = Runnable { step() }
+    private val drain = Runnable { letGo() }
+    private var cancelledAt = 0L
+    private var turnedAt = -GRACE
 
     init {
         isClickable = true
@@ -57,6 +60,7 @@ class HoldButton(context: Context, private val colors: Colors, private val idle:
         timed = false
         done = false
         removeCallbacks(frame)
+        removeCallbacks(drain)
         label = idle
         progress = 0f
     }
@@ -99,12 +103,34 @@ class HoldButton(context: Context, private val colors: Colors, private val idle:
                 isPressed = true
                 begin()
             }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> letGo()
+            MotionEvent.ACTION_UP -> letGo()
+            MotionEvent.ACTION_CANCEL -> interrupt()
         }
         return true
     }
 
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        turnedAt = SystemClock.uptimeMillis()
+        if (turnedAt - cancelledAt < GRACE) keep()
+    }
+
+    private fun interrupt() {
+        isPressed = false
+        if (!holding) return
+        holding = false
+        removeCallbacks(frame)
+        cancelledAt = SystemClock.uptimeMillis()
+        if (cancelledAt - turnedAt < GRACE) keep() else postDelayed(drain, GRACE)
+    }
+
+    private fun keep() {
+        removeCallbacks(drain)
+        postDelayed(drain, KEEP)
+    }
+
     private fun begin() {
+        removeCallbacks(drain)
         release?.cancel()
         holding = true
         start = SystemClock.uptimeMillis() - (progress * duration).toLong()
@@ -134,7 +160,9 @@ class HoldButton(context: Context, private val colors: Colors, private val idle:
 
     private fun letGo() {
         isPressed = false
-        if (!holding) return
+        removeCallbacks(drain)
+        if (!holding && progress == 0f) return
+        if (release?.isRunning == true) return
         holding = false
         timed = false
         removeCallbacks(frame)
@@ -142,7 +170,7 @@ class HoldButton(context: Context, private val colors: Colors, private val idle:
         val from = progress
         release = ValueAnimator.ofFloat(from, 0f).apply {
             duration = RELEASE
-            interpolator = DecelerateInterpolator()
+            interpolator = Motion.decelerate
             addUpdateListener { progress = it.animatedValue as Float }
             start()
         }
@@ -175,13 +203,22 @@ class HoldButton(context: Context, private val colors: Colors, private val idle:
         info.text = label
     }
 
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        if (holding) step() else if (progress > 0f && !done) keep()
+    }
+
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
-        reset()
+        removeCallbacks(frame)
+        removeCallbacks(drain)
+        release?.end()
     }
 
     private companion object {
         const val HEIGHT = 56
         const val RELEASE = 200L
+        const val GRACE = 300L
+        const val KEEP = 3000L
     }
 }

@@ -86,7 +86,8 @@ class LockActivity : Activity(), LockScreen.Delegate, SessionStore.Listener {
         }
         back = Back(this, nav)
         nav.onChange = { back.update() }
-        nav.setRoot(LockRoute.Lock)
+        val restored = savedInstanceState?.getBundle(STATE_NAV)?.let(nav::restore) ?: false
+        if (!restored) nav.setRoot(LockRoute.Lock)
         setContentView(container)
         lockOnResume = savedInstanceState == null && intent.getBooleanExtra(EXTRA_LOCK, false)
         if (savedInstanceState == null) openFromIntent(intent)
@@ -175,6 +176,8 @@ class LockActivity : Activity(), LockScreen.Delegate, SessionStore.Listener {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        if (!::nav.isInitialized) return
+        outState.putBundle(STATE_NAV, nav.save())
         val screen = screen ?: return
         outState.putBoolean(STATE_ENDED, screen.ended && screen.entered)
         outState.putString(STATE_LABEL, screen.endLabel)
@@ -345,6 +348,7 @@ class LockActivity : Activity(), LockScreen.Delegate, SessionStore.Listener {
         const val EXTRA_LOCK = "lock"
         const val EXTRA_END = "end"
         private const val LOCK_DELAY_MS = 300L
+        private const val STATE_NAV = "nav"
         private const val STATE_ENDED = "ended"
         private const val STATE_LABEL = "label"
         private const val STATE_ANGLE = "angle"
