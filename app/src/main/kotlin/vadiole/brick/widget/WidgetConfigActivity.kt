@@ -11,13 +11,15 @@ import android.widget.TextView
 import vadiole.brick.BrickApp
 import vadiole.brick.R
 import vadiole.brick.session.LockPlan
-import vadiole.brick.ui.kit.DurationRoller
 import vadiole.brick.ui.common.formatDuration
 import vadiole.brick.ui.common.formatTime
+import vadiole.brick.ui.common.say
+import vadiole.brick.ui.common.sayDuration
 import vadiole.brick.ui.common.spokenDuration
 import vadiole.brick.ui.kit.ActionButton
 import vadiole.brick.ui.kit.ButtonGroup
 import vadiole.brick.ui.kit.Colors
+import vadiole.brick.ui.kit.DurationRoller
 import vadiole.brick.ui.kit.IconButton
 import vadiole.brick.ui.kit.ListGroup
 import vadiole.brick.ui.kit.ListRow
@@ -108,24 +110,24 @@ abstract class ConfigScreen(context: Context, protected val colors: Colors, titl
 
     protected fun describe(plan: LockPlan): String = when (plan) {
         is LockPlan.For -> formatDuration(context, plan.durationMs)
-        is LockPlan.Until -> context.getString(R.string.widget_until, wake(context, plan.minuteOfDay))
+        is LockPlan.Until -> context.getString(R.string.until, wake(context, plan.minuteOfDay))
     }
 
     protected fun show(plan: LockPlan?) {
         when (plan) {
             is LockPlan.For -> {
                 roller.setValue((plan.durationMs / 60_000L).toInt())
-                value.text = formatDuration(context, plan.durationMs)
+                value.text = sayDuration(context, plan.durationMs)
                 roller.describe = { m -> spokenDuration(context, m * 60_000L) }
                 roller.stopActionLabel = { m -> context.getString(R.string.roller_set_to, spokenDuration(context, m * 60_000L)) }
-                roller.contentDescription = context.getString(R.string.roller_label)
+                roller.contentDescription = context.getString(R.string.duration)
             }
             is LockPlan.Until -> {
                 roller.setValue(if (plan.minuteOfDay == 0) LockPlan.MINUTES_PER_DAY else plan.minuteOfDay)
                 value.text = wake(context, plan.minuteOfDay)
                 roller.describe = { m -> wake(context, m % LockPlan.MINUTES_PER_DAY) }
-                roller.stopActionLabel = { m -> wake(context, m % LockPlan.MINUTES_PER_DAY) }
-                roller.contentDescription = context.getString(R.string.widget_config_time)
+                roller.stopActionLabel = { m -> context.getString(R.string.roller_set_to, wake(context, m % LockPlan.MINUTES_PER_DAY)) }
+                roller.contentDescription = context.getString(R.string.widget_config_until)
             }
             null -> Unit
         }
@@ -144,7 +146,7 @@ abstract class ConfigScreen(context: Context, protected val colors: Colors, titl
 }
 
 class LockConfig(context: Context, colors: Colors, initial: LockPlan?, reconfigure: Boolean, onSave: (LockPlan?) -> Unit) :
-    ConfigScreen(context, colors, R.string.widget_lock_name, reconfigure) {
+    ConfigScreen(context, colors, R.string.widget_config_lock_title, reconfigure) {
     private var mode = when (initial) {
         null -> 0
         is LockPlan.For -> 1
@@ -159,11 +161,11 @@ class LockConfig(context: Context, colors: Colors, initial: LockPlan?, reconfigu
     private val reveal = Reveal(context, picker, 0)
 
     init {
-        val last = formatDuration(context, BrickApp.engine.store.lastDurationMs)
-        same = rows.row(context.getString(R.string.widget_config_same), context.getString(R.string.widget_config_same_sub, last), trailing = ListRow.Trailing.Check) { pick(0) }
+        val last = sayDuration(context, BrickApp.engine.store.lastDurationMs)
+        same = rows.row(context.getString(R.string.widget_config_same), context.say(R.string.widget_config_same_sub, last), trailing = ListRow.Trailing.Check) { pick(0) }
         fixed = rows.row(context.getString(R.string.widget_config_for), value = "", trailing = ListRow.Trailing.Check) { pick(1) }
         until = rows.row(context.getString(R.string.widget_config_until), value = "", trailing = ListRow.Trailing.Check) { pick(2) }
-        page.column.addView(section(R.string.widget_config_lock), linear())
+        page.column.addView(section(R.string.widget_lock), linear())
         page.column.addView(rows, linear())
         page.column.addView(reveal, linear())
         roller.onValueChanged = { minutes ->
@@ -203,17 +205,17 @@ class LockConfig(context: Context, colors: Colors, initial: LockPlan?, reconfigu
         same.checked = mode == 0
         fixed.checked = mode == 1
         until.checked = mode == 2
-        fixed.value(formatDuration(context, forPlan.durationMs))
+        fixed.value(sayDuration(context, forPlan.durationMs))
         until.value(wake(context, untilPlan.minuteOfDay))
         current()?.let {
-            value.text = if (it is LockPlan.Until) wake(context, it.minuteOfDay) else formatDuration(context, (it as LockPlan.For).durationMs)
+            value.text = if (it is LockPlan.Until) wake(context, it.minuteOfDay) else sayDuration(context, (it as LockPlan.For).durationMs)
             roller.stateDescription = roller.describe?.invoke(roller.value)
         }
     }
 }
 
 class PresetsConfig(context: Context, colors: Colors, initial: List<LockPlan>, reconfigure: Boolean, onSave: (List<LockPlan>) -> Unit) :
-    ConfigScreen(context, colors, R.string.widget_presets_name, reconfigure) {
+    ConfigScreen(context, colors, R.string.widget_config_presets_title, reconfigure) {
     private val plans = initial.toMutableList()
     private var selected = 0
     private val rows = ListGroup(context, colors)
@@ -225,7 +227,7 @@ class PresetsConfig(context: Context, colors: Colors, initial: List<LockPlan>, r
         kind = ButtonGroup(
             context,
             colors,
-            listOf(context.getString(R.string.widget_config_duration), context.getString(R.string.widget_config_time)),
+            listOf(context.getString(R.string.widget_config_for), context.getString(R.string.widget_config_until)),
             if (plans[0] is LockPlan.Until) 1 else 0,
         ) { index -> setKind(index == 1) }
         page.column.addView(section(R.string.widget_config_presets), linear())
@@ -261,7 +263,7 @@ class PresetsConfig(context: Context, colors: Colors, initial: List<LockPlan>, r
             row.title(describe(plans[index]))
         }
         val plan = plans[selected]
-        value.text = if (plan is LockPlan.Until) wake(context, plan.minuteOfDay) else formatDuration(context, (plan as LockPlan.For).durationMs)
+        value.text = if (plan is LockPlan.Until) wake(context, plan.minuteOfDay) else sayDuration(context, (plan as LockPlan.For).durationMs)
         roller.stateDescription = roller.describe?.invoke(roller.value)
     }
 }

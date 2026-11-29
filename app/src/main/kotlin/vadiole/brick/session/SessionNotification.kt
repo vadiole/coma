@@ -15,8 +15,9 @@ import vadiole.brick.R
 import vadiole.brick.ui.LockActivity
 import vadiole.brick.ui.MainActivity
 import vadiole.brick.ui.common.Copy
-import vadiole.brick.ui.common.formatDuration
 import vadiole.brick.ui.common.formatEnd
+import vadiole.brick.ui.common.say
+import vadiole.brick.ui.common.sayDuration
 import java.time.Instant
 
 object SessionNotification {
@@ -88,11 +89,11 @@ object SessionNotification {
     }
 
     private fun card(context: Context, state: LockState.Active): Card {
-        val until = context.getString(R.string.notification_until, formatEnd(context, state.endAt))
+        val until = context.getString(R.string.until, formatEnd(context, state.endAt))
         return when (state) {
-            is LockState.Locked -> Card(context.getString(R.string.notification_locked), until, state.endAt, pauseAction(context, state.pause))
+            is LockState.Locked -> Card(context.getString(R.string.locked), until, state.endAt, pauseAction(context, state.pause))
             is LockState.Reserved -> Card(
-                context.getString(R.string.notification_ready),
+                context.getString(R.string.pause_ready),
                 until,
                 state.endAt,
                 unlock(context),
@@ -101,35 +102,35 @@ object SessionNotification {
                 val line = if (state.endsLock) {
                     context.getString(R.string.lock_ends_at, formatEnd(context, state.endAt))
                 } else {
-                    context.getString(R.string.notification_locks_again, formatEnd(context, state.pauseEndAt))
+                    context.getString(R.string.locks_again_at, formatEnd(context, state.pauseEndAt))
                 }
                 if (BrickApp.engine.isKeyguardLocked) {
-                    Card(context.getString(R.string.notification_ready), line, state.endAt, unlock(context))
+                    Card(context.getString(R.string.pause_ready), line, state.endAt, unlock(context))
                 } else {
                     Card(
-                        context.getString(R.string.notification_paused),
+                        context.getString(R.string.paused),
                         line,
                         if (state.endsLock) state.endAt else state.pauseEndAt,
-                        action(context, R.string.notification_lock_now, NotificationActions.ACTION_LOCK).build(),
+                        action(context, R.string.lock_now, NotificationActions.ACTION_LOCK).build(),
                     )
                 }
             }
             is LockState.EndingEarly -> Card(
-                context.getString(R.string.notification_ending_title),
-                context.getString(R.string.notification_ending_text, formatEnd(context, state.endsEarlyAt)),
+                context.getString(R.string.ending_early),
+                context.getString(R.string.ends_at, formatEnd(context, state.endsEarlyAt)),
                 state.endsEarlyAt,
-                action(context, R.string.notification_keep_locked, NotificationActions.ACTION_LOCK).build(),
+                action(context, R.string.keep_locked, NotificationActions.ACTION_LOCK).build(),
             )
         }
     }
 
     private fun unlock(context: Context): Notification.Action =
-        action(context, R.string.notification_unlock, NotificationActions.ACTION_UNLOCK).setAuthenticationRequired(true).build()
+        action(context, R.string.unlock, NotificationActions.ACTION_UNLOCK).setAuthenticationRequired(true).build()
 
     private fun pauseAction(context: Context, pause: Pause): Notification.Action? = when (pause) {
-        is Pause.Available -> if (BrickApp.engine.canShowLock) action(context, R.string.notification_emergency_pause, NotificationActions.ACTION_PAUSE).build() else null
-        is Pause.NotYet -> disabled(context, context.getString(R.string.notification_next_pause, formatEnd(context, pause.at)))
-        Pause.NoneLeft -> disabled(context, context.getString(R.string.notification_no_pauses))
+        is Pause.Available -> if (BrickApp.engine.canShowLock) action(context, R.string.emergency_pause, NotificationActions.ACTION_PAUSE).build() else null
+        is Pause.NotYet -> disabled(context, context.getString(R.string.next_pause_at, formatEnd(context, pause.at)))
+        Pause.NoneLeft -> disabled(context, context.getString(R.string.no_pauses_left))
         Pause.NoPauses -> null
     }
 
@@ -228,7 +229,7 @@ object SessionNotification {
         val builder = Notification.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setColor(ACCENT)
-            .setContentTitle(context.getString(R.string.notification_ended_early, formatEnd(context, finished.endedAt)))
+            .setContentTitle(context.getString(R.string.ended_early_at, formatEnd(context, finished.endedAt)))
             .setContentText(cause)
             .setStyle(Notification.BigTextStyle().bigText(cause))
             .setContentIntent(open)
@@ -248,7 +249,7 @@ object SessionNotification {
                 Intent(context, MainActivity::class.java).putExtra(EXTRA_GUIDE, true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
-            builder.addAction(Notification.Action.Builder(icon(context), context.getString(R.string.notification_keep_running), guide).build())
+            builder.addAction(Notification.Action.Builder(icon(context), context.getString(R.string.keep_running), guide).build())
         }
         return builder.build()
     }
@@ -264,8 +265,8 @@ object SessionNotification {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val title = context.getString(R.string.notification_ended_title, formatDuration(context, finished.keptMs))
-        val text = context.getString(if (finished.kind == EndKind.Early) R.string.notification_ended_early_text else R.string.notification_ended_text, formatEnd(context, finished.endedAt))
+        val title = context.say(R.string.duration_locked, sayDuration(context, finished.keptMs))
+        val text = context.getString(if (finished.kind == EndKind.Early) R.string.notification_ended_early_text else R.string.ended_at, formatEnd(context, finished.endedAt))
         val notification = Notification.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setColor(ACCENT)

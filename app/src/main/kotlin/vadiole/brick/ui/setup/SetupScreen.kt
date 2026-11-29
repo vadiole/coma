@@ -6,7 +6,8 @@ import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import vadiole.brick.R
 import vadiole.brick.session.Requirement
-import vadiole.brick.ui.common.formatMinutes
+import vadiole.brick.ui.common.say
+import vadiole.brick.ui.common.sayMinutes
 import vadiole.brick.ui.kit.ActionButton
 import vadiole.brick.ui.kit.Badge
 import vadiole.brick.ui.kit.Colors
@@ -44,7 +45,7 @@ class SetupScreen(
         }
         page.column.addView(badge, linear(dp(72), dp(72), top = dp(16)))
         val heading = if (requirement == Requirement.Admin) {
-            context.getString(R.string.step_admin_title, formatMinutes(context, minutes))
+            context.say(R.string.step_admin_title, sayMinutes(context, minutes))
         } else {
             context.getString(title(requirement))
         }
@@ -86,7 +87,7 @@ class SetupScreen(
             Requirement.Admin -> R.string.step_admin_action
             Requirement.Notifications -> R.string.step_notifications_title
             Requirement.LockScreenNotifications -> R.string.step_lock_screen_title
-            else -> R.string.card_keep_running
+            else -> R.string.keep_running
         }
 
         fun icon(requirement: Requirement) = when (requirement) {

@@ -67,9 +67,9 @@ class FullScreenTimerSheet(context: Context, colors: Colors, onOpen: () -> Unit)
             contentDescription = context.getString(R.string.overlay_preview)
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
             val until = fixed(text(context, Type.bodySmall, colors.onSurfaceVariant), UNTIL, UNTIL_LINE).apply {
-                text = context.getString(R.string.mini_locked_until, formatEnd(context, System.currentTimeMillis() + DEMO_MS))
+                text = context.getString(R.string.locked_until, formatEnd(context, System.currentTimeMillis() + DEMO_MS))
             }
-            val pill = fixed(text(context, Type.labelSmall, colors.onSecondaryContainer, R.string.start_pause_label), PILL, PILL).apply {
+            val pill = fixed(text(context, Type.labelSmall, colors.onSecondaryContainer, R.string.emergency_pause), PILL, PILL).apply {
                 gravity = Gravity.CENTER
                 textAlignment = TEXT_ALIGNMENT_CENTER
                 background = RoundDrawable(colors.secondaryContainer, dp(11f))

@@ -28,7 +28,7 @@
 
         <TextView
             style="@style/Widget.Brick.Text.Value"
-            android:text="@string/widget_preview_total_minutes"
+            android:text="@string/widget_preview_minutes"
             android:textColor="@color/w_on_surface"
             android:textSize="20sp"
             android:visibility="visible" />

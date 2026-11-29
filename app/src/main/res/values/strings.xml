@@ -1,74 +1,75 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Brick</string>
+    <string name="app_name" translatable="false">Brick</string>
 
     <string name="channel_session">Lock timer</string>
-    <string name="channel_session_description">Keep this on Default. Silent hides the timer from the lock screen and ends the lock.</string>
-    <string name="notification_ended_early">Lock ended early at %1$s</string>
+    <string name="channel_session_description">Keep this on Default. On Silent, your lock screen can hide the timer, and that ends the lock.</string>
+    <string name="ended_early_at">Lock ended early at %1$s</string>
 
     <string name="admin_description">Used only to lock the screen during a lock you start.</string>
     <string name="admin_disable_warning">This ends the lock now, before %1$s.</string>
 
-    <string name="setup_admin_explanation">%1$s uses this only to lock the screen during a lock you start.</string>
-    <string name="setup_done">Done</string>
+    <string name="setup_admin_explanation">To uninstall later, use Uninstall Brick in Brick’s Settings.</string>
+    <string name="done">Done</string>
 
     <string name="preset_any">Any time</string>
     <string name="preset_hourly">Hourly</string>
     <string name="preset_three">3&#160;times</string>
     <string name="preset_none">None</string>
-    <string name="start_until">Until %1$s</string>
+    <string name="until">Until %1$s</string>
+    <!-- Roller hero: hours, then zero-padded minutes -->
     <string name="start_duration">%1$d&#160;h&#160;%2$02d&#160;min</string>
-    <string name="start_lock_for">Lock for %1$s</string>
-    <string name="roller_label">Duration</string>
+    <string name="lock_for">Lock for %1$s</string>
+    <string name="duration">Duration</string>
     <string name="roller_state">%1$s, until %2$s</string>
     <string name="roller_set_to">Set to %1$s</string>
 
     <string name="undo_title">Locking for %1$s</string>
     <string name="undo_cancel">Cancel</string>
-    <string name="undo_announce">Locking for %1$s in %2$s.</string>
-    <string name="undo_announce_none">Locking for %1$s with no emergency pause, in %2$s.</string>
+    <string name="undo_announce">Locking in %2$s, for %1$s.</string>
+    <string name="undo_announce_none">Locking in %2$s, for %1$s, with no emergency pause.</string>
 
-    <string name="lock_left_description">%1$s left, until %2$s</string>
+    <string name="lock_left_description">%1$s left</string>
     <string name="lock_hold_counting">Pausing in %1$d</string>
     <string name="lock_hold_action">Pause for %1$s after waiting %2$s</string>
-    <string name="lock_next_pause">Next pause at %1$s</string>
-    <string name="lock_no_pauses_left">No pauses left</string>
-    <string name="lock_paused">Paused</string>
-    <string name="lock_locks_again">Locks again at %1$s</string>
+    <string name="next_pause_at">Next pause at %1$s</string>
+    <string name="no_pauses_left">No pauses left</string>
+    <string name="paused">Paused</string>
+    <string name="locks_again_at">Locks again at %1$s</string>
     <string name="lock_ends_at">Lock ends at %1$s</string>
     <string name="lock_paused_description">Paused, %1$s left</string>
-    <string name="lock_pause_ready">Pause ready</string>
-    <string name="lock_unlock">Unlock</string>
+    <string name="pause_ready">Pause ready</string>
+    <string name="unlock">Unlock</string>
 
-    <string name="widget_locked">Locked</string>
+    <string name="locked">Locked</string>
     <string name="widget_paused">Locks again in</string>
     <string name="widget_paused_end">Lock ends in</string>
+    <!-- Under a countdown that follows Locks again in, Ending early or Lock ended early; %1$s is a time -->
     <string name="widget_at">at %1$s</string>
     <string name="widget_ended_early">Lock ended early</string>
-    <string name="widget_ended_early_compact">Ended early</string>
-    <string name="end_fault">%1$s hit an error, so the lock ended.</string>
+    <string name="ended_early">Ended early</string>
+    <string name="end_fault">An error ended it.</string>
     <string name="end_screen_lock">The screen lock was removed.</string>
-    <string name="end_admin">Device admin was turned off.</string>
-    <string name="end_notifications">The timer notification was turned off or hidden.</string>
+    <string name="card_admin_body">Device admin was turned off.</string>
+    <string name="end_notifications">The Lock timer notification was turned off or hidden.</string>
     <string name="end_restricted">Background use was restricted.</string>
-    <string name="end_stopped">Your phone stopped %1$s in the background.</string>
-    <string name="end_early">You ended it early.</string>
-    <string name="notification_ending_title">Ending early</string>
-    <string name="notification_ending_text">Ends at %1$s</string>
-    <string name="notification_ended_title">%1$s locked</string>
-    <string name="notification_ended_text">Ended at %1$s</string>
+    <string name="card_stopped_body">Your phone stopped %1$s in the background.</string>
+    <string name="ending_early">Ending early</string>
+    <string name="ends_at">Ends at %1$s</string>
+    <string name="duration_locked">%1$s locked</string>
+    <string name="ended_at">Ended at %1$s</string>
     <string name="notification_ended_early_text">Ended early at %1$s</string>
-    <string name="widget_ending">Ending early</string>
 
+    <!-- %1$s is a time of day, for a time more than 12 h away -->
     <string name="time_tomorrow">%1$s tomorrow</string>
     <string name="duration_seconds">%1$d&#160;s</string>
     <string name="duration_minutes">%1$d&#160;min</string>
-    <string name="duration_hours">%1$d&#160;h</string>
-    <string name="duration_hours_minutes">%1$d&#160;h&#160;%2$d&#160;min</string>
+    <!-- %1$s is a grouped number of hours -->
+    <string name="duration_hours">%1$s&#160;h</string>
+    <!-- %1$s is a grouped number of hours -->
+    <string name="duration_hours_minutes">%1$s&#160;h&#160;%2$d&#160;min</string>
 
 
-    <string name="tile_until">Until %1$s</string>
-    <string name="tile_paused_until">Paused until %1$s</string>
     <string name="kit_back">Back</string>
     <string name="kit_close">Close</string>
     <string name="kit_dismiss">Dismiss</string>
@@ -78,6 +79,7 @@
     <string name="welcome_body_2">You can still answer calls and make emergency calls. You choose how often you can take an emergency pause, and a lock can end early after a %1$s wait.</string>
     <string name="welcome_action">Choose how long</string>
 
+    <!-- Setup step, e.g. 1 of 2 -->
     <string name="step_count">%1$d of %2$d</string>
     <string name="step_screen_lock_title">Set a screen lock first</string>
     <string name="step_screen_lock_body">A lock holds your phone behind your PIN, pattern or password. Without one, a swipe would unlock it.</string>
@@ -114,23 +116,21 @@
     <string name="maker_xiaomi" translatable="false">Xiaomi</string>
 
     <string name="start_first_lock">Your first lock</string>
-    <string name="start_total">%1$s locked</string>
+    <!-- Time the last lock added to the total, e.g. +1 h 35 min -->
     <string name="start_delta">+%1$s</string>
-    <string name="start_pause_label">Emergency pause</string>
+    <string name="emergency_pause">Emergency pause</string>
+    <!-- Pause level rules: %1$s is the pause length -->
     <string name="level_any">%1$s, any time</string>
     <string name="level_hourly">%1$s, once an hour</string>
-    <string name="level_three">%1$s, 3 times</string>
-    <string name="level_none">No emergency pause</string>
+    <string name="level_three">%1$s, 3&#160;times</string>
+    <string name="no_emergency_pause">No emergency pause</string>
     <string name="start_line">%1$s.</string>
     <string name="start_line_strict">%1$s. Can’t end early.</string>
     <string name="start_line_calls">%1$s. You can still answer calls.</string>
     <string name="start_notice_overlay">Full-screen timer is on</string>
     <string name="start_notice_background">Background use allowed</string>
-    <string name="card_ended_title">Lock ended early at %1$s</string>
-    <string name="card_admin_body">Locking was turned off in Settings.</string>
-    <string name="card_stopped_body">Your phone stopped Brick in the background.</string>
     <string name="card_gap_title">Brick stopped for %1$s during your last lock</string>
-    <string name="card_keep_running">Keep Brick running</string>
+    <string name="keep_running">Keep Brick running</string>
     <string name="offer_title">See the timer full screen</string>
     <string name="offer_body">Wake the phone during a lock and the timer is already there.</string>
     <string name="offer_turn_on">Turn on</string>
@@ -138,7 +138,7 @@
     <string name="overlay_body">Wake the phone during a lock and the timer is already there, with the emergency pause one tap away. It shows only while a lock is running.</string>
     <string name="overlay_open">Open Settings</string>
     <string name="overlay_preview">Lock timer preview</string>
-    <string name="mini_locked_until">Locked until %1$s</string>
+    <string name="locked_until">Locked until %1$s</string>
     <string name="keep_running_body">Your phone can stop apps in the background to save battery. These settings keep your locks running.</string>
     <string name="keep_running_body_maker">%1$s phones stop apps in the background to save battery. These settings keep your locks running.</string>
     <string name="keep_running_first">Let Brick always run in the background</string>
@@ -155,30 +155,27 @@
     <string name="settings_rate">Rate on Google Play</string>
     <string name="settings_feedback">Send feedback</string>
     <string name="settings_feedback_subject">Brick feedback</string>
+    <!-- %3$s is the author handle, shown as a link -->
     <string name="settings_footer">Version %1$s (%2$d) · Made by %3$s</string>
     <string name="settings_author" translatable="false">\@vadiole</string>
 
     <string name="undo_title_until">Locking until %1$s</string>
     <string name="undo_calls">You can still answer calls.</string>
-    <string name="undo_announce_until">Locking until %1$s in %2$s.</string>
+    <string name="undo_announce_until">Locking in %2$s, until %1$s.</string>
 
-    <string name="lock_screen_title">Lock</string>
-    <string name="lock_locked_until">Locked until %1$s</string>
-    <string name="lock_emergency_pause">Emergency pause</string>
-    <string name="lock_no_emergency_pause">No emergency pause</string>
-    <string name="lock_end_early">End early</string>
-    <string name="lock_keep_locked">Keep locked</string>
+        <string name="lock_end_early">End early</string>
+    <string name="keep_locked">Keep locked</string>
     <string name="lock_now">Lock now</string>
     <string name="lock_unlock_for">Unlock for your %1$s pause</string>
-    <string name="lock_ending_early">Ending early</string>
-    <string name="lock_wait_ends_at">Ends at %1$s</string>
     <string name="lock_wait_description">Ending early, %1$s left</string>
-    <string name="lock_ended_at">Ended at %1$s</string>
-    <string name="lock_ended_early">Ended early</string>
+    <!-- Under the time locked on the end screen -->
     <string name="lock_kept">locked</string>
-    <string name="lock_kept_description">%1$s locked</string>
-    <string name="lock_done">Done</string>
     <string name="lock_pause_body">Your phone opens for %1$s, then locks again. The lock still ends at %2$s.</string>
+    <string name="lock_pause_body_end">Your phone opens until the lock ends at %1$s.</string>
+    <!-- Two sentences of the emergency pause sheet in a row -->
+    <string name="lock_pause_body_two">%1$s %2$s</string>
+    <!-- End screen announcement: the label (Ended at 21:40), then the time locked spoken -->
+    <string name="lock_end_announce">%1$s. %2$s locked.</string>
     <string name="lock_pause_last">This is your last pause.</string>
     <string name="lock_pause_next">The next one is at %1$s.</string>
     <string name="lock_hold_to_pause">Hold to pause</string>
@@ -189,50 +186,35 @@
         <item quantity="one">%d pause left after this one.</item>
         <item quantity="other">%d pauses left after this one.</item>
     </plurals>
-    <string name="notification_locked">Locked</string>
-    <string name="notification_until">Until %1$s</string>
-    <string name="notification_ready">Pause ready</string>
-    <string name="notification_paused">Paused</string>
-    <string name="notification_locks_again">Locks again at %1$s</string>
-    <string name="notification_emergency_pause">Emergency pause</string>
-    <string name="notification_next_pause">Next pause at %1$s</string>
-    <string name="notification_no_pauses">No pauses left</string>
-    <string name="notification_unlock">Unlock</string>
-    <string name="notification_lock_now">Lock now</string>
-    <string name="notification_keep_locked">Keep locked</string>
-    <string name="notification_keep_running">Keep Brick running</string>
     <string name="widget_lock_name">Lock</string>
-    <string name="widget_lock_description">Locks for the time you last used, or the time you pick</string>
+    <string name="widget_lock_description">Locks for the time you last used, a set time or until a time</string>
     <string name="widget_presets_name">Presets</string>
     <string name="widget_presets_description">Up to four locks, one tap each</string>
     <string name="widget_total_name">Total</string>
-    <string name="widget_total_description">The time you have locked so far</string>
+    <string name="widget_total_description">The time locked so far</string>
     <string name="widget_lock">Lock</string>
-    <string name="widget_until">Until %1$s</string>
     <string name="widget_until_label">Until</string>
-    <string name="widget_locked_until">Locked until %1$s</string>
-    <string name="widget_lock_now">Lock now</string>
-    <string name="widget_keep_locked">Keep locked</string>
-    <string name="widget_keep_running">Keep Brick running</string>
+    <!-- %1$s is a grouped number of hours -->
     <string name="widget_hours">%1$s&#160;h</string>
+    <!-- Under a duration on the Total widget -->
     <string name="widget_total_label">locked in total</string>
-    <string name="widget_lock_for">Lock for %1$s</string>
+    <string name="widget_total_spoken">%1$s locked in total</string>
+    <!-- %1$s is a grouped number of hours -->
+    <string name="widget_total_hours_minutes">%1$s&#160;h %2$d&#160;min</string>
     <string name="widget_lock_until">Lock until %1$s</string>
     <string name="widget_config_add">Add widget</string>
     <string name="widget_config_save">Save</string>
-    <string name="widget_config_lock">Lock for</string>
+    <string name="widget_config_lock_title">Lock widget</string>
+    <string name="widget_config_presets_title">Presets widget</string>
     <string name="widget_config_same">Same as the app</string>
-    <string name="widget_config_same_sub">%1$s, the time you used last</string>
-    <string name="widget_config_for">A set time</string>
+    <string name="widget_config_same_sub">%1$s, the time you last used</string>
+    <string name="widget_config_for">For a set time</string>
     <string name="widget_config_until">Until a time</string>
     <string name="widget_config_presets">Your locks</string>
-    <string name="widget_config_duration">Duration</string>
-    <string name="widget_config_time">Until a time</string>
-    <string name="widget_preview_duration">1&#160;h 35&#160;min</string>
+    <string name="widget_preview_duration">1&#160;h&#160;35&#160;min</string>
     <string name="widget_preview_until">Until 21:40</string>
     <string name="widget_preview_total">412&#160;h</string>
-    <string name="widget_preview_total_minutes">30&#160;min</string>
-    <string name="widget_preview_short">30&#160;min</string>
+    <string name="widget_preview_minutes">30&#160;min</string>
     <string name="widget_preview_hour">1&#160;h</string>
     <string name="widget_preview_hours">2&#160;h</string>
     <string name="widget_preview_wake" translatable="false">07:00</string>

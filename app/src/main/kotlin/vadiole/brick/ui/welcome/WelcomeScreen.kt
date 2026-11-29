@@ -6,7 +6,8 @@ import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.widget.LinearLayout
 import vadiole.brick.R
 import vadiole.brick.Tuning
-import vadiole.brick.ui.common.formatDuration
+import vadiole.brick.ui.common.say
+import vadiole.brick.ui.common.sayDuration
 import vadiole.brick.ui.kit.ActionButton
 import vadiole.brick.ui.kit.Badge
 import vadiole.brick.ui.kit.Colors
@@ -37,7 +38,7 @@ class WelcomeScreen(context: Context, colors: Colors, onPrimary: () -> Unit) : S
         page.column.addView(title, linear(top = dp(24)))
         page.column.addView(text(context, Type.bodyLarge, colors.onSurfaceVariant, R.string.welcome_body_1), linear(top = dp(12)))
         val second = text(context, Type.bodyLarge, colors.onSurfaceVariant).apply {
-            text = context.getString(R.string.welcome_body_2, formatDuration(context, Tuning.EARLY_WAIT_MS))
+            text = context.say(R.string.welcome_body_2, sayDuration(context, Tuning.EARLY_WAIT_MS))
         }
         page.column.addView(second, linear(top = dp(12), bottom = dp(8)))
         val primary = ActionButton(context, colors, ActionButton.Kind.Filled, ActionButton.Size.Medium, R.string.welcome_action)

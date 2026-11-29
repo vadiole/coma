@@ -48,11 +48,12 @@ class LockTile : TileService() {
         tile.subtitle = when (state) {
             null -> null
             is LockState.Paused -> if (state.endsLock) {
-                getString(R.string.tile_paused_until, formatEnd(this, state.endAt))
+                getString(R.string.lock_ends_at, formatEnd(this, state.endAt))
             } else {
-                getString(R.string.lock_locks_again, formatEnd(this, state.pauseEndAt))
+                getString(R.string.locks_again_at, formatEnd(this, state.pauseEndAt))
             }
-            else -> getString(R.string.tile_until, formatEnd(this, state.endAt))
+            is LockState.EndingEarly -> getString(R.string.ends_at, formatEnd(this, state.endsEarlyAt))
+            else -> getString(R.string.until, formatEnd(this, state.endAt))
         }
         tile.updateTile()
     }

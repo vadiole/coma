@@ -39,7 +39,7 @@
                 android:maxLines="2"
                 android:textFontWeight="500"
                 android:visibility="visible" 
-                android:text="@string/widget_preview_short"
+                android:text="@string/widget_preview_minutes"
                 android:textColor="@color/w_primary"
                 android:textSize="20sp" />
 

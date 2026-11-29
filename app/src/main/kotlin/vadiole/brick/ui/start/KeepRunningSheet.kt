@@ -16,7 +16,7 @@ import vadiole.brick.ui.kit.linear
 import vadiole.brick.ui.kit.swap
 import vadiole.brick.ui.setup.Maker
 
-class KeepRunningSheet(context: Context, colors: Colors, private val actions: Actions) : Sheet(context, colors, R.string.card_keep_running) {
+class KeepRunningSheet(context: Context, colors: Colors, private val actions: Actions) : Sheet(context, colors, R.string.keep_running) {
     interface Actions {
         fun allowBackground()
         fun open(maker: Maker)
@@ -31,7 +31,7 @@ class KeepRunningSheet(context: Context, colors: Colors, private val actions: Ac
 
     init {
         val body = if (maker.label != 0) context.getString(R.string.keep_running_body_maker, context.getString(maker.label)) else context.getString(R.string.keep_running_body)
-        header(context.getText(R.string.card_keep_running), body)
+        header(context.getText(R.string.keep_running), body)
         if (maker.readable) steps.step(context.getText(R.string.keep_running_first))
         maker.manual.forEach { steps.step(context.getText(it)) }
         detail.addView(steps, linear(MATCH_PARENT, WRAP_CONTENT))
@@ -57,11 +57,11 @@ class KeepRunningSheet(context: Context, colors: Colors, private val actions: Ac
             manual -> {
                 primary.setText(maker.open)
                 primary.setOnClickListener { actions.open(maker) }
-                secondary.setText(R.string.setup_done)
+                secondary.setText(R.string.done)
                 secondary.setOnClickListener { actions.finishGuide(manual = true) }
             }
             else -> {
-                primary.setText(R.string.setup_done)
+                primary.setText(R.string.done)
                 primary.setOnClickListener { actions.finishGuide(manual = false) }
             }
         }

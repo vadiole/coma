@@ -105,7 +105,7 @@ class LockActivity : Activity(), LockScreen.Delegate, SessionStore.Listener {
     private fun pauseSheet(): PauseSheet {
         val locked = engine.state() as? LockState.Locked
         val pause = locked?.pause as? Pause.Available ?: Pause.Available(0L, null, null)
-        return PauseSheet(this, colors, pause, locked?.endAt ?: 0L) { onHoldComplete() }
+        return PauseSheet(this, colors, pause, locked?.endAt ?: 0L, locked != null && pause.pauseMs >= locked.leftMs) { onHoldComplete() }
     }
 
     private fun endSheet(): EndEarlySheet {

@@ -11,7 +11,6 @@ import vadiole.brick.session.EndEarly
 import vadiole.brick.session.EndKind
 import vadiole.brick.session.LockState
 import vadiole.brick.session.Pause
-import vadiole.brick.ui.kit.Haptics
 import vadiole.brick.ui.common.formatCountdown
 import vadiole.brick.ui.common.formatDuration
 import vadiole.brick.ui.common.formatEnd
@@ -20,6 +19,7 @@ import vadiole.brick.ui.kit.ActionButton
 import vadiole.brick.ui.kit.ActionButton.Kind
 import vadiole.brick.ui.kit.Colors
 import vadiole.brick.ui.kit.Column
+import vadiole.brick.ui.kit.Haptics
 import vadiole.brick.ui.kit.Motion
 import vadiole.brick.ui.kit.Screen
 import vadiole.brick.ui.kit.Type
@@ -31,7 +31,7 @@ import vadiole.brick.ui.kit.text
 import kotlin.math.max
 import kotlin.math.min
 
-class LockScreen(context: Context, private val colors: Colors, private val delegate: Delegate) : Screen(context, colors, R.string.lock_screen_title) {
+class LockScreen(context: Context, private val colors: Colors, private val delegate: Delegate) : Screen(context, colors, R.string.channel_session) {
     interface Delegate {
         fun onEmergencyPause()
         fun onEndEarly()
@@ -91,6 +91,7 @@ class LockScreen(context: Context, private val colors: Colors, private val deleg
     var entered = false
         private set
     var endLabel = ""
+    private var keptSpoken = ""
         private set
     private var waitingToEnter = false
     private var visibleNow = false
@@ -119,10 +120,10 @@ class LockScreen(context: Context, private val colors: Colors, private val deleg
             is LockState.Locked -> {
                 val pause = state.pause
                 val (slotLabel, enabled) = when (pause) {
-                    is Pause.Available -> res.getString(R.string.lock_emergency_pause) to true
-                    is Pause.NotYet -> res.getString(R.string.lock_next_pause, formatEnd(res, pause.at)) to false
-                    Pause.NoneLeft -> res.getString(R.string.lock_no_pauses_left) to false
-                    Pause.NoPauses -> res.getString(R.string.lock_no_emergency_pause) to false
+                    is Pause.Available -> res.getString(R.string.emergency_pause) to true
+                    is Pause.NotYet -> res.getString(R.string.next_pause_at, formatEnd(res, pause.at)) to false
+                    Pause.NoneLeft -> res.getString(R.string.no_pauses_left) to false
+                    Pause.NoPauses -> res.getString(R.string.no_emergency_pause) to false
                 }
                 val canEnd = state.endEarly is EndEarly.Available
                 Face(
@@ -130,7 +131,7 @@ class LockScreen(context: Context, private val colors: Colors, private val deleg
                     hero = Hero.Lock,
                     heroMs = state.leftMs,
                     endAt = state.endAt,
-                    sub = res.getString(R.string.lock_locked_until, formatEnd(res, state.endAt)),
+                    sub = res.getString(R.string.locked_until, formatEnd(res, state.endAt)),
                     slot = if (enabled) Action.Pause else Action.None,
                     slotKind = Kind.Tonal,
                     slotLabel = slotLabel,
@@ -140,17 +141,17 @@ class LockScreen(context: Context, private val colors: Colors, private val deleg
                 )
             }
             is LockState.Reserved -> Face(
-                label = res.getString(R.string.lock_pause_ready),
+                label = res.getString(R.string.pause_ready),
                 hero = Hero.Lock,
                 heroMs = state.leftMs,
                 endAt = state.endAt,
                 sub = res.getString(R.string.lock_unlock_for, formatDuration(res, state.pauseMs)),
                 slot = Action.Unlock,
                 slotKind = Kind.Filled,
-                slotLabel = res.getString(R.string.lock_unlock),
+                slotLabel = res.getString(R.string.unlock),
                 slotEnabled = true,
                 under = Action.KeepLocked,
-                underLabel = res.getString(R.string.lock_keep_locked),
+                underLabel = res.getString(R.string.keep_locked),
             )
             is LockState.Paused -> {
                 val pauseShown = !state.endsLock
@@ -158,25 +159,25 @@ class LockScreen(context: Context, private val colors: Colors, private val deleg
                 val subText = if (state.endsLock) {
                     res.getString(R.string.lock_ends_at, formatEnd(res, state.endAt))
                 } else {
-                    res.getString(R.string.lock_locks_again, formatEnd(res, state.pauseEndAt))
+                    res.getString(R.string.locks_again_at, formatEnd(res, state.pauseEndAt))
                 }
                 if (keyguardLocked) {
                     Face(
-                        label = res.getString(R.string.lock_pause_ready),
+                        label = res.getString(R.string.pause_ready),
                         hero = Hero.Lock,
                         heroMs = state.leftMs,
                         endAt = state.endAt,
                         sub = subText,
                         slot = Action.Unlock,
                         slotKind = Kind.Filled,
-                        slotLabel = res.getString(R.string.lock_unlock),
+                        slotLabel = res.getString(R.string.unlock),
                         slotEnabled = true,
                         under = Action.KeepLocked,
-                        underLabel = res.getString(R.string.lock_keep_locked),
+                        underLabel = res.getString(R.string.keep_locked),
                     )
                 } else {
                     Face(
-                        label = res.getString(R.string.lock_paused),
+                        label = res.getString(R.string.paused),
                         hero = if (pauseShown) Hero.Pause else Hero.Lock,
                         heroMs = if (pauseShown) state.pauseLeftMs else state.leftMs,
                         endAt = state.endAt,
@@ -191,14 +192,14 @@ class LockScreen(context: Context, private val colors: Colors, private val deleg
                 }
             }
             is LockState.EndingEarly -> Face(
-                label = res.getString(R.string.lock_ending_early),
+                label = res.getString(R.string.ending_early),
                 hero = Hero.Wait,
                 heroMs = state.waitLeftMs,
                 endAt = state.endsEarlyAt,
-                sub = res.getString(R.string.lock_wait_ends_at, formatEnd(res, state.endsEarlyAt)),
+                sub = res.getString(R.string.ends_at, formatEnd(res, state.endsEarlyAt)),
                 slot = Action.KeepLocked,
                 slotKind = Kind.Tonal,
-                slotLabel = res.getString(R.string.lock_keep_locked),
+                slotLabel = res.getString(R.string.keep_locked),
                 slotEnabled = true,
                 under = Action.None,
                 underLabel = "",
@@ -238,14 +239,14 @@ class LockScreen(context: Context, private val colors: Colors, private val deleg
         val res = context
         val minute = ((face.heroMs + 59_999) / 60_000L).coerceAtLeast(1)
         val spoken = when (face.hero) {
-            Hero.Lock -> spokenDuration(res, max(60_000L, face.heroMs / 60_000L * 60_000L))
+            Hero.Lock -> spokenDuration(res, if (face.heroMs < 60_000L) face.heroMs / 1000L * 1000L else face.heroMs / 60_000L * 60_000L)
             else -> spokenDuration(res, face.heroMs / 1000L * 1000L)
         }
-        val key = "${face.hero}:${if (face.hero == Hero.Lock) minute else face.heroMs / 15_000L}"
+        val key = "${face.hero}:${if (face.hero == Hero.Lock && face.heroMs >= 60_000L) minute else face.heroMs / 15_000L}"
         if (key == spokenKey) return
         spokenKey = key
         hero.contentDescription = when (face.hero) {
-            Hero.Lock -> res.getString(R.string.lock_left_description, spoken, formatEnd(res, face.endAt))
+            Hero.Lock -> res.getString(R.string.lock_left_description, spoken)
             Hero.Pause -> res.getString(R.string.lock_paused_description, spoken)
             Hero.Wait -> res.getString(R.string.lock_wait_description, spoken)
         }
@@ -322,13 +323,14 @@ class LockScreen(context: Context, private val colors: Colors, private val deleg
         if (ended) return
         ended = true
         endLabel = label ?: when {
-            finished.kind == EndKind.Early -> context.getString(R.string.lock_ended_early)
+            finished.kind == EndKind.Early -> context.getString(R.string.ended_early)
             atZero -> ""
-            else -> context.getString(R.string.lock_ended_at, formatEnd(context, finished.endedAt))
+            else -> context.getString(R.string.ended_at, formatEnd(context, finished.endedAt))
         }
         val time = formatDuration(context, finished.keptMs)
         kept.setText(time)
-        kept.contentDescription = context.getString(R.string.lock_kept_description, spokenDuration(context, if (finished.keptMs < 60_000L) finished.keptMs else finished.keptMs / 60_000L * 60_000L))
+        keptSpoken = spokenDuration(context, if (finished.keptMs < 60_000L) finished.keptMs else finished.keptMs / 60_000L * 60_000L)
+        kept.contentDescription = context.getString(R.string.duration_locked, keptSpoken)
         slotAction = Action.None
         underAction = Action.None
         under.isClickable = false
@@ -380,12 +382,12 @@ class LockScreen(context: Context, private val colors: Colors, private val deleg
         sub.text = context.getString(R.string.lock_kept)
         sub.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         slot.animate().cancel()
-        slot.change(Kind.Filled, context.getString(R.string.lock_done), animate = false)
+        slot.change(Kind.Filled, context.getString(R.string.done), animate = false)
         slotAction = Action.Done
         under.animate().cancel()
         under.alpha = 0f
         under.visibility = INVISIBLE
-        accessibilityPaneTitle = endLabel.ifEmpty { kept.contentDescription.toString() }
+        accessibilityPaneTitle = if (endLabel.isEmpty()) kept.contentDescription.toString() else context.getString(R.string.lock_end_announce, endLabel, keptSpoken)
         if (!play) {
             settle()
             return

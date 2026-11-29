@@ -2,9 +2,15 @@ package vadiole.brick.ui.common
 
 import android.content.Context
 import android.icu.text.MeasureFormat
+import android.icu.text.NumberFormat
 import android.icu.util.Measure
 import android.icu.util.MeasureUnit
+import android.text.SpannableString
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.TextUtils
 import android.text.format.DateFormat
+import android.text.style.TtsSpan
 import vadiole.brick.R
 import java.time.Instant
 import java.time.ZoneId
@@ -35,13 +41,36 @@ fun formatDuration(context: Context, ms: Long): String {
     val text = when {
         ms < 60_000L -> context.getString(R.string.duration_seconds, ((ms + 999) / 1000).toInt())
         hours == 0 -> context.getString(R.string.duration_minutes, minutes)
-        minutes == 0 -> context.getString(R.string.duration_hours, hours)
-        else -> context.getString(R.string.duration_hours_minutes, hours, minutes)
+        minutes == 0 -> context.getString(R.string.duration_hours, grouped(context, hours))
+        else -> context.getString(R.string.duration_hours_minutes, grouped(context, hours), minutes)
     }
     return ltr(text)
 }
 
+private fun grouped(context: Context, number: Int): String =
+    NumberFormat.getIntegerInstance(context.resources.configuration.locales[0] ?: Locale.getDefault()).format(number.toLong())
+
 fun formatMinutes(context: Context, minutes: Int): String = formatDuration(context, minutes * 60_000L)
+
+fun sayDuration(context: Context, ms: Long): CharSequence {
+    val shown = if (ms < 60_000L) ms else ms / 60_000L * 60_000L
+    return SpannableString(formatDuration(context, ms)).apply {
+        setSpan(TtsSpan.TextBuilder(spokenDuration(context, shown)).build(), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+    }
+}
+
+fun sayMinutes(context: Context, minutes: Int): CharSequence = sayDuration(context, minutes * 60_000L)
+
+fun Context.say(res: Int, vararg args: Any): CharSequence {
+    val text = getString(res, *args.map { if (it is CharSequence) it.toString() else it }.toTypedArray())
+    val out = SpannableStringBuilder(text)
+    for (arg in args) {
+        if (arg !is Spanned) continue
+        val at = text.indexOf(arg.toString())
+        if (at >= 0) TextUtils.copySpansFrom(arg, 0, arg.length, null, out, at)
+    }
+    return out
+}
 
 fun spokenDuration(context: Context, ms: Long): String {
     val totalSeconds = ((ms + 999) / 1000).toInt()

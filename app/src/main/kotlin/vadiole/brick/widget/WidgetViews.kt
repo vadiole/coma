@@ -105,7 +105,7 @@ internal class WidgetViews(val context: Context) {
             is LockPlan.For -> {
                 val text = units(lines(formatDuration(context, plan.durationMs)), if (big) 0.55f else 0.62f)
                 views.text(if (big) R.id.value else R.id.valueStrong, text, fit(text, if (big) 38f else 20f, inner, if (big) 400 else 500), R.color.w_on_primary)
-                if (big) views.clock(R.id.subClock, R.string.widget_until, plan.durationMs, R.color.w_on_primary)
+                if (big) views.clock(R.id.subClock, R.string.until, plan.durationMs, R.color.w_on_primary)
             }
             is LockPlan.Until -> {
                 views.text(R.id.label, context.getString(R.string.widget_until_label), sp(12f), R.color.w_on_primary)
@@ -125,10 +125,10 @@ internal class WidgetViews(val context: Context) {
             is LockPlan.For -> {
                 val text = units(formatDuration(context, plan.durationMs), 0.58f)
                 views.text(R.id.value, text, fit(text, 26f, inner), R.color.w_on_primary)
-                views.clock(R.id.subClock, R.string.widget_until, plan.durationMs, R.color.w_on_primary)
+                views.clock(R.id.subClock, R.string.until, plan.durationMs, R.color.w_on_primary)
             }
             is LockPlan.Until -> {
-                val text = units(context.getString(R.string.widget_until, wake(plan)), 0.58f)
+                val text = units(context.getString(R.string.until, wake(plan)), 0.58f)
                 views.text(R.id.value, text, fit(text, 26f, inner), R.color.w_on_primary)
             }
         }
@@ -154,10 +154,10 @@ internal class WidgetViews(val context: Context) {
             is LockPlan.For -> {
                 val text = units(formatDuration(context, plan.durationMs), 0.5f)
                 views.text(R.id.value, text, fit(text, 32f, inner), R.color.w_on_surface)
-                views.clock(R.id.lineClock, R.string.widget_until, plan.durationMs, null)
+                views.clock(R.id.lineClock, R.string.until, plan.durationMs, null)
             }
             is LockPlan.Until -> {
-                val text = units(context.getString(R.string.widget_until, wake(plan)), 0.5f)
+                val text = units(context.getString(R.string.until, wake(plan)), 0.5f)
                 views.text(R.id.value, text, fit(text, 32f, inner), R.color.w_on_surface)
             }
         }
@@ -169,26 +169,26 @@ internal class WidgetViews(val context: Context) {
 
     private fun look(status: WidgetStatus): Look = when (status) {
         is WidgetStatus.Locked -> Look(
-            context.getString(R.string.widget_locked),
-            context.getString(R.string.widget_locked_until, formatTime(context, status.endAt)),
-            context.getString(R.string.widget_until, formatTime(context, status.endAt)),
+            context.getString(R.string.locked),
+            context.getString(R.string.locked_until, formatTime(context, status.endAt)),
+            context.getString(R.string.until, formatTime(context, status.endAt)),
             null,
             status.endAt,
             0L,
         )
         is WidgetStatus.Paused -> {
             val label = context.getString(if (status.endsLock) R.string.widget_paused_end else R.string.widget_paused)
-            Look(label, label, context.getString(R.string.widget_at, formatTime(context, status.until)), context.getString(R.string.widget_lock_now), status.until, 0L)
+            Look(label, label, context.getString(R.string.widget_at, formatTime(context, status.until)), context.getString(R.string.lock_now), status.until, 0L)
         }
         is WidgetStatus.Ending -> {
-            val label = context.getString(R.string.widget_ending)
-            Look(label, label, context.getString(R.string.widget_at, formatTime(context, status.until)), context.getString(R.string.widget_keep_locked), status.until, 0L)
+            val label = context.getString(R.string.ending_early)
+            Look(label, label, context.getString(R.string.widget_at, formatTime(context, status.until)), context.getString(R.string.keep_locked), status.until, 0L)
         }
         is WidgetStatus.Early -> Look(
-            context.getString(R.string.widget_ended_early_compact),
+            context.getString(R.string.ended_early),
             context.getString(R.string.widget_ended_early),
             context.getString(R.string.widget_at, formatTime(context, status.endedAt)),
-            if (SessionNotification.guides(status.reason)) context.getString(R.string.widget_keep_running) else null,
+            if (SessionNotification.guides(status.reason)) context.getString(R.string.keep_running) else null,
             0L,
             status.endedAt,
         )
@@ -285,7 +285,8 @@ internal class WidgetViews(val context: Context) {
             if (tall) {
                 views.text(R.id.cause, look.sub.takeIf { status !is WidgetStatus.Locked }, null, null)
             } else if (look.sub != null && status !is WidgetStatus.Locked) {
-                views.text(R.id.sub, " " + look.sub, null, null)
+                views.text(R.id.sub, look.sub, null, null)
+                views.setViewLayoutMargin(R.id.sub, RemoteViews.MARGIN_START, 4f, TypedValue.COMPLEX_UNIT_DIP)
             }
         }
         look.action?.let { action(views, it, status, kind) }
@@ -370,11 +371,11 @@ internal class WidgetViews(val context: Context) {
                     val design = if (rich) 28f else if (row) 18f else 20f
                     views.text(if (rich) tile.rich else tile.value, text, fit(text, design, avail, if (rich) 400 else 500), valueInk)
                     views.setViewVisibility(tile.cap, View.GONE)
-                    if (rich) views.clock(tile.sub, R.string.widget_until, plan.durationMs, ink) else views.setViewVisibility(tile.sub, View.GONE)
+                    if (rich) views.clock(tile.sub, R.string.until, plan.durationMs, ink) else views.setViewVisibility(tile.sub, View.GONE)
                 }
                 is LockPlan.Until -> {
                     if (rich) {
-                        val text = units(context.getString(R.string.widget_until, wake(plan)), 0.5f)
+                        val text = units(context.getString(R.string.until, wake(plan)), 0.5f)
                         views.text(tile.rich, text, fit(text, 28f, avail), valueInk)
                         views.setViewVisibility(tile.cap, View.GONE)
                     } else {
@@ -396,7 +397,8 @@ internal class WidgetViews(val context: Context) {
         val totalMinutes = totalMs / 60_000L
         val hours = totalMinutes / 60
         val minutes = (totalMinutes % 60).toInt()
-        val hoursText = context.getString(R.string.widget_hours, NumberFormat.getIntegerInstance(locale).format(hours))
+        val grouped = NumberFormat.getIntegerInstance(locale).format(hours)
+        val hoursText = context.getString(R.string.widget_hours, grouped)
         val minutesText = context.getString(R.string.duration_minutes, minutes)
         val label = context.getString(R.string.widget_total_label)
         val views = when (totalForm(size)) {
@@ -411,7 +413,7 @@ internal class WidgetViews(val context: Context) {
                 views.setViewPadding(android.R.id.background, px(20f), px(12f), px(20f), px(12f))
                 views.setViewVisibility(R.id.topSpace, View.VISIBLE)
                 views.setViewVisibility(R.id.space, View.VISIBLE)
-                val text = units(if (hours > 0) "$hoursText $minutesText" else minutesText, 0.65f)
+                val text = units(if (hours > 0) context.getString(R.string.widget_total_hours_minutes, grouped, minutes) else minutesText, 0.65f)
                 views.text(R.id.valueStrong, text, fit(text, 22f, size.width - 40f, 500), R.color.w_on_surface)
                 views.text(R.id.label, null, null, null)
                 views.text(R.id.cause, label, null, null)
@@ -432,7 +434,7 @@ internal class WidgetViews(val context: Context) {
             }
         }
         views.setOnClickPendingIntent(android.R.id.background, activity(MainActivity::class.java, Intent(), 10))
-        views.setContentDescription(android.R.id.background, "${spokenDuration(context, totalMinutes * 60_000L)} $label")
+        views.setContentDescription(android.R.id.background, context.getString(R.string.widget_total_spoken, spokenDuration(context, totalMinutes * 60_000L)))
         return views
     }
 
@@ -499,7 +501,7 @@ internal class WidgetViews(val context: Context) {
     )
 
     private fun spoken(plan: LockPlan): String = when (plan) {
-        is LockPlan.For -> context.getString(R.string.widget_lock_for, spokenDuration(context, plan.durationMs))
+        is LockPlan.For -> context.getString(R.string.lock_for, spokenDuration(context, plan.durationMs))
         is LockPlan.Until -> context.getString(R.string.widget_lock_until, wake(plan))
     }
 

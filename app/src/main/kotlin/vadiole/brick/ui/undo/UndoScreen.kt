@@ -17,8 +17,9 @@ import vadiole.brick.session.LockPlan
 import vadiole.brick.session.Pending
 import vadiole.brick.session.Preset
 import vadiole.brick.session.UndoWindow
-import vadiole.brick.ui.common.formatDuration
 import vadiole.brick.ui.common.formatEnd
+import vadiole.brick.ui.common.say
+import vadiole.brick.ui.common.sayDuration
 import vadiole.brick.ui.common.spokenDuration
 import vadiole.brick.ui.kit.ActionButton
 import vadiole.brick.ui.kit.Colors
@@ -80,9 +81,9 @@ class UndoScreen(
         val page = Scaffold(context, colors, fill = true)
         val column = page.column
         column.addView(View(context), linear(height = 0, weight = 1f))
-        val duration = formatDuration(context, pending.durationMs)
+        val duration = sayDuration(context, pending.durationMs)
         val title = text(context, Type.headlineMedium, colors.onSurface).apply {
-            text = if (until != null) context.getString(R.string.undo_title_until, untilText()) else context.getString(R.string.undo_title, duration)
+            text = if (until != null) context.getString(R.string.undo_title_until, untilText()) else context.say(R.string.undo_title, duration)
             gravity = Gravity.CENTER
             textAlignment = TEXT_ALIGNMENT_CENTER
             breakStrategy = LineBreaker.BREAK_STRATEGY_BALANCED
@@ -97,12 +98,12 @@ class UndoScreen(
         if (until != null) {
             details.row(duration, lead = R.drawable.ic_timer)
         } else {
-            details.row(context.getString(R.string.start_until, formatEnd(context, pending.endAt)), lead = R.drawable.ic_schedule)
+            details.row(context.getString(R.string.until, formatEnd(context, pending.endAt)), lead = R.drawable.ic_schedule)
         }
         if (pending.preset.rules.hasPauses) {
-            details.row(context.getString(R.string.start_pause_label), Levels.rule(context, pending.preset), lead = R.drawable.ic_pause_circle)
+            details.row(context.getString(R.string.emergency_pause), Levels.rule(context, pending.preset), lead = R.drawable.ic_pause_circle)
         } else {
-            details.row(context.getString(R.string.level_none), context.getString(R.string.undo_calls), lead = R.drawable.ic_pause_circle, crossed = true)
+            details.row(context.getString(R.string.no_emergency_pause), context.getString(R.string.undo_calls), lead = R.drawable.ic_pause_circle, crossed = true)
         }
         column.addView(details, linear(top = dp(32)))
         cancel.setOnClickListener { cancel() }

@@ -42,7 +42,7 @@ class Readiness(private val context: Context, private val engine: SessionEngine)
         Requirement.Admin -> listOf(
             Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
                 .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, engine.admin)
-                .putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, context.getString(R.string.setup_admin_explanation, context.getString(R.string.app_name))),
+                .putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, context.getString(R.string.setup_admin_explanation)),
         )
         Requirement.ScreenLock -> listOf(Intent(DevicePolicyManager.ACTION_SET_NEW_PASSWORD), Intent(Settings.ACTION_SECURITY_SETTINGS))
         Requirement.Notifications -> listOfNotNull(

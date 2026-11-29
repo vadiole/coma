@@ -23,16 +23,17 @@ import vadiole.brick.session.Presets
 import vadiole.brick.session.StartCard
 import vadiole.brick.session.StartInfo
 import vadiole.brick.ui.common.Copy
-import vadiole.brick.ui.kit.DurationRoller
-import vadiole.brick.ui.common.formatDuration
 import vadiole.brick.ui.common.formatEnd
-import vadiole.brick.ui.common.formatMinutes
 import vadiole.brick.ui.common.formatTime
+import vadiole.brick.ui.common.say
+import vadiole.brick.ui.common.sayDuration
+import vadiole.brick.ui.common.sayMinutes
 import vadiole.brick.ui.common.spokenDuration
 import vadiole.brick.ui.kit.ActionButton
 import vadiole.brick.ui.kit.ButtonGroup
 import vadiole.brick.ui.kit.Card
 import vadiole.brick.ui.kit.Colors
+import vadiole.brick.ui.kit.DurationRoller
 import vadiole.brick.ui.kit.FitText
 import vadiole.brick.ui.kit.IconButton
 import vadiole.brick.ui.kit.Scaffold
@@ -72,7 +73,7 @@ class StartScreen(
         this.preset = Presets.all[index]
         line.swap(Levels.line(context, this.preset, strict))
         paint()
-    }.apply { contentDescription = context.getString(R.string.start_pause_label) }
+    }.apply { contentDescription = context.getString(R.string.emergency_pause) }
     private val line = text(context, Type.bodyMedium, colors.onSurfaceVariant).apply { minHeight = dp(20) }
     private val hero = FitText(context, Type.hero, colors.onSurface, smallest = 40f).apply {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -107,14 +108,14 @@ class StartScreen(
         roller.setValue(minutes)
         roller.describe = { m -> context.getString(R.string.roller_state, spokenDuration(context, m * 60_000L), endText(m)) }
         roller.stopActionLabel = { m -> context.getString(R.string.roller_set_to, spokenDuration(context, m * 60_000L)) }
-        roller.contentDescription = context.getString(R.string.roller_label)
+        roller.contentDescription = context.getString(R.string.duration)
         roller.onValueChanged = { paint() }
         button.setOnClickListener { actions.lock(roller.value, this.preset) }
         val page = Scaffold(context, colors, bar, fill = true)
         val column = page.column
         column.addView(slot, linear())
         column.addView(View(context), linear(height = 0, weight = 1f))
-        val label = text(context, Type.titleSmall, colors.onSurfaceVariant, R.string.start_pause_label).apply {
+        val label = text(context, Type.titleSmall, colors.onSurfaceVariant, R.string.emergency_pause).apply {
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         }
         column.addView(label, linear(top = dp(16), bottom = dp(8)))
@@ -174,7 +175,7 @@ class StartScreen(
         bar.title = if (shownMs <= 0L && (info.firstLock || pending)) context.getString(R.string.start_first_lock) else total(shownMs)
     }
 
-    private fun total(ms: Long) = context.getString(R.string.start_total, formatDuration(context, ms / 60_000L * 60_000L))
+    private fun total(ms: Long) = context.say(R.string.duration_locked, sayDuration(context, ms / 60_000L * 60_000L))
 
     private fun countUp() {
         if (counting || !isShown) return
@@ -203,7 +204,7 @@ class StartScreen(
                 bar.title = total(0L)
                 run()
             } else {
-                bar.delta(context.getString(R.string.start_delta, formatDuration(context, gain.deltaMs)))
+                bar.delta(context.say(R.string.start_delta, sayDuration(context, gain.deltaMs)))
                 run()
             }
         }, COUNT_DELAY_MS)
@@ -221,17 +222,17 @@ class StartScreen(
         null -> null
         is StartCard.Ended -> {
             val finished = card.finished
-            val title = context.getString(R.string.card_ended_title, formatTime(context, finished.endedAt))
+            val title = context.getString(R.string.ended_early_at, formatTime(context, finished.endedAt))
             val key = "ended:${finished.endedAt}"
             when (finished.reason) {
                 EndReason.Admin -> key to Card(context, colors, Card.Kind.Error, title, context.getString(R.string.card_admin_body)).apply {
                     action(ActionButton.Kind.Filled, R.string.step_admin_action) { actions.allowLocking() }
                     action(ActionButton.Kind.Text, R.string.kit_dismiss) { engine.dismissCard() }
                 }
-                EndReason.Stopped, EndReason.Restricted, EndReason.Fault -> {
+                EndReason.Stopped, EndReason.Restricted -> {
                     val body = if (finished.reason == EndReason.Stopped) context.getString(R.string.card_stopped_body) else Copy.endCause(context, finished.reason)
                     key to Card(context, colors, Card.Kind.Error, title, body).apply {
-                        action(ActionButton.Kind.Filled, R.string.card_keep_running) { actions.keepRunning() }
+                        action(ActionButton.Kind.Filled, R.string.keep_running) { actions.keepRunning() }
                         action(ActionButton.Kind.Text, R.string.kit_dismiss) { engine.dismissCard() }
                     }
                 }
@@ -242,9 +243,9 @@ class StartScreen(
         }
         is StartCard.Stopped -> {
             val minutes = (card.interruptions.sumOf { it.durationMs } + 30_000L) / 60_000L
-            val title = context.getString(R.string.card_gap_title, formatMinutes(context, minutes.toInt().coerceAtLeast(1)))
+            val title = context.say(R.string.card_gap_title, sayMinutes(context, minutes.toInt().coerceAtLeast(1)))
             "gap:${card.interruptions.size}" to Card(context, colors, Card.Kind.Error, title, context.getString(R.string.card_stopped_body)).apply {
-                action(ActionButton.Kind.Filled, R.string.card_keep_running) { actions.keepRunning() }
+                action(ActionButton.Kind.Filled, R.string.keep_running) { actions.keepRunning() }
                 action(ActionButton.Kind.Text, R.string.kit_dismiss) { engine.dismissCard() }
             }
         }
@@ -260,8 +261,8 @@ class StartScreen(
     private fun paint() {
         val minutes = roller.value
         hero.text = units(context.getString(R.string.start_duration, minutes / 60, minutes % 60))
-        until.text = context.getString(R.string.start_until, endText(minutes))
-        button.text = context.getString(R.string.start_lock_for, formatMinutes(context, minutes))
+        until.text = context.getString(R.string.until, endText(minutes))
+        button.text = context.say(R.string.lock_for, sayMinutes(context, minutes))
         roller.stateDescription = roller.describe?.invoke(minutes)
         removeCallbacks(minuteTick)
         if (isAttachedToWindow) {
