@@ -1,78 +1,117 @@
 package vadiole.brick.ui
 
 import android.Manifest
-import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AppOpsManager
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Parcelable
 import android.provider.Settings
+import android.util.SparseArray
 import android.view.animation.LinearInterpolator
 import android.view.animation.PathInterpolator
 import android.widget.FrameLayout
-import android.window.OnBackInvokedCallback
-import android.window.OnBackInvokedDispatcher
 import vadiole.brick.BrickApp
 import vadiole.brick.DebugGestures
 import vadiole.brick.R
+import vadiole.brick.session.LockPlan
 import vadiole.brick.session.LockState
+import vadiole.brick.session.Pending
 import vadiole.brick.session.Preset
 import vadiole.brick.session.Presets
 import vadiole.brick.session.Requirement
-import vadiole.brick.ui.common.Copy
-import vadiole.brick.ui.common.Palette
-import vadiole.brick.ui.common.Screen
-import vadiole.brick.ui.common.animatorsEnabled
-import vadiole.brick.ui.common.blend
-import vadiole.brick.ui.common.edgeToEdge
+import vadiole.brick.session.SessionStore
+import vadiole.brick.session.Route as Entry
 import vadiole.brick.ui.common.finishWith
-import vadiole.brick.ui.common.lightBars
 import vadiole.brick.ui.common.startCut
+import vadiole.brick.ui.kit.Back
+import vadiole.brick.ui.kit.Colors
+import vadiole.brick.ui.kit.Destination
+import vadiole.brick.ui.kit.Nav
+import vadiole.brick.ui.kit.Route
+import vadiole.brick.ui.kit.animatorsEnabled
+import vadiole.brick.ui.kit.copy
+import vadiole.brick.ui.kit.edgeToEdge
+import vadiole.brick.ui.settings.SettingsScreen
+import vadiole.brick.ui.setup.Maker
 import vadiole.brick.ui.setup.SetupScreen
-import vadiole.brick.ui.setup.SetupStep
+import vadiole.brick.ui.start.FullScreenTimerSheet
+import vadiole.brick.ui.start.KeepRunningSheet
 import vadiole.brick.ui.start.StartScreen
 import vadiole.brick.ui.undo.UndoScreen
+import vadiole.brick.ui.welcome.WelcomeScreen
 import vadiole.brick.widget.BrickWidget
 
-class MainActivity : Activity() {
+enum class Screens(val requirement: Requirement? = null) : Route {
+    Welcome,
+    Start,
+    Settings,
+    Undo,
+    ScreenLock(Requirement.ScreenLock),
+    Admin(Requirement.Admin),
+    Notifications(Requirement.Notifications),
+    LockScreen(Requirement.LockScreenNotifications),
+    Background(Requirement.Background),
+    KeepRunning,
+    FullScreenTimer,
+    ;
+
+    companion object {
+        fun of(requirement: Requirement): Screens = entries.first { it.requirement == requirement }
+    }
+}
+
+class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, SettingsScreen.Actions, KeepRunningSheet.Actions {
     private val engine get() = BrickApp.engine
     private val store get() = engine.store
     private val readiness get() = engine.readiness
-    private lateinit var host: FrameLayout
-    private var current: Screen? = null
-    private var backdrop: ValueAnimator? = null
-    private var backgroundColor = 0
-    private var adminDeclined = false
-    private var notificationsDeclined = false
-    private val systemPalette get() = Palette(resources.configuration.isNightModeActive)
-    private var backCallback: OnBackInvokedCallback? = null
-    private var restoredMinutes = 0
+    private lateinit var colors: Colors
+    private lateinit var container: FrameLayout
+    private lateinit var nav: Nav
+    private lateinit var back: Back
+    private var start: StartScreen? = null
+    private var plan: List<Requirement> = emptyList()
+    private var planOnly = false
+    private var draftMinutes = 0
+    private var draftPreset: Preset? = null
+    private var routing = false
+    private var committing = false
+    private var visible = false
+    private var overlayAsked = false
     private var overlayWatch: AppOpsManager.OnOpChangedListener? = null
-    private var restoredPreset: Preset? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState != null) {
-            restoredMinutes = savedInstanceState.getInt(STATE_MINUTES)
-            restoredPreset = Presets.find(savedInstanceState.getString(STATE_PRESET))
-            adminDeclined = savedInstanceState.getBoolean(STATE_ADMIN_DECLINED)
-            notificationsDeclined = savedInstanceState.getBoolean(STATE_NOTIFICATIONS_DECLINED)
+            plan = savedInstanceState.getStringArrayList(STATE_PLAN).orEmpty().mapNotNull { name -> Requirement.entries.firstOrNull { it.name == name } }
+            planOnly = savedInstanceState.getBoolean(STATE_PLAN_ONLY)
+            draftMinutes = savedInstanceState.getInt(STATE_MINUTES)
+            draftPreset = Presets.find(savedInstanceState.getString(STATE_PRESET))
+            overlayAsked = savedInstanceState.getBoolean(STATE_OVERLAY)
         }
         if (engine.route().showsLock) {
             startCut(Intent(this, LockActivity::class.java))
             finishWith()
             return
         }
-        edgeToEdge()
-        host = FrameLayout(this)
-        backgroundColor = systemPalette.background
-        host.setBackgroundColor(backgroundColor)
-        window.setBackgroundDrawable(null)
-        setContentView(host)
-        lightBars(!systemPalette.night)
+        colors = Colors.of(this)
+        edgeToEdge(colors)
+        container = object : FrameLayout(this) {
+            override fun dispatchSaveInstanceState(container: SparseArray<Parcelable>) = Unit
+
+            override fun dispatchRestoreInstanceState(container: SparseArray<Parcelable>) = Unit
+        }
+        setContentView(container)
+        nav = Nav(container, Screens.entries, ::create)
+        back = Back(this, nav)
+        nav.onChange = ::changed
+        val restored = savedInstanceState?.getBundle(STATE_NAV)?.let(nav::restore) ?: false
+        if (!restored) route()
         splashScreen.setOnExitAnimationListener { splash ->
             if (!animatorsEnabled || savedInstanceState != null) {
                 splash.remove()
@@ -81,170 +120,245 @@ class MainActivity : Activity() {
                 splash.animate().alpha(0f).setStartDelay(SPLASH_DELAY_MS).setDuration(SPLASH_EXIT_MS).setInterpolator(EXIT).withEndAction { splash.remove() }.start()
             }
         }
+        if (savedInstanceState == null) openFromIntent(intent)
     }
 
-    private fun syncBack() {
-        if (Build.VERSION.SDK_INT < 33) return
-        val wanted = current is UndoScreen
-        val callback = backCallback
-        if (wanted && callback == null) {
-            val next = OnBackInvokedCallback { current?.onBack() }
-            backCallback = next
-            onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, next)
-        } else if (!wanted && callback != null) {
-            onBackInvokedDispatcher.unregisterOnBackInvokedCallback(callback)
-            backCallback = null
-        }
-    }
-
-    @SuppressLint("GestureBackNavigation")
-    @Deprecated("Deprecated in Java")
-    override fun onBackPressed() {
-        if (current?.onBack() == true) return
-        @Suppress("DEPRECATION")
-        super.onBackPressed()
-    }
-
-    override fun onResume() {
-        super.onResume()
-        stopWatchingOverlay()
-        DebugGestures.attach(this) { name -> SetupStep.entries.firstOrNull { it.name == name }?.let { showSetup(it, extra(it)) } ?: showStart(animate = true) }
-        engine.syncService()
-        if (engine.isAdminActive) store.adminWasActive = true
-        (engine.state() as? LockState.Finished)?.let { store.finishedSeen = it.endedAt }
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
         route()
-        BrickWidget.update(this)
-        BrickWidget.refreshPreview(this)
+        openFromIntent(intent)
     }
 
-    override fun onWindowFocusChanged(hasFocus: Boolean) {
-        super.onWindowFocusChanged(hasFocus)
-        if (!hasFocus) return
-        current?.let { if (backdrop?.isRunning != true) lightBars(!it.palette.night) }
-        if (current is SetupScreen) route()
+    private fun openFromIntent(intent: Intent) {
+        if (!intent.getBooleanExtra(EXTRA_KEEP_RUNNING, false)) return
+        intent.removeExtra(EXTRA_KEEP_RUNNING)
+        if (nav.routes().firstOrNull() == Screens.Start) nav.push(Screens.KeepRunning)
     }
 
-    override fun onPause() {
-        DebugGestures.detach(this)
-        BrickWidget.update(this)
-        super.onPause()
-    }
-
-    override fun onStop() {
-        super.onStop()
-        if (engine.state() is LockState.Active) {
-            if (Build.VERSION.SDK_INT >= 33) backCallback?.let { onBackInvokedDispatcher.unregisterOnBackInvokedCallback(it) }
-            backCallback = null
-            finishWith()
-            return
+    private fun create(route: Route): Destination = when (route) {
+        Screens.Welcome -> WelcomeScreen(this, colors) {
+            nav.push(Screens.Start, clear = true)
+            engine.welcomeDone()
         }
-        if (current is UndoScreen) showStart(animate = false)
-    }
-
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-        (current as? StartScreen)?.let {
-            outState.putInt(STATE_MINUTES, it.minutes)
-            outState.putString(STATE_PRESET, it.selected.id)
+        Screens.Settings -> SettingsScreen(this, colors, this)
+        Screens.Undo -> UndoScreen(this, colors, pending(), { nav.isBacking }, onCancel = { nav.popToRoot() }, onDone = ::commit)
+        Screens.KeepRunning -> KeepRunningSheet(this, colors, this)
+        Screens.FullScreenTimer -> FullScreenTimerSheet(this, colors, ::enableFullScreenTimer)
+        Screens.Start -> {
+            val info = engine.startInfo()
+            val minutes = draftMinutes.takeIf { it > 0 } ?: (info.durationMs / 60_000L).toInt()
+            StartScreen(this, colors, minutes, draftPreset ?: info.preset, this).also { start = it }
         }
-        outState.putBoolean(STATE_ADMIN_DECLINED, adminDeclined)
-        outState.putBoolean(STATE_NOTIFICATIONS_DECLINED, notificationsDeclined)
+        else -> setup((route as Screens).requirement!!)
     }
 
-    override fun onDestroy() {
-        stopWatchingOverlay()
-        if (Build.VERSION.SDK_INT >= 33) backCallback?.let { onBackInvokedDispatcher.unregisterOnBackInvokedCallback(it) }
-        super.onDestroy()
+    private fun pending(): Pending =
+        (engine.route() as? Entry.Undo)?.pending ?: Pending(LockPlan.For(store.lastDurationMs), store.lastPreset, store.lastDurationMs, 0L, 0L, 0L)
+
+    private fun setup(requirement: Requirement): SetupScreen {
+        val at = plan.indexOf(requirement)
+        val count = if (plan.size > 1 && at >= 0) getString(R.string.step_count, at + 1, plan.size) else null
+        return SetupScreen(
+            this,
+            colors,
+            requirement,
+            count,
+            start?.minutes ?: (store.lastDurationMs / 60_000L).toInt(),
+            onBack = { nav.pop() },
+            onPrimary = { fix(requirement) },
+            onSkip = { nav.popToRoot() },
+            onLink = ::visit,
+        )
     }
 
-    @Deprecated("Deprecated in Java")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        @Suppress("DEPRECATION")
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == REQUEST_ADMIN) adminDeclined = resultCode != RESULT_OK && !engine.isAdminActive
-        if (requestCode == REQUEST_BATTERY && resultCode != RESULT_OK && !readiness.isMet(Requirement.Battery)) readiness.skip(Requirement.Battery)
+    private fun changed() {
+        back.update()
+        if (!routing && !committing && nav.current()?.route != Screens.Undo) engine.disarm()
     }
 
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == REQUEST_NOTIFICATIONS) {
-            notificationsDeclined = grantResults.firstOrNull() != PackageManager.PERMISSION_GRANTED
-            route()
-        }
-    }
+    override fun onSessionChanged() = route()
 
     private fun route() {
-        if (engine.route().showsLock) {
-            startCut(Intent(this, LockActivity::class.java))
+        if (!::nav.isInitialized) return
+        routing = true
+        try {
+            val root = nav.routes().firstOrNull()
+            val top = nav.current()?.route
+            when (engine.route()) {
+                is Entry.Lock, is Entry.Ended -> {
+                    startCut(Intent(this, LockActivity::class.java).apply { if (committing) putExtra(LockActivity.EXTRA_LOCK, true) })
+                    return
+                }
+                Entry.Welcome -> if (root != Screens.Welcome) nav.setRoot(Screens.Welcome)
+                is Entry.Start -> when {
+                    root != Screens.Start -> nav.setRoot(Screens.Start)
+                    top == Screens.Undo -> nav.popToRoot()
+                    else -> advanceSetup()
+                }
+                is Entry.Undo -> {
+                    if (root != Screens.Start) nav.setRoot(Screens.Start)
+                    if (nav.current()?.route != Screens.Undo) nav.push(Screens.Undo, keepRoot = true)
+                }
+            }
+        } finally {
+            routing = false
+        }
+        nav.refresh()
+    }
+
+    private fun advanceSetup() {
+        val requirement = (nav.current()?.route as? Screens)?.requirement ?: return
+        if (!readiness.isMet(requirement)) return
+        val next = plan.drop(plan.indexOf(requirement) + 1).firstOrNull { !readiness.isMet(it) }
+        when {
+            next != null -> nav.push(Screens.of(next))
+            planOnly -> {
+                engine.dismissCard()
+                nav.popToRoot()
+            }
+            else -> arm(start?.minutes ?: (store.lastDurationMs / 60_000L).toInt(), start?.preset ?: store.lastPreset)
+        }
+    }
+
+    private fun startSetup(missing: List<Requirement>, only: Boolean) {
+        plan = missing
+        planOnly = only
+        nav.push(Screens.of(missing.first()))
+    }
+
+    private fun arm(minutes: Int, preset: Preset) {
+        val durationMs = minutes * 60_000L
+        engine.arm(LockPlan.For(durationMs), preset, UndoScreen.windowMs(this, durationMs, preset))
+        route()
+    }
+
+    private fun commit() {
+        if (!visible) {
+            engine.disarm()
+            route()
             return
         }
-        if (current is UndoScreen) return
-        val step = setupStep()
-        if (step != null) showSetup(step, extra(step)) else showStart(animate = current != null)
+        committing = true
+        val started = try {
+            engine.commit()
+        } finally {
+            committing = false
+        }
+        if (!started) route()
     }
 
-    private fun setupStep(): SetupStep? {
-        readiness.settleOptional()
-        return when (readiness.missing().firstOrNull() ?: return null) {
-            Requirement.ScreenLock -> SetupStep.LockScreen
-            Requirement.Admin -> when {
-                adminDeclined -> SetupStep.AdminDeclined
-                store.adminWasActive -> SetupStep.AdminOff
-                else -> SetupStep.Admin
+    private fun fix(requirement: Requirement) {
+        when (requirement) {
+            Requirement.Admin -> readiness.fix(this, requirement, REQUEST_ADMIN)
+            Requirement.Notifications -> {
+                val ask = Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
+                    (!store.notificationsAsked || shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS))
+                if (ask) {
+                    store.notificationsAsked = true
+                    requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQUEST_NOTIFICATIONS)
+                } else {
+                    readiness.fix(this, requirement)
+                }
             }
-            Requirement.Notifications -> when {
-                !notificationsDeclined && !store.notificationsAsked -> SetupStep.Notifications
-                canAskNotifications() -> SetupStep.NotificationsRetry
-                else -> SetupStep.NotificationsDeclined
-            }
-            Requirement.LockScreenNotifications -> if (engine.channelHidden) SetupStep.ChannelHidden else SetupStep.NotificationsHidden
-            Requirement.Background -> SetupStep.Background
-            Requirement.Overlay -> SetupStep.Overlay
-            Requirement.Tile -> if (readiness.canRequestTile) SetupStep.Tile else SetupStep.TileManual
-            Requirement.Battery -> if (readiness.isRevived(Requirement.Battery)) SetupStep.BatteryAgain else SetupStep.Battery
+            else -> readiness.fix(this, requirement)
         }
     }
 
-    private fun extra(step: SetupStep): String? {
-        if (step == SetupStep.Tile) return listOfNotNull(getString(R.string.setup_tile_wide).takeIf { Build.VERSION.SDK_INT >= 36 }, getString(R.string.setup_tile_move)).joinToString(" ")
-        if (step.requirement != Requirement.Battery) return null
-        val maker = Build.MANUFACTURER.lowercase()
-        val hint = when {
-            maker == "samsung" -> R.string.setup_battery_samsung
-            maker == "xiaomi" || maker == "redmi" || maker == "poco" -> R.string.setup_battery_xiaomi
-            else -> return null
-        }
-        return getString(hint, getString(R.string.app_name))
+    override fun lock(minutes: Int, preset: Preset) {
+        val setup = engine.startInfo().setup
+        if (setup.isNotEmpty()) startSetup(setup, only = false) else arm(minutes, preset)
     }
 
-    private fun canAskNotifications(): Boolean =
-        Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
-            shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)
+    override fun settings() = nav.push(Screens.Settings)
 
-    private fun showSetup(step: SetupStep, extra: String?) {
-        val screen = current as? SetupScreen ?: SetupScreen(this, systemPalette, ::onSetupAction, ::onSetupSkip).also { show(it, animate = current != null) }
-        screen.show(step, extra)
+    override fun allowLocking() {
+        val setup = engine.startInfo().setup
+        if (setup.isEmpty()) engine.dismissCard() else startSetup(setup, only = true)
     }
 
-    private fun onSetupAction(step: SetupStep) {
-        when (step) {
-            SetupStep.Admin, SetupStep.AdminDeclined, SetupStep.AdminOff -> requestAdmin()
-            SetupStep.Notifications, SetupStep.NotificationsRetry -> askNotifications()
-            SetupStep.Tile -> readiness.requestTile { added ->
-                if (!added) readiness.skip(Requirement.Tile)
-                route()
-            }
-            SetupStep.TileManual -> onSetupSkip(step)
-            SetupStep.Overlay -> if (readiness.fix(this, step.requirement)) watchOverlay() else onSetupSkip(step)
-            SetupStep.Battery, SetupStep.BatteryAgain -> if (!readiness.fix(this, step.requirement, REQUEST_BATTERY)) onSetupSkip(step)
-            else -> if (!readiness.fix(this, step.requirement) && step.optional) onSetupSkip(step)
+    override fun keepRunning() = nav.push(Screens.KeepRunning)
+
+    override fun fullScreenTimer() = nav.push(Screens.FullScreenTimer)
+
+    override fun back() {
+        nav.pop()
+    }
+
+    override fun fullScreenTimer(on: Boolean) {
+        if (engine.setFullScreenTimer(on)) openOverlaySettings()
+        nav.refresh()
+    }
+
+    private fun enableFullScreenTimer() {
+        nav.pop()
+        overlayAsked = true
+        if (engine.setFullScreenTimer(true)) openOverlaySettings() else noticeOverlay()
+    }
+
+    private fun noticeOverlay() {
+        if (!overlayAsked || !engine.fullScreenTimer) return
+        overlayAsked = false
+        container.postDelayed({ start?.flash(R.string.start_notice_overlay) }, NOTICE_DELAY_MS)
+    }
+
+    private fun openOverlaySettings() {
+        try {
+            startActivity(engine.overlaySettings())
+            watchOverlay()
+        } catch (_: ActivityNotFoundException) {
+            readiness.fix(this, Requirement.Overlay)
         }
+    }
+
+    override fun uninstall() {
+        engine.beginUninstall { startActivity(it) }
+    }
+
+    override fun visit(url: String) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        } catch (_: ActivityNotFoundException) {
+            copy(url)
+        }
+    }
+
+    override fun feedback() {
+        val subject = Uri.encode(getString(R.string.settings_feedback_subject))
+        val body = Uri.encode("${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}\n\n")
+        try {
+            startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:${SettingsScreen.EMAIL}?subject=$subject&body=$body")))
+        } catch (_: ActivityNotFoundException) {
+            copy(SettingsScreen.EMAIL)
+        }
+    }
+
+    override fun allowBackground() {
+        readiness.fix(this, Requirement.Battery, REQUEST_BATTERY)
+    }
+
+    override fun open(maker: Maker) {
+        try {
+            startActivity(maker.openIntent(this))
+        } catch (_: ActivityNotFoundException) {
+            readiness.fix(this, Requirement.Background)
+        }
+    }
+
+    override fun link(url: String) = visit(url)
+
+    override fun finishGuide(manual: Boolean) {
+        nav.pop()
+        container.postDelayed({
+            engine.dismissCard()
+            if (!manual) start?.flash(R.string.start_notice_background)
+        }, NOTICE_DELAY_MS)
     }
 
     private fun watchOverlay() {
         if (overlayWatch != null) return
         val listener = AppOpsManager.OnOpChangedListener { _, pkg ->
-            if (pkg == packageName) host.postDelayed(::returnFromOverlay, OVERLAY_SETTLE_MS)
+            if (pkg == packageName) container.postDelayed(::returnFromOverlay, OVERLAY_SETTLE_MS)
         }
         overlayWatch = listener
         getSystemService(AppOpsManager::class.java).startWatchingMode(AppOpsManager.OPSTR_SYSTEM_ALERT_WINDOW, packageName, listener)
@@ -253,7 +367,7 @@ class MainActivity : Activity() {
     private fun returnFromOverlay() {
         if (overlayWatch == null || !Settings.canDrawOverlays(this)) return
         stopWatchingOverlay()
-        startActivity(Intent(this, MainActivity::class.java))
+        startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
     }
 
     private fun stopWatchingOverlay() {
@@ -262,135 +376,125 @@ class MainActivity : Activity() {
         getSystemService(AppOpsManager::class.java).stopWatchingMode(listener)
     }
 
-    private fun onSetupSkip(step: SetupStep) {
-        readiness.skip(step.requirement)
+    override fun onResume() {
+        super.onResume()
+        stopWatchingOverlay()
+        store.addListener(this)
+        DebugGestures.attach(this, ::debugStep)
+        engine.syncService()
+        if (engine.isAdminActive) store.adminWasActive = true
+        (engine.state() as? LockState.Finished)?.let { store.finishedSeen = it.endedAt }
+        route()
+        noticeOverlay()
+        BrickWidget.update(this)
+        BrickWidget.refreshPreview(this)
+    }
+
+    override fun onPause() {
+        store.removeListener(this)
+        DebugGestures.detach(this)
+        BrickWidget.update(this)
+        super.onPause()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        visible = true
+    }
+
+    override fun onStop() {
+        super.onStop()
+        visible = false
+        if (!::nav.isInitialized) return
+        if (engine.route().showsLock) {
+            finishWith()
+            return
+        }
+        if (!isChangingConfigurations && nav.current()?.route == Screens.Undo) {
+            engine.disarm()
+            nav.popToRoot()
+        }
+    }
+
+    override fun onDestroy() {
+        stopWatchingOverlay()
+        super.onDestroy()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        if (!::nav.isInitialized) return
+        outState.putBundle(STATE_NAV, nav.save())
+        outState.putStringArrayList(STATE_PLAN, ArrayList(plan.map { it.name }))
+        outState.putBoolean(STATE_PLAN_ONLY, planOnly)
+        outState.putBoolean(STATE_OVERLAY, overlayAsked)
+        start?.let {
+            outState.putInt(STATE_MINUTES, it.minutes)
+            outState.putString(STATE_PRESET, it.preset.id)
+        }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
         route()
     }
 
-    private fun showStart(animate: Boolean) {
-        if (current is StartScreen) return
-        val minutes = restoredMinutes.takeIf { it > 0 } ?: (store.lastDurationMs / 60_000L).toInt()
-        val preset = restoredPreset ?: store.lastPreset
-        restoredMinutes = 0
-        restoredPreset = null
-        show(StartScreen(this, systemPalette, minutes, preset, Copy.afterLock(this, engine.interruptions(), store.finished(), onStart = true), ::onLock), animate)
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQUEST_NOTIFICATIONS) route()
     }
 
-    private fun onLock(minutes: Int, preset: Preset) {
-        store.lastDurationMs = minutes * 60_000L
-        store.lastPreset = preset
-        BrickWidget.update(this)
-        BrickWidget.refreshPreview(this)
-        if (!engine.canStart) {
-            route()
-            return
-        }
-        show(UndoScreen(this, minutes, preset, onCancel = {
-            showStart(animate = true)
-            (current as? StartScreen)?.fromUndo = true
-        }, onElapsed = ::startLock, lead = if (animatorsEnabled) ENTER_DELAY_MS else 0L), animate = true)
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) route()
     }
 
-    private fun startLock() {
-        if (current !is UndoScreen) return
-        if (!engine.start(store.lastDurationMs, store.lastPreset)) {
-            showStart(animate = true)
-            return
-        }
-        startCut(Intent(this, LockActivity::class.java).putExtra(LockActivity.EXTRA_LOCK, true))
+    @SuppressLint("GestureBackNavigation")
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        @Suppress("DEPRECATION")
+        if (!::nav.isInitialized || !nav.pop()) super.onBackPressed()
     }
 
-    private fun show(screen: Screen, animate: Boolean) {
-        val old = current
-        old?.onLeave()
-        current = screen
-        syncBack()
-        val target = screen.palette.background
-        val light = !screen.palette.night
-        host.addView(screen, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
-        screen.requestApplyInsets()
-        backdrop?.cancel()
-        if (old == null || !animate || !animatorsEnabled) {
-            old?.let(host::removeView)
-            setBackdrop(target)
-            lightBars(light)
-            screen.post { screen.onShown() }
+    private fun debugStep(name: String) {
+        if (name.startsWith(DEBUG_MAKER)) {
+            Maker.current = Maker.entries.firstOrNull { it.name.equals(name.removePrefix(DEBUG_MAKER), ignoreCase = true) } ?: Maker.current
+            recreate()
             return
         }
-        old.isEnabled = false
-        val handed = old.primary?.takeIf { old.alpha == 1f && it.alpha == 1f && screen.primary != null }
-        val taking = screen.primary?.takeIf { handed != null }
-        old.parts(old.primary).plus(old).forEach { it.animate().cancel() }
-        old.parts(handed).forEachIndexed { i, view ->
-            view.animate().alpha(0f).setStartDelay(0L).setDuration(EXIT_MS).setInterpolator(EXIT).withEndAction(if (i > 0) null else Runnable {
-                if (taking != null && handed != null && current === screen) {
-                    taking.alpha = 1f
-                    taking.continueFrom(handed)
-                }
-                host.removeView(old)
-            }).start()
-        }
-        taking?.alpha = 0f
-        screen.parts(taking).forEachIndexed { i, view ->
-            view.alpha = 0f
-            view.animate().alpha(1f).setStartDelay(ENTER_DELAY_MS).setDuration(SCREEN_MS).setInterpolator(ENTER).withEndAction(if (i > 0) null else Runnable { screen.onShown() }).start()
-        }
-        val from = backgroundColor
-        if (from != target) {
-            var flipped = false
-            backdrop = ValueAnimator.ofFloat(0f, 1f).apply {
-                duration = SCREEN_MS
-                startDelay = ENTER_DELAY_MS
-                interpolator = ENTER
-                addUpdateListener {
-                    setBackdrop(blend(from, target, it.animatedValue as Float))
-                    if (!flipped && it.currentPlayTime >= SCREEN_MS / 2) {
-                        flipped = true
-                        lightBars(light)
-                    }
-                }
-                start()
+        val requirement = Requirement.entries.firstOrNull { it.name == name && it.blocking }
+        when {
+            requirement != null -> {
+                plan = Requirement.entries.filter { it.blocking }
+                planOnly = true
+                nav.push(Screens.of(requirement))
             }
-        } else {
-            lightBars(light)
+            name == Screens.KeepRunning.name -> nav.push(Screens.KeepRunning)
+            name == Screens.FullScreenTimer.name -> nav.push(Screens.FullScreenTimer)
+            name == Screens.Settings.name -> nav.push(Screens.Settings)
+            else -> nav.popToRoot()
         }
     }
 
-    private fun setBackdrop(color: Int) {
-        backgroundColor = color
-        host.setBackgroundColor(color)
-    }
-
-    private fun requestAdmin() {
-        adminDeclined = false
-        readiness.fix(this, Requirement.Admin, REQUEST_ADMIN)
-    }
-
-    private fun askNotifications() {
-        store.notificationsAsked = true
-        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQUEST_NOTIFICATIONS)
-        } else {
-            readiness.fix(this, Requirement.Notifications)
-        }
-    }
-
-    private companion object {
-        const val REQUEST_ADMIN = 1
-        const val REQUEST_NOTIFICATIONS = 2
-        const val REQUEST_BATTERY = 3
-        const val STATE_MINUTES = "minutes"
-        const val STATE_PRESET = "preset"
-        const val STATE_ADMIN_DECLINED = "admin_declined"
-        const val STATE_NOTIFICATIONS_DECLINED = "notifications_declined"
-        const val SCREEN_MS = 260L
-        const val EXIT_MS = 140L
-        const val ENTER_DELAY_MS = EXIT_MS
-        const val OVERLAY_SETTLE_MS = 300L
-        const val SPLASH_EXIT_MS = 200L
-        const val SPLASH_ICON_MS = 100L
-        const val SPLASH_DELAY_MS = 60L
-        val ENTER = PathInterpolator(0.32f, 0.72f, 0f, 1f)
-        val EXIT = PathInterpolator(0.4f, 0f, 1f, 1f)
+    companion object {
+        const val EXTRA_KEEP_RUNNING = "keep_running"
+        private const val REQUEST_ADMIN = 1
+        private const val REQUEST_NOTIFICATIONS = 2
+        private const val REQUEST_BATTERY = 3
+        private const val STATE_NAV = "nav"
+        private const val STATE_PLAN = "plan"
+        private const val STATE_PLAN_ONLY = "plan_only"
+        private const val STATE_MINUTES = "minutes"
+        private const val STATE_PRESET = "preset"
+        private const val STATE_OVERLAY = "overlay"
+        private const val DEBUG_MAKER = "maker:"
+        private const val OVERLAY_SETTLE_MS = 300L
+        private const val NOTICE_DELAY_MS = 250L
+        private const val SPLASH_EXIT_MS = 200L
+        private const val SPLASH_ICON_MS = 100L
+        private const val SPLASH_DELAY_MS = 60L
+        private val EXIT = PathInterpolator(0.4f, 0f, 1f, 1f)
     }
 }

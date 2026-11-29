@@ -112,7 +112,8 @@ class RouteTest {
         val gap = listOf(Interruption(1L, 12 * minute, forceStopped = false))
         assertEquals(StartCard.Ended(admin), StartCard.pick(admin, gap, offerDue = true))
         assertEquals(StartCard.Stopped(gap), StartCard.pick(LockState.Finished(1L, EndReason.Time), gap, offerDue = true))
-        assertEquals(StartCard.Offer, StartCard.pick(null, emptyList(), offerDue = true))
+        assertEquals(StartCard.Offer(), StartCard.pick(null, emptyList(), offerDue = true))
+        assertEquals(StartCard.Offer(again = true), StartCard.pick(null, emptyList(), offerDue = true, offerAgain = true))
         assertNull(StartCard.pick(null, emptyList(), offerDue = false))
     }
 
@@ -122,6 +123,15 @@ class RouteTest {
         assertTrue(StartCard.offerDue(lockCount = 1, offerDone = false, fullScreenTimer = false))
         assertFalse(StartCard.offerDue(lockCount = 1, offerDone = true, fullScreenTimer = false))
         assertFalse(StartCard.offerDue(lockCount = 3, offerDone = false, fullScreenTimer = true))
+    }
+
+    @Test
+    fun `a dismissed offer comes back once, five locks after not now`() {
+        assertFalse(StartCard.offerDue(lockCount = 2, offerDone = false, fullScreenTimer = false, dismissedAt = 2))
+        assertFalse(StartCard.offerDue(lockCount = 6, offerDone = false, fullScreenTimer = false, dismissedAt = 2))
+        assertTrue(StartCard.offerDue(lockCount = 7, offerDone = false, fullScreenTimer = false, dismissedAt = 2))
+        assertFalse(StartCard.offerDue(lockCount = 12, offerDone = true, fullScreenTimer = false, dismissedAt = 2))
+        assertFalse(StartCard.offerDue(lockCount = 7, offerDone = false, fullScreenTimer = true, dismissedAt = 2))
     }
 
     @Test

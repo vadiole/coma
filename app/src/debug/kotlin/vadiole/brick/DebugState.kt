@@ -8,9 +8,12 @@ import vadiole.brick.session.Clock
 import vadiole.brick.session.EndReason
 import vadiole.brick.session.Gain
 import vadiole.brick.session.Interruption
+import vadiole.brick.session.LockPlan
 import vadiole.brick.session.Presets
 import vadiole.brick.session.Session
 import vadiole.brick.session.SessionNotification
+import vadiole.brick.session.StartCard
+import vadiole.brick.ui.MainActivity
 
 class DebugState : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -67,12 +70,20 @@ class DebugState : BroadcastReceiver() {
             "offer" -> {
                 store.offerDone = false
                 store.fullScreenTimerWanted = false
-                if (store.lockCount == 0) store.resetTotals(store.totalMs + kept, 1, null)
+                val again = intent.getBooleanExtra("again", false)
+                val count = if (again) StartCard.OFFER_AGAIN_AFTER else 1
+                if (store.lockCount < count) store.resetTotals(store.totalMs + kept, count, null)
+                store.offerDismissedAt = if (again) store.lockCount - StartCard.OFFER_AGAIN_AFTER else -1
             }
             "total" -> {
                 val total = intent.getLongExtra("total", 3 * 60 * minute)
                 val gain = intent.getLongExtra("gain", 0L)
                 store.resetTotals(total, maxOf(store.lockCount, 1), if (gain > 0) Gain(total - gain, gain) else null)
+            }
+            "undo" -> {
+                val until = intent.getIntExtra("until", -1)
+                engine.arm(if (until >= 0) LockPlan.Until(until) else LockPlan.For(duration), preset)
+                context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
             "notice" -> store.finished()?.let { if (it.needsDone) SessionNotification.postEnded(context, it) }
             else -> Log.w(TAG, "unknown state $state")

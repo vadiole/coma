@@ -23,7 +23,7 @@ class Card(context: Context, private val colors: Colors, private val kind: Kind,
     private val container = if (kind == Kind.Error) colors.errorContainer else colors.secondaryContainer
     private val content = if (kind == Kind.Error) colors.onErrorContainer else colors.onSecondaryContainer
     private val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-    private val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+    private var actions = 0
     val heading: TextView = text(context, Type.titleMedium, content).apply {
         text = title
         isAccessibilityHeading = true
@@ -51,19 +51,21 @@ class Card(context: Context, private val colors: Colors, private val kind: Kind,
     }
 
     fun action(kind: ActionButton.Kind, label: Int, onClick: () -> Unit): ActionButton {
-        val button = ActionButton(context, colors, kind, ActionButton.Size.Small, label)
-        if (this.kind == Kind.Error) {
-            when (kind) {
-                ActionButton.Kind.Filled -> button.tint(colors.error, colors.onError)
-                ActionButton.Kind.Text -> button.tint(Color.TRANSPARENT, colors.onErrorContainer)
-                else -> Unit
-            }
+        val button = ActionButton(context, colors, kind, ActionButton.Size.Medium, label)
+        when {
+            this.kind == Kind.Error && kind == ActionButton.Kind.Filled -> button.tint(colors.error, colors.onError)
+            this.kind == Kind.Error && kind == ActionButton.Kind.Text -> button.tint(Color.TRANSPARENT, colors.onErrorContainer)
+            this.kind == Kind.Tonal && kind == ActionButton.Kind.Text -> button.tint(Color.TRANSPARENT, colors.onSecondaryContainer)
         }
         button.setOnClickListener { onClick() }
-        val slack = (dp(48) - dp(40)) / 2
-        if (row.parent == null) column.addView(row, linear(top = dp(12) - slack, bottom = -slack))
-        row.addView(button, linear(WRAP_CONTENT, WRAP_CONTENT, start = if (row.childCount == 0) 0 else dp(8)))
+        column.addView(button, linear(top = dp(if (actions == 0) FIRST_GAP else GAP)))
+        actions++
         return button
+    }
+
+    private companion object {
+        const val FIRST_GAP = 16
+        const val GAP = 4
     }
 }
 
@@ -144,8 +146,9 @@ class Link(context: Context, colors: Colors, label: Int, onClick: () -> Unit) : 
     }
 }
 
-fun TextView.linked(template: Int, label: CharSequence, color: Int, onClick: () -> Unit) {
-    val source = context.getString(template)
+fun TextView.linked(template: Int, label: CharSequence, color: Int, onClick: () -> Unit) = linked(context.getString(template), label, color, onClick)
+
+fun TextView.linked(source: String, label: CharSequence, color: Int, onClick: () -> Unit) {
     val token = if ("%1\$s" in source) "%1\$s" else "%s"
     val at = source.indexOf(token)
     val result = SpannableString(source.replace(token, label.toString()))

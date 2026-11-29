@@ -173,6 +173,14 @@ class ButtonGroup(context: Context, private val colors: Colors, labels: List<Cha
 
     override fun getAccessibilityClassName(): CharSequence = android.widget.RadioGroup::class.java.name
 
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val room = MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight - dp(GAP) * items.lastIndex
+        val natural = items.map { it.natural() }
+        val equal = natural.all { it <= room / items.size }
+        items.forEachIndexed { index, item -> (item.layoutParams as LayoutParams).weight = if (equal) 1f else natural[index] }
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+    }
+
     override fun onRtlPropertiesChanged(layoutDirection: Int) {
         super.onRtlPropertiesChanged(layoutDirection)
         items.forEach { it.paint() }
@@ -202,6 +210,8 @@ class ButtonGroup(context: Context, private val colors: Colors, labels: List<Cha
             }
             paint()
         }
+
+        fun natural(): Float = name.paint.measureText(name.text, 0, name.text.length) + name.paddingLeft + name.paddingRight
 
         fun select(value: Boolean, animate: Boolean) {
             on = value

@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.LayerDrawable
@@ -20,6 +21,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import vadiole.brick.R
 import kotlin.math.max
+import kotlin.math.sqrt
 
 // https://m3.material.io/components/buttons/specs
 class ActionButton(context: Context, private val colors: Colors, private val kind: Kind, private val size: Size, label: Int = 0) : Button(context, null, 0) {
@@ -188,7 +190,7 @@ class TopBar(context: Context, private val colors: Colors, title: Int = 0, navig
     private val fill = ColorDrawable(colors.surface)
     private var lifted = false
     private val lift = Motion.effectsDefault.animator(0.01f) { fill.color = mixColor(colors.surface, colors.surfaceContainer, it) }
-    private val heading = text(context, Type.titleLarge.emphasized(), colors.onSurface, title)
+    private val heading = text(context, Type.titleLarge.emphasized().tabular(), colors.onSurface, title)
     private var collapsed = !large
     private val reveal = Motion.effectsDefault.animator(0.01f) { heading.alpha = it }
     private val pill = text(context, Type.labelSmall.tabular(), colors.onPrimaryContainer).apply {
@@ -357,10 +359,38 @@ class Badge(context: Context, icon: Int, container: Int, content: Int, cookie: C
     }
 }
 
-class Icon(context: Context, icon: Int, tint: Int) : ImageView(context) {
+class Icon(context: Context, icon: Int, private val tint: Int) : ImageView(context) {
+    private var halo = 0
+    private val slash = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND }
+
     init {
         setImageResource(icon)
         imageTintList = ColorStateList.valueOf(tint)
+    }
+
+    fun cross(halo: Int) {
+        this.halo = halo
+        invalidate()
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        if (halo == 0) return
+        val reach = dp(SLASH) / 2f / sqrt(2f)
+        val cx = width / 2f
+        val cy = height / 2f
+        slash.color = halo
+        slash.strokeWidth = dp(SLASH_WIDTH + 2 * SLASH_HALO)
+        canvas.drawLine(cx - reach, cy - reach, cx + reach, cy + reach, slash)
+        slash.color = tint
+        slash.strokeWidth = dp(SLASH_WIDTH)
+        canvas.drawLine(cx - reach, cy - reach, cx + reach, cy + reach, slash)
+    }
+
+    private companion object {
+        const val SLASH = 26f
+        const val SLASH_WIDTH = 2f
+        const val SLASH_HALO = 2f
     }
 }
 
@@ -377,8 +407,9 @@ class ListGroup(context: Context, private val colors: Colors) : LinearLayout(con
         trailing: ListRow.Trailing = ListRow.Trailing.None,
         value: CharSequence? = null,
         error: Boolean = false,
+        crossed: Boolean = false,
         onClick: (() -> Unit)? = null,
-    ): ListRow = add(ListRow(context, colors, title, sub, lead, trailing, value, error, onClick))
+    ): ListRow = add(ListRow(context, colors, title, sub, lead, trailing, value, error, onClick, crossed))
 
     fun add(row: ListRow): ListRow {
         addView(row, linear(top = if (childCount == 0) 0 else dp(2)))
@@ -405,6 +436,7 @@ class ListRow(
     value: CharSequence? = null,
     error: Boolean = false,
     onClick: (() -> Unit)? = null,
+    crossed: Boolean = false,
 ) : LinearLayout(context) {
     enum class Trailing { None, Chevron, External, Switch }
 
@@ -432,7 +464,7 @@ class ListRow(
         minimumHeight = dp(if (sub == null) 56 else 72)
         setPaddingRelative(dp(16), dp(10), dp(16), dp(10))
         background = if (tappable) ripple(ink, fill) else fill
-        if (lead != 0) addView(Icon(context, lead, muted), linear(dp(20), dp(20), end = dp(12)))
+        if (lead != 0) addView(Icon(context, lead, muted).apply { if (crossed) cross(fill.color) }, linear(dp(20), dp(20), end = dp(12)))
         val main = LinearLayout(context).apply {
             orientation = VERTICAL
             addView(label, linear())

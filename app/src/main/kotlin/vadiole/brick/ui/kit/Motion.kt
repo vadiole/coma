@@ -2,7 +2,9 @@ package vadiole.brick.ui.kit
 
 import android.animation.TimeInterpolator
 import android.graphics.Path
+import android.view.View
 import android.view.animation.PathInterpolator
+import android.widget.TextView
 
 class SpringSpec(val stiffness: Float, val damping: Float) {
     fun animator(
@@ -30,3 +32,31 @@ object Motion {
         },
     )
 }
+
+private val swapOut = PathInterpolator(0.3f, 0f, 1f, 1f)
+private val swapIn = PathInterpolator(0f, 0f, 0f, 1f)
+
+fun View.swap(change: () -> Unit) {
+    animate().cancel()
+    if (!animatorsEnabled || !isLaidOut || !isShown) {
+        change()
+        alpha = 1f
+        return
+    }
+    animate().alpha(0f).setDuration(SWAP_OUT_MS).setInterpolator(swapOut).withEndAction {
+        change()
+        animate().alpha(1f).setDuration(SWAP_IN_MS).setInterpolator(swapIn).start()
+    }.start()
+}
+
+fun TextView.swap(value: CharSequence) {
+    if (text.toString() == value.toString()) {
+        animate().cancel()
+        if (alpha < 1f) animate().alpha(1f).setDuration(SWAP_IN_MS).setInterpolator(swapIn).start()
+        return
+    }
+    (this as View).swap { text = value }
+}
+
+private const val SWAP_OUT_MS = 80L
+private const val SWAP_IN_MS = 160L
