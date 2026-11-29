@@ -719,7 +719,7 @@ class SessionTest {
     }
 
     @Test
-    fun `ending early is offered only when locked, not strict and more than the wait is left`() {
+    fun `ending early is offered when locked or paused, not strict and more than the wait is left`() {
         val s = session(hour)
         assertEquals(EndEarly.Available(wait, start.wall + 10 * minute + wait), (s.resolve(start.plus(10 * minute), open, wait)!!.state as LockState.Locked).endEarly)
         assertEquals(EndEarly.TooLate, (s.resolve(start.plus(hour - wait), open, wait)!!.state as LockState.Locked).endEarly)
@@ -729,9 +729,27 @@ class SessionTest {
         assertEquals(EndEarly.Strict, (strict.resolve(start, open, wait)!!.state as LockState.Locked).endEarly)
         assertNull(strict.resolve(start, open, wait)!!.requestEnd())
         assertNull(s.reserveAt(start, open).resolve(start, open, wait)!!.requestEnd())
-        assertNull(s.pauseAt(start, open).resolve(start.plus(minute), open, wait)!!.requestEnd())
         val ending = s.endAt(start)
         assertNull(ending.resolve(start.plus(minute), open, wait)!!.requestEnd())
+    }
+
+    @Test
+    fun `ending early during a pause ends the pause and starts the wait`() {
+        val paused = session(hour).pauseAt(start.plus(10 * minute), open).resolve(start.plus(11 * minute), open, wait)!!
+        assertEquals(EndEarly.Available(wait, start.wall + 11 * minute + wait), (paused.state as LockState.Paused).endEarly)
+        val ending = paused.requestEnd()!!
+        assertEquals(Session.NONE, ending.pauseEnd)
+        assertEquals(1, ending.usedPauses)
+        val during = ending.resolve(start.plus(12 * minute), open, wait)!!
+        assertTrue(during.state is LockState.EndingEarly)
+        assertEquals(Enforcement.Lock, during.unlocked(present = false))
+        assertEquals(EndReason.Early, ending.over(start.plus(16 * minute))!!.reason)
+        val strict = Session.start(start, hour, "x", minDuration, strict = true)!!.pauseAt(start, open).resolve(start.plus(minute), open, wait)!!
+        assertEquals(EndEarly.Strict, (strict.state as LockState.Paused).endEarly)
+        assertNull(strict.requestEnd())
+        val late = session(hour).pauseAt(start.plus(hour - 3 * minute), open).resolve(start.plus(hour - 2 * minute), open, wait)!!
+        assertEquals(EndEarly.TooLate, (late.state as LockState.Paused).endEarly)
+        assertNull(late.requestEnd())
     }
 
     @Test
