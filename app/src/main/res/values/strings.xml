@@ -32,13 +32,10 @@
     <string name="lock_hold_counting">Pausing in %1$d</string>
     <string name="lock_hold_action">Pause for %1$s after waiting %2$s</string>
     <string name="lock_next_pause">Next pause at %1$s</string>
-    <string name="lock_next_pause_tomorrow">Next pause %1$s</string>
     <string name="lock_no_pauses_left">No pauses left</string>
     <string name="lock_paused">Paused</string>
     <string name="lock_locks_again">Locks again at %1$s</string>
-    <string name="lock_locks_again_tomorrow">Locks again %1$s</string>
     <string name="lock_ends_at">Lock ends at %1$s</string>
-    <string name="lock_ends_at_tomorrow">Lock ends %1$s</string>
     <string name="lock_paused_description">Paused, %1$s left</string>
     <string name="lock_pause_ready">Pause ready</string>
     <string name="lock_unlock">Unlock</string>
@@ -63,7 +60,7 @@
     <string name="notification_ended_early_text">Ended early at %1$s</string>
     <string name="widget_ending">Ending early</string>
 
-    <string name="time_tomorrow">tomorrow, %1$s</string>
+    <string name="time_tomorrow">%1$s tomorrow</string>
     <string name="duration_seconds">%1$d&#160;s</string>
     <string name="duration_minutes">%1$d&#160;min</string>
     <string name="duration_hours">%1$d&#160;h</string>

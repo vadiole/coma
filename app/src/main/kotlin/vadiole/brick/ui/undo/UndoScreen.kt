@@ -19,7 +19,6 @@ import vadiole.brick.session.Preset
 import vadiole.brick.session.UndoWindow
 import vadiole.brick.ui.common.formatDuration
 import vadiole.brick.ui.common.formatEnd
-import vadiole.brick.ui.common.formatTime
 import vadiole.brick.ui.common.spokenDuration
 import vadiole.brick.ui.kit.ActionButton
 import vadiole.brick.ui.kit.Colors
@@ -120,11 +119,15 @@ class UndoScreen(
 
     private fun untilText(): String {
         val plan = until ?: return ""
+        val now = System.currentTimeMillis()
         val at = Calendar.getInstance().apply {
             set(Calendar.HOUR_OF_DAY, plan.hour)
             set(Calendar.MINUTE, plan.minute)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+            if (timeInMillis <= now) add(Calendar.DAY_OF_MONTH, 1)
         }
-        return formatTime(context, at.timeInMillis)
+        return formatEnd(context, at.timeInMillis, now)
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {

@@ -12,7 +12,6 @@ import vadiole.brick.session.EndKind
 import vadiole.brick.session.LockState
 import vadiole.brick.session.Pause
 import vadiole.brick.ui.kit.Haptics
-import vadiole.brick.ui.common.formatAt
 import vadiole.brick.ui.common.formatCountdown
 import vadiole.brick.ui.common.formatDuration
 import vadiole.brick.ui.common.formatEnd
@@ -121,7 +120,7 @@ class LockScreen(context: Context, private val colors: Colors, private val deleg
                 val pause = state.pause
                 val (slotLabel, enabled) = when (pause) {
                     is Pause.Available -> res.getString(R.string.lock_emergency_pause) to true
-                    is Pause.NotYet -> formatAt(res, pause.at, R.string.lock_next_pause, R.string.lock_next_pause_tomorrow) to false
+                    is Pause.NotYet -> res.getString(R.string.lock_next_pause, formatEnd(res, pause.at)) to false
                     Pause.NoneLeft -> res.getString(R.string.lock_no_pauses_left) to false
                     Pause.NoPauses -> res.getString(R.string.lock_no_emergency_pause) to false
                 }
@@ -157,9 +156,9 @@ class LockScreen(context: Context, private val colors: Colors, private val deleg
                 val pauseShown = !state.endsLock
                 val canEnd = state.endEarly is EndEarly.Available
                 val subText = if (state.endsLock) {
-                    formatAt(res, state.endAt, R.string.lock_ends_at, R.string.lock_ends_at_tomorrow)
+                    res.getString(R.string.lock_ends_at, formatEnd(res, state.endAt))
                 } else {
-                    formatAt(res, state.pauseEndAt, R.string.lock_locks_again, R.string.lock_locks_again_tomorrow)
+                    res.getString(R.string.lock_locks_again, formatEnd(res, state.pauseEndAt))
                 }
                 if (keyguardLocked) {
                     Face(

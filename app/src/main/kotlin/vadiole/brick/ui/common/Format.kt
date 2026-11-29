@@ -13,20 +13,20 @@ import java.util.Locale
 
 fun ltr(text: String): String = "\u2066$text\u2069"
 
-fun isLaterDay(wall: Long, now: Long = System.currentTimeMillis()): Boolean {
+fun isTomorrow(wall: Long, now: Long = System.currentTimeMillis()): Boolean {
+    if (wall - now <= TOMORROW_AFTER_MS) return false
     val zone = ZoneId.systemDefault()
     return Instant.ofEpochMilli(wall).atZone(zone).toLocalDate().isAfter(Instant.ofEpochMilli(now).atZone(zone).toLocalDate())
 }
 
+private const val TOMORROW_AFTER_MS = 12 * 60 * 60_000L
+
 fun formatEnd(context: Context, wall: Long, now: Long = System.currentTimeMillis()): String {
     val time = formatTime(context, wall)
-    return if (isLaterDay(wall, now)) context.getString(R.string.time_tomorrow, time) else time
+    return if (isTomorrow(wall, now)) context.getString(R.string.time_tomorrow, time) else time
 }
 
 fun formatTime(context: Context, wall: Long): String = ltr(DateFormat.getTimeFormat(context).format(Date(wall)).replace(' ', '\u00A0'))
-
-fun formatAt(context: Context, wall: Long, at: Int, tomorrow: Int, now: Long = System.currentTimeMillis()): String =
-    context.getString(if (isLaterDay(wall, now)) tomorrow else at, formatEnd(context, wall, now))
 
 fun formatDuration(context: Context, ms: Long): String {
     val totalMinutes = (ms / 60_000L).toInt()
