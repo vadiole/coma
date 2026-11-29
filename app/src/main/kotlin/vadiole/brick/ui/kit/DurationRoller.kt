@@ -46,7 +46,7 @@ class DurationRoller(context: Context, colors: Colors) : View(context) {
         private set
 
     private val density = resources.displayMetrics.density
-    private val margin = dp(24f)
+    private val margin = dp(20f)
     private val maxColumn = dp(Column.MAX_WIDTH.toFloat())
     private val spacing = dp(16f)
     private val tickWidth = dp(1.5f)
@@ -138,14 +138,14 @@ class DurationRoller(context: Context, colors: Colors) : View(context) {
         val right = columnRight
         val cx = centreX
         val halfColumn = (right - left) / 2f
-        val fadeStart = halfColumn * (1f - FADE_EDGE)
+        val reach = halfColumn + margin
         val perTick = spacing / 5f
         val first = max(DurationSteps.MIN, ceil((position - halfColumn / perTick) / 5f).toInt() * 5)
         val last = min(DurationSteps.MAX, ((position + halfColumn / perTick) / 5f).toInt() * 5)
         var minutes = first
         while (minutes <= last) {
             val x = cx + (minutes - position) * perTick
-            val edge = fade(abs(x - cx), halfColumn, fadeStart)
+            val edge = fade(abs(x - cx), halfColumn, reach)
             if (edge > 0.01f) {
                 val px = if (isRtl) width - x else x
                 tickPaint.color = withAlpha(tickColor, edge)
@@ -164,11 +164,10 @@ class DurationRoller(context: Context, colors: Colors) : View(context) {
         }
     }
 
-    private fun fade(distance: Float, halfColumn: Float, fadeStart: Float): Float {
+    private fun fade(distance: Float, halfColumn: Float, reach: Float): Float {
         if (distance > halfColumn + 0.5f) return 0f
-        if (distance <= fadeStart) return 1f
-        val t = ((distance - fadeStart) / (halfColumn - fadeStart)).coerceIn(0f, 1f)
-        return 1f - t * t
+        val width = reach * 2f
+        return ((reach - distance - width * FADE_CLEAR) / (width * (FADE_OPAQUE - FADE_CLEAR))).coerceIn(0f, 1f)
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -455,7 +454,8 @@ class DurationRoller(context: Context, colors: Colors) : View(context) {
         const val SETTLE = 4
         const val MINUTES_PER_DP = 5f / 16f
         const val FLING_MIN = 250f
-        const val FADE_EDGE = 0.12f
+        const val FADE_CLEAR = 0.04f
+        const val FADE_OPAQUE = 0.2f
         const val RUBBER = 0.15f
         const val SETTLE_S = 0.055f
         const val TICK_GAP_MS = 24L

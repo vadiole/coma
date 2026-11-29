@@ -155,7 +155,6 @@ Where the build differs from the prototype, and why.
 **Start, Setup, Undo**
 - Ends caused by a missing screen lock or notifications get a card with Dismiss only: the prototype has copy for the stopped and admin-off cards, not these.
 - The offer's "5 locks after Not now" counts every credited lock, interrupted ones included (`lockCount`).
-- The roller keeps its own edge fade, not the prototype's mask gradient.
 - Landscape: Start scrolls, pinned to the bottom; Undo's cookie shrinks to 128 dp and its detail rows scroll.
 - The full-screen timer sheet's mini lock uses the lock palette.
 - A lock until a time less than the minimum away shows Undo and then isn't started (SPEC Open).
