@@ -69,10 +69,12 @@ class SessionStore(context: Context) {
     var welcomed: Boolean
         get() = settings.getBoolean(KEY_WELCOMED, false)
         set(value) {
-            if (value == welcomed) return
+            if (value == welcomed && welcomeKnown) return
             settings.edit().putBoolean(KEY_WELCOMED, value).commit()
             notifyListeners()
         }
+
+    val welcomeKnown: Boolean get() = settings.contains(KEY_WELCOMED)
 
     val totalMs: Long get() = settings.getLong(KEY_TOTAL, 0L)
 

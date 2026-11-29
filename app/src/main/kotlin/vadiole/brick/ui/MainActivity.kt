@@ -405,7 +405,7 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
         store.addListener(this)
         DebugGestures.attach(this, ::debugStep)
         engine.syncService()
-        if (engine.isAdminActive) store.adminWasActive = true
+        if (engine.isAdminActive && !store.welcomeKnown) store.adminWasActive = true
         (engine.state() as? LockState.Finished)?.let { store.finishedSeen = it.endedAt }
         route()
         noticeOverlay()
