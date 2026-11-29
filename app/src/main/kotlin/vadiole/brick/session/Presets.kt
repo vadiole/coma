@@ -10,9 +10,9 @@ object Presets {
     private const val THREE = 3
 
     val all = listOf(
-        Preset("any", R.string.preset_any, PresetRules(Tuning.LONG_PAUSE_MS)),
-        Preset("hourly", R.string.preset_hourly, PresetRules(Tuning.SHORT_PAUSE_MS, windowMs = Tuning.HOUR_MS, floor = THREE)),
-        Preset("three", R.string.preset_three, PresetRules(Tuning.SHORT_PAUSE_MS, cap = THREE)),
+        Preset("any", R.string.preset_any, PresetRules(Tuning.PAUSE_MS)),
+        Preset("hourly", R.string.preset_hourly, PresetRules(Tuning.PAUSE_MS, windowMs = Tuning.HOUR_MS, floor = THREE)),
+        Preset("three", R.string.preset_three, PresetRules(Tuning.PAUSE_MS, cap = THREE)),
         Preset("none", R.string.preset_none, PresetRules(0L, cap = 0)),
     )
 

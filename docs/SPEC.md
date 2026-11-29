@@ -26,7 +26,7 @@ Chosen on Start for each lock. The hold is 3 s at every level.
 
 | Level | Pause length | Pauses |
 |---|---|---|
-| Any time | 5 min | unlimited |
+| Any time | 1 min | unlimited |
 | Hourly | 1 min | one in each hour window counted from the lock's start; unused ones don't carry over. A lock with 3 windows or fewer gets 3 at any time instead |
 | 3 times | 1 min | 3 per lock, at any time |
 | None ("No emergency pause") | none | none |

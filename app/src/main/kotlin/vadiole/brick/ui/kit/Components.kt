@@ -52,7 +52,7 @@ class ActionButton(context: Context, private val colors: Colors, private var kin
 
     init {
         ready = true
-        style(if (size == Size.Medium) Type.titleMedium else Type.labelLarge)
+        style((if (size == Size.Medium) Type.titleMedium else Type.labelLarge).tabular())
         if (label != 0) setText(label)
         isAllCaps = false
         gravity = Gravity.CENTER

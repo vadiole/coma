@@ -652,10 +652,10 @@ class SessionTest {
     fun `the shipped levels are the spec table`() {
         assertEquals(listOf("any", "hourly", "three", "none"), Presets.all.map { it.id })
         val (any, hourlyLevel, threeLevel, none) = Presets.all.map { it.rules }
-        assertEquals(listOf(Tuning.LONG_PAUSE_MS, null, null), listOf(any.pauseMs, any.windowMs, any.cap))
-        assertEquals(listOf(Tuning.SHORT_PAUSE_MS, Tuning.HOUR_MS, null), listOf(hourlyLevel.pauseMs, hourlyLevel.windowMs, hourlyLevel.cap))
+        assertEquals(listOf(Tuning.PAUSE_MS, null, null), listOf(any.pauseMs, any.windowMs, any.cap))
+        assertEquals(listOf(Tuning.PAUSE_MS, Tuning.HOUR_MS, null), listOf(hourlyLevel.pauseMs, hourlyLevel.windowMs, hourlyLevel.cap))
         assertEquals(3, hourlyLevel.floor)
-        assertEquals(listOf(Tuning.SHORT_PAUSE_MS, null), listOf(threeLevel.pauseMs, threeLevel.windowMs))
+        assertEquals(listOf(Tuning.PAUSE_MS, null), listOf(threeLevel.pauseMs, threeLevel.windowMs))
         assertEquals(3, threeLevel.cap)
         assertEquals(0, none.cap)
         assertFalse(none.hasPauses)

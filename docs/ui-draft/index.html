@@ -170,7 +170,7 @@ b { font-weight: 600; color: var(--onSurface); }
 .em { font-weight: 500; }
 :is(.t-titleMedium, .t-titleSmall, .t-labelLarge, .t-labelMedium, .t-labelSmall).em { font-weight: 700; }
 
-.btn { --h: 40px; --pad: 16px; --sq: 12px; --line: 1px; position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; height: var(--h); min-width: 48px; padding: 0 var(--pad); border-radius: calc(var(--h) / 2); font: 500 14px/20px var(--brand); letter-spacing: .1px; white-space: nowrap; flex: none; -webkit-tap-highlight-color: transparent; }
+.btn { font-variant-numeric: tabular-nums; --h: 40px; --pad: 16px; --sq: 12px; --line: 1px; position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; height: var(--h); min-width: 48px; padding: 0 var(--pad); border-radius: calc(var(--h) / 2); font: 500 14px/20px var(--brand); letter-spacing: .1px; white-space: nowrap; flex: none; -webkit-tap-highlight-color: transparent; }
 .btn.xs { --h: 32px; --pad: 12px; gap: 4px; }
 .btn.large, .btn.m { --h: 56px; --pad: 24px; --sq: 16px; font: 500 16px/24px var(--brand); letter-spacing: .15px; }
 .btn.l { --h: 96px; --pad: 48px; --sq: 28px; --line: 2px; gap: 12px; font: 400 24px/32px var(--brand); letter-spacing: 0; }
@@ -912,7 +912,7 @@ function endTime(seconds) {
   const end = new Date(NOW.getTime() + seconds * 1000)
   return seconds > 43200 && end.getDate() !== NOW.getDate() ? `${hhmm(end)} tomorrow` : hhmm(end)
 }
-const LEVEL_RULE = ['5 min, any time', '1 min, once an hour', '1 min, 3 times', 'No emergency pause']
+const LEVEL_RULE = ['1 min, any time', '1 min, once an hour', '1 min, 3 times', 'No emergency pause']
 const EMPTY = { a: 'Your first lock', b: 'No time locked yet' }
 const OFFERS = {
   a: ['See the timer full screen', 'Wake the phone during a lock and the timer is already there.'],
@@ -1210,7 +1210,7 @@ function holdButton(onDone) {
 }
 
 function lockScreen(app, options = {}) {
-  const pauseLength = app.level === 0 ? 300 : 60, total = options.remaining ?? app.dur * 60
+  const pauseLength = 60, total = options.remaining ?? app.dur * 60
   let base = app.level === 3 ? 'none' : options.base || 'active'
   let state = options.state || base, remaining = total, pauseLeft = options.pauseLeft ?? pauseLength, waitLeft = options.waitLeft ?? 300, pausesLeft = options.left ?? 3, hero = null, open = null, done = false, lockedMinutes = null, resumeAt = null
   const at = seconds => endTime(total - remaining + seconds)
@@ -1464,8 +1464,8 @@ function noteState(kind) {
   if (kind === 'spent') return { ...locked, action: { label: 'No pauses left', off: true } }
   if (kind === 'none') return locked
   if (kind === 'ready') return { ...locked, title: 'Pause ready', action: { label: 'Unlock' } }
-  if (kind === 'paused') return { title: 'Paused', label: `Locks again at ${endTime(252)}`, seconds: 252, action: { label: 'Lock now' } }
-  if (kind === 'ending') return { title: 'Ending early', label: `Ends at ${endTime(252)}`, seconds: 252, action: { label: 'Keep locked' } }
+  if (kind === 'paused') return { title: 'Paused', label: `Locks again at ${endTime(52)}`, seconds: 52, action: { label: 'Lock now' } }
+  if (kind === 'ending') return { title: 'Ending early', label: `Ends at ${endTime(52)}`, seconds: 52, action: { label: 'Keep locked' } }
   if (kind === 'receipt') return { title: `${prose(TIERS[V.tier])} locked`, text: `Ended at ${endTime(TIERS[V.tier] * 60)}`, action: null }
   return { title: 'Lock ended early at 19:12', text: 'Your phone stopped Brick in the background.', action: { label: 'Keep Brick running' } }
 }
@@ -1741,7 +1741,7 @@ function renderAll() {
       frame('lock-none', 'Lock: no emergency pause', () => lockScreen(mkApp({ dur: 480, level: 3 }), { remaining: 20400 })),
       frame('lock-pin', 'Lock: after the hold, straight to your PIN, then the pause', () => lockScreen(mkApp({ level: 0 }), { remaining: 5700, pin: true })),
       frame('lock-ready', 'Lock: pause ready, only as the fallback (PIN cancelled, or the lock screen came back during the pause)', () => lockScreen(mkApp({ level: 0 }), { state: 'ready', remaining: 5700 })),
-      frame('lock-paused', 'Lock: Brick opened during the pause (in another app, see Notification: paused, while using another app)', () => lockScreen(mkApp({ level: 0 }), { state: 'paused', remaining: 5700, pauseLeft: 221 })),
+      frame('lock-paused', 'Lock: Brick opened during the pause (in another app, see Notification: paused, while using another app)', () => lockScreen(mkApp({ level: 0 }), { state: 'paused', remaining: 5700, pauseLeft: 41 })),
       frame('lock-exit', 'Lock: ending early', () => lockScreen(mkApp({ dur: 480, level: 3 }), { remaining: 20400, sheet: 'exit' }), replay),
       frame('lock-waiting', 'Lock: the 5 min wait', () => lockScreen(mkApp({ dur: 480, level: 3 }), { state: 'waiting', remaining: 20400 })),
     ]),
@@ -2025,10 +2025,10 @@ const WORST = { on: false }
 const ws = (normal, worst) => WORST.on ? worst : normal
 
 function wstatus(state) {
-  const relock = ws(endTime(252), '11:46 PM'), end = ws(endTime(5520), '11:59 PM'), at = ws('19:12', '11:32 PM')
+  const relock = ws(endTime(52), '11:46 PM'), end = ws(endTime(5520), '11:59 PM'), at = ws('19:12', '11:32 PM')
   if (state === 'locked') return { tone: 'wlocked', cap: 'Locked until ' + end, short: 'Locked', shapeSub: 'Until ' + end, timer: ws(5520, 85930) }
-  if (state === 'paused') return { tone: 'wpaused', cap: 'Locks again in', short: 'Locks again in', timer: 252, sub: 'at ' + relock, act: 'Lock now' }
-  if (state === 'ending') return { tone: 'wending', cap: 'Ending early', short: 'Ending early', timer: 252, sub: 'at ' + relock, act: 'Keep locked' }
+  if (state === 'paused') return { tone: 'wpaused', cap: 'Locks again in', short: 'Locks again in', timer: 52, sub: 'at ' + relock, act: 'Lock now' }
+  if (state === 'ending') return { tone: 'wending', cap: 'Ending early', short: 'Ending early', timer: 52, sub: 'at ' + relock, act: 'Keep locked' }
   return { tone: 'wearly', cap: 'Lock ended early', short: 'Ended early', time: at, sub: 'at ' + at, act: 'Keep Brick running', cause: 'Your phone stopped Brick in the background.' }
 }
 
