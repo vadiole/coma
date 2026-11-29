@@ -280,6 +280,18 @@ b { font-weight: 600; color: var(--onSurface); }
 .lock-under { height: 56px; margin-top: 8px; display: flex; justify-content: center; gap: 8px; }
 .lock-under > .btn { --h: 56px; --pad: 24px; --sq: 16px; font: 500 16px/24px var(--brand); letter-spacing: .15px; }
 .lock-under > .btn::before { content: none; }
+.pinpad { position: absolute; inset: 0; z-index: 15; background: var(--surface); color: var(--onSurface); display: flex; flex-direction: column; align-items: center; padding: 88px 24px 24px; }
+.pinpad .pl { color: var(--onSurfaceVariant); }
+.pinpad .pt { margin-top: 16px; }
+.pinpad .pdots { display: flex; gap: 16px; height: 16px; margin: 32px 0 auto; }
+.pinpad .pdots i { display: none; width: 12px; height: 12px; border-radius: 50%; background: var(--onSurface); }
+.pinpad .pdots i.on { display: block; animation: pdot var(--dur-fast-spatial) var(--ease-fast-spatial); }
+@keyframes pdot { from { transform: scale(0); } }
+.pinpad .pkeys { display: grid; grid-template-columns: repeat(3, 72px); gap: 12px 24px; }
+.pinpad .pkeys button { display: flex; align-items: center; justify-content: center; height: 72px; border-radius: 36px; background: var(--surfaceContainerHigh); color: var(--onSurface); font: 400 28px/1 var(--brand); }
+.pinpad .pkeys button:active { background: var(--surfaceContainerHighest); }
+.pinpad .pkeys .blank { visibility: hidden; }
+.pinpad > .btn { margin-top: 16px; }
 
 .home { --wR: 28px; --wIn: 8px; --wNight: color-mix(in srgb, var(--nightAccent) 22%, #050706); --wNightInk: color-mix(in srgb, var(--nightAccent) 45%, #a9aeab); --wNightHi: color-mix(in srgb, var(--nightAccent) 30%, #fff); --wPress: .15s linear; }
 .w { container-type: inline-size; text-align: left; }
@@ -454,7 +466,9 @@ body[data-theme="dark"] .w.wcard.wearly .wtitle { color: var(--error); }
 .card.offer { background: var(--secondaryContainer); color: var(--onSecondaryContainer); }
 .card.err { background: var(--errorContainer); color: var(--onErrorContainer); }
 .card .cbody { margin-top: 4px; opacity: .86; }
-.card .acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.card .acts { display: flex; flex-direction: column; gap: 4px; margin-top: 16px; }
+.card .acts > .btn { width: 100%; }
+.card .acts > .btn::before { content: none; }
 .card.err .btn.filled { background: var(--error); color: var(--onError); }
 .card.err .btn.text { color: var(--onErrorContainer); }
 .card.offer .btn.text { color: var(--onSecondaryContainer); }
@@ -554,8 +568,26 @@ body[data-theme="dark"] .nc { --ncIc: #8BD3AC; --ncIcInk: #00391F; }
 .aodscr .aicons { margin: 0 24px; display: flex; gap: 8px; }
 .aodscr .aicons .glyph { width: 16px; color: #fff; }
 .appscr { background: var(--surface); color: var(--onSurface); }
-.appscr .skel { margin: 12px 16px 0; height: 72px; border-radius: 16px; background: var(--surfaceContainer); }
-.appscr .skel.big { height: 160px; margin-top: 56px; }
+.appscr { --ink: #1F1F1F; --sub: #5F6368; background: #FFFFFF; color: var(--ink); font-family: Roboto, system-ui, sans-serif; padding-top: 40px; }
+.appscr .abar { display: flex; align-items: center; gap: 12px; padding: 8px 16px 12px; }
+.appscr .abar b { font: 400 22px/28px Roboto, system-ui, sans-serif; flex: 1; }
+.appscr .abar .ms { color: var(--sub); }
+.appscr .me { width: 32px; height: 32px; border-radius: 50%; background: #C2185B; color: #fff; font: 500 14px/32px Roboto, system-ui, sans-serif; text-align: center; }
+.appscr .aseg { margin: 0 16px 8px; display: flex; gap: 8px; }
+.appscr .aseg span { height: 32px; padding: 0 14px; border-radius: 8px; border: 1px solid #C4C7C5; font: 500 13px/30px Roboto, system-ui, sans-serif; color: var(--sub); }
+.appscr .aseg span.on { background: #C2E7FF; border-color: #C2E7FF; color: #001D35; }
+.appscr .arow { display: flex; gap: 14px; padding: 12px 16px; align-items: center; }
+.appscr .av { width: 40px; height: 40px; border-radius: 50%; flex: none; color: #fff; font: 500 16px/40px Roboto, system-ui, sans-serif; text-align: center; }
+.appscr .atx { flex: 1; min-width: 0; }
+.appscr .atx b { display: block; font: 500 15px/22px Roboto, system-ui, sans-serif; }
+.appscr .atx span { display: block; font-size: 13px; line-height: 18px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.appscr .at { font-size: 12px; color: var(--sub); align-self: flex-start; margin-top: 3px; }
+.appscr .afab { position: absolute; right: 16px; bottom: 32px; height: 56px; padding: 0 20px; border-radius: 16px; background: #C2E7FF; color: #001D35; display: flex; align-items: center; gap: 10px; font: 500 15px/1 Roboto, system-ui, sans-serif; }
+.phone:has(.stage > .screen.appscr) > .status { color: #1F1F1F; }
+body[data-theme="dark"] .appscr { --ink: #E3E3E3; --sub: #C4C7C5; background: #131314; }
+body[data-theme="dark"] .appscr .aseg span { border-color: #444746; }
+body[data-theme="dark"] .appscr :is(.aseg span.on, .afab) { background: #004A77; border-color: #004A77; color: #C2E7FF; }
+body[data-theme="dark"] .phone:has(.stage > .screen.appscr) > .status { color: #E3E3E3; }
 .sbchip { position: absolute; top: 2px; left: 64px; z-index: 61; height: 24px; border-radius: 12px; padding: 0 9px 0 7px; display: flex; align-items: center; gap: 5px; background: var(--primary); color: var(--onPrimary); font: 500 13px/16px var(--brand); font-variant-numeric: tabular-nums; }
 .sbchip .glyph { width: 13px; }
 
@@ -870,7 +902,7 @@ function ticker(el, from, wrap = from) {
   return el
 }
 
-const V = { end: 'shape', tier: 1, timer: 'clock', endEarly: 'always', pausedEnd: 'off', ready: 'keep', offer: 'a', empty: 'a' }
+const V = { end: 'shape', tier: 1, timer: 'clock', endEarly: 'always', offer: 'a', empty: 'a' }
 const TIERS = [20, 95, 480]
 const LATE = ['20:52', '22:31', '07:12']
 const END_VERSIONS = [['shape', 'Shape'], ['ring', 'Ring'], ['type', 'Type']]
@@ -1013,24 +1045,26 @@ function startScreen(app, hooks = {}) {
       acts,
     ], () => (open = null))
   }
+  const cardActs = (primary, secondary) => h('div', { class: 'acts' }, primary, secondary)
   function paintCards() {
     let card = null
     if (app.stopped === 'admin') {
       card = h('div', { class: 'card err', 'data-c': 'locking turned off card' },
         h('div', { class: 't-titleMedium ctitle' }, `Lock ended early at ${app.stoppedAt || '19:12'}`),
-        h('div', { class: 't-bodyMedium cbody' }, 'Turning off locking in your phone’s Settings ends any lock.'),
-        h('div', { class: 'acts' }, button('text', 'Dismiss', () => collapse(() => { app.stopped = false }), 's'), button('filled', 'Allow locking', () => hooks.onAllow && hooks.onAllow(), 's')))
+        h('div', { class: 't-bodyMedium cbody' }, 'Locking was turned off in Settings.'),
+        cardActs(button('filled', 'Allow locking', () => hooks.onAllow && hooks.onAllow()), button('text', 'Dismiss', () => collapse(() => { app.stopped = false }))))
     } else if (app.stopped) {
       const gap = app.stopped === 'gap'
       card = h('div', { class: 'card err', 'data-c': 'last lock was stopped card' },
         h('div', { class: 't-titleMedium ctitle' }, gap ? 'Brick stopped for 12 min during your last lock' : `Lock ended early at ${app.stoppedAt || '19:12'}`),
         h('div', { class: 't-bodyMedium cbody' }, 'Your phone stopped Brick in the background.'),
-        h('div', { class: 'acts' }, button('text', 'Dismiss', () => collapse(() => { app.stopped = false }), 's'), button('filled', 'Keep Brick running', openGuide, 's')))
-    } else if (app.offer === 'shown' && !S.overlay) {
-      card = h('div', { class: 'card offer', 'data-c': 'full-screen timer offer' },
+        cardActs(button('filled', 'Keep Brick running', openGuide), button('text', 'Dismiss', () => collapse(() => { app.stopped = false }))))
+    } else if ((app.offer === 'shown' || app.offer === 'again') && !S.overlay) {
+      const again = app.offer === 'again'
+      card = h('div', { class: 'card offer', 'data-c': again ? 'full-screen timer offer, second time' : 'full-screen timer offer' },
         h('div', { class: 't-titleMedium ctitle' }, OFFERS[V.offer][0]),
         h('div', { class: 't-bodyMedium cbody' }, OFFERS[V.offer][1]),
-        h('div', { class: 'acts' }, button('text', 'Not now', () => collapse(() => { app.offer = 'done' }), 's'), button('filled', 'Turn on', openOverlay, 's')))
+        cardActs(button('filled', 'Turn on', openOverlay), button('text', again ? 'Don’t ask again' : 'Not now', () => collapse(() => { app.offer = again ? 'done' : 'later'; app.sinceOffer = 0 }))))
     }
     cards.replaceChildren(...(card ? [card] : []))
   }
@@ -1213,9 +1247,25 @@ function lockScreen(app, options = {}) {
       h('h4', { class: 't-headlineMedium em' }, 'Emergency pause'),
       h('p', { class: 't-bodyMedium' }, `Your phone opens for ${prose(pauseLength / 60)}, then locks again. The lock still ends at ${lockEnd}.${left}`),
       h('div', { class: 'sacts' },
-        holdButton(() => { if (!open || done) return; open.close(() => (V.ready === 'keep' ? setState('ready') : startPause())) }),
+        holdButton(() => { if (!open || done) return; open.close(askPin) }),
         textSlot('Keep locked', () => open.close())),
     ], () => (open = null))
+  }
+  function askPin(still) {
+    if (done) return
+    const dots = [0, 1, 2, 3].map(() => h('i')), timers = []
+    let typed = 0
+    const close = then => { timers.forEach(clearTimeout); fade(pad, 1, 0, 200, () => { pad.remove(); then() }) }
+    const type = () => { if (typed >= 4) return; dots[typed++].classList.add('on'); if (typed === 4) timers.push(setTimeout(() => close(startPause), 300 * scale())) }
+    const pad = h('div', { class: 'pinpad', 'data-c': 'system PIN screen' },
+      icon('lock', 'pl'), h('div', { class: 't-headlineSmall pt' }, 'Enter your PIN'),
+      h('div', { class: 'pdots' }, dots),
+      h('div', { class: 'pkeys' }, ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', ''].map(key => h('button', { class: key ? '' : 'blank', onclick: key ? type : null }, key))),
+      button('text', 'Cancel', () => close(() => setState('ready'))))
+    el.append(pad)
+    if (still) { type(); type(); return }
+    fade(pad, 0, 1, 200)
+    ;[700, 950, 1200, 1450].forEach(at => timers.push(setTimeout(type, at * scale())))
   }
   function openExit() {
     if (open) return
@@ -1247,7 +1297,7 @@ function lockScreen(app, options = {}) {
     else if (waiting) slot.append(button('tonal', 'Keep locked', () => setState(base)))
     else if (paused) slot.append(button('filled', 'Lock now', () => setState(base)))
     if (ready) under.append(button('text', 'Keep locked', () => setState(base), 's'))
-    else if (canEnd && (paused ? V.pausedEnd === 'on' : !waiting && (V.endEarly === 'always' || state !== 'active'))) under.append(button('text', 'End early', openExit, 's'))
+    else if (canEnd && (paused || !waiting && (V.endEarly === 'always' || state !== 'active'))) under.append(button('text', 'End early', openExit, 's'))
   }
   function setState(next) {
     if (next === state || done) return
@@ -1372,6 +1422,7 @@ function lockScreen(app, options = {}) {
   }
   render()
   if (options.sheet) whenConnected(el, options.sheet === 'exit' ? openExit : openSheet)
+  if (options.pin) askPin(true)
   if (options.state === 'ended') { whenConnected(el, () => end(false, true)) }
   let second = null
   loop(el, now => {
@@ -1481,7 +1532,16 @@ function noteAod() {
 function noteInApp() {
   const st = noteState('paused')
   const chip = NV.t !== 'b' && h('div', { class: 'sbchip', 'data-c': 'status bar chip' }, glyph(), noteValue(st, ''))
-  return h('div', { class: 'screen appscr' }, chip, h('div', { class: 'skel big' }), h('div', { class: 'skel' }), h('div', { class: 'skel' }), h('div', { class: 'skel' }))
+  const row = (name, color, text, time) => h('div', { class: 'arow' }, h('div', { class: 'av', style: `background:${color}` }, name[0]), h('div', { class: 'atx' }, h('b', null, name), h('span', null, text)), h('div', { class: 'at' }, time))
+  return h('div', { class: 'screen appscr', 'data-c': 'another app, a messaging app' }, chip,
+    h('div', { class: 'abar' }, icon('menu'), h('b', null, 'Messages'), icon('search'), h('div', { class: 'me' }, 'A')),
+    h('div', { class: 'aseg' }, h('span', { class: 'on' }, 'All'), h('span', null, 'Unread'), h('span', null, 'Groups')),
+    row('Mom', '#0B8043', 'Call me when you can', '18:04'),
+    row('Sam Okafor', '#1A73E8', 'The train is 10 min late', '17:52'),
+    row('Pharmacy', '#E37400', 'Your order is ready to pick up', '16:30'),
+    row('Lena', '#8E24AA', 'See you Saturday', '14:11'),
+    row('Dentist', '#5F6368', 'Reminder: Tuesday at 09:30', 'Thu'),
+    h('div', { class: 'afab' }, icon('chat'), 'Start chat'))
 }
 const noteKeyguard = (...cards) => keyguard(hhmm(NOW), noteStack(...cards))
 function noteSection() {
@@ -1500,7 +1560,7 @@ function noteSection() {
     frame('note-none', 'Locked: no emergency pause', () => noteKeyguard(noteCard('none'))),
     frame('note-ready', 'Pause ready: Unlock asks for the PIN', () => noteKeyguard(noteCard('ready'))),
     frame('note-paused', 'Paused: the phone is open, so it’s in the shade', () => noteShade(noteCard('paused'))),
-    frame('note-chip', 'Paused, in an app', noteInApp, say(t === 'a' ? 'The chip shows the critical metric' : t === 'b' ? 'No chip: a custom view can’t be promoted' : 'Chip on 16 QPR1 and later only')),
+    frame('note-chip', 'Paused, while using another app: the status bar chip counts down (Brick itself opened: see Lock)', noteInApp, say(t === 'a' ? 'The chip shows the critical metric' : t === 'b' ? 'No chip: a custom view can’t be promoted' : 'Chip on 16 QPR1 and later only')),
     frame('note-ending', 'Ending early', () => noteKeyguard(noteCard('ending'))),
     frame('note-aod', 'Always-on display', noteAod, say(t === 'a' ? 'Ticks once a minute here' : 'Only the icon')),
     t === 'a'
@@ -1513,6 +1573,7 @@ function noteSection() {
   return made
 }
 
+const bumpOffer = app => { if (app.offer === 'none') app.offer = 'shown'; else if (app.offer === 'later' && ++app.sinceOffer >= 5) app.offer = 'again' }
 const mkApp = over => ({ dur: 95, level: 1, total: 12760, gain: 0, offer: 'done', stopped: false, guideDone: false, ready: true, ...over })
 const freshLive = () => ({ app: mkApp({ dur: 60, total: null, offer: 'none', ready: false }), route: 'welcome', inLock: false, back: () => {}, finish: () => {}, kill: () => {} })
 let LIVE = freshLive()
@@ -1528,7 +1589,7 @@ function live(stage) {
   })
   function showLock(after) {
     const el = lock = lockScreen(app, {
-      onEnding: locked => { app.total = (app.total || 0) + (locked ?? app.dur); app.gain = locked ?? app.dur; if (app.offer === 'none') app.offer = 'shown'; nav.setRoot('start') },
+      onEnding: locked => { app.total = (app.total || 0) + (locked ?? app.dur); app.gain = locked ?? app.dur; bumpOffer(app); nav.setRoot('start') },
       onEnd: () => { if (lock === el) { lock = null; LIVE.inLock = false } },
     })
     el.style.zIndex = 30
@@ -1545,7 +1606,7 @@ function live(stage) {
     LIVE.inLock = false
     app.total = (app.total || 0) + locked
     app.gain = locked
-    if (app.offer === 'none') app.offer = 'shown'
+    bumpOffer(app)
     if (stopped) { app.stopped = stopped; app.stoppedAt = endTime(locked * 60); if (stopped === 'ended') app.guideDone = false; if (stopped === 'admin') { app.ready = false; app.needed = ['admin'] } }
     nav.setRoot('start')
   }
@@ -1652,12 +1713,13 @@ function renderAll() {
       frame('setup-lockscreen', 'Only when the lock screen hides notifications', () => setupScreen(STEPS.lockscreen, { count: '3 of 3' })),
       frame('setup-background', 'Only when battery settings restrict Brick', () => setupScreen(STEPS.background, { count: '3 of 3' })),
     ]),
-    section('Start', 'The title is the time locked so far. One card at most sits above the controls, and the duration stays where it is.', [
+    section('Start', 'The title is the time locked so far. One card at most sits above the controls, and the duration stays where it is. Card buttons are stacked full width, the primary on top, as in the sheets.', [
       frame('start-first', 'Start: first run', () => startScreen(mkApp({ dur: 60, total: null })), () => choice('Title', 'empty', [['a', 'Your first lock'], ['b', 'No time locked yet']])),
       frame('start', 'Start', () => startScreen(mkApp())),
       frame('start-countup', 'Start: first open after a lock', () => startScreen(mkApp({ total: 12855, gain: 95 })), replay),
       frame('start-countup-first', 'Start: after the very first lock', () => startScreen(mkApp({ total: 95, gain: 95 })), replay),
       frame('start-offer', 'Start: the full-screen timer offer', () => startScreen(mkApp({ total: 95, offer: 'shown' })), () => choice('Copy', 'offer', [['a', 'A'], ['b', 'B'], ['c', 'C']])),
+      frame('start-offer-again', 'Start: the offer once more, 5 locks after Not now', () => startScreen(mkApp({ total: 9300, offer: 'again' }))),
       frame('start-overlay', 'The sheet it opens', () => opened(startScreen(mkApp({ total: 95, offer: 'shown' })), '_openOverlay'), replay),
       frame('start-stopped', 'Start: the phone stopped the last lock', () => startScreen(mkApp({ stopped: 'ended', dur: 240 }))),
       frame('start-stopped-gap', 'Start: Brick was stopped and came back', () => startScreen(mkApp({ stopped: 'gap', dur: 240 }))),
@@ -1671,14 +1733,15 @@ function renderAll() {
       frame('undo-none', 'Undo: 8 h, no pauses, 10 s', () => undoScreen(mkApp({ dur: 480, level: 3 }))),
       frame('undo-until', 'Undo: from the widget set to a time', () => undoScreen(mkApp({ dur: 655, until: '07:00' }))),
     ]),
-    section('Lock', 'Shown over the system lock screen and always dark, as in the build. Five fixed rows: label, time, line, main action, second action. From the end of Undo until the lock ends, this is the only screen Brick opens to, from the launcher, the notification or a widget, the pause and the 5 min wait included. Start and Settings come back when the lock ends.', [
+    section('Lock', 'Shown over the system lock screen and always dark, as in the build. Five fixed rows: label, time, line, main action, second action. From the end of Undo until the lock ends, this is the only screen Brick opens to, from the launcher, the notification or a widget, the pause and the 5 min wait included. Start and Settings come back when the lock ends. After the 3 s hold your PIN comes up and the pause starts once you unlock; Pause ready is only the fallback.', [
       frame('lock-active', 'Lock', () => lockScreen(mkApp({ level: 0 }), { remaining: 5700 }), () => [...choice('Timer', 'timer', [['clock', 'Clock'], ['units', 'Units']]), ...choice('End early', 'endEarly', [['always', 'Always'], ['nopause', 'When no pause']])]),
       frame('lock-sheet', 'Lock: emergency pause', () => lockScreen(mkApp({ level: 2 }), { remaining: 5700, sheet: true }), replay),
       frame('lock-later', 'Lock: next pause later', () => lockScreen(mkApp({ dur: 300 }), { base: 'later', remaining: 11400 })),
       frame('lock-spent', 'Lock: no pauses left', () => lockScreen(mkApp({ dur: 300, level: 2 }), { base: 'spent', remaining: 11400 })),
       frame('lock-none', 'Lock: no emergency pause', () => lockScreen(mkApp({ dur: 480, level: 3 }), { remaining: 20400 })),
-      frame('lock-ready', 'Lock: pause ready (after backing out of the PIN)', () => lockScreen(mkApp({ level: 0 }), { state: 'ready', remaining: 5700 }), () => choice('After the hold', 'ready', [['keep', 'This screen'], ['skip', 'Straight to the pause']])),
-      frame('lock-paused', 'Lock: paused, and Brick opened during the pause', () => lockScreen(mkApp({ level: 0 }), { state: 'paused', remaining: 5700, pauseLeft: 221 }), () => choice('End early here', 'pausedEnd', [['off', 'No'], ['on', 'Yes, with the wait']])),
+      frame('lock-pin', 'Lock: after the hold, straight to your PIN, then the pause', () => lockScreen(mkApp({ level: 0 }), { remaining: 5700, pin: true })),
+      frame('lock-ready', 'Lock: pause ready, only as the fallback (PIN cancelled, or the lock screen came back during the pause)', () => lockScreen(mkApp({ level: 0 }), { state: 'ready', remaining: 5700 })),
+      frame('lock-paused', 'Lock: Brick opened during the pause (in another app, see Notification: paused, while using another app)', () => lockScreen(mkApp({ level: 0 }), { state: 'paused', remaining: 5700, pauseLeft: 221 })),
       frame('lock-exit', 'Lock: ending early', () => lockScreen(mkApp({ dur: 480, level: 3 }), { remaining: 20400, sheet: 'exit' }), replay),
       frame('lock-waiting', 'Lock: the 5 min wait', () => lockScreen(mkApp({ dur: 480, level: 3 }), { state: 'waiting', remaining: 20400 })),
     ]),
