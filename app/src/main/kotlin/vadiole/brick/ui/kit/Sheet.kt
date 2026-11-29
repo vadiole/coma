@@ -137,21 +137,26 @@ abstract class Sheet(context: Context, protected val colors: Colors, title: Int)
     }
 
     protected fun header(title: CharSequence, vararg paragraphs: CharSequence) {
-        heading = text(context, Type.headlineSmall.emphasized(), colors.onSurface).apply {
+        heading = text(context, Type.headlineMedium.emphasized(), colors.onSurface).apply {
             text = title
             isAccessibilityHeading = true
         }
         intro.addView(heading, linear())
         paragraphs.forEachIndexed { index, paragraph ->
-            val line = text(context, Type.bodyLarge, colors.onSurfaceVariant)
+            val line = text(context, Type.bodyMedium, colors.onSurfaceVariant)
             line.text = paragraph.bolded(colors.onSurface)
-            intro.addView(line, linear(top = dp(if (index == 0) 8 else 16)))
+            intro.addView(line, linear(top = dp(PARAGRAPH_GAP)))
         }
     }
 
     protected fun actions(primary: View, secondary: View?) {
         this.primary = primary
         this.secondary = secondary
+        fill(stacked)
+    }
+
+    protected fun swapActions(primary: View, secondary: View?) {
+        actions.swap { actions(primary, secondary) }
     }
 
     protected fun actions(label: Int, onClick: () -> Unit) {
@@ -163,7 +168,7 @@ abstract class Sheet(context: Context, protected val colors: Colors, title: Int)
     }
 
     init {
-        content.setPadding(dp(16), 0, dp(16), 0)
+        content.setPadding(dp(SIDE), 0, dp(SIDE), 0)
         content.addView(intro, linear())
         content.addView(detail, linear())
     }
@@ -181,9 +186,13 @@ abstract class Sheet(context: Context, protected val colors: Colors, title: Int)
         actions.removeAllViews()
         if (stack) {
             actions.orientation = LinearLayout.VERTICAL
+            actions.gravity = Gravity.BOTTOM
             primary?.let { actions.addView(it, linear(top = dp(gap))) }
-            secondary?.let { actions.addView(it, linear(top = dp(ACTION_GAP))) }
+            secondary?.let { actions.addView(it, linear(top = dp(STACK_GAP))) }
+            if (!short) actions.minimumHeight = dp(gap + 2 * BUTTON + STACK_GAP) + actions.paddingBottom
         } else {
+            actions.minimumHeight = 0
+            actions.gravity = Gravity.NO_GRAVITY
             actions.orientation = LinearLayout.HORIZONTAL
             secondary?.let { actions.addView(it, linear(0, WRAP_CONTENT, weight = 1f, top = dp(gap))) }
             primary?.let { actions.addView(it, linear(0, WRAP_CONTENT, weight = 1f, top = dp(gap), start = dp(ACTION_GAP))) }
@@ -192,7 +201,8 @@ abstract class Sheet(context: Context, protected val colors: Colors, title: Int)
 
     private fun pad() {
         (panel.layoutParams as LayoutParams).topMargin = bars.top + dp(if (short) SHORT_GAP else TOP_GAP)
-        actions.setPadding(dp(16), 0, dp(16), dp(16) + bars.bottom)
+        actions.setPadding(dp(SIDE), 0, dp(SIDE), dp(16) + bars.bottom)
+        if (stacked && !short) actions.minimumHeight = dp(24 + 2 * BUTTON + STACK_GAP) + actions.paddingBottom
         panel.requestLayout()
     }
 
@@ -385,6 +395,10 @@ abstract class Sheet(context: Context, protected val colors: Colors, title: Int)
         const val TOP_GAP = 56
         const val SHORT_GAP = 8
         const val ACTION_GAP = 8
+        const val STACK_GAP = 4
+        const val BUTTON = 56
+        const val SIDE = 24
+        const val PARAGRAPH_GAP = 12
         const val HANDLE_GAP = 22
         const val OVERSHOOT = 160
         const val BACK_SHRINK_X = 48f
