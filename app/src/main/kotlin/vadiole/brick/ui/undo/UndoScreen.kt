@@ -2,122 +2,169 @@ package vadiole.brick.ui.undo
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.text.LineBreaker
 import android.os.SystemClock
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
-import android.widget.TextView
+import android.widget.FrameLayout
+import android.widget.LinearLayout
 import vadiole.brick.R
+import vadiole.brick.session.LockPlan
+import vadiole.brick.session.Pending
 import vadiole.brick.session.Preset
-import vadiole.brick.ui.common.Copy
-import vadiole.brick.ui.common.Palette
-import vadiole.brick.ui.common.PrimaryButton
-import vadiole.brick.ui.common.Screen
-import vadiole.brick.ui.common.SwapText
-import vadiole.brick.ui.common.Text
-import vadiole.brick.ui.common.TEXT_HERO
-import vadiole.brick.ui.common.balanced
-import vadiole.brick.ui.common.body
-import vadiole.brick.ui.common.capInsets
-import vadiole.brick.ui.common.cappedSp
+import vadiole.brick.session.UndoWindow
+import vadiole.brick.ui.common.formatDuration
 import vadiole.brick.ui.common.formatEnd
-import vadiole.brick.ui.common.formatMinutes
-import vadiole.brick.ui.common.hero
-import vadiole.brick.ui.common.readingTime
+import vadiole.brick.ui.common.formatTime
 import vadiole.brick.ui.common.spokenDuration
-import vadiole.brick.ui.common.headline
-import vadiole.brick.ui.common.trimToCaps
+import vadiole.brick.ui.kit.ActionButton
+import vadiole.brick.ui.kit.Colors
+import vadiole.brick.ui.kit.CookieDrawable
+import vadiole.brick.ui.kit.ListGroup
+import vadiole.brick.ui.kit.Motion
+import vadiole.brick.ui.kit.Scaffold
+import vadiole.brick.ui.kit.Screen
+import vadiole.brick.ui.kit.Type
+import vadiole.brick.ui.kit.dp
+import vadiole.brick.ui.kit.linear
+import vadiole.brick.ui.kit.swap
+import vadiole.brick.ui.kit.text
+import vadiole.brick.ui.start.Levels
 import java.text.NumberFormat
+import java.util.Calendar
 
 class UndoScreen(
     context: Context,
-    minutes: Int,
-    preset: Preset,
-    onCancel: () -> Unit,
-    private val onElapsed: () -> Unit,
-    private val lead: Long = 0L,
-) : Screen(context, Palette(night = true), Gravity.CENTER_VERTICAL) {
+    colors: Colors,
+    private val pending: Pending,
+    private val busy: () -> Boolean,
+    private val onCancel: () -> Unit,
+    private val onDone: () -> Unit,
+) : Screen(context, colors, R.string.undo_cancel) {
     private val numbers = NumberFormat.getIntegerInstance()
-    private val ms = minutes * 60_000L
-    private val none = !preset.rules.hasPauses
-    private val heading = Text(context).headline(palette).apply {
+    private val until = pending.plan as? LockPlan.Until
+    private val shape = View(context).apply { background = CookieDrawable(colors.primaryContainer) }
+    private val turn = Motion.spatialDefault.animator(0.05f) { shape.rotation = it }
+    private val digit = text(context, Type.hero, colors.onPrimaryContainer).apply {
         gravity = Gravity.CENTER
-        text = context.getString(if (none) R.string.undo_title_none else R.string.undo_title, formatMinutes(context, minutes))
+        textAlignment = TEXT_ALIGNMENT_CENTER
+        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
     }
-    private val digit = SwapText(context) {
-        hero(palette)
-        setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, cappedSp(TEXT_HERO))
-        setLineHeight(cappedSp(TEXT_HERO).toInt())
-    }.apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS }
-    private val window = windowMs(this, minutes, preset)
-    private val detail = Text(context).body(palette, palette.secondary).balanced().apply {
-        gravity = Gravity.CENTER
-        val until = context.getString(R.string.undo_until, formatEnd(context, System.currentTimeMillis() + lead + window + ms))
-        text = if (none) until else until + " " + Copy.allowance(context, preset, ms)
-    }
-    private val cancel = PrimaryButton(context, palette, context.getString(R.string.undo_cancel)).apply {
-        guarded = true
-        setOnClickListener {
-            stop()
-            onCancel()
-        }
-    }
-    private var endsAt = 0L
+    private val box: FrameLayout
+    private val cancel = ActionButton(context, colors, ActionButton.Kind.Tonal, ActionButton.Size.Medium, R.string.undo_cancel)
     private var shown = -1
-    private var stopped = false
+    private var beats = 0
+    private var finished = false
     private val tick = object : Runnable {
         override fun run() {
-            if (stopped) return
-            val left = endsAt - SystemClock.uptimeMillis()
-            if (left <= 0) {
-                onElapsed()
+            if (finished) return
+            val left = pending.leftMs(SystemClock.elapsedRealtime())
+            if (left <= 0L) {
+                if (busy()) {
+                    postDelayed(this, RETRY_MS)
+                    return
+                }
+                finished = true
+                onDone()
                 return
             }
-            val second = seconds(left)
-            if (second != shown) {
-                shown = second
-                digit.show(numbers.format(second), animate = true)
-            }
-            postDelayed(this, left - (second - 1) * 1000L)
+            show(seconds(left), animate = true)
+            postDelayed(this, (left - 1) % 1000L + 1L)
         }
     }
 
     init {
-        content.add(heading)
-        content.add(digit)
-        content.add(detail)
-        val caps = TextView(context).hero(palette).apply {
-            setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, cappedSp(TEXT_HERO))
-            setLineHeight(cappedSp(TEXT_HERO).toInt())
-        }.capInsets()
-        digit.trimToCaps(caps, above = 16, below = 16)
-        bottom.add(cancel, top = 24)
-        val spoken = spokenDuration(context, ms)
-        val inSeconds = spokenDuration(context, window)
-        accessibilityPaneTitle = context.getString(if (none) R.string.undo_announce_none else R.string.undo_announce, spoken, inSeconds)
-        digit.show(numbers.format(seconds(window)), animate = false)
+        val page = Scaffold(context, colors, fill = true)
+        val column = page.column
+        column.addView(View(context), linear(height = 0, weight = 1f))
+        val duration = formatDuration(context, pending.durationMs)
+        val title = text(context, Type.headlineMedium, colors.onSurface).apply {
+            text = if (until != null) context.getString(R.string.undo_title_until, untilText()) else context.getString(R.string.undo_title, duration)
+            gravity = Gravity.CENTER
+            textAlignment = TEXT_ALIGNMENT_CENTER
+            breakStrategy = LineBreaker.BREAK_STRATEGY_BALANCED
+        }
+        column.addView(title, linear(top = dp(24)))
+        box = FrameLayout(context)
+        box.addView(shape, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        box.addView(digit, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER))
+        column.addView(box, linear(dp(SHAPE), dp(SHAPE), gravity = Gravity.CENTER_HORIZONTAL, top = dp(32)))
+        column.addView(View(context), linear(height = 0, weight = 1f))
+        val details = ListGroup(context, colors)
+        if (until != null) {
+            details.row(duration, lead = R.drawable.ic_timer)
+        } else {
+            details.row(context.getString(R.string.start_until, formatEnd(context, pending.endAt)), lead = R.drawable.ic_schedule)
+        }
+        if (pending.preset.rules.hasPauses) {
+            details.row(context.getString(R.string.start_pause_label), Levels.rule(context, pending.preset), lead = R.drawable.ic_pause_circle)
+        } else {
+            details.row(context.getString(R.string.level_none), context.getString(R.string.undo_calls), lead = R.drawable.ic_pause_circle, crossed = true)
+        }
+        column.addView(details, linear(top = dp(32)))
+        cancel.setOnClickListener { cancel() }
+        page.actions.add(cancel)
+        addView(page, MATCH_PARENT, MATCH_PARENT)
+        val window = spokenDuration(context, pending.windowMs)
+        accessibilityPaneTitle = when {
+            until != null -> context.getString(R.string.undo_announce_until, untilText(), window)
+            pending.preset.rules.hasPauses -> context.getString(R.string.undo_announce, spokenDuration(context, pending.durationMs), window)
+            else -> context.getString(R.string.undo_announce_none, spokenDuration(context, pending.durationMs), window)
+        }
+        show(seconds(pending.leftMs(SystemClock.elapsedRealtime())).coerceAtLeast(1), animate = false)
     }
 
-    override fun onAttachedToWindow() {
-        super.onAttachedToWindow()
-        if (stopped) return
-        endsAt = SystemClock.uptimeMillis() + lead + window
-        shown = seconds(window)
-        postDelayed(tick, lead + window - (shown - 1) * 1000L)
+    private fun untilText(): String {
+        val plan = until ?: return ""
+        val at = Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, plan.hour)
+            set(Calendar.MINUTE, plan.minute)
+        }
+        return formatTime(context, at.timeInMillis)
     }
 
-    override val primary: PrimaryButton get() = cancel
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val short = MeasureSpec.getSize(heightMeasureSpec) < dp(SHORT_HEIGHT)
+        val size = dp(if (short) SHAPE_SHORT else SHAPE)
+        val params = box.layoutParams as LinearLayout.LayoutParams
+        params.width = size
+        params.height = size
+        params.topMargin = dp(if (short) 8 else 32)
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+    }
 
-    override fun onLeave() = stop()
-
-    private fun stop() {
-        stopped = true
+    fun cancel() {
+        if (finished) return
+        finished = true
         removeCallbacks(tick)
+        onCancel()
+    }
+
+    private fun show(second: Int, animate: Boolean) {
+        if (second == shown) return
+        val first = shown < 0
+        shown = second
+        val value = numbers.format(second)
+        if (animate && !first) {
+            digit.swap(value)
+            beats++
+            turn.animateTo(beats * TURN)
+        } else {
+            digit.text = value
+        }
     }
 
     @SuppressLint("AccessibilityFocus")
-    override fun onShown() {
-        cancel.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null)
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        if (finished) return
+        removeCallbacks(tick)
+        tick.run()
+        post { cancel.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null) }
     }
 
     override fun onDetachedFromWindow() {
@@ -125,18 +172,18 @@ class UndoScreen(
         super.onDetachedFromWindow()
     }
 
-    override fun onBack(): Boolean {
-        cancel.performClick()
-        return true
-    }
-
     companion object {
-        private const val UNDO_MS = 5_000L
-        private const val LONG_UNDO_MS = 10_000L
-        private const val LONG_MINUTES = 8 * 60
+        private const val SHAPE = 220
+        private const val SHAPE_SHORT = 128
+        private const val SHORT_HEIGHT = 560
+        private const val TURN = 40f
+        private const val RETRY_MS = 16L
 
-        fun windowMs(view: View, minutes: Int, preset: Preset): Long =
-            view.readingTime(if (!preset.rules.hasPauses || minutes >= LONG_MINUTES) LONG_UNDO_MS else UNDO_MS, controls = true)
+        fun windowMs(context: Context, durationMs: Long, preset: Preset): Long {
+            val base = UndoWindow.windowMs(durationMs, preset)
+            val manager = context.getSystemService(AccessibilityManager::class.java)
+            return manager.getRecommendedTimeoutMillis(base.toInt(), AccessibilityManager.FLAG_CONTENT_CONTROLS or AccessibilityManager.FLAG_CONTENT_TEXT).toLong()
+        }
 
         private fun seconds(ms: Long): Int = ((ms + 999) / 1000).toInt()
     }
