@@ -406,7 +406,7 @@ class ListRow(
     error: Boolean = false,
     onClick: (() -> Unit)? = null,
 ) : LinearLayout(context) {
-    enum class Trailing { None, Chevron, External, Switch }
+    enum class Trailing { None, Chevron, External, Switch, Check }
 
     private val fill = RoundDrawable(if (error) colors.errorContainer else colors.surfaceContainer)
     private val ink = if (error) colors.onErrorContainer else colors.onSurface
@@ -419,12 +419,23 @@ class ListRow(
     private val detail: TextView? = sub?.let { text(context, Type.bodyMedium, muted).apply { text = it } }
     private val trail: TextView? = value?.let { text(context, Type.labelSmall, muted).apply { text = it } }
     val toggle: Toggle? = if (trailing == Trailing.Switch) Toggle(context, colors) else null
+    private val mark: Icon? = if (trailing == Trailing.Check) Icon(context, R.drawable.ic_check, colors.primary) else null
 
     var checked: Boolean
-        get() = toggle?.checked == true
+        get() = toggle?.checked ?: (mark?.visibility == VISIBLE)
         set(value) {
             toggle?.checked = value
+            mark?.visibility = if (value) VISIBLE else INVISIBLE
         }
+
+    fun title(text: CharSequence) {
+        label.text = text
+    }
+
+    fun value(text: CharSequence?) {
+        trail?.text = text
+        trail?.visibility = if (text.isNullOrEmpty()) GONE else VISIBLE
+    }
 
     init {
         orientation = HORIZONTAL
@@ -446,6 +457,10 @@ class ListRow(
             else -> 0
         }
         if (icon != 0) addView(Icon(context, icon, muted), linear(dp(20), dp(20), start = dp(12)))
+        if (mark != null) {
+            mark.visibility = INVISIBLE
+            addView(mark, linear(dp(24), dp(24), start = dp(12)))
+        }
         if (toggle != null) {
             toggle.isDuplicateParentStateEnabled = true
             toggle.isClickable = false
@@ -485,13 +500,14 @@ class ListRow(
 
     override fun getAccessibilityClassName(): CharSequence = when {
         toggle != null -> android.widget.Switch::class.java.name
+        mark != null -> android.widget.RadioButton::class.java.name
         tappable -> Button::class.java.name
         else -> super.getAccessibilityClassName()
     }
 
     override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
         super.onInitializeAccessibilityNodeInfo(info)
-        if (toggle != null) info.setCheckedCompat(toggle.checked)
+        if (toggle != null || mark != null) info.setCheckedCompat(checked)
     }
 
     override fun onDetachedFromWindow() {
