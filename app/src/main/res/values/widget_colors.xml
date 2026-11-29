@@ -11,6 +11,7 @@
     <color name="w_on_error">#FFFFFF</color>
     <color name="w_error_container">#FFDAD6</color>
     <color name="w_error_container_pressed">#F4C4C1</color>
+    <color name="w_early_title">@color/w_on_error_container</color>
     <color name="w_on_error_container">#93000A</color>
     <color name="w_night">@android:color/system_accent2_800</color>
     <color name="w_night_pressed">@android:color/system_accent2_700</color>

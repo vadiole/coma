@@ -63,7 +63,18 @@ internal class WidgetViews(val context: Context) {
 
     fun samePlan(): LockPlan.For = LockPlan.For(store.lastDurationMs.coerceIn(MIN_MS, MAX_MS))
 
-    fun lock(size: SizeF, configured: LockPlan?, status: WidgetStatus?): RemoteViews {
+    fun lock(size: SizeF, configured: LockPlan?, status: WidgetStatus?): RemoteViews = host(lockContent(size, configured, status))
+
+    fun presets(size: SizeF, plans: List<LockPlan>, status: WidgetStatus?): RemoteViews = host(presetsContent(size, plans, status))
+
+    fun total(size: SizeF): RemoteViews = host(totalContent(size))
+
+    private fun host(content: RemoteViews): RemoteViews = RemoteViews(context.packageName, R.layout.widget_host).apply {
+        removeAllViews(R.id.host)
+        addView(R.id.host, content)
+    }
+
+    private fun lockContent(size: SizeF, configured: LockPlan?, status: WidgetStatus?): RemoteViews {
         val plan = configured ?: samePlan()
         val form = lockForm(size)
         if (status != null) {
@@ -266,7 +277,7 @@ internal class WidgetViews(val context: Context) {
         val buttonW = look.action?.let { buttonWidth(it, kind) + 12f } ?: 0f
         val inner = size.width - ROW_SIDES - buttonW
         if (early) {
-            views.text(R.id.title, look.cap, null, R.color.w_on_error_container)
+            views.text(R.id.title, look.cap, null, R.color.w_early_title)
             views.text(R.id.label, look.sub, null, null)
         } else {
             views.text(R.id.label, look.cap, null, null)
@@ -288,7 +299,7 @@ internal class WidgetViews(val context: Context) {
         val early = status is WidgetStatus.Early
         if (wide) views.setViewPadding(android.R.id.background, px(24f), px(20f), px(20f), px(20f))
         if (early) {
-            views.text(R.id.title, look.cap, if (wide) sp(24f) else null, R.color.w_on_error_container)
+            views.text(R.id.title, look.cap, if (wide) sp(24f) else null, R.color.w_early_title)
             views.text(R.id.label, look.sub, null, null)
             if (wide) views.text(R.id.cause, Copy.endCause(context, status.reason), null, null)
         } else {
@@ -306,7 +317,7 @@ internal class WidgetViews(val context: Context) {
         return views
     }
 
-    fun presets(size: SizeF, plans: List<LockPlan>, status: WidgetStatus?): RemoteViews {
+    private fun presetsContent(size: SizeF, plans: List<LockPlan>, status: WidgetStatus?): RemoteViews {
         val form = presetsForm(size)
         if (status != null) {
             return when (form) {
@@ -380,7 +391,7 @@ internal class WidgetViews(val context: Context) {
         return views
     }
 
-    fun total(size: SizeF): RemoteViews {
+    private fun totalContent(size: SizeF): RemoteViews {
         val totalMs = store.totalMs
         val totalMinutes = totalMs / 60_000L
         val hours = totalMinutes / 60
