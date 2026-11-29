@@ -1,123 +1,109 @@
-# Brick: first release spec
+# Brick: product rules
 
-Product doc: `~/Documents/projects-metadata/brick/product.md`. This file resolves its open questions into something buildable. Where the two disagree, the product doc wins and this file is wrong, except for the two owner decisions noted under "Still open".
+The rules a build must follow, each stated once. Every screen, string and state these rules produce is in the prototype, `docs/ui-draft/index.html` (see DESIGN.md). How the engine enforces them (relock triggers, timekeeping, reboot, fail-open) is in ENGINE.md. The product doc is `~/Documents/projects-metadata/brick/product.md`; where it disagrees with this file, the differences are listed under Open.
 
-## Project
+Example times assume now is 20:05.
 
-- `vadiole.brick`, single `:app` module, minimal profile: Views written in Kotlin, no XML layouts, no Compose, no AppCompat.
-- minSdk 31 (Android 12): widget APIs, system splash, one behaviour set for foreground services and exact alarms. targetSdk and compileSdk are the latest stable.
-- Dependencies: none unless one clearly beats writing the code. No coroutines needed; the app is event driven.
-- Permissions: `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, `POST_NOTIFICATIONS`, `POST_PROMOTED_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `SCHEDULE_EXACT_ALARM` up to Android 12L and `USE_EXACT_ALARM` from Android 13, `SYSTEM_ALERT_WINDOW`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, Device Admin with `<force-lock/>` only. No `INTERNET`, accessibility, usage access or full-screen intents. See docs/ENGINE.md.
-- Locale: English only for now, all text in `strings.xml`.
+## A lock
 
-## How the lock works
+- A lock keeps the phone behind the system lock screen from its start until its end time. Every unlock outside an emergency pause is locked again at once. Calls, emergency calls and whatever the lock screen itself offers keep working.
+- Duration: 5 min to 24 h, in 5 min steps on Start. The last used duration and pause level are remembered; the first run opens at 15 min and Any time.
+- The end time is fixed when the lock starts. Pauses, restarts, reboots and clock changes never move it later. When the time can't be trusted, the lock ends early, never late (ENGINE "Time across a reboot").
+- Unlocking after a relock takes the PIN, pattern or password; fingerprint and face don't work, because `lockNow()` requires strong auth on the next unlock.
+- A lock needs, and Brick asks at the first Lock tap for only what is missing, in this order: a screen lock (PIN, pattern or password), device admin, notifications allowed, notifications shown on the lock screen, background use not restricted by battery settings. Each return from Settings or a system dialog reads them again.
+- Nothing about a lock counts as started until Undo reaches zero.
 
-The system lock screen is the lock. Brick never replaces it.
+## Undo
 
-1. Starting a session calls `DevicePolicyManager.lockNow()`.
-2. A foreground service (`specialUse`) lives for the whole session and listens for `ACTION_USER_PRESENT`, `ACTION_USER_UNLOCKED` (the first unlock after boot, where `USER_PRESENT` arrives about 6 s late) and `ACTION_SCREEN_ON`, and while the screen is on and no pause runs polls `isDeviceLocked()` every 200 ms. Every process start also runs the unlock rule, so a process started by a widget update or broadcast relocks even when the service can't start. Every time the phone is unlocked while the session is active and not paused, it calls `lockNow()` again. The check is always "what does the clock say the state is", never a remembered flag.
-3. `LockActivity` shows over the keyguard (`showWhenLocked`, declared in the manifest so SystemUI opens it from the lock screen without asking for the PIN). It holds the countdown and the pause control. It is the top activity when the session locks, so waking the phone lands on it. The ongoing notification on the lock screen is the second way in: tapping it opens `LockActivity`. Both must work; with Display over other apps granted, every relock and boot also brings `LockActivity` to the front; no path is the only one.
-4. Pause: completing the long press in `LockActivity` reserves a pause and, 400ms later, calls `requestDismissKeyguard`. The user unlocks with their own PIN, pattern or password. The pause is used up, and runs until `min(unlock + pauseLength, session end)`, only from an unlock: `ACTION_USER_PRESENT`, `ACTION_USER_UNLOCKED`, the 200 ms poll finding `isDeviceLocked()` false, or the keyguard dismiss callback in `LockActivity`, whichever comes first (any other check that finds the phone open during the reservation locks it, and the reservation stays valid, so the next unlock starts the pause); if nobody unlocks within 60 s of completion the reservation lapses and the pause is returned. An Hourly or 3 times pause counts in the hour where the hold completed. When the pause ends the service locks again. The session end never moves.
-5. End: the service stops, the notification goes, nothing locks any more. If the user is on `LockActivity` at that moment it shows a quiet finished state. A lock that ends early (a fault, a removed requirement, a force stop) leaves a silent notice that clears itself an hour past the planned end; when notifications are the cause, only the widget says it.
-6. The notification is reposted whenever it is dismissed (`setDeleteIntent`), since foreground-service notifications can be swiped away on Android 14+.
+- Every new lock, from Start or a widget, first shows Undo with Cancel.
+- The countdown is 5 s, or 10 s for a lock of 8 h or more or with No emergency pause. When the system "Time to take action" setting asks for longer (`AccessibilityManager.getRecommendedTimeoutMillis`), that wins.
+- Cancel, Back or leaving Undo cancels: nothing is saved, and a process death during Undo leaves no lock. Cancel from a Start-launched Undo returns to Start with the same choices.
+- At zero the phone locks and the lock screen shows.
 
-Calls, emergency calls, alarms and whatever else the keyguard offers keep working because nothing covers the keyguard except our own activity, which the user can leave with Home or Back to reach the plain lock screen.
+## Emergency pause levels
 
-### Observed on the emulator (API 33), overriding the assumptions above
+Chosen on Start for each lock. The hold is 3 s at every level.
 
-- Only the lock at session start lands on `LockActivity`. After any relock the plain keyguard shows, and the notification is the only way back to the pause control. Notifications are therefore required to start a session, not optional.
-- After `lockNow()` the bouncer says "Device locked by admin" and takes only the PIN, pattern or password. Biometrics do not unlock for a pause; the rules must say so.
-- A session needs a PIN, pattern or password. Starting is blocked without one, with a link to security settings.
-- Leaving the Undo screen counts as Cancel.
-- `directBootAware` must be set on each component; on `<application>` alone the boot receiver is not registered.
+| Level | Pause length | Pauses |
+|---|---|---|
+| Any time | 5 min | unlimited |
+| Hourly | 1 min | one in each hour window counted from the lock's start; unused ones don't carry over. A lock with 3 windows or fewer gets 3 at any time instead |
+| 3 times | 1 min | 3 per lock, at any time |
+| None ("No emergency pause") | none | none |
 
-### Nobody is ever stuck
+- Levels are data (`session/Presets.kt`). At every duration each level allows no more pauses, and no longer ones, than the level above it.
+- Taking a pause: Emergency pause opens a sheet; holding "Hold to pause" for 3 s (lifting starts it over) asks for the PIN. The pause starts at the unlock and runs until unlock + pause length or the lock's end, whichever is first. It counts in the hour window where the hold completed.
+- Backing out of the PIN shows Pause ready: Unlock asks again, Keep locked gives the pause back, and with no unlock within 60 s of the hold the pause is given back.
+- During a pause, Lock now ends it at once; the pause stays used. When a pause ends the phone locks.
+- When no pause is available the pause button is disabled and says why: "Next pause at 21:00" (the start of the next hour window, rounded up to the minute), "No pauses left", or "No emergency pause".
 
-- The pause allowance is the person's own choice, made before starting and stated in numbers on Start. Within that allowance pause always works. Outside it (3 times used up, None, between hour windows) the phone stays locked until the end time; calls and emergency calls still work.
-- Deactivating Device Admin (possible during a pause) ends the session cleanly. `onDisableRequested` says so in one sentence.
-- Turning off Brick's notifications (permission revoked or channel blocked) or hiding them from the lock screen (channel Secret, Minimized, or Low while silent notifications are hidden; the global lock-screen notifications setting off) ends the session, since without them there is no way back to the pause. Like revoking Device Admin, this is only reachable during a pause. Setup checks the same conditions before Start.
-- Removing the screen lock or setting it to None or Swipe during a session ends the session, since `lockNow()` would then lock nothing. With only `<force-lock/>` there is no broadcast for it, so it is caught at the next check: the 60 s tick while awake, screen on, unlock or the pause end. Opening Brick afterwards shows the missing Setup step.
-- Restricting Brick's background use in battery settings ends the session and blocks Start (Setup step), since Android then stops the foreground service and its alarms about a minute later and nothing relocks (docs/ENGINE.md D9).
-- Any internal fault (service cannot start, admin missing, corrupt state, three crashes within 10 minutes) fails open: the session ends. Android waits 30 to 60 minutes before restarting a service that crashed twice, so a crash loop would otherwise leave a stored lock that nothing enforces.
-- A session cannot start unless Device Admin is active.
+## Ending early and Strict locks
 
-### Time
+- Without Strict locks, End early is on the lock screen in every locked state, except during a pause, Pause ready, the wait itself, and the last 5 min of a lock.
+- End early asks to confirm; "End in 5 min" starts a 5 min wait shown as Ending early. The phone stays locked during the wait and no emergency pause is offered. Keep locked cancels the wait and the lock goes on as before. When the wait ends, the lock ends early.
+- Strict locks, a switch in Settings, off by default, removes End early. Settings is unreachable during a lock, so a change applies from the next lock.
+- No setting can stop device admin being turned off during a pause (see below). Copy never says a Strict lock can't be escaped.
 
-- A session stores: end as wall clock, the wall-clock end fixed at start, end as `elapsedRealtime`, `Settings.Global.BOOT_COUNT` at start, and a checkpoint (wall clock and remaining time) written at start, at every pause change, on each service start, `ACTION_SCREEN_ON`, `ACTION_SCREEN_OFF` and `ACTION_SHUTDOWN`, every 60 s while the phone is awake and on every receiver wake.
-- Same boot: `elapsedRealtime` decides. Clock changes do nothing; on `ACTION_TIME_CHANGED` / `ACTION_TIMEZONE_CHANGED` the stored wall-clock end is rewritten from the elapsed one so the shown end time stays true.
-- After a reboot: wall clock decides, measured from the last persisted checkpoint, so the time the phone was off counts. When the clock was changed during the lock, the earlier of the rewritten end and the end fixed at start is used, and the remaining time is never longer than at that checkpoint. A lock never runs past its end: when the clock can't be trusted, it errs early. Setting the clock back or forward during a pause and rebooting can end the lock early by at most that shift, which is no more than turning off Device Admin during the pause already allows. When the clock after a reboot is behind the last checkpoint (reset to an old date), the time the phone was off can't be known: the remaining time at the checkpoint is kept, and as soon as the clock reaches that checkpoint again (network time, a manual fix) the time left is cut to the end trusted before the reboot.
-- The same rule applies to the pause end.
-- Nothing that locks depends on a timer: `ACTION_SCREEN_ON`, `ACTION_USER_PRESENT` and the clock check on every wake do it. The wake alarm is exact and fires in Doze (`USE_EXACT_ALARM` on 13+, `SCHEDULE_EXACT_ALARM` on 12 and 12L), every 10 minutes and at the end, so a stopped service comes back while the phone sleeps. Only if the user turns "Alarms & reminders" off on Android 12 can it arrive minutes late; the notification and widget are refreshed the moment the screen turns on.
-- On Android 13+, network time from `SystemClock.currentNetworkTimeClock()` at start bounds the end across reboots.
+## The end of a lock
 
-### Reboot
+- At the end time the lock stops locking. The phone keeps its own lock screen; Brick never turns the screen on, sounds or vibrates with the screen off.
+- The end screen shows over the lock screen: the time locked and Done. It stays until Done and never times out. The time locked is from the start to the end, pauses included.
+- Its top label: none when the screen was on at zero, "Ended at 21:40" when picked up later, "Ended early" after the wait.
+- With the full-screen timer on, the end screen opens at zero, behind the screen-off lock screen. Without it: if the lock screen was on top, it turns into the end screen; otherwise the lock notification becomes "1 h 35 min locked · Ended at 21:40", and its tap opens the end screen.
+- Done asks for the PIN if the phone is locked and closes on success; if the PIN is cancelled the end screen stays. Leaving it with Home once the phone is unlocked counts as Done. Done, or opening Brick, removes the notification.
+- One confirm haptic plays when the end screen settles, only while it is visible.
+- Start then counts its total up and shows the time added ("+1 h 35 min").
 
-- State lives in device-protected storage. A direct-boot-aware receiver for `LOCKED_BOOT_COMPLETED` and `BOOT_COMPLETED` restarts the service, so it is already listening when the first unlock happens.
-- The service is `START_STICKY` and re-reads state on every start. The app also re-syncs the service whenever any of its components wake (activity, widget update, receiver). Where Android refuses a foreground-service start from the background (`ForegroundServiceStartNotAllowedException`, e.g. a widget update), that is not a fault: it is caught and left to `START_STICKY` and the next allowed wake.
-- On every service start, if the session is active, not paused and the keyguard is not locked, it calls `lockNow()` at once, so a late boot receiver or a restart after the service was killed doesn't leave the phone open until the next unlock.
-- The wake alarm is a `PendingIntent` broadcast, so it survives process death and wakes the CPU. Every receiver wake saves a checkpoint, applies the unlock rule and restarts the service; if the start is refused it posts the notification itself and re-arms the alarm.
-- After process death the system restarts the service in about a second, and the restart locks if the phone is open. A force stop has no restart and clears alarms, so nothing locks again until the app is opened or the phone reboots. On Android 15+ the next start reads that it was force stopped and ends the lock at the stop time (`EndReason.Stopped`); below 15 that record doesn't exist and the next start locks again.
+## Routing during a lock
 
-### Edge cases to verify on the emulator, not assume
+- From Undo's zero until the lock ends, every way into Brick (launcher, recents, notification, any widget) opens only the lock screen, during a pause, Pause ready and the wait included.
+- Start, Settings and Setup come back after the end screen's Done.
+- The lock screen and end screen are always dark.
 
-- An incoming call during a session, and the return to the lock screen after it.
-- Process death during a session, during a pause, and during Undo.
-- Tapping the widget while a session is active opens the session, not Start.
+## Locks until a time
 
-## Product decisions
+- A Lock widget set to a time (for sleep) locks until the next occurrence of that time. Its Undo reads "Locking until 07:00" and shows the duration.
+- The duration is taken at the tap; every other rule (the 24 h cap, Undo length, the last used level) is the same as for a lock set by duration.
 
-### Durations
+## Widgets
 
-5 minutes to 24 hours, the same maximum for every pause level. Set with one horizontal roller (DESIGN "DurationRoller") in 5 minute steps. Under the finger the ruler moves exactly, 5 min per tick at any speed. A flick scrolls it on with the platform fling, and a hard flick lands on a whole hour. The ruler is a fixed strip with real ends at 5 min and 24 h. The ruler carries no numbers; the duration above it always shows hours and two-digit minutes. No typed entry. The last used duration and pause level are remembered; the first run starts at 15 min and Any time. The 24 hour cap is what stops the "21-day session" mistake.
+- Lock widget: locks for the last used duration (default), a fixed duration or until a time, chosen when it's added and changeable later. Presets widget: up to four locks. A tap that starts a lock opens Undo directly, already counting.
+- Total widget: the time locked so far; opens Brick.
+- During a lock every widget tap opens the lock screen.
+- After the phone stopped Brick and the lock ended early, the Lock and Presets widgets say so until Brick is opened once.
 
-### Pause levels
+## Full-screen timer
 
-A pause level is how strong the lock is: how much pausing the person allows themselves. It is a progression on one axis, the number of pauses, chosen before starting and described on Start in numbers. The hold is the same at every level, 3 seconds; it is a moment to reconsider, not the barrier, and is never longer than 5 seconds. The relock and the end time are also the same at every level. Code keeps calling a level a preset (`session/Presets.kt`).
+- Optional, a switch in Settings, offered once on Start after the first lock ends ("Not now" dismisses it for good). Turning it on sends the person to the system "Display over other apps" list.
+- With it, waking the phone during a lock shows the lock screen after every relock, at the end of a pause, after a reboot and after Brick is restarted. The notification gets an Emergency pause button, and the end screen opens at zero.
+- Without it, the lock screen opens by itself only when the lock starts; afterwards it is one tap on the notification.
+- It shows only while a lock runs. Copy never says Brick never draws over other apps: the lock screen can show over the open app for a moment before the relock.
 
-The lock is cut into hour windows from its start: `ceil(duration / 60 min)` of them, the last one possibly shorter. A lock of an hour or less has one.
+## When the phone stops Brick
 
-| Level (label) | Pause length | Pauses allowed | 45 min / 2 h / 8 h lock |
-|---|---|---|---|
-| Any time | 5 min | unlimited | unlimited |
-| Hourly | 1 min | one in each hour window, unused ones do not carry over; with 3 windows or fewer, 3 at any time | 3 / 3 / 8 |
-| 3 times | 1 min | 3 in all, at any time | 3 / 3 / 3 |
-| None | none | none | 0 / 0 / 0 |
+- A killed Brick is restarted by the system and locks again; the gap is recorded. After the lock, Start shows "Brick stopped for 12 min during your last lock" with Keep Brick running.
+- A force stop on Android 15+ ends the lock at the stop time (`ApplicationStartInfo.wasForceStopped`). Below 15 nothing locks again until Brick is opened or the phone reboots, and then the lock goes on.
+- A lock ended this way, or by a fault, ends early. The person sees it in three places: a notification "Lock ended early at 19:12" with Keep Brick running, the widgets (above), and a card on Start with Dismiss and Keep Brick running.
+- Faults fail open: 3 crashes in 10 min, corrupt state or a service that can't start end the lock early.
+- Removing a requirement during a lock (screen lock, notifications or their lock-screen visibility, background use) ends it early; the next Lock tap asks for what is missing.
+- Keep Brick running opens a sheet: the one-tap "Allow background use" system dialog (`ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`), then the maker's manual steps (Samsung, Xiaomi) and a link to dontkillmyapp.com.
 
-- A level is four fields: pause length, whether pauses are limited to one per hour window, a total cap (or none), and a floor: below that many windows the hourly limit gives way to that many pauses at any time (Hourly's 3, so it never allows fewer than 3 times). Adding, removing or reordering a level stays a one-line change, and must keep the progression: at every duration each level allows no more pauses than the one before it, and no longer ones.
-- 3 times is 3 pauses in the whole lock, at any time, which is the owner's "3 unlocks in total" and what someone needs to fetch an email code twice in five minutes. Hourly keeps one per hour, but a lock of 3 h or less gets 3 at any time, so at every duration it allows at least as many as 3 times. At 3 h or less the two allow the same, Start states the same sentence for both, and Start adds for Hourly that locks over 3 h get one each hour (DESIGN Start). (Until round 3, 3 times was also one per hour window, so a 1 h lock gave one pause under a segment named "3 times".)
-- Start, Undo and Lock state the allowance with one sentence per level, count first (DESIGN "Allowance sentence").
-- With None, nothing on the lock screen opens the phone; calls and emergency calls are the only way out until the end time. Undo's title says "no pauses" so a remembered None never locks unnoticed.
-- When no pause is available the lock screen says so as a fact and says when the next one is (Hourly, 3 times between windows), that all are used (3 times) or that there are none (None). The hold control is not shown as something that might work.
-- Labels appear on the segmented control only; everywhere else the numbers are stated (DESIGN Copy rules).
+## Device admin turned off
 
-Why this shape. Each level allows no more pauses, and no longer ones, than the level before it, at every duration; the earlier Three (3 pauses of 3 min) allowed more than Hourly in locks under 3 h. Any time is the first-run default because soft commitments are the ones most people take up (Bryan, Karlan and Nelson, "Commitment Devices", Annual Review of Economics 2010; Ashraf, Karlan and Yin, QJE 2006) and most people keep a default ([NN/g, "The Power of Defaults"](https://www.nngroup.com/articles/the-power-of-defaults/)); a 3 s hold before a relock is still real friction, as a short delay alone cut app opens in [Grüning et al., PNAS 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC9974409). Restrictive lockouts cut use more than warnings but drew the most frustration, mostly from situations people had not foreseen ([Kim et al., "GoalKeeper", IMWUT 2019](https://dl.acm.org/doi/10.1145/3314403), abstract only), so strictness never lengthens the hold. Hourly windows spread pauses evenly, the pattern that beat self-chosen spacing in Ariely and Wertenbroch (Psychological Science 2002). Labels say what happens and never judge, unlike Opal's "No way, I'm hardcore" ([Opal](https://opalapp.com/help/how-can-i-make-opal-foolproof)). None for up to 24 h is stricter than [Freedom's Locked Mode](https://support.freedom.to/en/articles/1802927-locked-mode) and Opal's strictest level, which both keep one early end a week; the 24 h cap for every level is the owner's decision, and Start and Undo state "No pauses" with the end time before it begins. Review evidence: `product-research/brick-unlock-research.md` (47 reviews wanted a stronger lock, 35 an easier one; people needed out for app faults, logistics and setup mistakes, craving 3 times).
+- Device admin can only be turned off in system Settings, so during a lock only in an emergency pause. Doing so ends the lock early at once (`DeviceAdminReceiver.onDisabled`), Strict locks included.
+- During a lock the system's deactivate dialog carries a one-sentence warning that this ends the lock now (`onDisableRequested`).
+- Start then shows "Lock ended early at 19:12" with "Turning off locking in your phone's Settings ends any lock." and Dismiss and Allow locking.
 
-Lifting the finger cancels the hold and it starts over. The hold shows its progress and the remaining seconds. During a pause, the notification counts down the pause; a pause can be ended early from the app ("Lock again").
+## Uninstall
 
-### Undo
+- Settings has Uninstall Brick, reachable only when no lock runs: it removes device admin (`removeActiveAdmin`), waits until admin is inactive, then opens the system uninstall dialog (`ACTION_DELETE`). If the person cancels that dialog, admin stays off and the next Lock tap asks for it again.
+- While admin is active, uninstalling from the launcher or with `adb uninstall` fails ("Can't uninstall active device admin app"). App info > Uninstall works through "Deactivate & uninstall". Brick blocks neither path.
 
-5 seconds, or 10 seconds with None or for a lock of 8 h or more, where nothing else gets the phone back from a mistake; longer when the system "Time to take action" setting asks for more. With None the Start button already says "no pauses". After "Lock for …" the app shows a full-screen countdown with one Cancel control; the phone locks when it reaches zero. Nothing is persisted as a session until then, so a process death during Undo means no session.
+## Open
 
-### Screens
-
-1. **Setup** (first run, and whenever a requirement is missing): screen lock, what Brick does and the one permission and why, then the system Device Admin prompt, notifications (the runtime permission on 13+) shown on the lock screen, and background use not restricted; Start is unreachable without them. Then three optional steps, each shown once with "Not now": Display over other apps, the Quick Settings tile and the battery optimisation exemption. A skipped optional step comes back once when the after-lock line names the problem it would have fixed (Android stopping Brick: the battery step). See DESIGN Setup.
-2. **Start**: duration, pause level, and the rules in plain words: the exact end time, what stays usable (only what is true on every device: calls, emergency calls and the lock screen itself), how pausing works with this level's numbers. One button, "Lock for …".
-3. **Undo**: the 5 or 10 second window.
-4. **Lock** (`LockActivity`, over the keyguard): time remaining, end time, the hold-to-pause control. During a pause: pause time remaining and "Lock again". After the end: finished, with a line for each time Android stopped Brick during the lock, read from the process exit records (ENGINE E1, E2); Start repeats it that day.
-5. **Widget**: resizable from 1×1, target 2×1 (docs/SURFACES.md). Idle: when a lock started now would end, on a clock the launcher ticks; opens Start. Locked: the end time and the time left; paused: the pause countdown; both open the session. After a lock it says when it ended, and why if early, until an hour past the planned end or until Brick opens. No start happens from the widget itself.
-
-### Design direction
-
-Calm, dark-first, almost empty. One accent at most, large numerals, generous space, no illustrations, no guilt, no celebration. Light and dark themes both supported. Motion is spring based, short, interruptible, and respects the animator duration scale. Haptics mark the duration roller's steps (spaced at speed, so they never buzz), the start of a hold and its completion. TalkBack, large fonts and RTL work on every screen; the hold-to-pause has an accessible equivalent that keeps the same wait.
-
-## Not doing
-
-Allowlists, payments, internet, accounts, analytics, schedules, app-level blocking, uninstall protection beyond what Device Admin does by itself.
-
-## Still open
-
-- The product doc disagrees with two owner decisions and needs updating by its owner: its goal "Nobody is ever stuck. There is always a free way to reach the phone" does not hold for None, where calls and emergency calls are the only way out (Start and Undo say so before it locks); and its widget line "Starting from the widget goes through the same rules screen" contradicts the widget here, which starts nothing. Until it is updated, this file follows the owner decisions.
+- A lock until a time less than 5 min away: not designed.
+- Quick Settings tile: the build has one and a Setup step for it; v4 shows neither.
+- Device checks owed: a disabled notification action, a lock-screen widget tap opening the lock screen without the PIN, Play Store uninstall with admin active, and Samsung and Xiaomi rendering of the notification.
 - The name: Brick LLC has an app and trademark filings in this category. `applicationId` is fixed once published.
-- What each manufacturer's lock screen offers; Start's rules promise only the common denominator until real devices are tested.
-- Behaviour under Xiaomi, Samsung, Vivo, Oppo and OnePlus battery managers.
-- Play review of the Device Admin and `specialUse` foreground service declarations.
+- What each manufacturer's lock screen offers, and behaviour under Xiaomi, Samsung, Vivo, Oppo and OnePlus battery managers.
+- product.md, to be updated by its owner: it says a lock can't be ended early, that pausing is the only way out, that the app has one kind of session, that Device Admin is the only special permission, and that the widget goes through the rules screen. This file follows v4 on all five; its "nobody is ever stuck" goal also doesn't hold for No emergency pause with Strict locks, where only calls remain.

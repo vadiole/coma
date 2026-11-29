@@ -1,356 +1,144 @@
 # Brick design
 
-This replaces the earlier brief. Behaviour lives in `SPEC.md`; this file defines how Brick looks, moves and reads. Every rule here is meant to be checked against the build. Open taste calls are listed at the end and marked **(Q2)** etc. where they apply.
+The design is the HTML prototype at `docs/ui-draft/index.html` (v4). It is the source of truth for every screen, string, state, widget and notification; the rules behind it are in SPEC.md. This file holds only what the prototype can't say: how to read it, the rules it was built by, the decisions not to reopen, and the platform facts the Android build depends on.
 
-Source prefixes: **B** = `~/Projects/boing/app/src/main/java/vadiole/boing/ui/common/`, **U** = `~/Projects/unicode/app/src/main/kotlin/vadiole/unicode/ui/common/`, **T** = `~/Projects/tremor/app/src/main/kotlin/vadiole/tremor/view/`. Copy from main checkouts only, never the `<name>-<topic>` worktrees.
+## Reading the prototype
 
-## Principles
+**Run it:** `cd docs/ui-draft && PORT=4761 node server.mjs`, then open http://localhost:4761. Without `PORT` it takes 4747, the owner's live server, so pick another port. Served this way, comments save to `comments.json`; opened as a file, they stay in the browser's local storage (the HUD's "Copy all" exports them).
 
-1. **Green is the one thing to do here.** Each screen has at most one green element, and it is the action the person most likely came for. Cancel, Close, "Lock again" and anything optional are neutral.
-2. **No surprises while locked.** Every rule that applies on Lock is printed on Start first, in numbers: that the lock can't end early, how many pauses there are, and how to reach them once the phone has locked again. The pause level is the person's own choice of how strong the lock is, up to no pauses at all. Lock never shows a control that won't work; it says when it will, or that it won't.
-3. **One number per screen.** Each screen has a single dominant value (duration, countdown, time left). Everything else is smaller and quieter.
-4. **Reuse before inventing.** A need is met by a boing component as-is, then by a boing component with a parameter added. A new component needs a reason written in this file.
-5. **Facts, not feelings.** Copy states times and counts. Nothing praises, warns, celebrates or scolds.
+**What's on the board:** sections Live (the whole flow in one phone, with buttons to end the lock, stop Brick, turn off device admin, tap a widget or the notification), First run, Start, Undo, Lock, The end of a lock, Notification, Widgets. The live phone supports predictive back from its left edge.
 
-## Visual language
+**The HUD** sets what every frame shows: theme, wallpaper (each wallpaper is a sampled Material dynamic colour scheme, `SCHEMES`), phone (Pixel, Samsung or Xiaomi steps in guides), widget state, Ending early (Allowed or Strict), Full-screen timer (Off or On), slow motion 4×, comments. Keys: D theme, W wallpaper, P phone, S widget state, E ending early, F full-screen timer, V widget variant, X worst-case widget text, K end-of-lock version, N notification template, C comment, B back in the live phone, Esc leave comment mode. Query parameters `theme`, `wallpaper`, `phone` and `widgets` preset the HUD.
 
-### Colour
+**Variants:** chips under a frame switch between versions. The default is the chosen one; the others stay for comparison until the owner removes them. Current switches and their chosen value: end of a lock Shape (K; Ring, Type), notification template Android 17 (N; Platform says which API levels get the custom and the standard Android 12–16 versions), lock timer Clock (Units), End early Always (When no pause), after the hold This screen (Straight to the pause), End early during a pause No, offer copy A, first-run title "Your first lock", widget lead Duration (V; Lock label, End time), presets Connected (Shapes).
 
-`B/Palette.kt` copied as-is, with one token added: `accent`. `destructive` is dropped (nothing is destructive), and so are `darkInk`, `ink()` and `plateColor`, which only the uncopied `ActionCell` uses. Night is read once from `configuration.isNightModeActive`; a theme change recreates the view tree. The widget can't read `Palette`, so its colours are duplicated as resources in `values/` and `values-night/`.
+**Comments:** C, then click anything. A pin stores the text, the element (its `data-c` name and text), the frame and every HUD and variant setting at that moment. Replies go in the pin's `reply`; resolved pins show a tick.
 
-| Token | Light | Dark | Used for |
-|---|---|---|---|
-| `background` | `#E9E7E1` | `#1B1B1D` | Window; label on the default PrimaryButton |
-| `card` | `#F6F5F1` | `#262628` | Widget background in the Paper variant of SURFACES S2 (the default is the system neutrals) |
-| `track` | `#D3D0C8` | `#343437` | Hold control base, segmented track, quiet PrimaryButton fill |
-| `text` | `#1B1B1C` | `#EDEDEB` | Primary text, hero numbers, default PrimaryButton fill, roller ticks and centre line |
-| `raised` | `#F6F5F1` | `#545458` | Segmented pill (a `text` pill was the brightest thing on Start, louder than the green button) |
-| `secondary` | `#67666C` | `#8D8D91` | Supporting lines, roller labels (boing's values, unchanged) |
-| `accent` | `#156141` | `#2C7D58` | See below **(Q5)** |
-| `lightInk` | `#F4F4F2` | `#F4F4F2` | Label on `accent`, hold label |
-| `ripple` | `#1F000000` | `#29FFFFFF` | TextButton ripple |
+**Finding things in the source:** strings live next to the screen that uses them: `welcomeScreen`, `STEPS` and `GUIDES` (setup and per-maker steps), `startScreen` (cards, full-screen timer sheet, Keep Brick running sheet), `OFFERS`, `LEVEL_RULE`, `aboutScreen` (Settings), `undoScreen`, `lockScreen` (states, both sheets, the end screen), `noteState` (every notification), `lockWidget`, `presetsWidget`, `totalWidget`, `wstatus` (widget states). Kit helpers: `button(kind, …)`, `iconButton`, `listRow`, `group`, `sheet`, `Motion`. Every example time comes from the fake clock `NOW`, Sat 28 Nov 2026 20:05.
 
-Contrast (WCAG): `lightInk` on `accent` 6.8 light, 4.6 dark; `secondary` on `background` 4.6 light, 5.2 dark; `lightInk` on dark `track` 11.3. The hold progress, `accent` on dark `track`, is 2.5:1: acceptable for a fill that grows under the finger, and the label carries the control.
+**Archived versions:** `v1.html`, `v2.html`, `v3.html` with `comments-v1.json` to `comments-v3.json` show earlier rounds and the comments that shaped them. Read them, don't comment there: `v2.html` writes its comments into v4's `comments.json`.
 
-**Always dark:** Undo and Lock use the dark palette whatever the system theme, with light status and navigation bar icons. Setup and Start follow the system. From light Start to Undo, and back on Cancel, the window background animates between light `background` and `#1B1B1D` with the new screen's 260ms fade-in, after the old screen is out, on the same curve, and the bar icons flip 130ms into it. **(Q4)**
+## The rules
 
-**Accent is used only for:**
-- the fill of the screen's one primary action: Setup "Continue" / "Try again" / "Turn on" / "Open settings" / "Add tile" / "Done", Start "Lock for …", Paused "Unlock";
-- the progress fill of the hold control;
-- the launcher icon background, the widget glyph, and the notification `setColor` (`#2C7D58`).
+1. Value first: lead with what the person gets.
+2. Say less. Cut any line that doesn't change what the person does.
+3. Write as a person. Never "Brick" or "Android" as the subject of a sentence when "you", "the lock" or "your phone" works. Plain words, sentence case, no exclamation marks, no em dashes.
+4. Every state offers its next action as a real button.
+5. Don't show what isn't needed: no decorative icons, no status that repeats.
+6. One obvious primary action per screen.
+7. Layout stays put between states: same control, same place, same size.
+8. Real Material 3 Expressive: sizes, shapes, motion and colour roles from the Compose material3 source, not approximations. Reference implementation: `~/Projects/bugged/app/src/main/kotlin/vadiole/bugged/ui/`, brought into `ui/kit`.
+9. Survive real data: long locales, 12-hour clocks, big fonts, worst-case strings.
+10. Beautiful at the emotional moments, the end of a lock above all.
+11. Honest claims: never promise what the platform can't guarantee. Check platform behaviour before writing a claim.
+12. One name per concept across app, widget and notification.
 
-**Accent is never used for** text, numbers, icons inside the app, the duration roller (its centre line included), the segmented control, Undo, Finished, "Lock again", or any gradient or translucent tint.
+## Decisions
 
-### Type
+Settled with the owner. Reopen only with new evidence.
 
-System sans, Kit's typefaces: 400, 500 (`fontMedium`: segmented and TextButton labels, the "Pauses" heading and the Undo title), 600 (`fontSemibold`, also the selected segmented label). Every string containing a digit sets `fontFeatureSettings = "tnum"`, except the Start duration (`TEXT_DURATION`). Multi-word text uses boing phrase breaking (`phrased` in `B/Kit.kt`).
+**Layout and components**
+- Buttons side by side are right-aligned with the confirming action last, 8 dp apart (M3 AlertDialog): "Not now · Turn on", "Dismiss · Keep Brick running". Stacked buttons are full width, primary on top, 4 dp apart, 56 dp tall.
+- Sheets, M3 values where Compose has them and bugged's where it doesn't: container SurfaceContainerLow, 28 dp top corners, scrim 32% black, max width 640 dp, handle 32×4 dp OnSurfaceVariant with 22 dp above and below; content 24 dp from the sides; title headlineMedium emphasized; 12 dp to the body (bodyMedium); 16 dp from body to a step list; 24 dp from body to buttons; 16 dp plus the navigation bar under the last button.
+- A disabled tonal button holds the pause slot when no pause is available ("Next pause at 21:00", "No pauses left", "No emergency pause"): container onSurface at 10%, label at 38%. Same size and place as Emergency pause, so the slot never changes shape.
+- The lock screen has five fixed rows: label, time, line, main action, second action. Each keeps its height when empty.
+- One card at most above Start's controls (stopped, admin off, or the full-screen timer offer). Cards have no close icon; the text button dismisses.
 
-Sizes are Kit constants. Keep `TEXT_BODY` 17, `TEXT_CONTROL` 15, `TEXT_SECONDARY` 13; add four:
+**Lock screen and pause**
+- The hold lives inside the Emergency pause sheet, which states this lock's pause length, that the end time doesn't move, and what is left: "2 pauses left after this one.", "This is your last pause.", "The next one is at 21:00." The label is "Hold to pause".
+- Paused has one button, Lock now. Back and Home already close the screen.
+- No End early during a pause (it would make the 5 min wait skippable), none during the wait, none in the last 5 min. Outside Strict it shows in every other locked state, so leaving is never discovered late.
+- Pause ready keeps counting the lock, not the pause, so it never looks like a stalled timer.
+- No emergency pause: "No emergency pause" with the pause icon crossed out and "You can still answer calls." on Undo; a disabled button on the lock screen.
 
-| Constant | Size / weight | Where |
+**The end of a lock**
+- A screen, not a notification, that stays until Done. Version Shape: a 9-sided cookie in primaryContainer springs up from a small rotated circle, its lobes grow on an underdamped spring, then it drifts at 3°/s while the screen is on. The time locked sits inside on one line, scaled to fit, with "locked" under it. Done fills the pause slot. Fixed shape, no lobe per hour.
+- Rejected: the brick wall, waking the screen at or before the end (expecting the reward soon is what drives craving, [Dar et al. 2010](https://www.eurekalert.org/news-releases/756902); an ignored notification still costs attention, [Stothart et al. 2015](https://www.sciencedaily.com/releases/2015/07/150709133044.htm); and a lit screen interrupts meetings, dinner and sleep), points, streaks and celebration copy.
+
+**Start and Settings**
+- Welcome is one value screen; setup steps come at the first Lock tap, only the ones this phone needs, and the last goes straight to Undo.
+- Start's title is the total time locked; after a lock it counts up with a "+1 h 35 min" pill.
+- The full-screen timer is offered once, as a card on Start after the first lock, never in setup: it's secondary and its system name sounds alarming, so it's taught in context with a preview (NN/g permission requests; Android "Request special permissions").
+- Settings: Strict locks ("Locks can't end early."), Full-screen timer, Uninstall Brick ("Uninstalling from the home screen fails while locking is allowed."), Privacy policy, Rate on Google Play, Send feedback. Footer "Version 1.0 (1) · Made by @vadiole", @vadiole linking to https://vadiole.me. No Version row.
+
+**Notification and widgets**
+- The notification mirrors the lock screen: title = the lock screen's label, line = the line under the time, the number = the big timer, one button = the state's main button. No timestamp anywhere (`setShowWhen(false)`).
+- Emergency pause appears as a notification button only with the full-screen timer on (Platform explains why).
+- Lock widget layouts: 1×1 shape, 2×1 pill (default), 2×2 shape, 4×1 row. The shape is the button and holds the time; no lock glyph. Set to a time, the 2×2 is the night card.
+- Presets: an M3 connected button group, 2 dp gaps, 8 dp inner corners, outer corners from the launcher; the last used lock is filled and fully round, the night preset has its own tone, 4×2 adds end times.
+- A widget tap that starts a lock opens Undo already counting, so a stray tap costs one more tap.
+
+## Vocabulary
+
+One name per concept, everywhere.
+
+| Concept | Say | Never |
 |---|---|---|
-| `TEXT_HERO` | 88sp / 400, line height 1.0, tracking −0.02em | Lock time left, pause time left, Undo digit |
-| `TEXT_DURATION` | 88sp / 400, the hero's size and weight, so the number keeps its style when it starts counting on Lock; line height 1.0, tracking −0.02em, proportional figures (`pnum`: the string is centred and replaced on every step, and a tabular "1" left a wider gap before "h" than after it); units ("h", "min") at 0.5× on the digits' baseline | Start duration |
-| `TEXT_TITLE` | 28sp / 600, line height 34sp, tracking −0.01em | Setup titles, Finished |
-| `TEXT_HEADLINE` | 22sp / 500, line height 28sp, tracking −0.01em | Undo title, lighter than the digit under it so the digit leads (Principle 3) |
-| `TEXT_BODY` | 17sp / 400, line height 24sp | Setup paragraphs, supporting lines |
-| `TEXT_CONTROL` | 15sp / 400, line height 20sp | Start rules |
-| `TEXT_SECONDARY` | 13sp / 400 | Lock footnote, widget caption, Start's fixed rules, roller labels; the "Pauses" heading uses boing's section header style (B/Group.kt): 500, all caps, tracking 0.08em |
-
-Button and segmented labels keep the sizes set inside their components (PrimaryButton 17sp/600, TextButton and segmented 15sp). Line height and tracking for hero and title are set where each view is built; there is no typography system.
-
-- Hero never wraps: one line, font scale capped at 1.3×. Its size is fitted once when Lock opens, to the widest string that visit can show (the starting time left with every digit measured as "8", e.g. `88:88:88`, `8:88:88` or `88:88`), shrinking down to 48sp to fit the content width, and kept until Lock closes, Paused included. So "10:00:00" → "9:59:59" and "1:00:00" → "59:59" never change the size. At 88sp, 10 h and longer already shrinks on a 360dp phone.
-- The Start duration never wraps: one line, font scale capped at 1.3×, shrinks to fit the content width down to 20sp. The longest value is "23 h 55 min"; with small units it fits a 360dp phone at about 85sp.
-
-- Segmented labels: font scale capped at 1.3×, measured at 600 so the selected label fits too. When a label doesn't fit its segment with 8dp on each side, every label first shrinks together in 0.5sp steps down to 14sp (scaled), so they shrink to 14sp before wrapping; a label that still doesn't fit keeps 15sp and wraps to two lines at a word break, and the track and pill grow with it; all segments keep one height. Labels never ellipsize. A number stays with its word through a non-breaking space ("3 times"), so it counts as one word. Only a word wider than its segment shrinks every label together in 0.5sp steps, down to 13dp unscaled, each step measured at that size with 1px to spare, so a label never breaks inside a word ("Hourl / y" at 13sp × 1.3 on a 320dp phone). Where a word still doesn't fit at 13dp (about 280dp of content at the largest display size), the label padding drops from 8dp to 4dp and the steps run again; the last resort is 12dp. Tab moves through the segments in their reading order, also in right-to-left layouts. "Any time" wraps from 130% font on a 360dp phone; at 200% on 320dp the labels shrink.
-- Roller labels: font scale capped at 1.3×; the roller grows taller with them (DurationRoller).
-- Everything else wraps and never clips or ellipsizes.
-- Start-aligned text aligns to the view's start edge (`TEXT_ALIGNMENT_VIEW_START`), so in an RTL layout an English paragraph still lines up with the mirrored controls on the right; centred text stays centred.
-
-### Shape
-
-- **Pill:** a true full pill, corner radius exactly 50% of the measured height, so the ends are semicircles (owner confirmed). Drawn with `addSquircle` from `B/Squircle.kt` at radius h / 2, set when the size is known, as `PrimaryButton.onSizeChanged` already does; at that radius the shape must match `addRoundRect(rect, h / 2, h / 2)`, which is checked once in a screenshot. Heights grow with the label at large font sizes (56dp and 40dp are minimums), and the radius follows. Every button, the hold control, the segmented control and its pill, the roller's centre line and focus ring.
-- **Brick glyph:** three bricks in running bond: two 9 × 4.5 bricks on top, one centred below, 1.5 mortar between them, each brick's corner radius height / 8 (units of the notification size, 19.5 × 10.5 in all). A single rectangle read as the Do Not Disturb dash in the status bar and as a blank card on the launcher. Launcher icon 50dp wide; widget glyph 24 × 12.9dp; notification glyph 19.5 × 10.5dp, centred in its 24dp canvas, inside the status bar icon's 20dp live area.
-- **Widget:** the system radius `android.R.dimen.system_app_widget_background_radius`.
-- No cards, no shadows, no elevation, no dividers. Layers separate by tone only.
-
-### Space
-
-4dp grid. Steps used: 4, 8, 16, 24, 40. A hero number is 16dp from its neighbouring lines, measured from the glyphs: from its cap top to the line box above and from its baseline to the line box below. Its own box is trimmed to the caps with negative margins, (line height − cap height) split by the font's metrics, because at line height 1.0 a box-to-box 8dp reads as about 30dp.
-- Side margins 24dp; content centred with Kit's `centreContent` (`CONTENT_WIDTH` 600dp).
-- Primary button's bottom edge sits 24dp above the navigation bar inset.
-- Touch targets at least 48×48dp.
-
-## Components
-
-Seven pieces, copied from boing unless stated. Support files copied as-is: `B/Metrics.kt`, `B/Kit.kt` (plus the two constants above), `B/Squircle.kt`, `B/SpringAnimator.kt`. boing is minSdk 33 and Brick is 31, so the copied API 33 calls are guarded: `PHRASES`, `phrased()` and `setLineBreakConfig` run only on 33+ (plain line breaking below, and `PHRASES` built lazily so `Kit.kt` loads on 31). Not copied: `Lock.kt`, `Group.kt`, `ActionCell.kt`, `TickHaptic.kt`, `HumHaptic.kt`, boing's `HapticThread`, any Nav, anything from iroko.
-
-**Haptics** are one new file, `Haptics.kt`, with two calls on a view, both through `View.performHapticFeedback` so the system touch-feedback setting applies (boing's `TickHaptic` and `HumHaptic` use `USAGE_ACCESSIBILITY`, which ignores it):
-- `tick(view)`: `SEGMENT_FREQUENT_TICK` on API 34+, `CLOCK_TICK` on 31–33.
-- `mark(view)`: `SEGMENT_TICK` on API 34+, `CONTEXT_CLICK` on 31–33, so a stop feels different from a step there too.
-
-### PrimaryButton
-
-The one button. Source `B/PrimaryButton.kt` with two colour parameters added, a hold mode ported from `U/HoldActionCell.kt`, and the busy/trailing slot reserved only when one of them is set (today it always reserves about 73dp, which wraps "Lock for 23 h 55 min" from about 1.15× font):
-
-`PrimaryButton(context, palette, title, fill = palette.text, ink = palette.background)`
-
-- **Default** (Undo's Cancel): exactly boing's look, `text` fill and `background` label. Catching a mistake is Undo's job, so its one button is the brightest thing there.
-- **Quiet** (Lock's Close, Finished's Unlock and Close): `fill = track`, `ink = text`. On the always-dark Lock a `text` fill is a near-white slab, the brightest object on the phone at night; quiet matches the hold pill, so the bottom slot goes grey, green, grey.
-- **Accent:** pass `fill = accent`, `ink = lightInk`.
-- Height at least 56dp, growing with the label (existing); hold included. Width: the content width.
-- Label, press spring (scale 0.97, stiffness 2500, damping 0.55), 180ms title change (the old label fades out over 70ms, then the new one in over 110ms, so two labels never overlap), `Button` accessibility: existing code. A fill change (accent to default) runs with the title change. Setup changes the label as its block starts to fade out. No colour change on press, no haptic on tap.
-- `busy`, `trailing` and disabled stay in the file; no screen uses them.
-- **Double-tap guard:** a button that appears where another screen's button was (Cancel on Undo, "Lock for …" back on Start) ignores a touch whose down event came before it was attached or within `ViewConfiguration.getDoubleTapTimeout()` of it.
-
-**Hold mode** (Lock only). Ported from `U/HoldActionCell.kt` with these changes: 3000ms instead of 1000ms (SPEC), fill clipped to the pill path, one `mark` haptic on touch down instead of a tick every 100ms (SPEC: haptics mark the start), `LONG_PRESS` on completion kept as unicode has it, and the long-click listener removed so no path skips the wait. Unicode's drain (180ms, `DecelerateInterpolator(1.8f)`) and tap nudge (to 15% over 60ms, back over 180ms) are kept.
-- Base `track`, progress `accent` from the start edge (left in LTR, right in RTL). Label `lightInk`. No press scale: the pill keeps its size for the whole hold, so its edges stay on the column; the fill is the feedback.
-- Touch down changes the label from "Touch & hold to pause" to "Pausing in 3", then 2, then 1, at each whole second remaining.
-- Completion: see Lock > Paused. No fade-out.
-- Release, the finger moving more than 16dp outside the pill, focus loss or `ACTION_CANCEL` before completion: the fill drains and the label returns. No haptic, no message. A thumb drifting while it rests on the pill does not cancel.
-- TalkBack: the click action (`ACTION_CLICK`) is labelled "Pause for 5 minutes after waiting 3 seconds" (the level's pause length). Double tap starts the same 3000ms fill; `stateDescription` reads "Pausing in 3 seconds", 2, 1. A second double tap cancels and sets it to "Pause cancelled".
-- Keyboard (WCAG 2.1.1): holding Enter, Space or D-pad centre runs the same 3000ms hold as a finger, and releasing early drains it. Every PrimaryButton draws a focus ring when focused from a keyboard (2.4.7): a 2dp pill stroke in its label colour, inset 4dp, so it contrasts with any fill.
-
-### TextButton
-
-Low-emphasis action. Source `B/TextButton.kt` as-is, except the ripple mask's 24dp radius cap is removed so it stays a full pill when the button grows: at least 48dp tall, 15sp/500, `text` colour. Used for Paused "Lock again" and Setup "Not now".
-
-### SegmentedControl
-
-Pause level choice. Source `B/SegmentedControl.kt` with the lock glyph and `Lock.kt` dependency removed, and the fixed `corner` replaced by radius = measured track height / 2 (track and pill), since the track grows past 40dp at large font sizes. The pill is `raised` with every label in `text` (two parameters added, `pillColor` and `pillInk`, defaulting to boing's `text` / `background`), so the green button stays the one loud thing. The pill against the track is only 1.4:1 light and 1.65:1 dark, so the label inside the pill is also drawn at 600 (`fontSemibold`), clipped to the pill as it moves, and the labels outside it at 500: the selection never rests on tone alone (WCAG 1.4.11). Unselected labels stay in `text`; `secondary` there would be 3.7:1, under 1.4.3's 4.5:1 for 15sp. Track, 15sp/500 labels, spring (stiffness 600, damping 0.8) and `RadioGroup` accessibility stay boing's. The focus ring keeps boing's 2dp pill but is drawn in `text` at full opacity: boing's alpha 77 was 1.9:1 against the track, under WCAG 1.4.11's 3:1.
-- One segment per level, labels from the level list, so removing a level removes a segment and nothing else. Equal widths, height at least 40dp and growing with two-line labels (Type), touch area 48dp.
-- The group's accessibility label is "Pauses", so TalkBack reads "Pauses, Hourly, 2 of 4, selected".
-- Silent, as boing's: a segmented control is confirmed by its pill.
-
-### DurationRoller
-
-The only duration control: a plain horizontal ruler under a fixed centre line. The owner's rules: no numbers on the ruler, uniform and stable ticks, and a fast flick must look fast.
-
-- **Ruler:** a fixed strip from 5 min to 24 h, one identical tick per 5 min, 16dp apart (1.5dp × 16dp, `text` at 30%). No labels, no major ticks, nothing that changes with speed: a tick is always the same 5 min, so the two ends are real and stay where they are. Centre line: a fixed 3dp × 32dp pill in `text`. The view is 64dp tall and spans the full window width so a thumb in the side margin lands on it and never triggers Back; ticks are drawn inside the content column and fade over its outer 12%.
-- **Drag:** the ruler is glued to the finger. One `tick` haptic per change, at least 24ms apart. Past either end it rubber-bands (0.15) and springs back.
-- **Flick:** released at 250 dp/s or more, the ruler scrolls on with the platform's own fling physics (`android.widget.Scroller`), the same curve as every list on the phone, with no extra cap: about 1 h for a gentle flick, 4 h for a firm one, 11 h for a hard one, and the whole ruler at full speed. It stops softly at an end. The landing is rounded to 5 min, to 15 min from 1500 dp/s and to whole hours from 3000 dp/s, and is always at least one step in the flick's direction. A finger landing on a moving ruler stops it.
-- **Slow release:** settles on the nearest 5 min.
-- **RTL:** values grow toward the end edge.
-- **Accessibility:** `SeekBar` class, label "Duration", `RangeInfo` 5 to 1440, `stateDescription` the spoken duration and end time. Scroll actions and arrow keys move one step that grows with the value (5 min below 1 h, 15 min below 4 h, then 1 h); Page Up and Down 1 h, Home and End the limits; one custom action per common value (15 and 30 min, 1, 2, 4, 8 and 24 h). These play no haptic.
-- **Reduced motion:** the ruler still follows the finger; settle and flick land instantly.
-
-Two earlier versions were rejected by the owner: one changed a tick's worth with the finger's speed, one made a tick worth more during a flick, which left the ruler's ends unstable. Rounding rules are in `DurationSteps` (unit tested).
-
-**Duration readout.** Above the roller, always hours and two-digit minutes in the app's usual units, tabular figures, units at half size: "0 h 15 min", "1 h 35 min", "24 h 00 min". The digits hold their places while the value changes. The Start button keeps the prose form: "Lock for 1 h 35 min".
-
-### SwapText
-
-Text that changes state. Source `B/SwapText.kt` as-is (exit 140ms, enter 260ms after 40ms, 4dp blur, 3% shrink, `reserve`). Used for the Start allowance (level changes only), the Undo digit, and the Lock and Setup state swaps. Text that only ticks (countdowns) is a plain `TextView`.
-
-### Widget
-
-New, built with `RemoteViews`; defined in full in [SURFACES.md](SURFACES.md) (sizes from 1×1 up, three layouts by reported size, tokens, states and updates). The Widget screen section below summarises it.
-
-### Launcher icon
-
-Adaptive icon. Background `#156141`. Foreground: the brick glyph in solid `#F4F4F2`, 50dp wide, centred in the 108dp canvas. Monochrome layer: the same glyph. No other marks.
-
-## Screens
-
-Times below ("21:40") come from the end-time formatter in Copy rules. Durations follow Copy rules.
-
-Screen changes have no navigation stack: each screen replaces the window content with the old content fading out over 140ms on `(0.4, 0, 1, 1)` and the new content fading in over the next 260ms on `(0.32, 0.72, 0, 1)`, so two big numbers never overlap. The pinned button is one surface across the change: it stays in place while the old content leaves, then its label (and fill, Start to Undo and back) changes with the 180ms title change, so it never blinks out. Back on Setup or Start leaves the app; Back on Undo cancels.
-
-### Setup
-
-**Job:** get the phone ready, honestly, in the order that avoids a dead end. Shown on first run and whenever a step is missing and no lock is active. One screen, one step at a time: the blocking steps 1–4 for every requirement a lock can't run without, then the optional steps 5–7 that make it harder to slip out of, each shown once. Each step is skipped when already done (`Readiness`, read live). Layout for every step: `TEXT_TITLE` 40dp below the status bar, 24dp, `TEXT_BODY` paragraphs in `text` 16dp apart, left-aligned; PrimaryButton accent pinned at the bottom; on an optional step a TextButton "Not now" sits centred 16dp above it, in a slot every step reserves, so the button never moves between steps; content scrolls if it doesn't fit.
-
-**Changing steps.** A step change crossfades the title and paragraphs as one block (exit 140ms, enter 260ms after 40ms, the SwapText curves); a title that stays the same stays on screen and only the paragraphs crossfade. The button label's 180ms crossfade starts once the old block is out, so the new label never sits under the old step, and "Not now" fades with the block; taps are ignored until the new step is in. Every return to Brick re-reads the requirements before the first frame it draws: `onResume` after a system Settings screen or dialog, the permission result, the tile request's callback, and window focus coming back (the shade on 31–32, where the tile is added by hand). A met requirement moves on to the next step with that crossfade, so the old step is never left on screen and nothing jumps.
-
-1. **Screen lock** (only if none is set): title "Set a screen lock first", body "Brick uses your phone's own lock screen. Without a PIN, pattern or password it can't keep the phone locked. Swipe doesn't count.", button "Open settings" (security settings).
-2. **Device admin:** title "Brick locks this phone for a time you choose", body:
-   - "Once locked, the phone locks again every time it's unlocked, until the time is up. Before each lock you choose how often it can be paused, if at all."
-   - "Next, Android asks you to activate Brick as a device admin app. Brick uses it only to lock the screen. It has no internet access. You can turn it off in Settings when no lock is running. You can also turn it off during a pause, which ends the lock, and uninstalling Brick removes it."
-
-   Button "Continue" opens the system prompt. **Declined:** the first paragraph becomes "Without device admin access, Brick can't lock the screen."; the second starts "When you try again, Android asks you…" instead of "Next, …" and keeps the rest, so the reassurance (only the screen lock, no internet, can be turned off) is still there for the person who hesitated; button "Try again".
-3. **Notifications** (required, see SPEC "Observed on the emulator"; skipped when permission is granted, the channel is enabled and the notification shows on the lock screen: the channel is not Secret, not Minimized, not Low while silent notifications are hidden there, and the global lock-screen notifications setting is on): title "Keep the timer on the lock screen", body "Brick's notification is the way back to the timer and the pause while the phone is locked. Brick sends no other notifications, except to say a lock ended early." (SURFACES S4; without the notice the sentence ends at "no other notifications."), button "Continue" (system dialog). **Declined or channel blocked:** body becomes "Without notifications there's no way back to the pause after the phone locks again, so Brick can't lock yet."; the button stays "Continue" (the system dialog again) while Android can still ask, and becomes "Open settings" (the app's notification settings) once it can't. **Hidden on the lock screen:** body "Notifications are hidden on your lock screen. Show them in Settings so you can reach the pause.", button "Open settings"; when Brick's own channel is what hides it (Silent, Minimized or Secret), body "Brick’s timer notification is set to Silent or hidden from the lock screen, so the pause can’t be reached. Set it back to Default in Settings.", and the button opens the channel's settings. Start is not reachable until this step passes.
-4. **Background use** (only when battery settings restrict Brick, `ActivityManager.isBackgroundRestricted`): title "Let Brick run in the background", body "Battery settings restrict Brick, so Android would stop the lock partway. Allow background use to start a lock.", button "Open settings" (App info).
-
-Optional steps, in this order, each with the PrimaryButton and "Not now". A lock runs without them. Each is shown once: "Not now", a decline in a system dialog (tile, battery) or the requirement being met records it, and it doesn't come back, even after a force stop. Returning from Settings without granting leaves the step on screen for the person to grant or skip.
-
-5. **Display over other apps** (`Settings.canDrawOverlays`): title "Show the timer when the phone locks again", body "Then the timer and the pause come up first each time the phone locks, not only in the notification." / "In Settings this is “Display over other apps”: find Brick in the list and turn it on. Brick never draws over your apps.", button "Open settings" (`ACTION_MANAGE_OVERLAY_PERMISSION`, which opens the list on 31+). Brick watches the grant while Settings is open and comes back by itself once it lands, so the list never takes two Backs.
-6. **Quick Settings tile** (added, as `LockTile` reports): title "Add Brick to Quick Settings", body "It’s another way to the timer from the lock screen: swipe down and tap Brick.", button "Add tile" (`requestAddTileService`, 33+). The body adds "If Android adds it at the end, drag it to the first page so it’s one swipe away." (37 appends it alone on the last page), after, on 36+, where the add dialog preselects the small icon-only tile, "Pick the wide tile to see when the lock ends." On 31–32, where no app can ask, the body adds "Edit Quick Settings and drag Brick in." and the button is "Done"; adding the tile from the shade moves on by itself.
-7. **Battery** (`isIgnoringBatteryOptimizations`): title "Keep Brick running", body "Some phones stop apps to save battery, which can leave the phone unlocked partway through a lock." / "Next, Android asks whether Brick can always run in the background.", plus on Samsung "On Samsung phones, also add Brick to Never sleeping apps in battery settings." and on Xiaomi "On Xiaomi phones, also turn on Autostart for Brick and lock it in Recents."; button "Continue" (the system `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` dialog, the battery optimisation list where it can't open). **After an interruption:** when the after-lock line says Android stopped Brick and this step was skipped, it comes back once, with the first paragraph "Android stopped Brick during the last lock, so the phone wasn’t locked for part of it."
-
-No alarms step: `USE_EXACT_ALARM` is granted at install on 33+, and `SCHEDULE_EXACT_ALARM` is granted by default on 31–32.
-
-**Admin turned off later:** step 2 with title "Brick can't lock the screen", body "Its permission to lock the screen was turned off. Turn it on to start a lock.", button "Turn on".
-
-**System strings:** Device Admin `android:description`: "Used only to lock the screen during a lock you start." (Deviations); the prompt's explanation extra: "Brick uses this only to lock the screen during a lock you start." `onDisableRequested`: during a lock "This ends the lock now, before 21:40."; otherwise `null`.
-
-### Start
-
-**Job:** choose how long and how strict, read the rules, lock. Opening the app and pressing the button is a complete flow.
-
-**Default:** the last duration and pause level; on first run 15 min and Any time. Rotating, a theme or font change and process death keep the duration and level on screen, even if they were never locked.
-
-**Choosing the duration** is one gesture on one control: drag the DurationRoller to adjust exactly, or flick it to go far. The duration, its end time and the roller's centre line are stacked on one vertical axis, so the value, when it ends and the thing under the finger are one glance. There is no separate picker, sheet, mode or quick-choice row. There is no typed entry, which is where "15 h instead of 15 min" comes from (Lock Me Out review); 24 h needs a hard flick, and the end time and Undo show it before anything locks.
-
-Layout, top to bottom, in two groups: everything to read (the choice of strictness, what it allows and the fixed rules) is anchored 40dp below the status bar, and the duration, roller and button are anchored at the bottom, in thumb reach. The spare height sits between the two groups, above the duration, so a large number has air above it and empty space never sits between two blocks of text (Google Clock and Apple Clock timers keep text together the same way; a bottom-aligned column left the top 40% of the screen empty and looked unanchored):
-1. `TEXT_SECONDARY` `secondary` "Pauses" in the section header style (Type), start-aligned.
-2. 8dp: SegmentedControl: Any time, Hourly, 3 times, None.
-3. 16dp: the allowance, a `TEXT_CONTROL` 15sp paragraph (line height 20sp) in `secondary`, start-aligned, right under the choice that sets it (SwapText on a level change; replaced instantly when the duration changes its numbers). It keeps the height of the tallest level's paragraph at the current duration and width, so changing the level moves nothing: the allowance sentence below, then for Hourly from `h` = 4 "Unused pauses don't carry over.", and for Hourly at `h` ≤ 3 "Locks over 3 h get one each hour." **(Q2)**
-
-   **Allowance sentence.** One sentence per level, count first, used word for word on Start, Undo and the Lock footnote (which leads with what is left when pauses are counted), so the number is the first thing read. `h` is the number of hour windows (SPEC "Pause levels"); counts use plurals.
-   - Any time: "5 min pauses, no limit."
-   - Hourly: from `h` = 4, "%d pauses of 1 min, one each hour."; at `h` ≤ 3, "3 pauses of 1 min."
-   - 3 times: "3 pauses of 1 min."
-   - None: "No pauses."
-4. 16dp: the fixed rules, the same at every level, `TEXT_SECONDARY` in `secondary`, start-aligned, 8dp apart:
-   - "The lock can't be ended early. Calls and emergency calls still work."
-   - "Pause from the timer notification: touch & hold 3 s, then unlock with your PIN, pattern or password. Fingerprint and face unlock may not work." Hidden for None, keeping its place; it is last, so hiding it leaves no hole inside the text.
-5. At least 40dp (the flexible space): `TEXT_DURATION` (Type), centred on the roller's centre line, e.g. "1 h 35 min" with small units: the one number on the screen. Replaced instantly on every step.
-6. 4dp: `TEXT_BODY` `secondary` end time, centred: "Until 21:40" ("Until tomorrow, 07:40" after midnight), replaced on every step.
-7. 16dp: DurationRoller, full width.
-8. 24dp: PrimaryButton accent "Lock for 1 h 35 min"; with None "Lock for 1 h 35 min, no pauses", the words of the Undo title, so the strictest choice is named on the button that starts it. Label replaced instantly on every step and level change. Goes to Undo. It is the only green element; the roller and segmented control are neutral.
-
-The end time recomputes every minute while Start is visible. TalkBack: Start's pane title is the app name, so arriving on it is announced; after Cancel on Undo, accessibility focus moves to "Lock for …", since the button it was on is gone. When the two groups don't fit (large fonts), the content above the button scrolls with the 40dp minimum between them; the button stays pinned, and the scroll opens at the bottom so the duration and roller are in view. The scroll fades over 40dp at an edge with more content beyond it, so the pause choice above reads as there to scroll to and text never ends in a hard cut under the status bar.
-
-**After a lock that ended early or that Android interrupted:** the after-lock line (Lock > Finished) sits first in the reading group, `TEXT_SECONDARY` `secondary`, start-aligned, 24dp above "Pauses". After an early end it opens with "Your last lock ended early at 10:00." and the cause (SURFACES › Ended early), so the reason stays in the app once the notice and the widget clear. Shown while the end or the interruption happened today and until the next lock starts.
-
-**Edge states:** a missing screen lock or notification permission after Setup (including after a lock ended because one was removed) shows that Setup step instead of Start.
-
-### Undo
-
-**Job:** catch a mistaken start, which is only possible if the choice is visible. Always dark.
-
-Layout: the group is centred in the space above the button, as on Lock.
-1. `TEXT_HEADLINE` "Locking for 8 h"; with None, "Locking for 8 h, no pauses", so a remembered None never locks unnoticed.
-2. 16dp from the caps (Space): `TEXT_HERO` digit, 5 → 1, one per second, swapped with SwapText (the one countdown that animates). The window is 5 s, and 10 s with None or for a lock of 8 h or more, where a mistake costs the most (review evidence: "15 hr instead of 15 min", a "mistakenly" started 21-day detox); longer when the system "Time to take action" setting asks for more (`getRecommendedTimeoutMillis` with controls; WCAG 2.2.1); the digit and the announcement count from that. The window starts when the screen starts fading in (after the old screen is out), so the first digit is seen for its full second.
-3. 16dp below the baseline: `TEXT_BODY` `secondary`, wrapping: "Until tomorrow, 05:40." then the allowance sentence (Start); with None only the end time, since the title already says "no pauses".
-4. Bottom: PrimaryButton default "Cancel" (double-tap guard).
-
-TalkBack: on entry, accessibility focus moves to Cancel and the screen announces once "Locking for 8 hours in 5 seconds."; with None, "Locking for 8 hours with no pauses, in 5 seconds." The digit is not announced.
-
-At zero the lock is saved and Lock replaces Undo with no window animation (both are `#1B1B1D`, so only the content changes); the phone locks 300ms after Lock's first frame. No haptic, since no touch caused it. Cancel, Back or leaving Undo (SPEC) returns to Start with the same choices, and stops the countdown at the tap, so a Cancel in the last moment never starts the lock while Undo fades out. Nothing on Undo is green.
-
-### Lock
-
-**Job:** show how long is left and the way out. Always dark, over the keyguard.
-
-Layout: the bottom block is, top to bottom, the footnote slot (reserved at the height of the longest footnote this lock can show, at least two `TEXT_SECONDARY` lines and at least the 48dp of "Lock again", which shares it; both sit at the bottom of the slot, so a one-line footnote is the control's caption, not a line floating above it), 16dp, the control slot (the control's height, at least 56dp); the control's bottom edge sits 24dp above the navigation bar inset. The block keeps its height in every state, so the hero group, centred in the space above it, never moves. Within the group the hero never moves either: outside Finished, the line above the hero ("Paused", 16dp above its caps) keeps its place while hidden, and an equal hidden line sits 16dp under the end time, so the hero and end time are centred as if neither existed, and "Paused" appears above a hero that stays put.
-
-**Active, pause available**
-1. `TEXT_HERO` time left: "42:10" under an hour (M:SS), "1:42:10" from one hour (H:MM:SS). Plain TextView updated each second, not a live region; its content description is "42 minutes left, until 21:40", updated each minute and rounded down (at least 1 minute), so it never promises more time than is left.
-2. 16dp below the baseline: `TEXT_BODY` `secondary` "Until 21:40"
-3. Footnote, `secondary`, wrapping: the allowance sentence (Start); for Hourly from `h` = 4, what is left now instead, since the total stops being true once a pause is used: "1 pause of 1 min left this hour. One each hour."; for 3 times, and Hourly at `h` ≤ 3, the count comes first instead: "2 of 3 pauses left. 1 min each."
-4. Control slot: PrimaryButton hold, "Touch & hold to pause".
-
-**Active, pause not available:** the footnote is empty and the control slot holds one centred `TEXT_BODY` line in `secondary`, so it never reads as a button label: Hourly from `h` = 4, "Next pause at 21:00" (the time rounded up to the whole minute, so it never names a minute that has already come while the control is still away), or "No pauses left" when the next hour starts at or after the end; 3 times, and Hourly at `h` ≤ 3, used up "All 3 pauses used" (plurals); None "No pauses. Calls still work." When an hour window's pause becomes available the line swaps (SwapText) back to the control and footnote.
-
-**Paused.** Same screen, no screen change. At completion the full green hold pill becomes the accent "Unlock" pill in the same frame as the `LONG_PRESS` haptic (title crossfade, the fill already matches; the reservation is written right after that frame), the hero group swaps as one block (its text changes only while it is hidden), and 400ms later `requestDismissKeyguard` is called, so "Paused 5:00" is seen before the bouncer. Paused ignores touches until the finger that held lifts.
-1. `TEXT_BODY` `secondary` "Paused"
-2. 16dp above the caps: `TEXT_HERO` pause left, M:SS, e.g. "0:41"
-3. 16dp below the baseline: `TEXT_BODY` `secondary`: "Locks again at 20:46", or "Lock ends at 21:40" when the pause reaches the end.
-4. **Waiting for unlock** (keyguard still locked, up to 60 s after completion; SPEC): line 1 reads "Pause ready", since nothing is paused yet, the hero shows the full pause length, not counting, and line 3 reads "Starts when you unlock". TalkBack reads the hero as "Pause of 30 seconds, starts when you unlock". Control slot: PrimaryButton accent "Unlock" (calls `requestDismissKeyguard` again). If nobody unlocks within 60 s, the pause is returned and the screen swaps back to Active.
-5. **Unlocked:** when the PIN starts the pause, Lock closes itself as soon as the pause begins, without first showing this state (Android's own close-to-home motion follows, which an app can't replace on 33), so the pause goes to the phone and not to a Close tap; the notification counts the pause down. Opening Lock from the notification during the pause shows this state: the hero counts down. TextButton "Lock again" (ends the pause and locks now) sits in the footnote slot, right above the control slot, so both actions are in thumb reach; it never sits in the control slot itself, and the slot keeps its height in every state. Control slot: PrimaryButton quiet "Close", which finishes the activity, so a repeated tap on "Unlock" lands on something harmless.
-6. When the pause ends with Paused on screen, it swaps (SwapText) to the matching Active state. When the lock ends during a pause, it goes to Finished.
-7. TalkBack: each change between Active, Paused and Finished that happens while Lock is open sets the content's pane title to the new headline (the hero's description, or the Finished title), so it is announced without a touch.
-
-**Finished:**
-1. `TEXT_TITLE` "Lock ended at 21:40", or "Lock ended early at 21:40" when the lock ended before its end time
-2. 12dp: `TEXT_BODY` `secondary` "The phone won't lock again until you start a new lock."
-   - 16dp: the after-lock line, `TEXT_SECONDARY` `secondary`, centred: after an early end, first the cause as the notice words it ("The screen lock was removed."; left out when a force-stop sentence below already says it), then from the engine's interruption records one sentence per interruption: "Android stopped Brick at 14:32 for 3 min, so the phone wasn’t locked then." (the gap rounded to the nearest minute), or "Brick was force stopped at 14:32, which ended the lock." Hidden when there is none.
-3. Bottom: PrimaryButton quiet "Unlock". Calls `requestDismissKeyguard` and finishes the activity when its callback reports success or cancel. When the keyguard is already unlocked (the lock ended during an unlocked pause), the button is "Close" and finishes the activity.
-
-The group is centred in the space above the button, as on Lock. Opening Brick during a pause shows Paused. Start is never reachable during a lock.
-
-### Notification
-
-**Job:** the way back to Lock after any relock (SPEC "Observed on the emulator"), a Live Update on 36.1+, and a silent notice when a lock ends early. Defined in full in [SURFACES.md](SURFACES.md) Notification; this section keeps the channel and the rules other sections refer to.
-
-Channel "Lock timer", description "Keep this on Default. Silent hides the timer from the lock screen and ends the lock." (the channel page invites Silent, which ends the lock), channel id `lock`, `IMPORTANCE_DEFAULT` with no sound or vibration (a Low channel is hidden on the lock screen wherever silent notifications are hidden, the AOSP default; the earlier Low channel `session` is deleted), each notification `VISIBILITY_PUBLIC` (a channel's lock-screen visibility is the user's alone: Android ignores the app's value); small icon the brick glyph as an alpha-only 24dp vector; `setColor(#2C7D58)`; standard template with `BigTextStyle`; a countdown chronometer in the header (`setUsesChronometer(true)`, `setChronometerCountDown(true)`, `setWhen` the end shown), never typed seconds. A tap opens Lock. Reposted when dismissed (SPEC), without the Live Update for the rest of that lock. There is no Pause action: a pause always goes through the hold.
-
-| State | Title | Collapsed text | Expanded text |
-|---|---|---|---|
-| Locked, pause available | "Locked until 21:40" | "Tap, then hold 3 s to pause" | "Tap, then touch & hold 3 s to pause. " + the allowance sentence, or, when pauses are counted, Lock's footnote sentence "2 of 3 pauses left. 1 min each." |
-| Locked, next pause later | "Locked until 21:40" | "Next pause at 21:00" | "Next pause at 21:00. " + allowance, or the count sentence as above |
-| Locked, none left | "Locked until 21:40" | the Lock line: "No pauses left", "All 3 pauses used" or "No pauses. Calls still work." | same |
-| Waiting for unlock | "Locked until 21:40" | "Unlock to start the 5 min pause" | same |
-| Paused | "Locks again at 20:46" | "Lock ends at 21:40" | "Lock ends at 21:40. Tap to lock again sooner." |
-| Paused to the end | "Paused until 21:40" | "Then the lock ends." | same |
-| Ended early | "Lock ended early at 14:32" | the cause line (SURFACES) | same; not ongoing, no chronometer, clears itself an hour past the planned end, a tap opens Brick |
-
-A normal end posts nothing. The header chronometer counts to the lock end, or to the pause end while paused.
-
-### Widget
-
-**Job:** before a lock, when a lock started now would end; during a pause, how long until it locks again; after a lock, whether it ended as promised. Nothing starts from the widget. Defined in full in [SURFACES.md](SURFACES.md) Widget.
-
-- Sizes from 1×1 (`minResizeWidth`/`minResizeHeight` 40dp, target 2×1), three layouts by reported size (Compact, Row, Tall), the hero fitted per size and never autosized.
-- Colours: the system neutrals (`system_neutral1_50`/`900`, `system_neutral2_700`/`200`), the same in every state; the only colour is the `accent` glyph, shown idle (Tall) and before Setup.
-- Idle: "1 h 35 min lock ends at" over a `TextClock` running ahead by the remembered duration, with the allowance sentence as the line. Locked: "Locked until" over the static end, "1:42:10 left" as the line. Paused: "Locks again in" over a `Chronometer` countdown. Ended and Ended early stay until an hour past the planned end or until Brick opens.
-- Every number is a `TextClock` or `Chronometer`, so the launcher ticks it and Brick never wakes to redraw.
-
-## Motion and haptics
-
-| What | Values |
-|---|---|
-| Button press | scale 0.97, spring stiffness 2500, damping 0.55 |
-| Button title change | 180ms: old label out over 70ms, new label in over 110ms, linear |
-| Segmented pill | spring stiffness 600, damping 0.8 |
-| Roller under the finger | follows 1:1, no animation; ends rubber-band d × (1 − 1 / (x × 0.15 / d + 1)) |
-| Roller settle | exponential approach, 55ms time constant |
-| Roller flick | platform `Scroller` fling (DurationRoller) |
-| Text state swap | exit 140ms `(0.4,0,1,1)`, enter 260ms `(0.32,0.72,0,1)` after 40ms |
-| Screen change | old content out over 140ms `(0.4,0,1,1)`, then new content in over 260ms `(0.32,0.72,0,1)`; the window colour blends with the new content, after the old is out; the pinned button stays and changes its label and fill once the old content is out |
-| Launch | the splash glyph fades out over 100ms linear, then the splash over 200ms `(0.4,0,1,1)` after 60ms in one piece, replacing the system's top-down reveal that showed the button last, so the glyph never sits over Start |
-| Hold fill | 3000ms linear in; drain and nudge as unicode (`DecelerateInterpolator(1.8f)`) |
-| Hold complete to bouncer | 400ms; time, not animation, so not scaled |
-| Countdown | no animation; text replaced each second (except the Undo digit) |
-
-- All tweens and springs respect the animator duration scale; at scale 0 (`animatorsEnabled` false) every change is instant. The hold still takes 3000ms: it is time, not animation. The roller still follows the finger.
-- Nothing loops, pulses or bounces on colour or alpha.
-
-| Haptic | When |
-|---|---|
-| `tick` (`SEGMENT_FREQUENT_TICK` 34+, `CLOCK_TICK` 31–33) | each change of the roller value, at least 24ms apart |
-| `mark` (`SEGMENT_TICK` 34+, `CONTEXT_CLICK` 31–33) | hold touch down |
-| `LONG_PRESS` | hold completes |
-
-At most one haptic per frame. Nothing else vibrates: no haptic on button taps, segmented changes, roller ends, keyboard or TalkBack changes, cancel, release, the lock at the end of Undo, or finish. A roller haptic marks the value changing, not the touch.
-
-## Copy rules
-
-- Sentence case. No exclamation marks, no em dashes, no ellipses. Every full sentence ends with a period; buttons, titles, and single-fact lines ("Until 21:40", "No pauses left") don't.
-- Say "lock" to the person, never "session". "Pause" is the allowance; "Unlock" as a button label appears only on buttons that dismiss the keyguard.
-- Durations on screen: "5 min", "45 min", "1 h", "1 h 30 min", "24 h", from string resources (`%1$d h %2$d min`), never "hours", never "1.5 h". The hold is "3 s". Spoken text (content descriptions, `stateDescription`, announcements, `formatValue`) uses full words from `MeasureFormat` WIDE: "1 hour 30 minutes", "3 seconds". Every count uses `<plurals>`.
-- End times: one formatter for every placeholder (Start, Undo, Lock, Paused, notification, widget, `onDisableRequested`): `DateFormat.getTimeFormat`, so 12/24-hour follows the device, prefixed "tomorrow, " when it falls on a later calendar day than now. The time alone sits in a left-to-right isolate (U+2066 … U+2069), so a translated "tomorrow" keeps its own direction, and a non-breaking space keeps AM or PM on the time's line. (`BidiFormatter.unicodeWrap` was dropped: in a right-to-left context it adds RLMs around each wrap, which scrambled English sentences on Arabic and Hebrew phones.) A string that reads "at %s" has a tomorrow variant without "at" ("Locks again tomorrow, 00:03"). The widget puts "tomorrow" in its caption and formats the time without it. Shown end times are reformatted when the date changes; during a lock the service does this for the notification and widget. Countdowns and durations get the same isolate, so "1:42:10" never reorders in RTL.
-- Name pause levels on the segmented control only; everywhere else state their numbers.
-- The app name is a working name: it lives only in `app_name` and reaches copy through a placeholder. Where a plain noun works ("the timer notification"), copy uses the noun. Every "Brick" in this file's copy is that placeholder.
-- State the rule and the exit. Never mention failure, streaks, willpower, focus or wasted time.
-- Promise only what the keyguard allows everywhere: answering calls and emergency calls.
-- Buttons say what happens: "Lock for 1 h", "Unlock", "Lock again", "Cancel", "Close".
-- All strings in `strings.xml`.
-
-## Out of scope
-
-Onboarding tours, illustrations, cards, lists, settings screen, stats, streaks, sounds, custom fonts, a typography system, navigation library, predictive-back peek, per-digit rolling numbers, a keypad, drum wheels, a quick-choice row of durations, rate control by finger distance (iOS-style scrubbing), a picker sheet, editable or saved pause levels, a shorter maximum for any level, choosing an end time instead of a duration, extending a lock, starting from the widget, a separate rules screen, notification actions.
-
-## Open taste calls
-
-Built as recommended until the owner says otherwise.
-
-- **Q2** 1 min pauses for Hourly and 3 times. Unlocking no longer counts against it (the pause starts at unlock), but finding a code may still need longer; 3 min for 3 times would make two things vary at once. Recommended: keep 1 min for both.
-- **Q4** Undo and Lock always dark. Recommended: keep.
-- **Q5** The accent pair `#156141` / `#2C7D58`. Recommended: keep.
-- **Q7** Level labels "Any time · Hourly · 3 times · None" under the heading "Pauses". Considered: numbers only (∞ · 1/h · 3 · 0), cryptic; graded words (Light · Steady · Firm · Full), vague. Recommended: keep.
-- **Q8** The roller's finest step, 5 min (SPEC), so every haptic is a change that matters; 1 min would mean 1440 ticks. Recommended: keep.
+| a timed lock of the phone | lock; verb "Lock" ("Lock for 1 h 35 min", "Locking for 1 h 35 min") | session, block, "Start" as a verb |
+| a few minutes unlocked inside a lock | emergency pause ("Emergency pause" as label, button and sheet title; "pause" alone only where the surface already says it: Hold to pause, Pause ready, Paused, Next pause at 21:00, No pauses left) | break |
+| level None | No emergency pause | No pauses |
+| level rule | "5 min, any time" · "1 min, once an hour" · "1 min, 3 times" · "No emergency pause" | |
+| ending a pause | Lock now | Lock again |
+| staying locked (closes a sheet, cancels the wait, gives a pause back) | Keep locked | Cancel, Close |
+| the person ends a lock | End early, End this lock early?, End in 5 min, Ending early | quit, stop |
+| the phone or a fault ended a lock | Lock ended early at 19:12, plus the cause | stopped (as a title) |
+| the battery fix | Keep Brick running | |
+| the setting that removes ending early | Strict locks | hard mode |
+| the timer over the lock screen | full-screen timer | overlay |
+| device admin | locking ("Allow locking", "Turning off locking…"); "device admin app" only right before the system screen that uses the term | admin rights |
+
+Times, one template per meaning: "Locked until 21:40" while locked; "Until 21:40" inside a lock context (Start, Undo, widgets); "Lock ends at 21:40" when a pause outlasts the lock; "Locks again at 20:46" / "Locks again in" for a pause; "Next pause at 21:00"; "Ends at 20:10" under Ending early; "Ended at 21:40" and "1 h 35 min locked" after the end. "07:00 tomorrow" only when the time is more than 12 h away. Durations: "1 h 35 min", "1 h", "45 min". Times follow the device's 12- or 24-hour setting.
+
+## What the prototype can't show
+
+- **Strings outside the app** (device admin description, the deactivate warning, the notification channel name and description, widget picker descriptions) follow the rules and vocabulary above. They live in `strings.xml`.
+- **Accessibility:** the hold has a TalkBack and keyboard equivalent that keeps the 3 s wait; lock state changes are announced without a touch; spoken time left rounds down, so it never promises more; times and countdowns sit in a left-to-right isolate so RTL layouts don't reorder them; text wraps and never clips at large font sizes.
+- **Haptics,** through `View.performHapticFeedback` so the system setting applies: a tick per roller step, a mark on hold touch-down, `LONG_PRESS` when the hold completes, one `CONFIRM` when the end shape settles. Nothing else vibrates.
+- **Motion** follows the animator duration scale and is instant at scale 0; the 3 s hold is time, not animation, and never scales. The end screen's drift runs only while the screen is on.
+- **The roller's** rounding and flick rules are in `DurationSteps` (unit tested).
+
+## Platform
+
+Facts the design depends on. "31" and "37" mean observed on that API level's emulator (ENGINE.md has the runs).
+
+**Lock screen and the notification**
+- Tapping the notification body opens a `showWhenLocked` activity over the lock screen without the PIN. That is the guaranteed way back to the lock screen in every state. (AOSP `StatusBarNotificationActivityStarter`; 31, 37)
+- On the lock screen, an action whose PendingIntent opens an activity, or that sets `setAuthenticationRequired(true)`, shows the PIN first; a broadcast action without auth fires directly. (AOSP [`StatusBarRemoteInputCallback`](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBarRemoteInputCallback.java); [`setAuthenticationRequired`](https://developer.android.com/reference/android/app/Notification.Action.Builder#setAuthenticationRequired(boolean))) So: Unlock sets auth required; Lock now and Keep locked are broadcasts.
+- A broadcast started by a notification can't start an activity on target 31+ (trampoline block), unless the app holds Display over other apps: `BackgroundActivityStartController` allows it as `BAL_ALLOW_SAW_PERMISSION`. So the Emergency pause button exists only when `Settings.canDrawOverlays()`. ([Trampolines](https://developer.android.com/about/versions/12/behavior-changes-12#notification-trampolines); [background starts](https://developer.android.com/guide/components/activities/background-starts); AOSP [`BackgroundActivityStartController`](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/services/core/java/com/android/server/wm/BackgroundActivityStartController.java))
+- Channel `lock` is `IMPORTANCE_DEFAULT` with no sound: a Low channel is hidden on the lock screen wherever silent notifications are hidden, the AOSP default. Each post is also silent by itself, since Settings restores the default sound when someone sets the channel back from Silent to Default. Notifications are `VISIBILITY_PUBLIC`; nothing in them is private. (ENGINE §1; 37)
+- A foreground-service notification can be swiped away on Android 14+, so it is reposted on dismiss, without promotion for the rest of that lock. ([Android 14 changes](https://developer.android.com/about/versions/14/behavior-changes-all))
+- Full-screen intents are not used: Play grants `USE_FULL_SCREEN_INTENT` by default only to calling and alarm apps from Android 14, and on 37 each one wakes the screen. ([FSI limits](https://source.android.com/docs/core/permissions/fsi-limits); ENGINE C10)
+
+**Notification templates by API level**
+- 37+: `MetricStyle` with one metric, `setRequestPromotedOngoing(true)`, `setShowWhen(false)`, `setUsesChronometer(false)`. Locked: `TimeDifference.forTimer(end, FORMAT_CHRONOMETER)`; paused and ending early: the same to the end of the pause or the wait. Title and line share the row with the number (60% of the width at most), so keep them short. Leave short critical text unset so the status bar chip ticks with the metric. (SDK 37 `Notification.MetricStyle`)
+- 36.1 with Live Updates allowed: the standard template, promoted, which keeps the chip and the always-on display.
+- 31–36.0: `DecoratedCustomViewStyle` with a RemoteViews `Chronometer` (`setChronometerCountDown`) as the big timer; the collapsed custom area is at most 48 dp. The system draws the header and buttons.
+- A Live Update needs `POST_PROMOTED_NOTIFICATIONS`, ongoing, a title, no custom views, not colorized, not a group summary, a channel above MIN, and must not be reposted promoted after the person dismisses it. It is expanded by default and can't be collapsed. ([Live Updates](https://developer.android.com/develop/ui/views/notifications/live-update))
+- Buttons are start-aligned by the platform; on a Live Update a single button is a full-width outlined pill. An app can't change either. The always-on display shows the timer once a minute as `1:35:--`.
+- One UI 8 (Now Bar) and HyperOS 3 show Android 16 Live Updates with their own button styles; One UI's "Icons only" lock screen shows no card until the icon is tapped. ([SamMobile](https://www.sammobile.com/news/one-ui-8-now-bar-integrates-android-16-live-updates/))
+
+**The end screen**
+- An activity with `setShowWhenLocked(true)` draws over the lock screen when it is top resumed. Ending a lock means no further `lockNow()`; the person's lock screen stays. No `setTurnScreenOn` (ENGINE C8).
+- Starting the end screen at zero from the foreground service is a background activity start; Display over other apps exempts it (`BAL_ALLOW_SAW_PERMISSION`). Without it, the notification's tap opens the end screen; with targetSdk 35+ the PendingIntent needs `setPendingIntentCreatorBackgroundActivityStartMode(MODE_BACKGROUND_ACTIVITY_START_ALLOWED)`. ([background starts](https://developer.android.com/guide/components/activities/background-starts))
+- Done calls `requestDismissKeyguard()` and finishes on success.
+
+**Device admin and uninstall**
+- Only `<force-lock/>`; consumer use of it stays supported after the device admin deprecation. ([deprecation](https://developers.google.com/android/work/device-admin-deprecation))
+- An app can't block its own deactivation; during an emergency pause system Settings can turn admin off and end any lock.
+- With admin active, launcher and `adb uninstall` fail with `DELETE_FAILED_DEVICE_POLICY_MANAGER` ("Can't uninstall active device admin app", PackageInstaller `uninstall_failed_device_policy_manager`); App info > Uninstall opens Settings' `DeviceAdminAdd` with "Deactivate & uninstall". Play Store untested.
+- In-app uninstall: `removeActiveAdmin`, wait for `onDisabled` or `isAdminActive` false, then `ACTION_DELETE` with a `package:` URI.
+
+**Widgets**
+- `RemoteViews` only: platform layouts and views, no custom views, no animation beyond drawable state changes. ([RemoteViews](https://developer.android.com/reference/android/widget/RemoteViews)) Press feedback is a `StateListDrawable` with about 150 ms enter and exit fades; a pressed tile swaps to fully rounded with an 8–12% state layer, a pressed shape to a smoother version. Crossfade, not morph.
+- One layout per reported size with `RemoteViews(Map<SizeF, RemoteViews>)` (31+). ([layouts](https://developer.android.com/develop/ui/views/appwidgets/layouts))
+- Shapes are square centred VectorDrawables, not bitmaps: bitmaps in a RemoteViews may total at most screen width × height × 4 × 1.5 bytes. ([`updateAppWidget`](https://developer.android.com/reference/android/appwidget/AppWidgetManager#updateAppWidget(int,%20android.widget.RemoteViews))) Rectangles use `setViewOutlinePreferredRadiusDimen(android.R.dimen.system_app_widget_background_radius)` with `clipToOutline`; tiles use `system_app_widget_inner_radius` outer corners, 8 dp inner, 2 dp margins.
+- Every number is a `Chronometer` (countdowns) or `TextClock` (end times, through a fixed-offset zone of local offset + duration, `widget/IdleClock.kt`), so the launcher ticks it and Brick never wakes to redraw.
+- Configuration on add and from long-press: `android:configure` with `widgetFeatures="reconfigurable|configuration_optional"`, defaults for both widgets. ([configuration](https://developer.android.com/develop/ui/views/appwidgets/configuration))
+- A tap that starts a lock is an activity PendingIntent straight to Undo, no broadcast trampoline (background starts above).
+- Nothing can be pushed before the first unlock after boot ("User 0 must be unlocked for widgets to be available"); push on `USER_UNLOCKED`. (37)
+- Quality target: Tier 1 of the [widget quality guide](https://developer.android.com/design/ui/mobile/guides/widgets/widget_quality_guide): dynamic colour, system corner radii, layouts from 1×1, configuration, a generated preview (`setWidgetPreview`, 35+).
+- Lock-screen widgets: Pixel has a lock-screen widget page from Android 16 QPR2 (press reports); the provider declares `keyguard`. Whether a tap there opens the lock screen without the PIN is unverified.
 
 ## Deviations
 
-Where the build differs from this brief, and why. Each was found on the emulator, not on paper.
-
-- **The Device Admin description drops the app name** ("Used only to lock the screen during a lock you start."): a manifest string can't take the name placeholder, and the system prints the app name right above it.
-- **The Lock hero group crossfades as one block** between Active, Paused and Finished (exit 140ms, enter 260ms after 40ms, the SwapText curves) instead of a SwapText per line, because the lines above and below the hero appear and disappear and a per-line blur would move them through each other. Lines that change in place (the line under the hero, the footnote) use SwapText.
-- **Setup steps crossfade as one block** instead of a SwapText per line, for the same reason: a step's paragraph count changes, and a paragraph disappearing under a per-line swap made the button area and the lines below jump.
-- **Footnote and Lock lines are centred**, matching the centred hero group; the brief doesn't say.
-- **API 31–32:** `ValueAnimator.getDurationScale()` is API 33, so on 31–32 the spring and screen motion read the scale as 1 or 0 (animations on or off); a custom scale such as 0.5× is not followed there. The segmented control's "Pauses" group title is spoken through `containerTitle` only on API 34+; below that the "Pauses" header stays in the accessibility tree as a heading, so TalkBack still names the group.
-- **The roller's keyboard focus ring is 36dp tall, not 48dp**, so it frames the ticks without covering the labels above them.
-- **On Lock, TalkBack reads the end time once:** the countdown's description already says "until …", so the line under it is hidden from TalkBack while locked (it is read while paused, where it says something new).
-- **No single word alone on a last line.** Android's balanced breaking leaves the last line out of its balancing, so it doesn't prevent orphans. `Text` (a `TextView` used for titles and multi-line text, SwapText included) measures again and narrows the wrap width. Centred text does so when the last line is under 40% of the width, to the average line width, on both sides, widened until the line count is back. Start-aligned text does so only when the last line is a single word, and only as far as needed, in 1/40 steps, so paragraphs in one column keep the same right edge. Numbers stay with their units through non-breaking spaces ("3 s"), a duration stays whole ("1 h 30 min" wraps as one unit), and so do "touch & hold" and "if at all", whose last words were left alone on 31–32, where phrase breaking doesn't exist.
+Where the build differs from the prototype, and why. None recorded yet: the v4 screens aren't built.

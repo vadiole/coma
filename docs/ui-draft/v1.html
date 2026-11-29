@@ -1,0 +1,1200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brick UI draft v1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=block" rel="stylesheet">
+<style>
+:root { --brand: "Google Sans Flex", "Google Sans", "Roboto Flex", Roboto, system-ui, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--pageInk); font: 400 14px/20px var(--brand); position: relative; min-height: 100vh; -webkit-font-smoothing: antialiased; }
+body[data-theme="light"] { --page: #ecebe7; --pageInk: #1b1b1c; --pageMuted: #67666c; --chip: #ffffff; --chipLine: #d3d0c8; }
+body[data-theme="dark"] { --page: #0c0c0d; --pageInk: #ededeb; --pageMuted: #8d8d91; --chip: #1d1d1f; --chipLine: #343437; }
+body.commenting, body.commenting * { cursor: crosshair !important; }
+
+#hud { position: sticky; top: 0; z-index: 200; background: var(--page); border-bottom: 1px solid var(--chipLine); padding: 12px 24px 10px; }
+#hud .line { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
+#hud h1 { font: 600 16px/24px var(--brand); margin: 0 8px 0 0; }
+#hud .set { display: flex; gap: 4px; align-items: center; }
+#hud .name { color: var(--pageMuted); margin-right: 4px; font-size: 13px; }
+.chip { font: 500 13px/18px var(--brand); padding: 6px 12px; border-radius: 16px; border: 1px solid var(--chipLine); background: var(--chip); color: var(--pageInk); cursor: pointer; }
+.chip.on { background: var(--pageInk); color: var(--page); border-color: var(--pageInk); }
+.chip.hot { background: #ff5a1f; color: #fff; border-color: #ff5a1f; }
+#hud .keys { color: var(--pageMuted); font-size: 12px; line-height: 16px; margin-top: 8px; }
+
+#board { padding: 8px 24px 96px; }
+section h2 { font: 600 20px/28px var(--brand); margin: 32px 0 4px; }
+section p.note { margin: 0 0 12px; color: var(--pageMuted); max-width: 720px; }
+.row { display: flex; flex-wrap: wrap; gap: 32px 28px; align-items: flex-start; }
+.frame .cap { font-size: 13px; line-height: 18px; color: var(--pageMuted); margin-bottom: 8px; }
+.frame-body { position: relative; width: 360px; }
+.under { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+
+.phone { width: 360px; height: 800px; border-radius: 36px; overflow: hidden; position: relative; background: var(--surface); color: var(--onSurface); box-shadow: 0 0 0 1px var(--chipLine), 0 12px 32px rgba(0,0,0,.12); user-select: none; -webkit-user-select: none; touch-action: none; }
+:where(.phone) button { font: inherit; border: 0; background: none; color: inherit; padding: 0; margin: 0; cursor: pointer; text-align: inherit; -webkit-tap-highlight-color: transparent; }
+.status { position: absolute; top: 0; left: 0; right: 0; height: 28px; z-index: 60; display: flex; justify-content: space-between; align-items: center; padding: 2px 22px 0; font: 500 13px/16px var(--brand); pointer-events: none; }
+.status .ms { font-size: 16px; margin-left: 2px; font-variation-settings: 'FILL' 1; }
+.handle { position: absolute; bottom: 8px; left: 50%; width: 108px; height: 4px; margin-left: -54px; border-radius: 2px; background: var(--onSurface); opacity: .8; z-index: 60; pointer-events: none; }
+.stage { position: absolute; inset: 0; background: #000; }
+.screen { position: absolute; inset: 0; background: var(--surface); display: flex; flex-direction: column; padding: 28px 0 24px; transform-origin: 50% 50%; }
+.scrim { position: absolute; inset: 0; background: #000; opacity: .3; }
+.edge { position: absolute; left: 0; top: 28px; bottom: 24px; width: 18px; z-index: 40; pointer-events: none; }
+
+.ms { font-family: 'Material Symbols Rounded'; font-weight: normal; font-style: normal; font-size: 24px; line-height: 1; letter-spacing: normal; text-transform: none; display: inline-block; white-space: nowrap; direction: ltr; font-feature-settings: 'liga'; width: 1em; height: 1em; overflow: hidden; flex: none; }
+
+.t-displaySmall { font: 400 36px/44px var(--brand); }
+.t-headlineMedium { font: 400 28px/36px var(--brand); }
+.t-titleLarge { font: 400 22px/28px var(--brand); }
+.t-titleMedium { font: 500 16px/24px var(--brand); letter-spacing: .15px; }
+.t-bodyLarge { font: 400 16px/24px var(--brand); letter-spacing: .5px; }
+.t-bodyMedium { font: 400 14px/20px var(--brand); letter-spacing: .25px; }
+.t-bodySmall { font: 400 12px/16px var(--brand); letter-spacing: .4px; }
+.t-labelLarge { font: 500 14px/20px var(--brand); letter-spacing: .1px; }
+.t-hero { font: 400 88px/1 var(--brand); letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.em { font-weight: 500; }
+.muted { color: var(--onSurfaceVariant); }
+.center { text-align: center; }
+
+.btn { position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; height: 40px; padding: 0 16px; border-radius: 20px; font: 500 14px/20px var(--brand); letter-spacing: .1px; white-space: nowrap; flex: none; }
+.btn.large { height: 56px; padding: 0 24px; border-radius: 28px; font: 500 16px/24px var(--brand); letter-spacing: .15px; }
+.btn.filled { background: var(--primary); color: var(--onPrimary); }
+.btn.tonal { background: var(--secondaryContainer); color: var(--onSecondaryContainer); }
+.btn.text { color: var(--primary); }
+.btn::after, .iconbtn i::after, .seg::after, .lrow::after, .remind::after { content: ''; position: absolute; inset: 0; background: currentColor; opacity: 0; transition: opacity .15s linear; pointer-events: none; }
+.btn:active::after, .iconbtn:active i::after, .seg:active::after, .lrow:active::after, .remind:active::after { opacity: .1; }
+.iconbtn { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; position: relative; flex: none; color: var(--onSurfaceVariant); }
+.iconbtn i { position: absolute; inset: 4px; border-radius: 20px; overflow: hidden; }
+.iconbtn .dot { position: absolute; top: 10px; right: 10px; width: 8px; height: 8px; border-radius: 4px; background: var(--primary); }
+.iconbtn .dot.err { background: var(--onErrorContainer); }
+
+.topbar { height: 64px; display: flex; align-items: center; padding: 0 4px; flex: none; }
+.topbar .title { flex: 1; padding: 0 12px; }
+
+.setup-scroll { flex: 1; min-height: 0; padding: 0 24px; overflow: hidden; }
+.badge { width: 72px; height: 72px; position: relative; display: flex; align-items: center; justify-content: center; color: var(--onPrimaryContainer); margin-top: 24px; }
+.badge svg.shape { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--primaryContainer); }
+.badge .ms, .badge .glyph { position: relative; font-size: 32px; }
+.badge .glyph { width: 34px; }
+.setup-scroll h3 { margin: 24px 0 0; color: var(--onSurface); }
+.setup-scroll p { margin: 12px 0 0; color: var(--onSurfaceVariant); }
+.footer { flex: none; display: flex; flex-direction: column; gap: 4px; padding: 8px 24px 16px; }
+.footer .slot { height: 40px; display: flex; justify-content: center; }
+
+.start-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 16px; }
+.remind { position: relative; overflow: hidden; height: 48px; flex: none; display: flex; align-items: center; gap: 4px; padding: 0 8px 0 12px; margin: 0 4px 4px; border-radius: 16px; color: var(--onSurfaceVariant); width: calc(100% - 8px); }
+.remind span.txt { flex: 1; }
+.remind.err { background: var(--errorContainer); color: var(--onErrorContainer); }
+.label { padding: 8px 8px; color: var(--onSurfaceVariant); flex: none; }
+.group { display: flex; gap: 2px; flex: none; }
+.seg { position: relative; overflow: hidden; flex: 1; height: 48px; display: flex; align-items: center; justify-content: center; font: 500 14px/20px var(--brand); letter-spacing: .1px; white-space: nowrap; }
+.card { background: var(--surfaceContainer); border-radius: 28px; padding: 16px 20px 18px; margin-top: 12px; flex: none; }
+.card .extra { min-height: 16px; margin-top: 2px; color: var(--onSurfaceVariant); }
+.rule { display: flex; gap: 12px; margin-top: 10px; color: var(--onSurfaceVariant); }
+.rule .ms { font-size: 18px; margin-top: -1px; }
+.rule.gone { visibility: hidden; }
+.spacer { flex: 1; min-height: 8px; }
+.herowrap { width: 100%; text-align: center; height: 88px; display: flex; align-items: flex-end; justify-content: center; flex: none; }
+.herowrap .u { font-size: .5em; letter-spacing: 0; }
+.until { text-align: center; margin-top: 4px; color: var(--onSurfaceVariant); flex: none; }
+.roller { position: relative; height: 64px; margin: 12px -16px 0; overflow: hidden; flex: none; cursor: grab; -webkit-mask-image: linear-gradient(90deg, transparent 4%, #000 20%, #000 80%, transparent 96%); mask-image: linear-gradient(90deg, transparent 4%, #000 20%, #000 80%, transparent 96%); }
+.roller .strip { position: absolute; left: 0; top: 24px; height: 16px; width: 4594px; background-image: repeating-linear-gradient(90deg, var(--outline) 0 1.5px, transparent 1.5px 16px); will-change: transform; }
+.roller .needle { position: absolute; left: 50%; top: 16px; width: 3px; height: 32px; margin-left: -1.5px; border-radius: 1.5px; background: var(--onSurface); }
+.start-body > .btn { margin: 20px 8px 16px; }
+
+.sheet-scrim { position: absolute; inset: 0; background: rgba(0,0,0,.32); z-index: 20; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 21; background: var(--surfaceContainerLow); border-radius: 28px 28px 0 0; padding: 0 16px 40px; }
+.sheet .grab { width: 32px; height: 4px; border-radius: 2px; background: var(--outline); opacity: .6; margin: 12px auto 16px; }
+.sheet h4 { margin: 0 8px 16px; }
+.sheet .btn.text { margin: 12px auto 0; width: max-content; }
+.lgroup { display: flex; flex-direction: column; gap: 2px; }
+.lrow { position: relative; overflow: hidden; display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 10px 16px; background: var(--surfaceContainer); border-radius: 4px; width: 100%; color: var(--onSurface); }
+.sheet .lrow { background: var(--surfaceContainerHigh); }
+.lrow:first-child { border-top-left-radius: 16px; border-top-right-radius: 16px; }
+.lrow:last-child { border-bottom-left-radius: 16px; border-bottom-right-radius: 16px; }
+.lrow .main { flex: 1; min-width: 0; }
+.lrow .sub { color: var(--onSurfaceVariant); display: block; }
+.lrow .ms, .lrow .val { color: var(--onSurfaceVariant); }
+.lrow.err { background: var(--errorContainer); color: var(--onErrorContainer); }
+.lrow.err .sub, .lrow.err .ms { color: var(--onErrorContainer); }
+
+.about { flex: 1; min-height: 0; padding: 0 16px; overflow: hidden; }
+.appicon { width: 96px; height: 96px; border-radius: 30px; background: #156141; display: flex; align-items: center; justify-content: center; margin: 8px auto 28px; color: #f4f4f2; }
+.appicon .glyph { width: 50px; }
+.about .lgroup { margin-top: 16px; }
+.about .fine { margin: 8px 16px 0; color: var(--onSurfaceVariant); }
+
+.mid { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 24px; position: relative; }
+.undo-wrap { position: relative; display: flex; align-items: center; justify-content: center; margin: 16px 0; height: 96px; }
+.undo-wrap.shaped { width: 220px; height: 220px; color: var(--onPrimaryContainer); }
+.undo-shape { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--primaryContainer); }
+.undo-digit { position: relative; }
+
+.lock-inner { display: flex; flex-direction: column; align-items: center; position: relative; width: 100%; }
+.lock-top { height: 32px; display: flex; align-items: center; margin-bottom: 12px; color: var(--onSurfaceVariant); }
+.lock-top.hidden { visibility: hidden; }
+.lock-top .tag { background: var(--secondaryContainer); color: var(--onSecondaryContainer); padding: 6px 16px; border-radius: 16px; }
+.lock-sub { margin-top: 12px; color: var(--onSurfaceVariant); }
+.lock-pad { height: 44px; }
+.ring { position: absolute; left: 50%; top: 50%; width: 312px; height: 312px; margin: -156px 0 0 -156px; pointer-events: none; }
+.ring path { fill: none; stroke-width: 6; stroke-linecap: round; }
+.ring .track { stroke: var(--secondaryContainer); }
+.ring .wave { stroke: var(--primary); }
+.lock-bottom { flex: none; padding: 0 24px 16px; }
+.lock-foot { min-height: 48px; display: flex; align-items: flex-end; justify-content: center; text-align: center; color: var(--onSurfaceVariant); margin-bottom: 16px; }
+.lock-slot { height: 56px; display: flex; align-items: center; justify-content: center; }
+.lock-slot > .btn, .lock-slot > .hold { width: 100%; }
+.hold { position: relative; height: 56px; border-radius: 28px; overflow: hidden; background: var(--surfaceContainerHighest); display: block; }
+.hold-fill { position: absolute; inset: 0; background: var(--primary); clip-path: inset(0 100% 0 0); }
+.hold-lbl { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 500 16px/24px var(--brand); letter-spacing: .15px; color: var(--onSurface); font-variant-numeric: tabular-nums; }
+.hold-lbl.over { color: var(--onPrimary); clip-path: inset(0 100% 0 0); }
+
+.pin { position: absolute; z-index: 100; width: 26px; height: 26px; margin: -26px 0 0 0; border-radius: 13px 13px 13px 2px; background: #ff5a1f; color: #fff; font: 600 12px/26px var(--brand); text-align: center; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+.pin.done { background: #8d8d91; }
+.pin.replied { outline: 2px solid #1f8fff; }
+#pagepins { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+#pop { position: fixed; z-index: 300; width: 300px; background: var(--chip); color: var(--pageInk); border: 1px solid var(--chipLine); border-radius: 16px; padding: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.25); cursor: default !important; }
+#pop * { cursor: auto !important; }
+#pop button { cursor: pointer !important; }
+#pop .meta { font-size: 12px; line-height: 16px; color: var(--pageMuted); margin-bottom: 8px; }
+#pop textarea { width: 100%; min-height: 72px; resize: vertical; font: 400 14px/20px var(--brand); border: 1px solid var(--chipLine); border-radius: 8px; padding: 8px; background: transparent; color: inherit; outline: none; }
+#pop .reply { margin-top: 8px; padding: 8px; border-radius: 8px; background: rgba(31,143,255,.12); font-size: 13px; line-height: 18px; white-space: pre-wrap; }
+#pop .acts { display: flex; gap: 6px; justify-content: flex-end; margin-top: 8px; }
+</style>
+</head>
+<body data-theme="light">
+<div id="hud" class="c-ui"></div>
+<main id="board"></main>
+<div id="pagepins"></div>
+<script>
+const SCHEMES = {
+  green: {
+    light: { primary: '#2D6A4A', onPrimary: '#FFFFFF', primaryContainer: '#B0F1C8', onPrimaryContainer: '#0F5133', secondaryContainer: '#D1E8D6', onSecondaryContainer: '#374B3F', surface: '#F6FBF4', surfaceContainerLow: '#F0F5EE', surfaceContainer: '#EAEFE9', surfaceContainerHigh: '#E4EAE3', surfaceContainerHighest: '#DFE4DD', onSurface: '#171D19', onSurfaceVariant: '#404942', outline: '#707972', outlineVariant: '#C0C9C0', errorContainer: '#FFDAD6', onErrorContainer: '#93000A' },
+    dark: { primary: '#94D5AD', onPrimary: '#00391F', primaryContainer: '#0F5133', onPrimaryContainer: '#B0F1C8', secondaryContainer: '#374B3F', onSecondaryContainer: '#D1E8D6', surface: '#0F1511', surfaceContainerLow: '#171D19', surfaceContainer: '#1B211D', surfaceContainerHigh: '#262B27', surfaceContainerHighest: '#303632', onSurface: '#DFE4DD', onSurfaceVariant: '#C0C9C0', outline: '#8A938B', outlineVariant: '#404942', errorContainer: '#93000A', onErrorContainer: '#FFDAD6' },
+  },
+  purple: {
+    light: { primary: '#66558E', onPrimary: '#FFFFFF', primaryContainer: '#EADDFF', onPrimaryContainer: '#4E3D75', secondaryContainer: '#E9DEF8', onSecondaryContainer: '#4A4358', surface: '#FEF7FF', surfaceContainerLow: '#F8F1FA', surfaceContainer: '#F2ECF4', surfaceContainerHigh: '#ECE6EE', surfaceContainerHighest: '#E7E0E8', onSurface: '#1D1B20', onSurfaceVariant: '#49454E', outline: '#7A757F', outlineVariant: '#CBC4CF', errorContainer: '#FFDAD6', onErrorContainer: '#93000A' },
+    dark: { primary: '#D1BCFD', onPrimary: '#37265D', primaryContainer: '#4E3D75', onPrimaryContainer: '#EADDFF', secondaryContainer: '#4A4358', onSecondaryContainer: '#E9DEF8', surface: '#141218', surfaceContainerLow: '#1D1B20', surfaceContainer: '#211F24', surfaceContainerHigh: '#2B292F', surfaceContainerHighest: '#36343A', onSurface: '#E7E0E8', onSurfaceVariant: '#CBC4CF', outline: '#948F99', outlineVariant: '#49454E', errorContainer: '#93000A', onErrorContainer: '#FFDAD6' },
+  },
+  blue: {
+    light: { primary: '#415F91', onPrimary: '#FFFFFF', primaryContainer: '#D6E3FF', onPrimaryContainer: '#284777', secondaryContainer: '#DAE2F9', onSecondaryContainer: '#3E4759', surface: '#F9F9FF', surfaceContainerLow: '#F3F3FA', surfaceContainer: '#EDEDF4', surfaceContainerHigh: '#E7E8EE', surfaceContainerHighest: '#E2E2E9', onSurface: '#191C20', onSurfaceVariant: '#44474E', outline: '#74777F', outlineVariant: '#C4C6D0', errorContainer: '#FFDAD6', onErrorContainer: '#93000A' },
+    dark: { primary: '#AAC7FF', onPrimary: '#0A305F', primaryContainer: '#284777', onPrimaryContainer: '#D6E3FF', secondaryContainer: '#3E4759', onSecondaryContainer: '#DAE2F9', surface: '#111318', surfaceContainerLow: '#191C20', surfaceContainer: '#1D2024', surfaceContainerHigh: '#282A2F', surfaceContainerHighest: '#33353A', onSurface: '#E2E2E9', onSurfaceVariant: '#C4C6D0', outline: '#8E9099', outlineVariant: '#44474E', errorContainer: '#93000A', onErrorContainer: '#FFDAD6' },
+  },
+}
+const S = { theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light', scheme: 'green', expr: 2, reminder: 'row', slow: false }
+const QUERY = new URLSearchParams(location.search)
+if (QUERY.get('theme')) S.theme = QUERY.get('theme')
+if (QUERY.get('wallpaper')) S.scheme = QUERY.get('wallpaper')
+if (QUERY.get('style')) S.expr = Number(QUERY.get('style'))
+if (QUERY.get('reminder')) S.reminder = QUERY.get('reminder')
+const EXPR = ['Calm', 'Measured', 'Expressive']
+const LEVELS = ['Any time', 'Hourly', '3 times', 'None']
+
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag)
+  if (props) for (const key in props) {
+    const value = props[key]
+    if (value == null || value === false) continue
+    if (key === 'class') el.className = value
+    else if (key === 'html') el.innerHTML = value
+    else if (key.startsWith('on')) el.addEventListener(key.slice(2), value)
+    else el.setAttribute(key, value)
+  }
+  for (const kid of kids.flat(Infinity)) if (kid != null && kid !== false) el.append(kid)
+  return el
+}
+function svg(tag, attrs) {
+  const el = document.createElementNS('http://www.w3.org/2000/svg', tag)
+  for (const key in attrs) el.setAttribute(key, attrs[key])
+  return el
+}
+const icon = name => h('span', { class: 'ms' }, name)
+function glyph() {
+  const root = svg('svg', { viewBox: '0 0 19.5 10.5', class: 'glyph' })
+  for (const [x, y] of [[0, 0], [10.5, 0], [5.25, 6]]) root.append(svg('rect', { x, y, width: 9, height: 4.5, rx: .56, fill: 'currentColor' }))
+  return root
+}
+function whenConnected(el, fn) {
+  let tries = 0
+  const check = () => { if (el.isConnected) fn(); else if (tries++ < 120) requestAnimationFrame(check) }
+  check()
+}
+function loop(el, fn) {
+  let seen = false, tries = 0
+  const frame = now => {
+    if (el.isConnected) { seen = true; fn(now) } else if (seen || tries++ > 120) return
+    requestAnimationFrame(frame)
+  }
+  requestAnimationFrame(frame)
+}
+const scale = () => (S.slow ? 4 : 1)
+
+function bezier(a, b, c, d, t) { const u = 1 - t; return u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d }
+function curve(points) {
+  return x => {
+    if (x <= 0) return 0
+    if (x >= 1) return 1
+    let low = 0, high = points.length - 1
+    while (high - low > 1) { const mid = (low + high) >> 1; if (points[mid][0] < x) low = mid; else high = mid }
+    const a = points[low], b = points[high]
+    return a[1] + (b[1] - a[1]) * (x - a[0]) / ((b[0] - a[0]) || 1)
+  }
+}
+function cubic(x1, y1, x2, y2) {
+  const points = []
+  for (let i = 0; i <= 200; i++) points.push([bezier(0, x1, x2, 1, i / 200), bezier(0, y1, y2, 1, i / 200)])
+  return curve(points)
+}
+const EMPH = (() => {
+  const points = []
+  for (let i = 0; i <= 100; i++) points.push([bezier(0, .05, .133333, .166666, i / 100), bezier(0, 0, .06, .4, i / 100)])
+  for (let i = 1; i <= 200; i++) points.push([bezier(.166666, .208333, .25, 1, i / 200), bezier(.4, .82, 1, 1, i / 200)])
+  return curve(points)
+})()
+const GESTURE = cubic(.1, .1, 0, 1)
+const SETTLE = cubic(.05, .7, .1, 1)
+const DECEL = t => 1 - Math.pow(1 - t, 3.6)
+
+function tween(duration, onUpdate, onEnd) {
+  const start = performance.now(), length = duration * scale()
+  let id = 0
+  const frame = now => {
+    const t = Math.min(1, (now - start) / length)
+    onUpdate(t)
+    if (t < 1) id = requestAnimationFrame(frame); else if (onEnd) onEnd()
+  }
+  id = requestAnimationFrame(frame)
+  return () => cancelAnimationFrame(id)
+}
+
+class Spring {
+  constructor(stiffness, damping, value, onUpdate, rest = .01) {
+    this.k = stiffness; this.z = damping; this.x = value; this.target = value; this.v = 0; this.on = onUpdate; this.rest = rest; this.id = 0
+  }
+  to(target) {
+    this.target = target
+    if (this.id) return
+    this.last = performance.now()
+    this.id = requestAnimationFrame(this.step)
+  }
+  snap(value) { cancelAnimationFrame(this.id); this.id = 0; this.x = this.target = value; this.v = 0; this.on(value) }
+  step = now => {
+    let dt = Math.min(.032, (now - this.last) / 1000) / scale()
+    this.last = now
+    const c = 2 * this.z * Math.sqrt(this.k)
+    dt /= 4
+    for (let i = 0; i < 4; i++) {
+      this.v += (-this.k * (this.x - this.target) - c * this.v) * dt
+      this.x += this.v * dt
+    }
+    if (Math.abs(this.x - this.target) < this.rest && Math.abs(this.v) < this.rest * 20) {
+      this.x = this.target; this.v = 0; this.id = 0; this.on(this.x)
+      return
+    }
+    this.on(this.x)
+    this.id = requestAnimationFrame(this.step)
+  }
+}
+const Motion = {
+  spatialFast: (v, on, rest) => new Spring(800, .6, v, on, rest),
+  spatialDefault: (v, on, rest) => new Spring(380, .8, v, on, rest),
+  effectsFast: (v, on, rest) => new Spring(3800, 1, v, on, rest),
+  effectsDefault: (v, on, rest) => new Spring(1600, 1, v, on, rest),
+}
+
+function press(el, onChange) {
+  let down = false
+  const set = value => { if (down !== value) { down = value; onChange(value) } }
+  el.addEventListener('pointerdown', () => set(true))
+  for (const type of ['pointerup', 'pointerleave', 'pointercancel']) el.addEventListener(type, () => set(false))
+}
+function button(kind, label, onClick, large = true) {
+  const el = h('button', { class: `btn ${kind}${large ? ' large' : ''}`, 'data-c': `${kind} button` }, label)
+  const rest = large ? 28 : 20
+  const morph = Motion.effectsDefault(rest, v => (el.style.borderRadius = v + 'px'), .2)
+  press(el, down => morph.to(down ? (large ? 12 : 8) : rest))
+  if (onClick) el.addEventListener('click', onClick)
+  return el
+}
+function iconButton(name, label, onClick) {
+  const state = h('i')
+  const el = h('button', { class: 'iconbtn', title: label, 'data-c': `${label} icon button` }, state, icon(name))
+  const morph = Motion.effectsDefault(20, v => (state.style.borderRadius = v + 'px'), .2)
+  press(el, down => morph.to(down ? 8 : 20))
+  if (onClick) el.addEventListener('click', onClick)
+  return el
+}
+function swapText(el, text) {
+  const d = scale()
+  const out = el.animate([{ opacity: 1, filter: 'blur(0px)', transform: 'scale(1)' }, { opacity: 0, filter: 'blur(4px)', transform: 'scale(.97)' }], { duration: 140 * d, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' })
+  out.onfinish = () => {
+    if (typeof text === 'function') text(); else el.textContent = text
+    out.cancel()
+    el.animate([{ opacity: 0, filter: 'blur(4px)', transform: 'scale(.97)' }, { opacity: 1, filter: 'blur(0px)', transform: 'scale(1)' }], { duration: 260 * d, delay: 40 * d, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'backwards' })
+  }
+}
+function fit(el, max, min = 20) {
+  el.style.fontSize = max + 'px'
+  const room = el.parentElement.clientWidth, width = el.getBoundingClientRect().width
+  if (room > 0 && width > room) el.style.fontSize = Math.max(min, Math.floor(max * room / width)) + 'px'
+}
+
+const SHAPES = [{ n: 9, d: .07 }, { n: 4, d: .14 }, { n: 6, d: .1 }, { n: 12, d: .05 }, { n: 3, d: .12 }, { n: 8, d: .09 }]
+const polar = shape => angle => 1 - shape.d + shape.d * Math.cos(shape.n * angle)
+function shapePath(radius, size) {
+  let d = ''
+  for (let i = 0; i < 180; i++) {
+    const angle = i / 180 * Math.PI * 2, reach = size * radius(angle)
+    d += (i ? 'L' : 'M') + (reach * Math.cos(angle)).toFixed(2) + ' ' + (reach * Math.sin(angle)).toFixed(2)
+  }
+  return d + 'Z'
+}
+
+const two = n => String(n).padStart(2, '0')
+function prose(minutes) {
+  const hours = Math.floor(minutes / 60), rest = minutes % 60
+  if (!hours) return `${rest} min`
+  return rest ? `${hours} h ${rest} min` : `${hours} h`
+}
+function endTime(seconds) {
+  const now = new Date(), end = new Date(now.getTime() + seconds * 1000)
+  const time = `${two(end.getHours())}:${two(end.getMinutes())}`
+  return end.getDate() !== now.getDate() ? `tomorrow, ${time}` : time
+}
+const atTime = seconds => { const time = endTime(seconds); return time.startsWith('tomorrow') ? time : 'at ' + time }
+function clock(seconds) {
+  const hours = Math.floor(seconds / 3600), minutes = Math.floor(seconds % 3600 / 60), rest = seconds % 60
+  return hours ? `${hours}:${two(minutes)}:${two(rest)}` : `${minutes}:${two(rest)}`
+}
+function allowance(level, minutes) {
+  const windows = Math.ceil(minutes / 60)
+  if (level === 0) return ['5 min pauses, no limit.', '']
+  if (level === 1) return windows >= 4 ? [`${windows} pauses of 1 min, one each hour.`, 'Unused pauses don’t carry over.'] : ['3 pauses of 1 min.', 'Locks over 3 h get one each hour.']
+  if (level === 2) return ['3 pauses of 1 min.', '']
+  return ['No pauses.', '']
+}
+
+const STEPS = {
+  screenlock: { icon: 'password', title: 'Set a screen lock first', body: ['Brick uses your phone’s own lock screen. Without a PIN, pattern or password it can’t keep the phone locked. Swipe doesn’t count.'], action: 'Open settings' },
+  admin: { icon: 'brick', title: 'Brick locks this phone for a time you choose', body: ['Once locked, the phone locks again every time it’s unlocked, until the time is up. Before each lock you choose how often it can be paused, if at all.', 'Next, Android asks you to activate Brick as a device admin app. Brick uses it only to lock the screen. It has no internet access. You can turn it off in Settings when no lock is running.'], action: 'Continue' },
+  notifications: { icon: 'notifications', title: 'Keep the timer on the lock screen', body: ['Brick’s notification is the way back to the timer and the pause while the phone is locked. Brick sends no other notifications, except to say a lock ended early.'], action: 'Continue' },
+  background: { icon: 'battery_alert', title: 'Let Brick run in the background', body: ['Battery settings restrict Brick, so Android would stop the lock partway. Allow background use to start a lock.'], action: 'Open settings' },
+  overlay: { icon: 'layers', title: 'Show the timer when the phone locks again', body: ['Then the timer and the pause come up first each time the phone locks, not only in the notification.', 'In Settings this is “Display over other apps”: find Brick in the list and turn it on. Brick never draws over your apps.'], action: 'Open settings', optional: true, row: 'Now it’s only in the notification.' },
+  tile: { icon: 'grid_view', title: 'Add Brick to Quick Settings', body: ['It’s another way to the timer from the lock screen: swipe down and tap Brick.', 'If Android adds it at the end, drag it to the first page so it’s one swipe away.'], action: 'Add tile', optional: true, row: 'Another way to the timer from the lock screen.' },
+  battery: { icon: 'battery_full', title: 'Keep Brick running', body: ['Some phones stop apps to save battery, which can leave the phone unlocked partway through a lock.', 'Next, Android asks whether Brick can always run in the background.'], action: 'Continue', optional: true, row: 'Some phones stop apps to save battery.' },
+}
+
+function setupScreen(step, hooks = {}) {
+  const shape = svg('svg', { viewBox: '-36 -36 72 72', class: 'shape' })
+  shape.append(svg('path', { d: shapePath(polar(SHAPES[0]), 36) }))
+  const badge = h('div', { class: 'badge', 'data-c': 'step badge' }, shape, step.icon === 'brick' ? glyph() : icon(step.icon))
+  return h('div', { class: 'screen' },
+    hooks.pushed && h('div', { class: 'topbar' }, iconButton('arrow_back', 'Back', hooks.onBack)),
+    h('div', { class: 'setup-scroll' },
+      badge,
+      h('h3', { class: 't-displaySmall em', 'data-c': 'step title' }, step.title),
+      step.body.map(text => h('p', { class: 't-bodyLarge', 'data-c': 'step paragraph' }, text)),
+    ),
+    h('div', { class: 'footer' },
+      h('div', { class: 'slot' }, step.optional && button('text', 'Not now', hooks.onSkip, false)),
+      button('filled', step.action, hooks.onPrimary),
+    ),
+  )
+}
+
+function group(selected, onChange) {
+  const el = h('div', { class: 'group', role: 'radiogroup', 'data-c': 'pause level group' })
+  const last = LEVELS.length - 1
+  const items = LEVELS.map((label, index) => {
+    const seg = h('button', { class: 'seg', role: 'radio' }, label)
+    const item = { seg, pick: null, down: null }
+    const paint = () => {
+      const s = item.pick.x, mix = Math.max(0, Math.min(1, s)) * 100
+      const inner = Math.max(2, 8 + 16 * s - 4 * item.down.x)
+      const left = index === 0 ? 24 : inner, right = index === last ? 24 : inner
+      seg.style.borderRadius = `${left}px ${right}px ${right}px ${left}px`
+      seg.style.background = `color-mix(in srgb, var(--secondaryContainer) ${mix}%, var(--surfaceContainer))`
+      seg.style.color = `color-mix(in srgb, var(--onSecondaryContainer) ${mix}%, var(--onSurfaceVariant))`
+    }
+    item.pick = Motion.spatialFast(index === selected ? 1 : 0, paint, .002)
+    item.down = Motion.effectsFast(0, paint, .01)
+    press(seg, down => item.down.to(down ? 1 : 0))
+    seg.addEventListener('click', () => {
+      if (index === selected) return
+      selected = index
+      items.forEach((other, at) => other.pick.to(at === index ? 1 : 0))
+      onChange(index)
+    })
+    paint()
+    el.append(seg)
+    return item
+  })
+  return el
+}
+
+function roller(value, onChange) {
+  const STEP = 16, LAST = 287, max = LAST * STEP
+  const strip = h('div', { class: 'strip' })
+  const el = h('div', { class: 'roller', 'data-c': 'duration roller' }, strip, h('div', { class: 'needle' }))
+  let pos = (value / 5 - 1) * STEP, index = Math.round(pos / STEP), anim = 0, drag = null, samples = []
+  const band = (over, size) => size * (1 - 1 / (over * .15 / size + 1))
+  const paint = () => {
+    const width = el.clientWidth || 360
+    let shown = pos
+    if (pos < 0) shown = -band(-pos, width); else if (pos > max) shown = max + band(pos - max, width)
+    strip.style.transform = `translateX(${width / 2 - shown - .75}px)`
+    const next = Math.max(0, Math.min(LAST, Math.round(pos / STEP)))
+    if (next !== index) { index = next; onChange((next + 1) * 5) }
+  }
+  const glide = (target, rate) => {
+    cancelAnimationFrame(anim)
+    let last = performance.now()
+    const frame = now => {
+      const dt = (now - last) / 1000
+      last = now
+      pos = target + (pos - target) * Math.exp(-dt * rate)
+      if (Math.abs(pos - target) < .3) { pos = target; paint(); return }
+      paint()
+      anim = requestAnimationFrame(frame)
+    }
+    anim = requestAnimationFrame(frame)
+  }
+  el.addEventListener('pointerdown', event => {
+    cancelAnimationFrame(anim)
+    el.setPointerCapture(event.pointerId)
+    drag = { x: event.clientX, pos }
+    samples = [[event.timeStamp, event.clientX]]
+  })
+  el.addEventListener('pointermove', event => {
+    if (!drag) return
+    pos = drag.pos - (event.clientX - drag.x)
+    samples.push([event.timeStamp, event.clientX])
+    if (samples.length > 6) samples.shift()
+    paint()
+  })
+  const release = event => {
+    if (!drag) return
+    drag = null
+    const first = samples[0], final = samples[samples.length - 1], dt = (final[0] - first[0]) / 1000
+    const speed = dt > .01 && event.timeStamp - final[0] < 80 ? -(final[1] - first[1]) / dt : 0
+    if (pos < 0 || pos > max) return glide(pos < 0 ? 0 : max, 14)
+    if (Math.abs(speed) < 250) return glide(Math.round(pos / STEP) * STEP, 18)
+    const grain = Math.abs(speed) >= 3000 ? 12 : Math.abs(speed) >= 1500 ? 3 : 1
+    const here = Math.round(pos / STEP)
+    let target = Math.round(((pos + speed / 2.6) / STEP + 1) / grain) * grain - 1
+    if (speed > 0 && target <= here) target = here + 1
+    if (speed < 0 && target >= here) target = here - 1
+    glide(Math.max(0, Math.min(LAST, target)) * STEP, 4)
+  }
+  el.addEventListener('pointerup', release)
+  el.addEventListener('pointercancel', release)
+  whenConnected(el, paint)
+  return el
+}
+
+function listRow(title, options = {}) {
+  return h('button', { class: 'lrow' + (options.err ? ' err' : ''), 'data-c': `list row: ${title}`, onclick: options.onClick },
+    h('span', { class: 'main' }, h('span', { class: 't-bodyLarge' }, title), options.sub && h('span', { class: 'sub t-bodyMedium' }, options.sub)),
+    options.value ? h('span', { class: 'val t-labelLarge' }, options.value) : icon(options.icon || 'open_in_new'),
+  )
+}
+
+function startScreen(app, hooks = {}) {
+  const el = h('div', { class: 'screen' })
+  const dot = h('span', { class: 'dot' })
+  const checklist = iconButton('checklist', 'Setup steps', () => openSheet())
+  checklist.append(dot)
+  const remindText = h('span', { class: 'txt t-bodyMedium' })
+  const remind = h('button', { class: 'remind', 'data-c': 'setup reminder row', onclick: () => openSheet() }, remindText, icon('chevron_right'))
+  const main = h('div', { class: 't-titleMedium', 'data-c': 'allowance' })
+  const extra = h('div', { class: 'extra t-bodySmall' })
+  const hold = h('div', { class: 'rule t-bodySmall', 'data-c': 'rule: how to pause' }, icon('touch_app'), h('span', null, 'Pause from the timer notification: touch & hold 3 s, then unlock with your PIN, pattern or password. Fingerprint and face unlock may not work.'))
+  const hero = h('div', { class: 't-hero', 'data-c': 'duration' })
+  const until = h('div', { class: 'until t-bodyLarge', 'data-c': 'end time' })
+  const action = button('filled', '', () => hooks.onLock && hooks.onLock())
+  action.dataset.c = 'Lock button'
+  const paintValue = () => {
+    const [first, second] = allowance(app.level, app.dur)
+    main.textContent = first
+    extra.textContent = second
+    hold.classList.toggle('gone', app.level === 3)
+    hero.innerHTML = `${Math.floor(app.dur / 60)}<span class="u"> h </span>${two(app.dur % 60)}<span class="u"> min</span>`
+    if (hero.isConnected) fit(hero, 88)
+    until.textContent = 'Until ' + endTime(app.dur * 60)
+    action.textContent = `Lock for ${prose(app.dur)}${app.level === 3 ? ', no pauses' : ''}`
+  }
+  const paintReminder = () => {
+    const left = app.skipped.length, shown = left > 0 && !app.hideReminder
+    const alarm = app.interrupted && app.skipped.includes('battery')
+    remind.style.display = shown && S.reminder === 'row' ? '' : 'none'
+    checklist.style.display = shown && S.reminder === 'dot' ? '' : 'none'
+    remind.classList.toggle('err', alarm)
+    dot.classList.toggle('err', alarm)
+    remindText.textContent = alarm ? 'Android stopped Brick during the last lock' : `${left} optional setup ${left === 1 ? 'step' : 'steps'} left`
+  }
+  let sheet = null
+  function closeSheet(then) {
+    if (!sheet) return false
+    const { scrim, panel } = sheet
+    sheet = null
+    const height = panel.offsetHeight
+    tween(200, t => {
+      panel.style.transform = `translateY(${height * EMPH(t)}px)`
+      scrim.style.opacity = 1 - t
+    }, () => { scrim.remove(); panel.remove(); if (then) then() })
+    return true
+  }
+  function openSheet() {
+    if (sheet) return
+    const rows = app.skipped.map(key => listRow(STEPS[key].title, {
+      sub: key === 'battery' && app.interrupted ? 'Android stopped Brick during the last lock.' : STEPS[key].row,
+      icon: 'chevron_right',
+      err: key === 'battery' && app.interrupted,
+      onClick: () => closeSheet(() => hooks.onStep && hooks.onStep(key)),
+    }))
+    const scrim = h('div', { class: 'sheet-scrim', onclick: () => closeSheet() })
+    const panel = h('div', { class: 'sheet', 'data-c': 'setup steps sheet' },
+      h('div', { class: 'grab' }),
+      h('h4', { class: 't-titleLarge em' }, 'Optional setup'),
+      h('div', { class: 'lgroup' }, rows),
+      button('text', 'Don’t show again', () => { app.hideReminder = true; closeSheet(); paintReminder() }, false),
+    )
+    el.append(scrim, panel)
+    sheet = { scrim, panel }
+    scrim.style.opacity = 0
+    const height = panel.offsetHeight || 400
+    panel.style.transform = `translateY(${height}px)`
+    const rise = Motion.spatialDefault(height, v => {
+      panel.style.transform = `translateY(${Math.max(-12, v)}px)`
+      scrim.style.opacity = Math.max(0, Math.min(1, 1 - v / height))
+    }, .3)
+    rise.to(0)
+  }
+  el.append(
+    h('div', { class: 'topbar' }, h('div', { class: 'title t-titleLarge em' }, 'Brick'), checklist, iconButton('info', 'About', hooks.onAbout)),
+    h('div', { class: 'start-body' },
+      remind,
+      h('div', { class: 'label t-labelLarge' }, 'Pauses'),
+      group(app.level, level => { app.level = level; swapText(main, paintValue) }),
+      h('div', { class: 'card', 'data-c': 'rules card' },
+        main, extra,
+        h('div', { class: 'rule t-bodySmall', 'data-c': 'rule: can’t end early' }, icon('lock'), h('span', null, 'The lock can’t be ended early. Calls and emergency calls still work.')),
+        hold,
+      ),
+      h('div', { class: 'spacer' }),
+      h('div', { class: 'herowrap' }, hero),
+      until,
+      roller(app.dur, value => { app.dur = value; paintValue() }),
+      action,
+    ),
+  )
+  paintValue()
+  paintReminder()
+  whenConnected(hero, () => fit(hero, 88))
+  el._refresh = () => { paintReminder(); paintValue() }
+  el._back = () => closeSheet()
+  el._openSheet = openSheet
+  return el
+}
+
+function aboutScreen(hooks = {}) {
+  return h('div', { class: 'screen' },
+    h('div', { class: 'topbar' }, iconButton('arrow_back', 'Back', hooks.onBack), h('div', { class: 'title t-titleLarge em', style: 'padding-left:0' }, 'About')),
+    h('div', { class: 'about' },
+      h('div', { class: 'appicon', 'data-c': 'app icon' }, glyph()),
+      h('div', { class: 'lgroup' }, listRow('Version', { value: '1.0 (1)' }), listRow('Privacy policy')),
+      h('div', { class: 'lgroup' }, listRow('Turn off or uninstall')),
+      h('div', { class: 'fine t-bodySmall' }, 'Opens device admin apps. Works whenever no lock is running.'),
+      h('div', { class: 'lgroup' }, listRow('Rate on Google Play'), listRow('Send feedback')),
+      h('div', { class: 'lgroup' }, listRow('Made by vadiole')),
+    ),
+  )
+}
+
+function undoScreen(app, hooks = {}) {
+  const none = app.level === 3, total = none || app.dur >= 480 ? 10 : 5, expr = S.expr
+  const digit = h('div', { class: 't-hero undo-digit', 'data-c': 'undo digit' }, String(total))
+  const wrap = h('div', { class: 'undo-wrap' + (expr > 1 ? ' shaped' : '') })
+  let turn = null, morph = null
+  if (expr > 1) {
+    const path = svg('path', { d: shapePath(polar(SHAPES[0]), 100) })
+    const shape = svg('svg', { viewBox: '-110 -110 220 220', class: 'undo-shape' })
+    shape.append(path)
+    wrap.append(shape)
+    turn = Motion.spatialDefault(0, v => (shape.style.transform = `rotate(${v}deg)`), .05)
+    if (expr === 3) morph = Motion.spatialDefault(0, v => {
+      const at = Math.floor(v), part = v - at, count = SHAPES.length
+      const from = polar(SHAPES[((at % count) + count) % count]), to = polar(SHAPES[(((at + 1) % count) + count) % count])
+      path.setAttribute('d', shapePath(angle => from(angle) + (to(angle) - from(angle)) * part, 100))
+    }, .002)
+  }
+  wrap.append(digit)
+  const el = h('div', { class: 'screen' },
+    h('div', { class: 'mid' },
+      h('div', { class: 't-headlineMedium center', 'data-c': 'undo title' }, `Locking for ${prose(app.dur)}${none ? ', no pauses' : ''}`),
+      wrap,
+      h('div', { class: 't-bodyLarge muted center', 'data-c': 'undo details' }, `Until ${endTime(app.dur * 60)}.` + (none ? '' : ' ' + allowance(app.level, app.dur)[0])),
+    ),
+    h('div', { class: 'footer' }, button('filled', 'Cancel', hooks.onCancel)),
+  )
+  let start = null, shown = total, beat = 0, fired = false
+  loop(el, now => {
+    if (fired) return
+    if (start == null) start = now
+    const left = total - Math.floor((now - start) / 1000)
+    if (left === shown) return
+    shown = left
+    beat++
+    if (left <= 0) {
+      if (hooks.onDone) { fired = true; hooks.onDone(); return }
+      start = now
+      shown = total
+    }
+    swapText(digit, String(shown))
+    if (turn) turn.to(beat * (expr === 3 ? 30 : 40))
+    if (morph) morph.to(beat)
+  })
+  return el
+}
+
+function holdButton(onDone) {
+  const expr = S.expr, idle = 'Touch & hold to pause'
+  const fill = h('div', { class: 'hold-fill' }), base = h('span', { class: 'hold-lbl' }, idle), over = h('span', { class: 'hold-lbl over' }, idle)
+  const el = h('button', { class: 'hold', 'data-c': 'hold to pause button' }, fill, base, over)
+  let progress = 0, down = false, start = 0, phase = 0, stop = null
+  const radius = Motion.effectsDefault(28, v => (el.style.borderRadius = v + 'px'), .2)
+  const label = text => { if (base.textContent !== text) base.textContent = over.textContent = text }
+  const paint = () => {
+    const width = el.clientWidth, height = el.clientHeight, edge = progress * width
+    let clip = `inset(0 ${Math.max(0, width - edge)}px 0 0)`
+    if (expr === 3 && progress > 0 && progress < 1) {
+      const depth = 4 * Math.min(1, progress * 8, (1 - progress) * 8), points = ['0px 0px']
+      for (let y = 0; y <= height; y += 4) points.push(`${(edge + depth * Math.sin(y / 7 + phase)).toFixed(1)}px ${y}px`)
+      points.push(`0px ${height}px`)
+      clip = `polygon(${points.join(',')})`
+    }
+    fill.style.clipPath = clip
+    over.style.clipPath = clip
+  }
+  const frame = now => {
+    if (!down) return
+    const passed = now - start
+    progress = Math.min(1, passed / 3000)
+    phase += .22
+    label(`Pausing in ${Math.max(1, Math.ceil(3 - passed / 1000))}`)
+    paint()
+    if (progress >= 1) { down = false; onDone(); return }
+    requestAnimationFrame(frame)
+  }
+  el.addEventListener('pointerdown', event => {
+    if (stop) stop()
+    el.setPointerCapture(event.pointerId)
+    down = true
+    start = performance.now() - progress * 3000
+    if (expr > 1) radius.to(12)
+    requestAnimationFrame(frame)
+  })
+  const release = () => {
+    radius.to(28)
+    if (!down) return
+    down = false
+    label(idle)
+    const from = progress
+    stop = tween(180, t => { progress = from * (1 - DECEL(t)); paint() })
+  }
+  el.addEventListener('pointerup', release)
+  el.addEventListener('pointercancel', release)
+  return el
+}
+
+function lockScreen(app, options = {}) {
+  const expr = S.expr, base = options.state === 'nopause' || app.level === 3 ? 'nopause' : 'active'
+  const total = options.total || app.dur * 60, pauseLength = app.level === 0 ? 300 : 60
+  let state = options.state || base, remaining = options.remaining ?? total, pauseLeft = options.pauseLeft ?? pauseLength, hero = null
+  const inner = h('div', { class: 'lock-inner' }), foot = h('div', { class: 'lock-foot t-bodySmall' }), slot = h('div', { class: 'lock-slot' })
+  const track = svg('path', { class: 'track' }), wave = svg('path', { class: 'wave' })
+  const ring = svg('svg', { viewBox: '0 0 312 312', class: 'ring' })
+  ring.append(track, wave)
+  const mid = h('div', { class: 'mid' }, expr === 3 && ring, inner)
+  const el = h('div', { class: 'screen' }, mid, h('div', { class: 'lock-bottom' }, foot, slot))
+  const done = () => state === 'finished' || state === 'early'
+  const footnote = () => {
+    const windows = Math.ceil(total / 3600)
+    if (app.level === 0) return '5 min pauses, no limit.'
+    if (app.level === 1 && windows >= 4) return '1 pause of 1 min left this hour. One each hour.'
+    return '3 of 3 pauses left. 1 min each.'
+  }
+  const line = () => {
+    if (options.line) return options.line
+    return app.level === 3 ? 'No pauses. Calls still work.' : 'No pauses left'
+  }
+  const top = text => h('div', { class: 'lock-top t-bodyLarge' + (text ? '' : ' hidden') }, text && expr > 1 ? h('span', { class: 'tag t-labelLarge' }, text) : text || '·')
+  function render() {
+    ring.style.display = done() ? 'none' : ''
+    if (done()) {
+      hero = null
+      inner.replaceChildren(
+        h('div', { class: 't-headlineMedium center', 'data-c': 'finished title' }, state === 'early' ? 'Lock ended early at 14:32' : `Lock ended at ${endTime(0)}`),
+        h('div', { class: 't-bodyLarge muted center', style: 'margin-top:12px' }, 'The phone won’t lock again until you start a new lock.'),
+        state === 'early' ? h('div', { class: 't-bodySmall muted center', style: 'margin-top:16px' }, 'Android stopped Brick at 14:32 for 3 min, so the phone wasn’t locked then.') : '',
+      )
+      foot.replaceChildren()
+      slot.replaceChildren(button('tonal', 'Unlock', () => options.onUnlock && options.onUnlock()))
+      return
+    }
+    hero = h('div', { class: 't-hero', style: 'display:inline-block', 'data-c': 'time left' })
+    const paused = state === 'paused', ready = state === 'ready'
+    hero.textContent = paused ? clock(pauseLeft) : ready ? clock(pauseLength) : clock(remaining)
+    const sub = paused ? (pauseLeft >= remaining ? `Lock ends at ${endTime(remaining)}` : `Locks again ${atTime(pauseLeft)}`) : ready ? 'Starts when you unlock' : `Until ${endTime(remaining)}`
+    inner.replaceChildren(
+      top(paused ? 'Paused' : ready ? 'Pause ready' : ''),
+      h('div', { style: 'width:100%;text-align:center' }, hero),
+      h('div', { class: 'lock-sub t-bodyLarge', 'data-c': 'line under the time' }, sub),
+      h('div', { class: 'lock-pad' }),
+    )
+    whenConnected(hero, () => fit(hero, expr === 3 ? 56 : 88, 40))
+    foot.replaceChildren()
+    slot.replaceChildren()
+    if (state === 'active') {
+      foot.textContent = footnote()
+      slot.append(holdButton(() => setState('ready')))
+    } else if (state === 'nopause') {
+      slot.append(h('div', { class: 't-bodyLarge muted', 'data-c': 'no pause line' }, line()))
+    } else if (ready) {
+      slot.append(button('filled', 'Unlock', () => { pauseLeft = pauseLength; setState('paused') }))
+    } else {
+      foot.append(button('text', 'Lock again', () => setState(base), false))
+      slot.append(button('tonal', 'Close', () => setState(base)))
+    }
+  }
+  function setState(next) {
+    if (next === state) return
+    state = next
+    swapText(mid, render)
+  }
+  render()
+  let second = null, phase = 0
+  loop(el, now => {
+    const tick = Math.floor(now / 1000)
+    if (second == null) second = tick
+    if (tick !== second) {
+      second = tick
+      if (!done()) {
+        remaining--
+        if (state === 'paused') pauseLeft--
+        if (remaining <= 0) setState('finished')
+        else if (state === 'paused' && pauseLeft <= 0) setState(base)
+        else if (hero && state !== 'ready') hero.textContent = state === 'paused' ? clock(pauseLeft) : clock(remaining)
+      }
+    }
+    if (expr !== 3 || done()) return
+    phase += .06
+    const part = Math.max(.02, Math.min(.98, 1 - remaining / total)), depth = state === 'active' || state === 'nopause' ? 3 : 0
+    const point = (degrees, wobble) => {
+      const angle = (degrees - 90) * Math.PI / 180, reach = 146 + (wobble ? depth * Math.sin(angle * 24 + phase) : 0)
+      return (156 + reach * Math.cos(angle)).toFixed(1) + ' ' + (156 + reach * Math.sin(angle)).toFixed(1)
+    }
+    let active = '', rest = ''
+    const split = part * 360
+    for (let a = 0; a <= split; a += 1.5) active += (a ? 'L' : 'M') + point(a, true)
+    for (let a = split + 6; a <= 354; a += 3) rest += (rest ? 'L' : 'M') + point(a, false)
+    wave.setAttribute('d', active)
+    track.setAttribute('d', rest)
+  })
+  el._finish = () => setState('finished')
+  return el
+}
+
+function reset(el) { el.style.transform = ''; el.style.opacity = ''; el.style.borderRadius = ''; el.style.overflow = '' }
+const gate = ms => (ms < 50 ? 0 : ms <= 133 ? (ms - 50) / 83 : 1)
+
+class Nav {
+  constructor(stage, build, onChange) { this.stage = stage; this.build = build; this.stack = []; this.busy = false; this.back = null; this.onChange = onChange || (() => {}) }
+  make(route) { const el = this.build(route); el._route = route; return el }
+  top() { return this.stack[this.stack.length - 1] }
+  canPop() { return this.stack.length > 1 }
+  setRoot(route) {
+    this.stack.forEach(el => el.remove())
+    this.stack = [this.make(route)]
+    this.stage.append(this.top())
+    this.onChange()
+  }
+  push(route, clear) {
+    if (this.busy) return
+    const previous = this.top(), el = this.make(route)
+    this.stack.push(el)
+    this.stage.append(el)
+    this.busy = true
+    el.style.opacity = 0
+    tween(450, t => {
+      const f = EMPH(t)
+      el.style.transform = `translateX(${96 * (1 - f)}px)`
+      el.style.opacity = gate(t * 450)
+      if (previous) previous.style.transform = `translateX(${-96 * f}px)`
+    }, () => {
+      reset(el)
+      if (previous) { reset(previous); previous.style.visibility = 'hidden' }
+      if (clear) { this.stack.filter(other => other !== el).forEach(other => other.remove()); this.stack = [el] }
+      this.busy = false
+      this.onChange()
+    })
+  }
+  pop() {
+    if (this.busy || !this.canPop()) return false
+    const top = this.stack.pop(), previous = this.top()
+    previous.style.visibility = ''
+    if (previous._refresh) previous._refresh()
+    this.busy = true
+    tween(450, t => {
+      const f = EMPH(t)
+      top.style.transform = `translateX(${96 * f}px)`
+      top.style.opacity = 1 - f
+      previous.style.transform = `translateX(${-96 * (1 - f)}px)`
+    }, () => { top.remove(); reset(previous); this.busy = false; this.onChange() })
+    return true
+  }
+  startBack() {
+    if (this.busy || this.back || !this.canPop()) return false
+    const top = this.top(), previous = this.stack[this.stack.length - 2]
+    previous.style.visibility = ''
+    if (previous._refresh) previous._refresh()
+    this.scrim = h('div', { class: 'scrim' })
+    this.stage.insertBefore(this.scrim, top)
+    top.style.borderRadius = '36px'
+    top.style.overflow = 'hidden'
+    this.back = { top, previous, s: 1, dx: 0 }
+    this.seek(0)
+    return true
+  }
+  seek(progress) {
+    const back = this.back
+    if (!back) return
+    const p = GESTURE(progress), s = 1 - .1 * p, width = this.stage.clientWidth
+    back.s = s
+    back.dx = Math.max(0, (width - s * width) / 2 - 16) * p
+    back.progress = progress
+    back.top.style.transform = `translateX(${back.dx}px) scale(${s})`
+    back.previous.style.transform = `translateX(-96px) scale(${s})`
+  }
+  cancelBack() {
+    const back = this.back
+    if (!back) return
+    this.back = null
+    this.busy = true
+    tween(200, t => {
+      const f = SETTLE(t), s = back.s + (1 - back.s) * f
+      back.top.style.transform = `translateX(${back.dx * (1 - f)}px) scale(${s})`
+      back.previous.style.transform = `translateX(-96px) scale(${s})`
+    }, () => { reset(back.top); reset(back.previous); back.previous.style.visibility = 'hidden'; this.scrim.remove(); this.busy = false })
+  }
+  commitBack() {
+    const back = this.back
+    if (!back) return
+    this.back = null
+    this.stack.pop()
+    this.busy = true
+    tween(450, t => {
+      const e = EMPH(t), s = back.s + (1 - back.s) * e
+      back.top.style.transform = `translateX(${back.dx + 96 * e}px) scale(${s})`
+      back.top.style.opacity = Math.max(0, 1 - t / .2)
+      back.previous.style.transform = `translateX(${-96 * (1 - e)}px) scale(${s})`
+      this.scrim.style.opacity = .3 * Math.max(0, 1 - t / .5)
+    }, () => { back.top.remove(); reset(back.previous); this.scrim.remove(); this.busy = false; this.onChange() })
+  }
+}
+
+const mkApp = over => ({ dur: 95, level: 1, skipped: [], hideReminder: false, interrupted: false, ...over })
+const freshLive = () => ({ app: mkApp({ dur: 15, level: 0 }), route: 'setup:admin', inLock: false, back: () => {}, finish: () => {} })
+let LIVE = freshLive()
+
+function live(stage) {
+  const app = LIVE.app, order = ['admin', 'notifications', 'overlay', 'tile', 'battery']
+  const edge = h('div', { class: 'edge' })
+  let lock = null
+  const nav = new Nav(stage, build, () => {
+    LIVE.route = nav.top()._route
+    edge.style.pointerEvents = nav.canPop() ? 'auto' : 'none'
+  })
+  const next = key => {
+    const at = order.indexOf(key)
+    nav.push(at < order.length - 1 ? 'setup:' + order[at + 1] : 'start', true)
+  }
+  function showLock() {
+    lock = lockScreen(app, { onUnlock: endLock })
+    lock.style.zIndex = 30
+    stage.append(lock)
+    LIVE.inLock = true
+    edge.style.pointerEvents = 'none'
+    tween(260, t => (lock.style.opacity = t), () => (lock.style.opacity = ''))
+  }
+  function endLock() {
+    lock.remove()
+    lock = null
+    LIVE.inLock = false
+    nav.setRoot('start')
+  }
+  function build(route) {
+    const [kind, key] = route.split(':')
+    if (kind === 'setup') return setupScreen(STEPS[key], { onPrimary: () => next(key), onSkip: () => { app.skipped.push(key); next(key) } })
+    if (kind === 'step') return setupScreen(STEPS[key], {
+      pushed: true,
+      onBack: () => nav.pop(),
+      onSkip: () => nav.pop(),
+      onPrimary: () => { app.skipped = app.skipped.filter(other => other !== key); if (key === 'battery') app.interrupted = false; nav.pop() },
+    })
+    if (route === 'about') return aboutScreen({ onBack: () => nav.pop() })
+    if (route === 'undo') return undoScreen(app, { onCancel: () => nav.pop(), onDone: () => { if (nav.top()._route === 'undo' && !nav.busy && !nav.back) { showLock(); nav.setRoot('start') } else nav.pop() } })
+    return startScreen(app, { onAbout: () => nav.push('about'), onLock: () => nav.push('undo'), onStep: step => nav.push('step:' + step) })
+  }
+  nav.setRoot(/^(setup:|start$)/.test(LIVE.route) ? LIVE.route : 'start')
+  stage.append(edge)
+  if (LIVE.inLock) showLock()
+  let drag = null
+  edge.addEventListener('pointerdown', event => {
+    if (!nav.startBack()) return
+    edge.setPointerCapture(event.pointerId)
+    drag = event.clientX
+  })
+  edge.addEventListener('pointermove', event => { if (drag != null) nav.seek(Math.max(0, Math.min(1, (event.clientX - drag) / 220))) })
+  const release = () => {
+    if (drag == null) return
+    drag = null
+    if (nav.back.progress > .3) nav.commitBack(); else nav.cancelBack()
+  }
+  edge.addEventListener('pointerup', release)
+  edge.addEventListener('pointercancel', release)
+  LIVE.back = () => {
+    if (LIVE.inLock) return
+    const top = nav.top()
+    if (top._back && top._back()) return
+    nav.pop()
+  }
+  LIVE.finish = () => { if (lock) lock._finish() }
+}
+
+function statusBar() {
+  return h('div', { class: 'status' }, h('span', null, '9:41'), h('span', null, icon('signal_cellular_4_bar'), icon('wifi'), icon('battery_full')))
+}
+function frame(id, label, build, under) {
+  const stage = h('div', { class: 'stage' })
+  const body = h('div', { class: 'frame-body', 'data-frame': id }, h('div', { class: 'phone' }, statusBar(), stage, h('div', { class: 'handle' })))
+  const screen = build(stage)
+  if (screen) stage.append(screen)
+  return h('div', { class: 'frame' }, h('div', { class: 'cap' }, label), body, under)
+}
+function section(title, note, frames) {
+  return h('section', null, h('h2', null, title), note && h('p', { class: 'note' }, note), h('div', { class: 'row' }, frames))
+}
+function startWithSheet() {
+  const screen = startScreen(mkApp({ skipped: ['overlay', 'tile', 'battery'] }))
+  whenConnected(screen, () => screen._openSheet())
+  return screen
+}
+
+function renderAll() {
+  const board = document.getElementById('board')
+  const act = (label, run) => h('button', { class: 'chip c-ui', onclick: run }, label)
+  board.replaceChildren(
+    section('Live', 'Click through the whole flow. Drag from the left edge of the phone for predictive back. “Not now” on an optional step puts it in the reminder on Start.', [
+      frame('live', 'Live prototype', stage => { live(stage); return null }, h('div', { class: 'under' },
+        act('Back (B)', () => LIVE.back()),
+        act('Restart flow', () => { LIVE = freshLive(); renderAll() }),
+        act('End the lock', () => LIVE.finish()),
+      )),
+    ]),
+    section('Setup', 'One screen per step. Optional steps keep “Not now”.', ['screenlock', 'admin', 'notifications', 'background', 'overlay', 'tile', 'battery'].map(key =>
+      frame('setup-' + key, `Setup: ${key}${STEPS[key].optional ? ' (optional)' : ''}`, () => setupScreen(STEPS[key])))),
+    section('Start and About', 'The roller, the pause group and the buttons work in every frame. R switches the reminder look.', [
+      frame('start', 'Start', () => startScreen(mkApp())),
+      frame('start-reminder', 'Start: 2 steps skipped', () => startScreen(mkApp({ skipped: ['overlay', 'tile'] }))),
+      frame('start-interrupted', 'Start: Android stopped the last lock', () => startScreen(mkApp({ skipped: ['tile', 'battery'], interrupted: true, dur: 240 }))),
+      frame('start-sheet', 'Start: optional setup sheet', startWithSheet),
+      frame('about', 'About', () => aboutScreen()),
+    ]),
+    section('Undo', `Style ${S.expr}, ${EXPR[S.expr - 1]}. The countdown loops here; in the live phone it goes on to Lock.`, [
+      frame('undo', 'Undo: 5 s', () => undoScreen(mkApp())),
+      frame('undo-none', 'Undo: 8 h, no pauses, 10 s', () => undoScreen(mkApp({ dur: 480, level: 3 }))),
+    ]),
+    section('Lock', `Style ${S.expr}, ${EXPR[S.expr - 1]}. Hold the button for 3 s in “Active”.`, [
+      frame('lock-active', 'Lock: active', () => lockScreen(mkApp({ level: 0 }), { total: 9000, remaining: 6130 })),
+      frame('lock-nopause', 'Lock: next pause later', () => lockScreen(mkApp({ dur: 300 }), { state: 'nopause', line: 'Next pause at 21:00', total: 18000, remaining: 11400 })),
+      frame('lock-ready', 'Lock: pause ready', () => lockScreen(mkApp({ level: 0 }), { state: 'ready', total: 9000, remaining: 6130 })),
+      frame('lock-paused', 'Lock: paused', () => lockScreen(mkApp({ level: 0 }), { state: 'paused', total: 9000, remaining: 6130, pauseLeft: 221 })),
+      frame('lock-finished', 'Lock: finished', () => lockScreen(mkApp(), { state: 'finished' })),
+      frame('lock-early', 'Lock: ended early', () => lockScreen(mkApp(), { state: 'early' })),
+    ]),
+  )
+  renderPins()
+}
+
+function applyTheme() {
+  document.body.dataset.theme = S.theme
+  const colors = SCHEMES[S.scheme][S.theme]
+  for (const key in colors) document.body.style.setProperty('--' + key, colors[key])
+}
+function renderHud() {
+  const chip = (label, on, run, extra = '') => h('button', { class: `chip${on ? ' on' : ''}${extra}`, onclick: run }, label)
+  const set = (name, ...chips) => h('div', { class: 'set' }, h('span', { class: 'name' }, name), chips)
+  const open = C.list.filter(item => !item.resolved).length
+  document.getElementById('hud').replaceChildren(
+    h('div', { class: 'line' },
+      h('h1', null, 'Brick UI draft v1 (archived)'),
+      set('Theme', chip('Light', S.theme === 'light', () => setTheme('light')), chip('Dark', S.theme === 'dark', () => setTheme('dark'))),
+      set('Wallpaper', Object.keys(SCHEMES).map(name => chip(name[0].toUpperCase() + name.slice(1), S.scheme === name, () => setScheme(name)))),
+      set('Undo and Lock', EXPR.map((name, at) => chip(`${at + 1} ${name}`, S.expr === at + 1, () => setExpr(at + 1)))),
+      set('Reminder', chip('Row', S.reminder === 'row', () => setReminder('row')), chip('Dot', S.reminder === 'dot', () => setReminder('dot'))),
+      set('Motion', chip('Slow 4×', S.slow, () => { S.slow = !S.slow; renderHud() })),
+      set('Comments', chip(C.on ? 'Commenting: click anywhere' : 'Comment', false, () => setCommenting(!C.on), C.on ? ' hot' : ''),
+        h('span', { class: 'name' }, `${open} open${C.server ? '' : ', saved in this browser only'}`),
+        !C.server && C.list.length > 0 && chip('Copy all', false, () => navigator.clipboard.writeText(JSON.stringify(C.list, null, 2)))),
+    ),
+    h('div', { class: 'keys' }, 'Keys: 1–3 Undo and Lock style, D dark, W wallpaper, R reminder, C comment, B back in the live phone, Esc leave comment mode'),
+  )
+}
+function setTheme(value) { S.theme = value; applyTheme(); renderHud() }
+function setScheme(value) { S.scheme = value; applyTheme(); renderHud() }
+function setExpr(value) { if (S.expr === value) return; S.expr = value; renderHud(); renderAll() }
+function setReminder(value) { if (S.reminder === value) return; S.reminder = value; renderHud(); renderAll() }
+
+const C = { on: false, list: [], server: false }
+const STORE = 'brick-ui-draft-comments'
+async function loadComments() {
+  try {
+    const response = await fetch('comments?v=1', { cache: 'no-store' })
+    if (!response.ok) throw new Error('no server')
+    C.list = await response.json()
+    C.server = true
+  } catch {
+    C.server = false
+    try { C.list = JSON.parse(localStorage.getItem(STORE) || '[]') } catch { C.list = [] }
+  }
+  renderPins()
+  renderHud()
+}
+async function change(op) {
+  if (C.server) {
+    try {
+      const response = await fetch('comments?v=1', { method: 'POST', body: JSON.stringify(op) })
+      C.list = await response.json()
+    } catch {}
+  } else {
+    if (op.op === 'delete') C.list = C.list.filter(item => item.id !== op.id)
+    if (op.op === 'upsert') {
+      const at = C.list.findIndex(item => item.id === op.comment.id)
+      if (at < 0) C.list.push(op.comment); else C.list[at] = { ...C.list[at], ...op.comment }
+    }
+    try { localStorage.setItem(STORE, JSON.stringify(C.list)) } catch {}
+  }
+  renderPins()
+  renderHud()
+}
+function renderPins() {
+  document.querySelectorAll('.pin').forEach(pin => pin.remove())
+  for (const item of C.list) {
+    const pin = h('div', { class: `pin c-ui${item.resolved ? ' done' : ''}${item.reply && !item.resolved ? ' replied' : ''}`, title: item.text, onclick: event => { event.stopPropagation(); openPop(item, event.clientX, event.clientY) } }, item.resolved ? '✓' : String(item.n))
+    if (item.frame === 'page') {
+      pin.style.left = item.x + 'px'
+      pin.style.top = item.y + 'px'
+      document.getElementById('pagepins').append(pin)
+    } else {
+      const host = document.querySelector(`.frame-body[data-frame="${item.frame}"]`)
+      if (!host) continue
+      pin.style.left = item.x * 100 + '%'
+      pin.style.top = item.y * 100 + '%'
+      host.append(pin)
+    }
+  }
+}
+function describe(el) {
+  const named = el.closest('[data-c]')
+  const text = (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 60)
+  return [named && named.dataset.c, text && `“${text}”`].filter(Boolean).join(' ')
+}
+function closePop() { const pop = document.getElementById('pop'); if (pop) pop.remove() }
+function openPop(item, x, y, fresh) {
+  closePop()
+  const area = h('textarea', { placeholder: 'Comment. Enter saves, Shift+Enter adds a line.' })
+  area.value = item.text || ''
+  const save = () => {
+    const text = area.value.trim()
+    if (!text) return
+    closePop()
+    change({ op: 'upsert', comment: { ...item, text } })
+  }
+  area.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); save() }
+    if (event.key === 'Escape') { event.preventDefault(); closePop() }
+    event.stopPropagation()
+  })
+  const chip = (label, run) => h('button', { class: 'chip', onclick: run }, label)
+  const where = item.frame === 'page' ? 'page' : item.frame + (item.route ? ` (${item.route})` : '')
+  const pop = h('div', { id: 'pop', class: 'c-ui' },
+    h('div', { class: 'meta' }, `#${item.n} · ${where}${item.target ? ' · ' + item.target : ''}`),
+    area,
+    item.reply && h('div', { class: 'reply' }, item.reply),
+    h('div', { class: 'acts' },
+      fresh ? chip('Cancel', closePop) : chip('Delete', () => { closePop(); change({ op: 'delete', id: item.id }) }),
+      !fresh && chip(item.resolved ? 'Reopen' : 'Resolve', () => { closePop(); change({ op: 'upsert', comment: { id: item.id, resolved: !item.resolved } }) }),
+      chip('Save', save),
+    ),
+  )
+  document.body.append(pop)
+  pop.style.left = Math.max(8, Math.min(innerWidth - 316, x + 14)) + 'px'
+  pop.style.top = Math.max(8, Math.min(innerHeight - pop.offsetHeight - 8, y + 10)) + 'px'
+  area.focus()
+}
+function place(event) {
+  const host = event.target.closest('.frame-body')
+  const item = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), n: C.list.reduce((most, other) => Math.max(most, other.n), 0) + 1, text: '', resolved: false, reply: '', target: describe(event.target), settings: { theme: S.theme, wallpaper: S.scheme, style: `${S.expr} ${EXPR[S.expr - 1]}`, reminder: S.reminder }, created: new Date().toISOString() }
+  if (host) {
+    const box = host.getBoundingClientRect()
+    item.frame = host.dataset.frame
+    item.x = +((event.clientX - box.left) / box.width).toFixed(4)
+    item.y = +((event.clientY - box.top) / box.height).toFixed(4)
+    if (item.frame === 'live') item.route = LIVE.inLock ? 'lock' : LIVE.route
+  } else {
+    item.frame = 'page'
+    item.x = Math.round(event.pageX)
+    item.y = Math.round(event.pageY)
+  }
+  openPop(item, event.clientX, event.clientY, true)
+}
+function setCommenting(value) {
+  C.on = value
+  document.body.classList.toggle('commenting', value)
+  if (!value) closePop()
+  renderHud()
+}
+for (const type of ['pointerdown', 'mousedown', 'pointerup', 'click']) {
+  window.addEventListener(type, event => {
+    if (!C.on || event.target.closest('.c-ui')) return
+    event.stopPropagation()
+    event.preventDefault()
+    if (type === 'click') place(event)
+  }, true)
+}
+window.addEventListener('keydown', event => {
+  if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return
+  if (/^(TEXTAREA|INPUT)$/.test(event.target.tagName)) return
+  const key = event.key.toLowerCase()
+  if (key === 'escape') { if (document.getElementById('pop')) closePop(); else if (C.on) setCommenting(false) }
+  else if (key === 'c') setCommenting(!C.on)
+  else if (key === 'd') setTheme(S.theme === 'dark' ? 'light' : 'dark')
+  else if (key === 'w') { const names = Object.keys(SCHEMES); setScheme(names[(names.indexOf(S.scheme) + 1) % names.length]) }
+  else if (key === 'r') setReminder(S.reminder === 'row' ? 'dot' : 'row')
+  else if (key === 'b') LIVE.back()
+  else if (key >= '1' && key <= '3') setExpr(Number(key))
+})
+window.addEventListener('focus', loadComments)
+
+applyTheme()
+renderHud()
+Promise.race([
+  Promise.all([document.fonts.load('400 88px "Google Sans Flex"'), document.fonts.load('24px "Material Symbols Rounded"')]).catch(() => {}),
+  new Promise(resolve => setTimeout(resolve, 2500)),
+]).then(() => { renderAll(); loadComments() })
+</script>
+</body>
+</html>

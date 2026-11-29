@@ -1,0 +1,226 @@
+[
+  {
+    "id": "mx18c8uwr4wb",
+    "n": 1,
+    "text": "this is much better",
+    "resolved": false,
+    "reply": "",
+    "target": "Presets widget 2×2 “Until07:00”",
+    "settings": {
+      "theme": "dark",
+      "wallpaper": "green",
+      "phone": "pixel",
+      "widgets": "idle",
+      "strict": false,
+      "overlay": false,
+      "variants": {
+        "end": "shape",
+        "tier": 1,
+        "timer": "clock",
+        "endEarly": "always",
+        "pausedEnd": "off",
+        "ready": "keep",
+        "offer": "a",
+        "empty": "a",
+        "wlead": "a",
+        "presets": "a"
+      }
+    },
+    "created": "2026-11-29T02:38:21.657Z",
+    "frame": "widget-presets",
+    "x": 0.3189,
+    "y": 0.2429
+  },
+  {
+    "id": "mx18cu46285l",
+    "n": 2,
+    "text": "why it's skeleton here? paused in app should show paused state",
+    "resolved": false,
+    "reply": "",
+    "target": "",
+    "settings": {
+      "theme": "dark",
+      "wallpaper": "green",
+      "phone": "pixel",
+      "widgets": "idle",
+      "strict": false,
+      "overlay": false,
+      "variants": {
+        "end": "shape",
+        "tier": 1,
+        "timer": "clock",
+        "endEarly": "always",
+        "pausedEnd": "off",
+        "ready": "keep",
+        "offer": "a",
+        "empty": "a",
+        "wlead": "a",
+        "presets": "a"
+      }
+    },
+    "created": "2026-11-29T02:38:49.206Z",
+    "frame": "note-chip",
+    "x": 0.4722,
+    "y": 0.5424
+  },
+  {
+    "id": "mx18f94gp9e8",
+    "n": 3,
+    "text": "straight to pause",
+    "resolved": false,
+    "reply": "",
+    "target": "“UnlockKeep locked”",
+    "settings": {
+      "theme": "dark",
+      "wallpaper": "green",
+      "phone": "pixel",
+      "widgets": "locked",
+      "strict": false,
+      "overlay": false,
+      "variants": {
+        "end": "shape",
+        "tier": 1,
+        "timer": "clock",
+        "endEarly": "always",
+        "pausedEnd": "on",
+        "ready": "skip",
+        "offer": "a",
+        "empty": "a",
+        "wlead": "a",
+        "presets": "a"
+      }
+    },
+    "created": "2026-11-29T02:40:41.968Z",
+    "frame": "lock-ready",
+    "x": 0.7222,
+    "y": 0.9589
+  },
+  {
+    "id": "mx18fggywjug",
+    "n": 4,
+    "text": "yes, and early with wait here",
+    "resolved": false,
+    "reply": "",
+    "target": "“End early”",
+    "settings": {
+      "theme": "dark",
+      "wallpaper": "green",
+      "phone": "pixel",
+      "widgets": "locked",
+      "strict": false,
+      "overlay": false,
+      "variants": {
+        "end": "shape",
+        "tier": 1,
+        "timer": "clock",
+        "endEarly": "always",
+        "pausedEnd": "on",
+        "ready": "skip",
+        "offer": "a",
+        "empty": "a",
+        "wlead": "a",
+        "presets": "a"
+      }
+    },
+    "created": "2026-11-29T02:40:51.491Z",
+    "frame": "lock-paused",
+    "x": 0.6667,
+    "y": 0.9439
+  },
+  {
+    "id": "mx18g83ezzqc",
+    "n": 5,
+    "text": "good idea",
+    "resolved": false,
+    "reply": "",
+    "target": "undo title “Locking until 07:00”",
+    "settings": {
+      "theme": "dark",
+      "wallpaper": "green",
+      "phone": "pixel",
+      "widgets": "locked",
+      "strict": false,
+      "overlay": false,
+      "variants": {
+        "end": "shape",
+        "tier": 1,
+        "timer": "clock",
+        "endEarly": "always",
+        "pausedEnd": "on",
+        "ready": "skip",
+        "offer": "a",
+        "empty": "a",
+        "wlead": "a",
+        "presets": "a"
+      }
+    },
+    "created": "2026-11-29T02:41:27.291Z",
+    "frame": "undo-until",
+    "x": 0.5972,
+    "y": 0.2015
+  },
+  {
+    "id": "mx18gw1lpzz0",
+    "n": 6,
+    "text": "this sounds like a tip on how to disable a lock with a workaround.",
+    "resolved": false,
+    "reply": "",
+    "target": "locking turned off card “Turning off locking in your phone’s Settings ends any lock.”",
+    "settings": {
+      "theme": "dark",
+      "wallpaper": "green",
+      "phone": "pixel",
+      "widgets": "locked",
+      "strict": false,
+      "overlay": false,
+      "variants": {
+        "end": "shape",
+        "tier": 1,
+        "timer": "clock",
+        "endEarly": "always",
+        "pausedEnd": "on",
+        "ready": "skip",
+        "offer": "a",
+        "empty": "a",
+        "wlead": "a",
+        "presets": "a"
+      }
+    },
+    "created": "2026-11-29T02:41:58.329Z",
+    "frame": "start-admin-off",
+    "x": 0.3694,
+    "y": 0.201
+  },
+  {
+    "id": "mx18hy1wh8cz",
+    "n": 7,
+    "text": "i like not now. i think we can prompt the user again once they completed several locks, but replace not now with don't ask again or somethiing",
+    "resolved": false,
+    "reply": "",
+    "target": "text button “Not now”",
+    "settings": {
+      "theme": "dark",
+      "wallpaper": "green",
+      "phone": "pixel",
+      "widgets": "locked",
+      "strict": false,
+      "overlay": false,
+      "variants": {
+        "end": "shape",
+        "tier": 1,
+        "timer": "clock",
+        "endEarly": "always",
+        "pausedEnd": "on",
+        "ready": "skip",
+        "offer": "a",
+        "empty": "a",
+        "wlead": "a",
+        "presets": "a"
+      }
+    },
+    "created": "2026-11-29T02:42:47.589Z",
+    "frame": "start-offer",
+    "x": 0.5361,
+    "y": 0.2603
+  }
+]

@@ -1,0 +1,478 @@
+[
+  {
+    "id": "mx0txzy3zx3e",
+    "n": 1,
+    "text": "vertical alignment is off",
+    "resolved": true,
+    "reply": "The hidden “+” line was taking space under the title, so the title sat 8 px high. It is out of the layout now and the title centres on the gear.",
+    "target": "total locked time “212 h 40 min locked”",
+    "settings": {
+      "theme": "dark",
+      "wallpaper": "green",
+      "phone": "pixel",
+      "widgets": "idle",
+      "strict": false
+    },
+    "created": "2026-11-28T19:55:22.300Z",
+    "frame": "start",
+    "x": 0.6833,
+    "y": 0.0651
+  },
+  {
+    "id": "mx0tz3uwzin4",
+    "n": 2,
+    "text": "i like that this looks like a link",
+    "resolved": true,
+    "reply": "Kept, and the same link now also sits on the battery setup step.",
+    "target": "dontkillmyapp link “More steps on dontkillmyapp.com”",
+    "settings": {
+      "theme": "dark",
+      "wallpaper": "green",
+      "phone": "pixel",
+      "widgets": "idle",
+      "strict": false
+    },
+    "created": "2026-11-28T19:56:14.024Z",
+    "frame": "start-guide",
+    "x": 0.6417,
+    "y": 0.7907
+  },
+  {
+    "id": "mx0tzpu1n78i",
+    "n": 3,
+    "text": "let's make it a text line at the bottom of the screen, with @vadiole clickable",
+    "resolved": true,
+    "reply": "Done: a line at the bottom of Settings, “Version 1.0 (1) · Made by @vadiole”, with only @vadiole as a link. Where it links to is still your call.",
+    "target": "list row: Made by vadiole “Made by vadiole”",
+    "settings": {
+      "theme": "dark",
+      "wallpaper": "green",
+      "phone": "pixel",
+      "widgets": "idle",
+      "strict": false
+    },
+    "created": "2026-11-28T19:56:42.505Z",
+    "frame": "about",
+    "x": 0.4944,
+    "y": 0.8618
+  },
+  {
+    "id": "mx0u0hf2b1w0",
+    "n": 4,
+    "text": "if it's settings, then let's organize it better. something like toggle, then uninstall, then version, pp, rate and feedback",
+    "resolved": true,
+    "reply": "Reordered: Strict locks and Full-screen timer, then Uninstall Brick, then Privacy policy, Rate, Send feedback. The big icon is gone. Version sits in the bottom line; a switch under the frame shows it as a row instead.",
+    "target": "list row: Version “Version”",
+    "settings": {
+      "theme": "dark",
+      "wallpaper": "green",
+      "phone": "pixel",
+      "widgets": "idle",
+      "strict": false
+    },
+    "created": "2026-11-28T19:57:18.254Z",
+    "frame": "about",
+    "x": 0.4361,
+    "y": 0.4443
+  },
+  {
+    "id": "mx0u1qlpah5y",
+    "n": 5,
+    "text": "space feels very small",
+    "resolved": true,
+    "reply": "The footer kept an empty 40 px slot under Cancel. Empty slots collapse now, and every screen has 24 above its actions and 16 below.",
+    "target": "“Cancel”",
+    "settings": {
+      "theme": "dark",
+      "wallpaper": "green",
+      "phone": "pixel",
+      "widgets": "idle",
+      "strict": false
+    },
+    "created": "2026-11-28T19:58:16.814Z",
+    "frame": "undo",
+    "x": 0.4722,
+    "y": 0.8249
+  },
+  {
+    "id": "mx0u23cmhlni",
+    "n": 6,
+    "text": "looks good",
+    "resolved": true,
+    "reply": "Kept as it was.",
+    "target": "“Locking for 1 h 35 min3”",
+    "settings": {
+      "theme": "dark",
+      "wallpaper": "green",
+      "phone": "pixel",
+      "widgets": "idle",
+      "strict": false
+    },
+    "created": "2026-11-28T19:58:33.334Z",
+    "frame": "undo",
+    "x": 0.5778,
+    "y": 0.2262
+  },
+  {
+    "id": "mx0uiqynn0it",
+    "n": 7,
+    "text": "i'd like it to be something more beautiful and rewarding, maybe for longer locks it can be something more interesting. also, maybe we should light the phone up 1 minute before the unlock? i'm not sure about how this will affect the product and physhologically, so let's research",
+    "resolved": true,
+    "reply": "Researched. The phone doesn’t light up, a minute early or at zero: the light becomes the cue to grab it. The end has three directions behind a switch: the time blooming in a shape (one lobe per hour on long locks), a brick wall, or a quiet receipt.",
+    "target": "“21:40Sat, 28 Novlock”",
+    "settings": {
+      "theme": "dark",
+      "wallpaper": "green",
+      "phone": "pixel",
+      "widgets": "idle",
+      "strict": false
+    },
+    "created": "2026-11-28T20:11:30.432Z",
+    "frame": "lock-ending",
+    "x": 0.6194,
+    "y": 0.4496
+  },
+  {
+    "id": "mx0ukp2bd29q",
+    "n": 8,
+    "text": "i'd like there to be a button for emergency pause.\n\nand just clicking can open the locking screen",
+    "resolved": true,
+    "reply": "A tap on the card opens the lock screen. The Emergency pause button exists only with the full-screen timer on, because Android asks for the PIN before any lock screen button that opens a screen. Needs a test on a real phone.",
+    "target": "locked notification “Tap for the emergency pause”",
+    "settings": {
+      "theme": "dark",
+      "wallpaper": "green",
+      "phone": "pixel",
+      "widgets": "idle",
+      "strict": false
+    },
+    "created": "2026-11-28T20:13:01.284Z",
+    "frame": "note-locked",
+    "x": 0.625,
+    "y": 0.4371
+  },
+  {
+    "id": "mx0ulys3h1zx",
+    "n": 9,
+    "text": "this need a button",
+    "resolved": true,
+    "reply": "Button added: Keep Brick running. It opens Start with the sheet up.",
+    "target": "ended early notification “Android stopped Brick. Open Brick to see how to prevent it.”",
+    "settings": {
+      "theme": "dark",
+      "wallpaper": "green",
+      "phone": "pixel",
+      "widgets": "idle",
+      "strict": false
+    },
+    "created": "2026-11-28T20:14:00.532Z",
+    "frame": "note-early",
+    "x": 0.5417,
+    "y": 0.399
+  },
+  {
+    "id": "mx0umck0pq5o",
+    "n": 10,
+    "text": "button, maybe \"lock now\"",
+    "resolved": true,
+    "reply": "Button added: Lock now. The same words are on the paused lock screen and the widget.",
+    "target": "paused notification “Tap to lock again sooner”",
+    "settings": {
+      "theme": "dark",
+      "wallpaper": "green",
+      "phone": "pixel",
+      "widgets": "idle",
+      "strict": false
+    },
+    "created": "2026-11-28T20:14:18.384Z",
+    "frame": "note-paused",
+    "x": 0.3417,
+    "y": 0.4426
+  },
+  {
+    "id": "mx0uoc1gxjyo",
+    "n": 11,
+    "text": "we don't need to explain what it's never an impuls",
+    "resolved": true,
+    "reply": "Cut. The paragraph now states the rules: calls, the emergency pause, the 5 min wait.",
+    "target": "welcome paragraph “Ending a lock early takes a 5 min wait, so it’s never an imp”",
+    "settings": {
+      "theme": "dark",
+      "wallpaper": "green",
+      "phone": "samsung",
+      "widgets": "idle",
+      "strict": false
+    },
+    "created": "2026-11-28T20:15:51.028Z",
+    "frame": "live",
+    "x": 0.2278,
+    "y": 0.5503,
+    "route": "welcome"
+  },
+  {
+    "id": "mx0upzzw5z26",
+    "n": 12,
+    "text": "i think it would be nice to have some kind if title when there's no locks. something like \"Ready to lock\" but let's pick a better title",
+    "resolved": true,
+    "reply": "“Your first lock”, with “No time locked yet” behind a switch under the frame.",
+    "target": "time added by the last lock",
+    "settings": {
+      "theme": "dark",
+      "wallpaper": "green",
+      "phone": "samsung",
+      "widgets": "idle",
+      "strict": false
+    },
+    "created": "2026-11-28T20:17:08.733Z",
+    "frame": "start-first",
+    "x": 0.0694,
+    "y": 0.0781
+  },
+  {
+    "id": "mx100fei9b67",
+    "n": 13,
+    "text": "these buttons feel confusing",
+    "resolved": true,
+    "reply": "Paused has one button, Lock now. Close did what Back does, and End lock skipped the 5 min wait.",
+    "target": "“CloseLock againEnd lock”",
+    "settings": {
+      "theme": "light",
+      "wallpaper": "green",
+      "phone": "pixel",
+      "widgets": "idle",
+      "strict": false
+    },
+    "created": "2026-11-28T22:45:13.339Z",
+    "frame": "lock-paused",
+    "x": 0.5167,
+    "y": 0.9557
+  },
+  {
+    "id": "mx10104jbjg9",
+    "n": 14,
+    "text": "don't say brick waits, use copy skill to write better",
+    "resolved": true,
+    "reply": "“End this lock early? The lock ends at 20:10, 5 min from now. Change your mind any time before then.” Button: End in 5 min.",
+    "target": "end early sheet “Brick waits 5 min, then ends the lock. You can change your m”",
+    "settings": {
+      "theme": "light",
+      "wallpaper": "green",
+      "phone": "pixel",
+      "widgets": "idle",
+      "strict": false
+    },
+    "created": "2026-11-28T22:45:40.195Z",
+    "frame": "lock-exit",
+    "x": 0.15,
+    "y": 0.7527
+  },
+  {
+    "id": "mx103rwax3b8",
+    "n": 15,
+    "text": "i'm not sure about shapes",
+    "resolved": true,
+    "reply": "Three rules now: outer corners follow the system widget radius, inner corners in a group are 8, buttons are fully round. Connected tiles are the pick, pills are behind a switch.",
+    "target": "“30 min1 h2 hUntil 7:0045 min1 h 30 minUntil 7:0045 min1 h 30”",
+    "settings": {
+      "theme": "light",
+      "wallpaper": "green",
+      "phone": "pixel",
+      "widgets": "idle",
+      "strict": false
+    },
+    "created": "2026-11-28T22:47:49.499Z",
+    "frame": "widget-presets",
+    "x": 0.4796,
+    "y": 0.3823
+  },
+  {
+    "id": "mx1048e8oz8q",
+    "n": 16,
+    "text": "needs dynamic font size",
+    "resolved": true,
+    "reply": "The big number is only ever a time, sized per widget size; “tomorrow” never joins it.",
+    "target": "Lock widget 2×2 “tomorrow, 01:19”",
+    "settings": {
+      "theme": "light",
+      "wallpaper": "green",
+      "phone": "pixel",
+      "widgets": "idle",
+      "strict": false
+    },
+    "created": "2026-11-28T22:48:10.880Z",
+    "frame": "widget-lock",
+    "x": 0.449,
+    "y": 0.5196
+  },
+  {
+    "id": "mx104ntesxre",
+    "n": 17,
+    "text": "this looks the worts, no action, and also very boring.",
+    "resolved": true,
+    "reply": "Until is no longer its own widget. It is a mode of the Lock widget, with a lock button and a night look, and a tile in Presets.",
+    "target": "",
+    "settings": {
+      "theme": "light",
+      "wallpaper": "green",
+      "phone": "pixel",
+      "widgets": "idle",
+      "strict": false
+    },
+    "created": "2026-11-28T22:48:30.866Z",
+    "frame": "widget-until",
+    "x": 0.6684,
+    "y": 0.512
+  },
+  {
+    "id": "mx105h9wjr13",
+    "n": 18,
+    "text": "buttons need to be material expressive. i think text secondary button is taller",
+    "resolved": true,
+    "reply": "Both buttons of a pair are the same 56 size now, in every footer and sheet. Sizes and press shapes follow the Compose source.",
+    "target": "text button “Done”",
+    "settings": {
+      "theme": "light",
+      "wallpaper": "green",
+      "phone": "pixel",
+      "widgets": "idle",
+      "strict": false
+    },
+    "created": "2026-11-28T22:49:09.044Z",
+    "frame": "start-guide",
+    "x": 0.5778,
+    "y": 0.9357
+  },
+  {
+    "id": "mx1066is31ib",
+    "n": 19,
+    "text": "this needs an action button, more clear text, and maybe icon is redundant.",
+    "resolved": true,
+    "reply": "It is a card now: “Your last lock ended early”, one line of explanation, Keep Brick running and Dismiss. No icon.",
+    "target": "list row: Android stopped Brick during your last lock “Android stopped Brick during your last lockIt ended early at”",
+    "settings": {
+      "theme": "light",
+      "wallpaper": "green",
+      "phone": "pixel",
+      "widgets": "idle",
+      "strict": false
+    },
+    "created": "2026-11-28T22:49:41.764Z",
+    "frame": "start-stopped",
+    "x": 0.5306,
+    "y": 0.1649
+  },
+  {
+    "id": "mx108bq9qq38",
+    "n": 20,
+    "text": "this claim feels off. we should specify when we draw and that's all.",
+    "resolved": true,
+    "reply": "The claim was false and is gone. The sheet says only “It shows only while a lock is running.”",
+    "target": "step paragraph “In Settings, find Brick and turn on Display over other apps.”",
+    "settings": {
+      "theme": "light",
+      "wallpaper": "green",
+      "phone": "pixel",
+      "widgets": "idle",
+      "strict": false
+    },
+    "created": "2026-11-28T22:51:21.825Z",
+    "frame": "setup-overlay",
+    "x": 0.4972,
+    "y": 0.6157
+  },
+  {
+    "id": "mx1094l7jswe",
+    "n": 21,
+    "text": "the moment phone locks feels off. i'm thinking full screen lock timer is better",
+    "resolved": true,
+    "reply": "Now “See the timer full screen”. Two other titles are behind a switch under the frame.",
+    "target": "step title “See the timer the moment the phone locks”",
+    "settings": {
+      "theme": "light",
+      "wallpaper": "green",
+      "phone": "pixel",
+      "widgets": "idle",
+      "strict": false
+    },
+    "created": "2026-11-28T22:51:59.228Z",
+    "frame": "setup-overlay",
+    "x": 0.4111,
+    "y": 0.3902
+  },
+  {
+    "id": "mx109o12dnzc",
+    "n": 22,
+    "text": "with this on is off",
+    "resolved": true,
+    "reply": "Rewritten: “Wake the phone during a lock and the timer is already there, with the emergency pause one tap away.”",
+    "target": "step paragraph “Right now the timer is in the notification. With this on, th”",
+    "settings": {
+      "theme": "light",
+      "wallpaper": "green",
+      "phone": "pixel",
+      "widgets": "idle",
+      "strict": false
+    },
+    "created": "2026-11-28T22:52:24.422Z",
+    "frame": "setup-overlay",
+    "x": 0.1833,
+    "y": 0.4877
+  },
+  {
+    "id": "mx10a6k73rcm",
+    "n": 23,
+    "text": "optional. one switch is way off. needs better copy, and maybe an action button.\nthis needs to be more inviting and value forward, like see a fullscreen lock timer\" (only an idea). research",
+    "resolved": true,
+    "reply": "It is a card with a Turn on button and a close button, shown only after the first lock. It opens a sheet with a live preview of the timer and the steps for this phone. A switch in Settings keeps it available.",
+    "target": "list row: See the timer the moment the phone locks “layersSee the timer the moment the phone locksOptional. One ”",
+    "settings": {
+      "theme": "light",
+      "wallpaper": "green",
+      "phone": "pixel",
+      "widgets": "idle",
+      "strict": false
+    },
+    "created": "2026-11-28T22:52:48.439Z",
+    "frame": "start-offer",
+    "x": 0.4556,
+    "y": 0.2164
+  },
+  {
+    "id": "mx10bg3l4qvp",
+    "n": 24,
+    "text": "i think back button should have surface, check bugged",
+    "resolved": true,
+    "reply": "Back now sits on a surface, 40 inside a 48 target, as in bugged.",
+    "target": "Back icon button",
+    "settings": {
+      "theme": "light",
+      "wallpaper": "green",
+      "phone": "pixel",
+      "widgets": "idle",
+      "strict": false
+    },
+    "created": "2026-11-28T22:53:47.457Z",
+    "frame": "about",
+    "x": 0.0861,
+    "y": 0.0886
+  },
+  {
+    "id": "mx10cab7cooy",
+    "n": 25,
+    "text": "maybe just Hold do pause??",
+    "resolved": true,
+    "reply": "Done: Hold to pause.",
+    "target": "hold to pause button “Touch & hold to pause”",
+    "settings": {
+      "theme": "light",
+      "wallpaper": "green",
+      "phone": "pixel",
+      "widgets": "idle",
+      "strict": false
+    },
+    "created": "2026-11-28T22:54:26.611Z",
+    "frame": "lock-sheet",
+    "x": 0.5111,
+    "y": 0.8337
+  }
+]
