@@ -31,6 +31,7 @@ class HoldButton(context: Context, private val colors: Colors, private val idle:
 
     private var label: CharSequence = idle
     private var holding = false
+    private var timed = false
     private var done = false
     private var start = 0L
     private var release: ValueAnimator? = null
@@ -54,6 +55,7 @@ class HoldButton(context: Context, private val colors: Colors, private val idle:
     fun reset() {
         release?.cancel()
         holding = false
+        timed = false
         done = false
         removeCallbacks(frame)
         label = idle
@@ -93,15 +95,21 @@ class HoldButton(context: Context, private val colors: Colors, private val idle:
         if (!isEnabled || done) return false
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                release?.cancel()
+                parent?.requestDisallowInterceptTouchEvent(true)
+                Haptics.mark(this)
                 isPressed = true
-                holding = true
-                start = SystemClock.uptimeMillis() - (progress * duration).toLong()
-                step()
+                begin()
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> letGo()
         }
         return true
+    }
+
+    private fun begin() {
+        release?.cancel()
+        holding = true
+        start = SystemClock.uptimeMillis() - (progress * duration).toLong()
+        step()
     }
 
     private fun step() {
@@ -118,6 +126,7 @@ class HoldButton(context: Context, private val colors: Colors, private val idle:
 
     private fun finish() {
         holding = false
+        timed = false
         done = true
         isPressed = false
         Haptics.longPress(this)
@@ -128,6 +137,7 @@ class HoldButton(context: Context, private val colors: Colors, private val idle:
         isPressed = false
         if (!holding) return
         holding = false
+        timed = false
         removeCallbacks(frame)
         show(idle)
         val from = progress
@@ -142,15 +152,19 @@ class HoldButton(context: Context, private val colors: Colors, private val idle:
     private fun show(text: CharSequence) {
         if (label == text) return
         label = text
+        if (timed || text == idle) contentDescription = text
         invalidate()
     }
 
     override fun performClick(): Boolean {
         super.performClick()
-        if (!done) {
-            done = true
-            progress = 1f
-            onDone()
+        if (done) return true
+        if (timed) {
+            letGo()
+        } else if (!holding) {
+            timed = true
+            accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE
+            begin()
         }
         return true
     }
