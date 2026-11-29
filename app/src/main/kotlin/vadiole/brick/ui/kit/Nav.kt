@@ -111,7 +111,7 @@ class Nav(private val container: FrameLayout, private val known: List<Route>, pr
         return true
     }
 
-    fun push(route: Route, clear: Boolean = false) {
+    fun push(route: Route, clear: Boolean = false, keepRoot: Boolean = false) {
         clearBackState()
         if (stack.lastOrNull()?.route == route) return
         val screen = create(route)
@@ -131,7 +131,7 @@ class Nav(private val container: FrameLayout, private val known: List<Route>, pr
             leaving = null
             prune(exiting)
             pushFromExit(screen, exiting)
-            settle(screen, clear)
+            settle(screen, clear, keepRoot)
             return
         }
         val previous = stack.lastOrNull()
@@ -166,13 +166,15 @@ class Nav(private val container: FrameLayout, private val known: List<Route>, pr
                 }
             },
         )
-        settle(screen, clear)
+        settle(screen, clear, keepRoot)
     }
 
-    private fun settle(screen: Destination, clear: Boolean) {
-        if (clear) {
-            val removed = stack.filter { it !== screen }
-            stack.retainAll { it === screen }
+    private fun settle(screen: Destination, clear: Boolean, keepRoot: Boolean) {
+        if (clear || keepRoot) {
+            val root = stack.first()
+            val keep = { it: Destination -> it === screen || keepRoot && it === root }
+            val removed = stack.filter { !keep(it) }
+            stack.retainAll(keep)
             removed.filter { it.visibility != View.VISIBLE }.forEach(container::removeView)
         }
         changed()
@@ -286,6 +288,19 @@ class Nav(private val container: FrameLayout, private val known: List<Route>, pr
         )
         changed()
         return true
+    }
+
+    fun popToRoot(): Boolean {
+        if (stack.size <= 1) return false
+        clearBackState()
+        transition?.end()
+        while (stack.size > 2) {
+            val removed = stack.removeAt(1)
+            resetScreen(removed)
+            container.removeView(removed)
+        }
+        if (stack.last() is Sheet) stack.first().visibility = View.VISIBLE
+        return pop()
     }
 
     fun dismiss(sheet: Sheet) {
@@ -487,6 +502,10 @@ class Nav(private val container: FrameLayout, private val known: List<Route>, pr
     fun current(): Destination? = stack.lastOrNull()
 
     fun canPop(): Boolean = stack.size > 1
+
+    fun routes(): List<Route> = stack.map { it.route }
+
+    val isBacking: Boolean get() = backProgress >= 0f || backSheet != null
 
     private fun create(route: Route): Destination {
         val destination = provide(route)
