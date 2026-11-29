@@ -28,7 +28,6 @@ import vadiole.brick.session.Requirement
 import vadiole.brick.session.SessionNotification
 import vadiole.brick.session.SessionStore
 import vadiole.brick.session.Route as Entry
-import vadiole.brick.ui.common.finishWith
 import vadiole.brick.ui.common.startCut
 import vadiole.brick.ui.kit.Back
 import vadiole.brick.ui.kit.Colors
@@ -99,11 +98,6 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
             overlayAsked = savedInstanceState.getBoolean(STATE_OVERLAY)
             setupPlan = LockPlan.decode(savedInstanceState.getString(STATE_SETUP_PLAN))
         }
-        if (engine.route().showsLock) {
-            startCut(Intent(this, LockActivity::class.java))
-            finishWith()
-            return
-        }
         colors = Colors.of(this)
         edgeToEdge(colors)
         container = object : FrameLayout(this) {
@@ -117,10 +111,8 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
         nav.onChange = ::changed
         val restored = savedInstanceState?.getBundle(STATE_NAV)?.let(nav::restore) ?: false
         if (!restored) route()
-        splashScreen.setOnExitAnimationListener { splash ->
-            if (!animatorsEnabled || savedInstanceState != null || intent.getBooleanExtra(EXTRA_FROM_LOCK, false)) {
-                splash.remove()
-            } else {
+        if (animatorsEnabled && savedInstanceState == null && !intent.getBooleanExtra(EXTRA_FROM_LOCK, false) && !engine.route().showsLock) {
+            splashScreen.setOnExitAnimationListener { splash ->
                 splash.iconView?.animate()?.alpha(0f)?.setDuration(SPLASH_ICON_MS)?.setInterpolator(LinearInterpolator())?.start()
                 splash.animate().alpha(0f).setStartDelay(SPLASH_DELAY_MS).setDuration(SPLASH_EXIT_MS).setInterpolator(EXIT).withEndAction { splash.remove() }.start()
             }
@@ -205,6 +197,7 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
             val top = nav.current()?.route
             when (engine.route()) {
                 is Entry.Lock, is Entry.Ended -> {
+                    if (root == null) nav.setRoot(Screens.Start)
                     startCut(Intent(this, LockActivity::class.java).apply { if (committing) putExtra(LockActivity.EXTRA_LOCK, true) })
                     return
                 }
@@ -430,7 +423,7 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
         BrickWidget.refreshPreview(this)
         if (!::nav.isInitialized) return
         if (engine.route().showsLock) {
-            finishWith()
+            if (nav.routes().firstOrNull() != Screens.Start || nav.canPop()) nav.setRoot(Screens.Start)
             return
         }
         if (!isChangingConfigurations && nav.current()?.route == Screens.Undo) {
