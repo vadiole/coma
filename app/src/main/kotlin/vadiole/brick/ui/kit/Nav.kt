@@ -252,11 +252,12 @@ class Nav(private val container: FrameLayout, private val known: List<Route>, pr
             changed()
             return true
         }
-        if (backProgress >= 0f) {
+        if (backProgress > 0f) {
             commitBack()
             changed()
             return true
         }
+        clearBackState()
         transition?.end()
         val top = stack.removeAt(stack.lastIndex)
         val previous = stack.last()
@@ -273,9 +274,11 @@ class Nav(private val container: FrameLayout, private val known: List<Route>, pr
         previous.alpha = 1f
 
         runTransition(
-            onUpdate = { f ->
+            interpolator = linear,
+            onUpdate = { t ->
+                val f = emphasized.getInterpolation(t)
                 top.translationX = offset * f
-                top.alpha = 1f - f
+                top.alpha = (1f - t * DURATION / POP_FADE_MS).coerceAtLeast(0f)
                 previous.translationX = -offset * (1f - f)
             },
             onEnd = {
@@ -334,11 +337,6 @@ class Nav(private val container: FrameLayout, private val known: List<Route>, pr
         top.clipToOutline = true
         top.setLayerType(View.LAYER_TYPE_HARDWARE, null)
         previous.setLayerType(View.LAYER_TYPE_HARDWARE, null)
-        val dim = ColorDrawable(Color.BLACK).apply { alpha = SCRIM_ALPHA }
-        scrim = dim
-        val dimView = View(container.context).apply { background = dim }
-        scrimView = dimView
-        container.addView(dimView, container.indexOfChild(top), matchParent())
         backFromLeft = fromLeft
         backStartY = touchY
         seekBack(0f, touchY)
@@ -427,13 +425,20 @@ class Nav(private val container: FrameLayout, private val known: List<Route>, pr
 
     private fun seekBack(progress: Float, touchY: Float) {
         backProgress = progress
+        if (progress > 0f && scrim == null) {
+            val dim = ColorDrawable(Color.BLACK).apply { alpha = SCRIM_ALPHA }
+            scrim = dim
+            val dimView = View(container.context).apply { background = dim }
+            scrimView = dimView
+            container.addView(dimView, container.indexOfChild(stack.last()), matchParent())
+        }
         val p = gestureCurve.getInterpolation(progress)
         val scale = 1f - (1f - MIN_SCALE) * p
         val top = stack.last()
         val previous = stack[stack.size - 2]
         val w = container.width.toFloat()
         val h = container.height.toFloat()
-        val margin = container.dp(EDGE_MARGIN)
+        val margin = w / 20f - container.dp(8f)
         val maxDx = ((w - scale * w) / 2f - margin).coerceAtLeast(0f)
         val deltaY = touchY - backStartY
         val dyCap = ((h - scale * h) / 2f - margin).coerceAtLeast(0f)
@@ -579,7 +584,7 @@ class Nav(private val container: FrameLayout, private val known: List<Route>, pr
         const val DURATION = 450L
         const val CANCEL_DURATION = 200L
         const val MIN_SCALE = 0.9f
-        const val EDGE_MARGIN = 16f
+        const val POP_FADE_MS = 150f
         const val SCRIM_ALPHA = 77
         const val FADE_OUT = 0.2f
         const val SCRIM_FADE = 0.5f

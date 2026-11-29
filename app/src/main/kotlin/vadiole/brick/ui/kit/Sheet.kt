@@ -1,5 +1,8 @@
 package vadiole.brick.ui.kit
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
@@ -67,7 +70,7 @@ abstract class Sheet(context: Context, protected val colors: Colors, title: Int)
         contentDescription = context.getString(R.string.kit_close)
         isFocusable = false
         accessibilityDelegate = ClickLabel(Button::class.java.name, null)
-        setOnClickListener { if (alpha >= 0.5f) dismiss() }
+        setOnClickListener { dismiss() }
     }
 
     private val scroll = object : ScrollView(context) {
@@ -118,6 +121,9 @@ abstract class Sheet(context: Context, protected val colors: Colors, title: Int)
     private var opening = false
     private var closed: (() -> Unit)? = null
     private var offset = 0f
+    private var flung = false
+    private var tween: ValueAnimator? = null
+    private val fade = Motion.effectsDefault.animator(0.01f) { scrim.alpha = it }
 
     private val spring = Motion.spatialDefault.animator(1f, onEnd = { scroll.setLayerType(LAYER_TYPE_NONE, null) }) { value ->
         place(value)
@@ -235,8 +241,29 @@ abstract class Sheet(context: Context, protected val colors: Colors, title: Int)
             finish()
             return
         }
-        spring.value = offset
-        slide(panel.height.toFloat() + dp(1f))
+        val to = panel.height.toFloat() + dp(1f)
+        if (flung) {
+            spring.value = offset
+            slide(to)
+            return
+        }
+        spring.cancel()
+        scroll.setLayerType(LAYER_TYPE_HARDWARE, null)
+        fade.value = scrim.alpha
+        fade.animateTo(0f)
+        val from = offset
+        tween = ValueAnimator.ofFloat(from, to).apply {
+            duration = CLOSE_MS
+            interpolator = Motion.accelerate
+            addUpdateListener {
+                offset = it.animatedValue as Float
+                panel.translationY = offset
+            }
+            addListener(object : AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: Animator) = finish()
+            })
+            start()
+        }
     }
 
     fun backProgress(progress: Float) {
@@ -275,6 +302,7 @@ abstract class Sheet(context: Context, protected val colors: Colors, title: Int)
         val callback = closed
         closed = null
         spring.cancel()
+        fade.cancel()
         callback?.invoke()
     }
 
@@ -296,6 +324,7 @@ abstract class Sheet(context: Context, protected val colors: Colors, title: Int)
         val away = velocity > fast || (velocity > -fast && offset > dp(POSITION_THRESHOLD))
         spring.value = offset
         spring.velocity = velocity
+        flung = away
         if (away) dismiss() else slide(0f)
     }
 
@@ -390,12 +419,16 @@ abstract class Sheet(context: Context, protected val colors: Colors, title: Int)
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
         spring.cancel()
+        fade.cancel()
+        tween?.removeAllListeners()
+        tween?.cancel()
         tracker?.recycle()
         tracker = null
     }
 
     private companion object {
         const val MAX_WIDTH = 640
+        const val CLOSE_MS = 200L
         const val TOP_GAP = 56
         const val SHORT_GAP = 8
         const val ACTION_GAP = 8
