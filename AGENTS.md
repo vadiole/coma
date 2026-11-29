@@ -17,7 +17,7 @@ Main features:
 - Modules: single `:app`. minSdk 31, targetSdk 37.
 - Architecture: `SessionEngine` and `SessionStore` are app-scoped singletons on `BrickApp`; `Session.resolve` is the single source of truth for time and is unit tested in `SessionTest`, routing in `RouteTest`.
 - State lives in device-protected storage; the app is `directBootAware`.
-- `Tuning.kt` exists per build type: debug has a 1 min minimum lock, a 2 minute hour window, pauses of 45 s / 30 s and a 30 s end-early wait (release: 5 min, 1 h, 5 min / 1 min, 5 min).
+- `Tuning.kt` exists per build type: debug has a 1 min minimum lock, a 5 minute hour window, pauses of 2 min / 1 min and a 1 min end-early wait (release: 5 min, 1 h, 5 min / 1 min, 5 min).
 - `CrashGuard` ends a lock after 3 crashes in 10 minutes; `Session` counts the time the phone was off from the last checkpoint's wall clock, takes the earlier end when the clock changed during the lock (a lock errs early, never late), and keeps the end trusted before a reboot when the clock comes back behind the last checkpoint. Gaps when Android stopped Brick come from `getHistoricalProcessExitReasons` (`Interruptions`); on 35+ a force stop ends the lock.
 - Debug hooks (src/debug; no-ops in release):
   - Catalog of every kit component and state: `adb shell am start -n vadiole.brick.debug/vadiole.brick.catalog.CatalogActivity` (`--ez lock true` for the lock scheme). `WidgetGallery` renders the real widget RemoteViews on a home grid.

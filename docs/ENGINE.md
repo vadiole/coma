@@ -119,7 +119,7 @@ Code: `session/`. `Session.resolve` is the only place time is computed; `Session
 | Last used: the level from any start, the duration only from `For` plans. | A sleep lock shouldn't move the roller. |
 | Uninstall: `removeActiveAdmin`, then `ACTION_DELETE` on `onDisabled` or when `isAdminActive` turns false (polled 100 ms, 5 s cap). Refused while a lock or Undo runs. | Uninstalling from the launcher fails while admin is active. |
 
-Debug builds force any state from adb: `am broadcast -a vadiole.brick.debug.STATE -p vadiole.brick.debug --es state <locked|ready|paused|ending|ended|ended-late|ended-early|stopped|admin-off|gap|offer|total|undo|welcome|notice|idle>` (extras `--el duration`, `--el elapsed`, `--el kept`, `--es preset any|hourly|three|none`, `--ez strict true`, `--el total --el gain`, `--ez again true` for the second offer, `--ei until <minuteOfDay>` for Undo). `debug/Tuning.kt` shortens the hour window to 2 min, pauses to 45 s / 30 s and the wait to 30 s.
+Debug builds force any state from adb: `am broadcast -a vadiole.brick.debug.STATE -p vadiole.brick.debug --es state <locked|ready|paused|ending|ended|ended-late|ended-early|stopped|admin-off|gap|offer|total|undo|welcome|notice|idle>` (extras `--el duration`, `--el elapsed`, `--el kept`, `--es preset any|hourly|three|none`, `--ez strict true`, `--el total --el gain`, `--ez again true` for the second offer, `--ei until <minuteOfDay>` for Undo). `debug/Tuning.kt` shortens the hour window to 5 min, pauses to 2 min / 1 min and the wait to 1 min.
 
 ## 5. Checked with real-phone defaults
 
