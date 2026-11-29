@@ -2,6 +2,7 @@ package vadiole.brick.ui.kit
 
 import android.content.Context
 import android.graphics.Color
+import android.graphics.text.LineBreaker
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.TextPaint
@@ -16,8 +17,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import vadiole.brick.R
 
-class Card(context: Context, private val colors: Colors, private val kind: Kind, title: CharSequence, body: CharSequence?, onClose: (() -> Unit)? = null) :
-    FrameLayout(context) {
+class Card(context: Context, private val colors: Colors, private val kind: Kind, title: CharSequence, body: CharSequence?) : FrameLayout(context) {
     enum class Kind { Tonal, Error }
 
     private val container = if (kind == Kind.Error) colors.errorContainer else colors.secondaryContainer
@@ -27,6 +27,7 @@ class Card(context: Context, private val colors: Colors, private val kind: Kind,
     val heading: TextView = text(context, Type.titleMedium, content).apply {
         text = title
         isAccessibilityHeading = true
+        breakStrategy = LineBreaker.BREAK_STRATEGY_BALANCED
     }
     val detail: TextView = text(context, Type.bodyMedium, content).apply {
         alpha = 0.86f
@@ -36,18 +37,9 @@ class Card(context: Context, private val colors: Colors, private val kind: Kind,
     init {
         background = RoundDrawable(container, dp(24f), smooth = true)
         setPadding(dp(16), dp(16), dp(16), dp(16))
-        column.addView(heading, linear(end = if (onClose != null) dp(36) else 0))
+        column.addView(heading, linear())
         column.addView(detail, linear(top = dp(4)))
         addView(column, LayoutParams(LayoutParams.MATCH_PARENT, WRAP_CONTENT))
-        if (onClose != null) {
-            val close = IconButton(context, colors, R.drawable.ic_close, R.string.kit_dismiss)
-            close.tint(Color.TRANSPARENT, content)
-            close.setOnClickListener { onClose() }
-            addView(close, LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.TOP or Gravity.END).apply {
-                topMargin = -dp(12)
-                marginEnd = -dp(12)
-            })
-        }
     }
 
     fun action(kind: ActionButton.Kind, label: Int, onClick: () -> Unit): ActionButton {

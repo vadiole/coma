@@ -97,6 +97,7 @@ class StartScreen(
     private val column: View
     private var strict = false
     private var counting = false
+    private var reserve = false
     private val minuteTick = Runnable { paint() }
     private val hideNotice = Runnable { notice.animate().alpha(0f).setDuration(NOTICE_OUT_MS).setInterpolator(FADE).start() }
 
@@ -135,6 +136,12 @@ class StartScreen(
         val params = hero.layoutParams as LinearLayout.LayoutParams
         params.topMargin = dp(HERO_GAP)
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        val slotParams = slot.layoutParams as LinearLayout.LayoutParams
+        val reserved = if (reserve) (bar.pillOverhang() + dp(PILL_GAP)).coerceAtLeast(0) else 0
+        if (slotParams.topMargin != reserved) {
+            slotParams.topMargin = reserved
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        }
         val overflow = column.measuredHeight - (scroll.measuredHeight - scroll.paddingTop - scroll.paddingBottom)
         if (overflow <= 0) return
         params.topMargin = (dp(HERO_GAP) - overflow).coerceAtLeast(dp(HERO_GAP_MIN))
@@ -154,6 +161,7 @@ class StartScreen(
         val info = engine.startInfo()
         strict = info.strict
         line.swap(Levels.line(context, preset, strict))
+        if (info.gain != null) reserve = true
         if (!counting) paintTotal(info, pending = info.gain != null)
         slot.show(card(info), animate = isAttachedToWindow && isShown)
         paint()
@@ -374,6 +382,7 @@ class StartScreen(
         const val GAP = 16
         const val HERO_GAP = 32
         const val HERO_GAP_MIN = 8
+        const val PILL_GAP = 8
         const val SLOT_MS = 300L
         const val NOTICE_IN_MS = 200L
         const val NOTICE_HOLD_MS = 2600L

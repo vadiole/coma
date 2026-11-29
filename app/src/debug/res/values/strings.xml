@@ -39,16 +39,12 @@
     <string name="catalog_overlay">Full-screen timer</string>
     <string name="catalog_overlay_sub">Shows the timer when you wake the phone during a lock.</string>
     <string name="catalog_uninstall">Uninstall Brick</string>
-    <string name="catalog_uninstall_sub">Android won’t uninstall Brick any other way.</string>
     <string name="catalog_privacy">Privacy policy</string>
     <string name="catalog_rate">Rate on Google Play</string>
     <string name="catalog_feedback">Send feedback</string>
     <string name="catalog_until">Until 21:40</string>
     <string name="catalog_pause">Emergency pause</string>
     <string name="catalog_pause_rule">1 min, once an hour</string>
-    <string name="catalog_version">Version</string>
-    <string name="catalog_version_value">1.0 (1)</string>
-    <string name="catalog_stopped_row">Brick was stopped during your last lock</string>
 
     <string name="catalog_level_any">Any time</string>
     <string name="catalog_level_hourly">Hourly</string>

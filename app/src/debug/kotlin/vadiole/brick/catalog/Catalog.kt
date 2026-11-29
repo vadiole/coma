@@ -153,11 +153,12 @@ class CatalogScreen(private val activity: CatalogActivity) : Screen(activity, ac
             colors.error, colors.onError, colors.errorContainer, colors.onErrorContainer,
         )
         val grid = Flow(context, px(4))
-        val width = (resources.displayMetrics.widthPixels - px(32) - px(8)) / 3
+        val width = (resources.displayMetrics.widthPixels - px(32) - px(4)) / 2
         names.forEachIndexed { index, name ->
             val value = values[index]
-            val light = Color.luminance(value) > 0.4f
-            val swatch = text(context, Type.labelSmall, if (light) Color.BLACK else Color.WHITE).apply {
+            val luminance = Color.luminance(value)
+            val dark = (luminance + 0.05f) / 0.05f >= 1.05f / (luminance + 0.05f)
+            val swatch = text(context, Type.labelSmall, if (dark) Color.BLACK else Color.WHITE).apply {
                 text = name
                 maxLines = 2
                 setPadding(px(8), px(6), px(8), px(6))
@@ -262,10 +263,9 @@ class CatalogScreen(private val activity: CatalogActivity) : Screen(activity, ac
         overlay.checked = true
         add(toggles)
         val single = ListGroup(context, colors)
-        single.row(context.getString(R.string.catalog_uninstall), context.getString(R.string.catalog_uninstall_sub), trailing = ListRow.Trailing.Chevron) {}
+        single.row(context.getString(R.string.catalog_uninstall), context.getString(R.string.settings_uninstall_sub), trailing = ListRow.Trailing.Chevron) {}
         add(single, top = 16)
         val links = ListGroup(context, colors)
-        links.row(context.getString(R.string.catalog_version), value = context.getString(R.string.catalog_version_value))
         links.row(context.getString(R.string.catalog_privacy), trailing = ListRow.Trailing.External) {}
         links.row(context.getString(R.string.catalog_rate), trailing = ListRow.Trailing.External) {}.pressedSample()
         links.row(context.getString(R.string.catalog_feedback), trailing = ListRow.Trailing.External) {}
@@ -274,9 +274,6 @@ class CatalogScreen(private val activity: CatalogActivity) : Screen(activity, ac
         details.row(context.getString(R.string.catalog_until), lead = R.drawable.ic_schedule)
         details.row(context.getString(R.string.catalog_pause), context.getString(R.string.catalog_pause_rule), lead = R.drawable.ic_pause_circle)
         add(details, top = 16)
-        val error = ListGroup(context, colors)
-        error.row(context.getString(R.string.catalog_stopped_row), lead = R.drawable.ic_error, trailing = ListRow.Trailing.Chevron, error = true) {}
-        add(error, top = 16)
     }
 
     private fun switches() {
@@ -302,7 +299,7 @@ class CatalogScreen(private val activity: CatalogActivity) : Screen(activity, ac
 
     private fun cards() {
         section(R.string.catalog_cards)
-        val offer = Card(context, colors, Card.Kind.Tonal, context.getString(R.string.catalog_offer_title), context.getString(R.string.catalog_offer_body)) {}
+        val offer = Card(context, colors, Card.Kind.Tonal, context.getString(R.string.catalog_offer_title), context.getString(R.string.catalog_offer_body))
         offer.action(ActionButton.Kind.Filled, R.string.catalog_turn_on) {}
         add(offer)
         val stopped = Card(context, colors, Card.Kind.Error, context.getString(R.string.catalog_stopped_title), context.getString(R.string.catalog_stopped_body))
@@ -439,7 +436,7 @@ class SettingsSample(private val activity: CatalogActivity) : Screen(activity, a
         toggles.switchRow(R.string.catalog_overlay, R.string.catalog_overlay_sub)
         page.column.addView(toggles, params(top = px(8)))
         val uninstall = ListGroup(context, colors)
-        uninstall.row(context.getString(R.string.catalog_uninstall), context.getString(R.string.catalog_uninstall_sub), trailing = ListRow.Trailing.Chevron) {}
+        uninstall.row(context.getString(R.string.catalog_uninstall), context.getString(R.string.settings_uninstall_sub), trailing = ListRow.Trailing.Chevron) {}
         page.column.addView(uninstall, params(top = px(16)))
         val links = ListGroup(context, colors)
         links.row(context.getString(R.string.catalog_privacy), trailing = ListRow.Trailing.External) {}

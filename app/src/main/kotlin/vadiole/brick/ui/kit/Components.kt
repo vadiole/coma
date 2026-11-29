@@ -295,7 +295,7 @@ class TopBar(context: Context, private val colors: Colors, title: Int = 0, navig
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
             val free = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
             heading.measure(widthMeasureSpec, free)
-            pill.measure(MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(dp(18), MeasureSpec.EXACTLY))
+            pill.measure(MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(dp(PILL_HEIGHT), MeasureSpec.EXACTLY))
             setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), heading.measuredHeight)
         }
 
@@ -338,6 +338,11 @@ class TopBar(context: Context, private val colors: Colors, title: Int = 0, navig
         }
         minimumHeight = dp(HEIGHT)
         fade(false)
+    }
+
+    fun pillOverhang(): Int {
+        val boxTop = paddingTop + (measuredHeight - paddingTop - box.measuredHeight) / 2
+        return boxTop + heading.measuredHeight - dp(1) + dp(PILL_HEIGHT) - measuredHeight
     }
 
     fun collapse(value: Boolean) {
@@ -403,6 +408,7 @@ class TopBar(context: Context, private val colors: Colors, title: Int = 0, navig
 
     companion object {
         const val HEIGHT = 64
+        private const val PILL_HEIGHT = 18
 
         fun count(context: Context, colors: Colors, value: CharSequence) = text(context, Type.labelLarge, colors.onSurfaceVariant).apply { text = value }
     }
@@ -488,10 +494,9 @@ class ListGroup(context: Context, private val colors: Colors) : LinearLayout(con
         lead: Int = 0,
         trailing: ListRow.Trailing = ListRow.Trailing.None,
         value: CharSequence? = null,
-        error: Boolean = false,
         crossed: Boolean = false,
         onClick: (() -> Unit)? = null,
-    ): ListRow = add(ListRow(context, colors, title, sub, lead, trailing, value, error, onClick, crossed))
+    ): ListRow = add(ListRow(context, colors, title, sub, lead, trailing, value, onClick, crossed))
 
     fun add(row: ListRow): ListRow {
         addView(row, linear(top = if (childCount == 0) 0 else dp(2)))
@@ -516,15 +521,14 @@ class ListRow(
     lead: Int = 0,
     trailing: Trailing = Trailing.None,
     value: CharSequence? = null,
-    error: Boolean = false,
     onClick: (() -> Unit)? = null,
     crossed: Boolean = false,
 ) : LinearLayout(context) {
     enum class Trailing { None, Chevron, External, Switch, Check }
 
-    private val fill = RoundDrawable(if (error) colors.errorContainer else colors.surfaceContainer)
-    private val ink = if (error) colors.onErrorContainer else colors.onSurface
-    private val muted = if (error) colors.onErrorContainer else colors.onSurfaceVariant
+    private val fill = RoundDrawable(colors.surfaceContainer)
+    private val ink = colors.onSurface
+    private val muted = colors.onSurfaceVariant
     private var restTop = 0f
     private var restBottom = 0f
     private val morph = Motion.effectsDefault.animator(0.01f) { paintShape(it) }
