@@ -13,6 +13,7 @@ import vadiole.brick.BrickApp
 import vadiole.brick.session.EndEarly
 import vadiole.brick.session.LockState
 import vadiole.brick.session.Pause
+import vadiole.brick.session.SessionNotification
 import vadiole.brick.session.SessionStore
 import vadiole.brick.ui.common.finishWith
 import vadiole.brick.ui.kit.Back
@@ -57,6 +58,11 @@ class LockActivity : Activity(), LockScreen.Delegate, SessionStore.Listener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null && !engine.route().showsLock) {
+            startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            finish()
+            return
+        }
         colors = Colors.lock(this)
         edgeToEdge(colors)
         if (savedInstanceState != null) {
@@ -81,6 +87,16 @@ class LockActivity : Activity(), LockScreen.Delegate, SessionStore.Listener {
         nav.setRoot(LockRoute.Lock)
         setContentView(container)
         lockOnResume = savedInstanceState == null && intent.getBooleanExtra(EXTRA_LOCK, false)
+        if (savedInstanceState == null) openFromIntent(intent)
+    }
+
+    private fun openFromIntent(intent: Intent) {
+        if (!intent.getBooleanExtra(SessionNotification.EXTRA_PAUSE, false)) return
+        intent.removeExtra(SessionNotification.EXTRA_PAUSE)
+        if (nav.current() !is PauseSheet) {
+            while (nav.canPop()) nav.pop()
+            onEmergencyPause()
+        }
     }
 
     private fun pauseSheet(): PauseSheet {
@@ -104,6 +120,7 @@ class LockActivity : Activity(), LockScreen.Delegate, SessionStore.Listener {
         super.onNewIntent(intent)
         setIntent(intent)
         if (intent.getBooleanExtra(EXTRA_LOCK, false)) lockOnResume = true
+        openFromIntent(intent)
     }
 
     override fun onResume() {

@@ -25,6 +25,7 @@ import vadiole.brick.session.Pending
 import vadiole.brick.session.Preset
 import vadiole.brick.session.Presets
 import vadiole.brick.session.Requirement
+import vadiole.brick.session.SessionNotification
 import vadiole.brick.session.SessionStore
 import vadiole.brick.session.Route as Entry
 import vadiole.brick.ui.common.finishWith
@@ -46,6 +47,8 @@ import vadiole.brick.ui.start.StartScreen
 import vadiole.brick.ui.undo.UndoScreen
 import vadiole.brick.ui.welcome.WelcomeScreen
 import vadiole.brick.widget.BrickWidget
+import vadiole.brick.widget.WidgetViews
+import java.time.ZoneId
 
 enum class Screens(val requirement: Requirement? = null) : Route {
     Welcome,
@@ -79,6 +82,7 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
     private var planOnly = false
     private var draftMinutes = 0
     private var draftPreset: Preset? = null
+    private var setupPlan: LockPlan? = null
     private var routing = false
     private var committing = false
     private var visible = false
@@ -93,6 +97,7 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
             draftMinutes = savedInstanceState.getInt(STATE_MINUTES)
             draftPreset = Presets.find(savedInstanceState.getString(STATE_PRESET))
             overlayAsked = savedInstanceState.getBoolean(STATE_OVERLAY)
+            setupPlan = LockPlan.decode(savedInstanceState.getString(STATE_SETUP_PLAN))
         }
         if (engine.route().showsLock) {
             startCut(Intent(this, LockActivity::class.java))
@@ -131,9 +136,22 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
     }
 
     private fun openFromIntent(intent: Intent) {
-        if (!intent.getBooleanExtra(EXTRA_KEEP_RUNNING, false)) return
-        intent.removeExtra(EXTRA_KEEP_RUNNING)
-        if (nav.routes().firstOrNull() == Screens.Start) nav.push(Screens.KeepRunning)
+        val guide = intent.getBooleanExtra(SessionNotification.EXTRA_GUIDE, false)
+        val plan = LockPlan.decode(intent.getStringExtra(WidgetViews.EXTRA_PLAN))
+        intent.removeExtra(SessionNotification.EXTRA_GUIDE)
+        intent.removeExtra(WidgetViews.EXTRA_PLAN)
+        intent.data = null
+        if (engine.route() !is Entry.Start) return
+        when {
+            plan != null -> {
+                nav.popToRoot()
+                lock(plan, store.lastPreset)
+            }
+            guide && nav.current()?.route != Screens.KeepRunning -> {
+                nav.popToRoot()
+                nav.push(Screens.KeepRunning)
+            }
+        }
     }
 
     private fun create(route: Route): Destination = when (route) {
@@ -164,7 +182,7 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
             colors,
             requirement,
             count,
-            start?.minutes ?: (store.lastDurationMs / 60_000L).toInt(),
+            setupPlan?.let { (it.durationAt(System.currentTimeMillis(), ZoneId.systemDefault()) / 60_000L).toInt() } ?: minutes(),
             onBack = { nav.pop() },
             onPrimary = { fix(requirement) },
             onSkip = { nav.popToRoot() },
@@ -217,19 +235,22 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
                 engine.dismissCard()
                 nav.popToRoot()
             }
-            else -> arm(start?.minutes ?: (store.lastDurationMs / 60_000L).toInt(), start?.preset ?: store.lastPreset)
+            else -> arm(setupPlan ?: LockPlan.For(minutes() * 60_000L), start?.preset ?: store.lastPreset)
         }
     }
 
-    private fun startSetup(missing: List<Requirement>, only: Boolean) {
+    private fun minutes(): Int = start?.minutes ?: (store.lastDurationMs / 60_000L).toInt()
+
+    private fun startSetup(missing: List<Requirement>, only: Boolean, lockPlan: LockPlan? = null) {
         plan = missing
+        setupPlan = lockPlan
         planOnly = only
         nav.push(Screens.of(missing.first()))
     }
 
-    private fun arm(minutes: Int, preset: Preset) {
-        val durationMs = minutes * 60_000L
-        engine.arm(LockPlan.For(durationMs), preset, UndoScreen.windowMs(this, durationMs, preset))
+    private fun arm(lockPlan: LockPlan, preset: Preset) {
+        val durationMs = lockPlan.durationAt(System.currentTimeMillis(), ZoneId.systemDefault())
+        engine.arm(lockPlan, preset, UndoScreen.windowMs(this, durationMs, preset))
         route()
     }
 
@@ -265,9 +286,11 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
         }
     }
 
-    override fun lock(minutes: Int, preset: Preset) {
+    override fun lock(minutes: Int, preset: Preset) = lock(LockPlan.For(minutes * 60_000L), preset)
+
+    private fun lock(lockPlan: LockPlan, preset: Preset) {
         val setup = engine.startInfo().setup
-        if (setup.isNotEmpty()) startSetup(setup, only = false) else arm(minutes, preset)
+        if (setup.isNotEmpty()) startSetup(setup, only = false, lockPlan = lockPlan) else arm(lockPlan, preset)
     }
 
     override fun settings() = nav.push(Screens.Settings)
@@ -428,6 +451,7 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
         outState.putStringArrayList(STATE_PLAN, ArrayList(plan.map { it.name }))
         outState.putBoolean(STATE_PLAN_ONLY, planOnly)
         outState.putBoolean(STATE_OVERLAY, overlayAsked)
+        outState.putString(STATE_SETUP_PLAN, setupPlan?.encode())
         start?.let {
             outState.putInt(STATE_MINUTES, it.minutes)
             outState.putString(STATE_PRESET, it.preset.id)
@@ -479,7 +503,6 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
     }
 
     companion object {
-        const val EXTRA_KEEP_RUNNING = "keep_running"
         private const val REQUEST_ADMIN = 1
         private const val REQUEST_NOTIFICATIONS = 2
         private const val REQUEST_BATTERY = 3
@@ -489,6 +512,7 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
         private const val STATE_MINUTES = "minutes"
         private const val STATE_PRESET = "preset"
         private const val STATE_OVERLAY = "overlay"
+        private const val STATE_SETUP_PLAN = "setup_plan"
         private const val DEBUG_MAKER = "maker:"
         private const val OVERLAY_SETTLE_MS = 300L
         private const val NOTICE_DELAY_MS = 250L
