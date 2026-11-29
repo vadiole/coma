@@ -70,7 +70,7 @@ sealed interface LockState {
 
     data class Reserved(override val endAt: Long, override val leftMs: Long, val pauseMs: Long, val lapsesInMs: Long) : Active
 
-    data class Paused(override val endAt: Long, override val leftMs: Long, val pauseEndAt: Long, val pauseLeftMs: Long) : Active {
+    data class Paused(override val endAt: Long, override val leftMs: Long, val pauseEndAt: Long, val pauseLeftMs: Long, val endEarly: EndEarly = EndEarly.TooLate) : Active {
         val endsLock: Boolean get() = pauseLeftMs >= leftMs
     }
 
@@ -203,7 +203,7 @@ class Resolved(
             }
             session.pauseEnd != Session.NONE -> {
                 val pauseLeft = session.pauseEnd - offset
-                state = LockState.Paused(endAt, left, now.wall + pauseLeft, pauseLeft)
+                state = LockState.Paused(endAt, left, now.wall + pauseLeft, pauseLeft, endEarly(now))
                 nextChangeMs = pauseLeft
             }
             session.reservedAt != Session.NONE -> {
@@ -213,15 +213,16 @@ class Resolved(
             }
             else -> {
                 val pause = pause(now)
-                val endEarly = when {
-                    session.strict -> EndEarly.Strict
-                    left <= waitMs -> EndEarly.TooLate
-                    else -> EndEarly.Available(waitMs, now.wall + waitMs)
-                }
-                state = LockState.Locked(endAt, left, pause, endEarly)
+                state = LockState.Locked(endAt, left, pause, endEarly(now))
                 nextChangeMs = if (pause is Pause.NotYet) minOf(pause.inMs, left) else left
             }
         }
+    }
+
+    private fun endEarly(now: Clock): EndEarly = when {
+        session.strict -> EndEarly.Strict
+        left <= waitMs -> EndEarly.TooLate
+        else -> EndEarly.Available(waitMs, now.wall + waitMs)
     }
 
     private fun pause(now: Clock): Pause {
@@ -251,9 +252,12 @@ class Resolved(
     }
 
     fun requestEnd(): Session? {
-        val locked = state as? LockState.Locked ?: return null
-        val endEarly = locked.endEarly as? EndEarly.Available ?: return null
-        return session.copy(earlyEnd = offset + endEarly.waitMs)
+        val endEarly = when (state) {
+            is LockState.Locked -> state.endEarly
+            is LockState.Paused -> state.endEarly
+            else -> null
+        } as? EndEarly.Available ?: return null
+        return session.copy(earlyEnd = offset + endEarly.waitMs, pauseEnd = Session.NONE)
     }
 
     fun reserve(): Session? {

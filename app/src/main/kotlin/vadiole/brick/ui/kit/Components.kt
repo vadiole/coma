@@ -1,5 +1,8 @@
 package vadiole.brick.ui.kit
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.ValueAnimator
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Canvas
@@ -24,7 +27,7 @@ import kotlin.math.max
 import kotlin.math.sqrt
 
 // https://m3.material.io/components/buttons/specs
-class ActionButton(context: Context, private val colors: Colors, private val kind: Kind, private val size: Size, label: Int = 0) : Button(context, null, 0) {
+class ActionButton(context: Context, private val colors: Colors, private var kind: Kind, private val size: Size, label: Int = 0) : Button(context, null, 0) {
     enum class Kind { Filled, Tonal, Outlined, Text }
 
     enum class Size(val height: Int, val side: Int, val pressed: Float) {
@@ -43,6 +46,9 @@ class ActionButton(context: Context, private val colors: Colors, private val kin
     private var ready = false
     private var container = Color.TRANSPARENT
     private var content = Color.TRANSPARENT
+    private var shownContainer = Color.TRANSPARENT
+    private var shownContent = Color.TRANSPARENT
+    private var change: ValueAnimator? = null
 
     init {
         ready = true
@@ -87,9 +93,82 @@ class ActionButton(context: Context, private val colors: Colors, private val kin
     }
 
     private fun paint() {
-        val ink = colors.onSurface and 0xFFFFFF
-        setTextColor(if (isEnabled) content else ink or (0x61 shl 24))
-        shape.color = if (isEnabled || Color.alpha(container) == 0) container else ink or (0x1A shl 24)
+        change?.cancel()
+        change = null
+        shownContainer = targetContainer()
+        shownContent = targetContent()
+        setTextColor(shownContent)
+        shape.color = shownContainer
+    }
+
+    private fun targetContent(): Int = if (isEnabled) content else (colors.onSurface and 0xFFFFFF) or (0x61 shl 24)
+
+    private fun targetContainer(): Int =
+        if (isEnabled || Color.alpha(container) == 0) container else (colors.onSurface and 0xFFFFFF) or (0x1A shl 24)
+
+    fun change(kind: Kind, label: CharSequence, enabled: Boolean = true, animate: Boolean = true) {
+        val sameLabel = text.toString() == label.toString()
+        if (kind == this.kind && sameLabel && enabled == isEnabled && change == null) return
+        val fromContainer = shownContainer
+        val fromContent = shownContent
+        this.kind = kind
+        container = when (kind) {
+            Kind.Filled -> colors.primary
+            Kind.Tonal -> colors.secondaryContainer
+            Kind.Outlined, Kind.Text -> Color.TRANSPARENT
+        }
+        content = when (kind) {
+            Kind.Filled -> colors.onPrimary
+            Kind.Tonal -> colors.onSecondaryContainer
+            Kind.Outlined -> colors.onSurfaceVariant
+            Kind.Text -> colors.primary
+        }
+        shape.stroke = if (kind == Kind.Outlined) dp(1f) else 0f
+        shape.strokeColor = colors.outlineVariant
+        background = LayerDrawable(arrayOf(shape, ripple(content, null, ColorDrawable(Color.WHITE))))
+        ready = false
+        isEnabled = enabled
+        ready = true
+        contentDescription = null
+        if (!animate || !isLaidOut || !animatorsEnabled) {
+            text = label
+            paint()
+            return
+        }
+        change?.cancel()
+        val toContainer = targetContainer()
+        val toContent = targetContent()
+        var swapped = sameLabel
+        change = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = CHANGE_MS
+            interpolator = null
+            addUpdateListener {
+                val t = it.animatedFraction
+                val eased = Motion.standard.getInterpolation(t)
+                shownContainer = blendColor(fromContainer, toContainer, eased)
+                shape.color = shownContainer
+                if (!swapped && t >= SWAP_AT) {
+                    swapped = true
+                    text = label
+                }
+                val ink = blendColor(fromContent, toContent, eased)
+                shownContent = ink
+                val fade = if (sameLabel) 1f else if (t < SWAP_AT) 1f - t / SWAP_AT else Motion.decelerate.getInterpolation((t - SWAP_AT) / (1f - SWAP_AT))
+                setTextColor(withAlpha(ink, Color.alpha(ink) / 255f * fade))
+            }
+            addListener(object : AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: Animator) {
+                    if (change !== animation) return
+                    change = null
+                    if (!swapped) text = label
+                    shownContainer = toContainer
+                    shownContent = toContent
+                    shape.color = toContainer
+                    setTextColor(toContent)
+                }
+            })
+            start()
+        }
     }
 
     override fun drawableStateChanged() {
@@ -100,6 +179,7 @@ class ActionButton(context: Context, private val colors: Colors, private val kin
 
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
+        change?.end()
         morph.snapTo(rest)
         shape.radius = rest
         invalidateOutline()
@@ -107,6 +187,8 @@ class ActionButton(context: Context, private val colors: Colors, private val kin
 
     private companion object {
         const val TARGET = 48
+        const val CHANGE_MS = 240L
+        const val SWAP_AT = 0.33f
     }
 }
 

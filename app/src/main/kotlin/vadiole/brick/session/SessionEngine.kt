@@ -241,9 +241,11 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
     }
 
     fun requestEnd(): Boolean {
-        val next = settle()?.requestEnd() ?: return false
+        val resolved = settle() ?: return false
+        val next = resolved.requestEnd() ?: return false
         store.write(next, notify = true)
         Log.i(TAG, "ending early after the wait")
+        if (resolved.state is LockState.Paused) enforce()
         return true
     }
 
