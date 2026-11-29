@@ -1,11 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="background">#1B1B1D</color>
-    <color name="card">#262628</color>
-    <color name="text">#EDEDEB</color>
-    <color name="secondary">#8D8D91</color>
-    <color name="accent">#2C7D58</color>
-    <color name="widget_card">@android:color/system_neutral1_900</color>
-    <color name="widget_text">@android:color/system_neutral1_50</color>
-    <color name="widget_secondary">@android:color/system_neutral2_200</color>
 </resources>

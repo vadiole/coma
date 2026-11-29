@@ -4,18 +4,10 @@
 
     <string name="channel_session">Lock timer</string>
     <string name="channel_session_description">Keep this on Default. Silent hides the timer from the lock screen and ends the lock.</string>
-    <string name="notification_locked_title">Locked until %1$s</string>
     <string name="notification_hold">Tap, then hold %1$s to pause</string>
     <string name="notification_hold_expanded">Tap, then touch&#160;&amp;&#160;hold %1$s to pause.</string>
     <string name="notification_sentence">%1$s.</string>
     <string name="notification_hourly_rule">One %1$s pause each hour.</string>
-    <string name="notification_reserved">Unlock to start the %1$s pause</string>
-    <string name="notification_paused_title">Locks again at %1$s</string>
-    <string name="notification_paused_title_tomorrow">Locks again %1$s</string>
-    <string name="notification_paused_expanded">%1$s. Tap to lock again sooner.</string>
-    <string name="notification_paused_end_title">Paused until %1$s</string>
-    <string name="notification_paused_end_text">Then the lock ends.</string>
-    <string name="notification_metric_left">Time left</string>
     <string name="notification_ended_early">Lock ended early at %1$s</string>
 
     <string name="admin_description">Used only to lock the screen during a lock you start.</string>
@@ -119,28 +111,11 @@
     <string name="after_lock_force_stopped">%1$s was force stopped at %2$s, which ended the lock.</string>
     <string name="lock_finished_body">The phone won’t lock again until you start a new lock.</string>
 
-    <string name="widget_description">Shows when a lock started now would end, and counts down pauses.</string>
-    <string name="widget_preview_caption">1&#160;h lock ends at</string>
-    <string name="widget_preview_time" translatable="false">\'21:40\'</string>
-    <string name="widget_preview_time_12" translatable="false">\'9:40\'</string>
-    <string name="widget_preview_period_12" translatable="false">\'PM\'</string>
-    <string name="widget_preview_period_24" translatable="false"></string>
-    <string name="widget_setup">Set up %1$s</string>
-    <string name="widget_idle">%1$s lock ends at</string>
-    <string name="widget_idle_tomorrow">%1$s lock ends tomorrow at</string>
-    <string name="widget_idle_compact">%1$s lock</string>
-    <string name="widget_locked">Locked until</string>
-    <string name="widget_locked_tomorrow">Locked until tomorrow</string>
-    <string name="widget_left">%1$s left</string>
-    <string name="widget_waiting">Pause starts when you unlock</string>
-    <string name="widget_waiting_compact">Pause starts at unlock</string>
+    <string name="widget_locked">Locked</string>
     <string name="widget_paused">Locks again in</string>
     <string name="widget_paused_end">Lock ends in</string>
     <string name="widget_at">at %1$s</string>
-    <string name="widget_at_tomorrow">%1$s</string>
-    <string name="widget_ended">Lock ended at</string>
-    <string name="widget_ended_early">Lock ended early at</string>
-    <string name="widget_ended_compact">Ended</string>
+    <string name="widget_ended_early">Lock ended early</string>
     <string name="widget_ended_early_compact">Ended early</string>
     <string name="end_fault">%1$s hit an error, so the lock ended.</string>
     <string name="end_screen_lock">The screen lock was removed.</string>
@@ -185,4 +160,51 @@
     <string name="kit_close">Close</string>
     <string name="kit_dismiss">Dismiss</string>
     <string name="kit_not_now">Not now</string>
+    <string name="notification_locked">Locked</string>
+    <string name="notification_until">Until %1$s</string>
+    <string name="notification_ready">Pause ready</string>
+    <string name="notification_paused">Paused</string>
+    <string name="notification_locks_again">Locks again at %1$s</string>
+    <string name="notification_emergency_pause">Emergency pause</string>
+    <string name="notification_next_pause">Next pause at %1$s</string>
+    <string name="notification_no_pauses">No pauses left</string>
+    <string name="notification_unlock">Unlock</string>
+    <string name="notification_lock_now">Lock now</string>
+    <string name="notification_keep_locked">Keep locked</string>
+    <string name="notification_keep_running">Keep Brick running</string>
+    <string name="widget_lock_name">Lock</string>
+    <string name="widget_lock_description">Locks for the time you last used, or the time you pick</string>
+    <string name="widget_presets_name">Presets</string>
+    <string name="widget_presets_description">Up to four locks, one tap each</string>
+    <string name="widget_total_name">Total</string>
+    <string name="widget_total_description">The time you have locked so far</string>
+    <string name="widget_lock">Lock</string>
+    <string name="widget_until">Until %1$s</string>
+    <string name="widget_until_label">Until</string>
+    <string name="widget_locked_until">Locked until %1$s</string>
+    <string name="widget_lock_now">Lock now</string>
+    <string name="widget_keep_locked">Keep locked</string>
+    <string name="widget_keep_running">Keep Brick running</string>
+    <string name="widget_hours">%1$s&#160;h</string>
+    <string name="widget_total_label">locked in total</string>
+    <string name="widget_lock_for">Lock for %1$s</string>
+    <string name="widget_lock_until">Lock until %1$s</string>
+    <string name="widget_config_add">Add widget</string>
+    <string name="widget_config_save">Save</string>
+    <string name="widget_config_lock">Lock for</string>
+    <string name="widget_config_same">Same as the app</string>
+    <string name="widget_config_same_sub">%1$s, the time you used last</string>
+    <string name="widget_config_for">A set time</string>
+    <string name="widget_config_until">Until a time</string>
+    <string name="widget_config_presets">Your locks</string>
+    <string name="widget_config_duration">Duration</string>
+    <string name="widget_config_time">Until a time</string>
+    <string name="widget_preview_duration">1&#160;h 35&#160;min</string>
+    <string name="widget_preview_until">Until 21:40</string>
+    <string name="widget_preview_total">412&#160;h</string>
+    <string name="widget_preview_total_minutes">30&#160;min</string>
+    <string name="widget_preview_short">30&#160;min</string>
+    <string name="widget_preview_hour">1&#160;h</string>
+    <string name="widget_preview_hours">2&#160;h</string>
+    <string name="widget_preview_wake" translatable="false">07:00</string>
 </resources>

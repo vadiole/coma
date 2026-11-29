@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_pill_primary"
+    android:paddingStart="26dp"
+    android:paddingEnd="22dp">
+
+    <LinearLayout
+        android:id="@+id/stack"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        tools:ignore="UselessParent">
+
+        <TextView
+            android:id="@+id/label"
+            style="@style/Widget.Brick.Text.Small"
+            android:layout_marginBottom="2dp" />
+
+        <TextView
+            android:id="@+id/value"
+            style="@style/Widget.Brick.Text.Value" />
+
+        <Chronometer
+            android:id="@+id/timer"
+            style="@style/Widget.Brick.Text.Value" />
+
+        <TextView
+            android:id="@+id/sub"
+            style="@style/Widget.Brick.Text.Small"
+            android:layout_marginTop="2dp" />
+
+        <TextClock
+            android:id="@+id/subClock"
+            style="@style/Widget.Brick.Text.Small"
+            android:layout_marginTop="2dp" />
+    </LinearLayout>
+</FrameLayout>

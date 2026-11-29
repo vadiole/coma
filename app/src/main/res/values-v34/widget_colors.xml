@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="w_primary">@android:color/system_primary_light</color>
+    <color name="w_on_primary">@android:color/system_on_primary_light</color>
+    <color name="w_surface">@android:color/system_surface_container_low_light</color>
+    <color name="w_on_surface">@android:color/system_on_surface_light</color>
+    <color name="w_on_surface_variant">@android:color/system_on_surface_variant_light</color>
+</resources>

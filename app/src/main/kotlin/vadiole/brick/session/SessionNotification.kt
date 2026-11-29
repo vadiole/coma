@@ -5,30 +5,34 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.graphics.drawable.Icon
 import android.os.Build
+import android.os.SystemClock
 import android.util.Log
+import android.widget.RemoteViews
 import vadiole.brick.BrickApp
-import vadiole.brick.Chip
 import vadiole.brick.R
 import vadiole.brick.Tuning
 import vadiole.brick.ui.LockActivity
 import vadiole.brick.ui.MainActivity
 import vadiole.brick.ui.common.Copy
-import vadiole.brick.ui.common.formatAt
 import vadiole.brick.ui.common.formatDuration
 import vadiole.brick.ui.common.formatEnd
-import vadiole.brick.ui.common.formatTime
 import java.time.Instant
 
 object SessionNotification {
     const val CHANNEL_ID = "lock"
     const val ID = 1
+    const val EXTRA_PAUSE = "vadiole.brick.extra.PAUSE"
+    const val EXTRA_GUIDE = "vadiole.brick.extra.GUIDE"
     private const val NOTICE_ID = 2
     private const val TAG = "SessionNotification"
     private const val ACCENT = 0xFF2C7D58.toInt()
     private const val NOTICE_MS = 60 * 60_000L
     private const val SILENT_GROUP = "silent"
     private var posted: List<Any?>? = null
+
+    private class Card(val title: String, val line: String, val until: Long, val action: Notification.Action?)
 
     fun post(context: Context, state: LockState.Active) {
         val manager = context.getSystemService(NotificationManager::class.java)
@@ -60,11 +64,10 @@ object SessionNotification {
     private fun key(notification: Notification): List<Any?> = listOf(
         notification.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString(),
         notification.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString(),
-        notification.extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString(),
         notification.extras.getString(Notification.EXTRA_TEMPLATE),
         notification.`when` / 1000,
         notification.flags and Notification.FLAG_ONGOING_EVENT,
-        if (promotable()) notification.shortCriticalText else null,
+        notification.actions?.map { "${it.title}|${it.actionIntent != null}" },
         promotes(notification),
     )
 
@@ -85,6 +88,57 @@ object SessionNotification {
         store.read()?.let { store.demotedLock = it.startEndWall }
     }
 
+    private fun card(context: Context, state: LockState.Active): Card {
+        val until = context.getString(R.string.notification_until, formatEnd(context, state.endAt))
+        return when (state) {
+            is LockState.Locked -> Card(context.getString(R.string.notification_locked), until, state.endAt, pauseAction(context, state.pause))
+            is LockState.Reserved -> Card(
+                context.getString(R.string.notification_ready),
+                until,
+                state.endAt,
+                action(context, R.string.notification_unlock, NotificationActions.ACTION_UNLOCK).setAuthenticationRequired(true).build(),
+            )
+            is LockState.Paused -> Card(
+                context.getString(R.string.notification_paused),
+                if (state.endsLock) {
+                    context.getString(R.string.lock_ends_at, formatEnd(context, state.endAt))
+                } else {
+                    context.getString(R.string.notification_locks_again, formatEnd(context, state.pauseEndAt))
+                },
+                if (state.endsLock) state.endAt else state.pauseEndAt,
+                action(context, R.string.notification_lock_now, NotificationActions.ACTION_LOCK).build(),
+            )
+            is LockState.EndingEarly -> Card(
+                context.getString(R.string.notification_ending_title),
+                context.getString(R.string.notification_ending_text, formatEnd(context, state.endsEarlyAt)),
+                state.endsEarlyAt,
+                action(context, R.string.notification_keep_locked, NotificationActions.ACTION_LOCK).build(),
+            )
+        }
+    }
+
+    private fun pauseAction(context: Context, pause: Pause): Notification.Action? = when (pause) {
+        is Pause.Available -> if (BrickApp.engine.canShowLock) action(context, R.string.notification_emergency_pause, NotificationActions.ACTION_PAUSE).build() else null
+        is Pause.NotYet -> disabled(context, context.getString(R.string.notification_next_pause, formatEnd(context, pause.at)))
+        Pause.NoneLeft -> disabled(context, context.getString(R.string.notification_no_pauses))
+        Pause.NoPauses -> null
+    }
+
+    private fun action(context: Context, label: Int, name: String): Notification.Action.Builder {
+        val intent = PendingIntent.getBroadcast(
+            context,
+            0,
+            Intent(context, NotificationActions::class.java).setAction(name),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        return Notification.Action.Builder(icon(context), context.getString(label), intent)
+    }
+
+    private fun disabled(context: Context, label: String): Notification.Action =
+        Notification.Action.Builder(icon(context), label, null).build()
+
+    private fun icon(context: Context): Icon = Icon.createWithResource(context, R.drawable.ic_notification)
+
     fun build(context: Context, state: LockState.Active): Notification {
         val open = PendingIntent.getActivity(
             context,
@@ -98,80 +152,57 @@ object SessionNotification {
             Intent(context, EventReceiver::class.java).setAction(EventReceiver.ACTION_REPOST),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val locked = context.getString(R.string.notification_locked_title, formatEnd(context, state.endAt))
-        val title: String
-        val text: String
-        val expanded: String
-        val until: Long
-        when (state) {
-            is LockState.Paused -> {
-                if (state.endsLock) {
-                    title = context.getString(R.string.notification_paused_end_title, formatEnd(context, state.endAt))
-                    text = context.getString(R.string.notification_paused_end_text)
-                    expanded = text
-                    until = state.endAt
-                } else {
-                    title = formatAt(context, state.pauseEndAt, R.string.notification_paused_title, R.string.notification_paused_title_tomorrow)
-                    text = formatAt(context, state.endAt, R.string.lock_ends_at, R.string.lock_ends_at_tomorrow)
-                    expanded = context.getString(R.string.notification_paused_expanded, text)
-                    until = state.pauseEndAt
-                }
-            }
-            is LockState.EndingEarly -> {
-                title = context.getString(R.string.notification_ending_title)
-                text = context.getString(R.string.notification_ending_text, formatEnd(context, state.endsEarlyAt))
-                expanded = text
-                until = state.endsEarlyAt
-            }
-            is LockState.Reserved -> {
-                title = locked
-                text = context.getString(R.string.notification_reserved, formatDuration(context, state.pauseMs))
-                expanded = text
-                until = state.endAt
-            }
-            is LockState.Locked -> {
-                title = locked
-                val texts = Copy.notificationTexts(context, state, BrickApp.engine.store.read())
-                text = texts.first
-                expanded = texts.second
-                until = state.endAt
-            }
-        }
-        val counting = state !is LockState.Paused
+        val card = card(context, state)
         val builder = Notification.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setColor(ACCENT)
-            .setContentTitle(title)
-            .setContentText(text)
+            .setContentTitle(card.title)
+            .setContentText(card.line)
             .setContentIntent(open)
             .setDeleteIntent(repost)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setGroup(SILENT_GROUP)
             .setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY)
-            .setShowWhen(true)
-            .setWhen(until)
-            .setUsesChronometer(true)
-            .setChronometerCountDown(true)
             .setCategory(Notification.CATEGORY_STATUS)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
-        if (counting && Tuning.CHIP == Chip.Adaptive && Build.VERSION.SDK_INT >= 37) {
-            builder.setStyle(
-                Notification.MetricStyle().addMetric(
-                    Notification.Metric(
-                        Notification.Metric.TimeDifference.forTimer(Instant.ofEpochMilli(until), Notification.Metric.TimeDifference.FORMAT_ADAPTIVE),
-                        context.getString(R.string.notification_metric_left),
+        card.action?.let { builder.addAction(it) }
+        val promote = canPromote(context)
+        when {
+            Build.VERSION.SDK_INT >= 37 -> builder
+                .setShowWhen(false)
+                .setUsesChronometer(false)
+                .setStyle(
+                    Notification.MetricStyle().addMetric(
+                        Notification.Metric(
+                            Notification.Metric.TimeDifference.forTimer(Instant.ofEpochMilli(card.until), Notification.Metric.TimeDifference.FORMAT_CHRONOMETER),
+                            card.line,
+                        ),
                     ),
-                ),
-            )
-        } else {
-            builder.setStyle(Notification.BigTextStyle().bigText(expanded))
-            if (counting && Tuning.CHIP == Chip.Relative && Build.VERSION.SDK_INT >= 37) builder.setUsesChronometer(false)
+                )
+            promote -> builder
+                .setShowWhen(true)
+                .setWhen(card.until)
+                .setUsesChronometer(true)
+                .setChronometerCountDown(true)
+            else -> builder
+                .setShowWhen(false)
+                .setStyle(Notification.DecoratedCustomViewStyle())
+                .setCustomContentView(custom(context, R.layout.notification_small, card))
+                .setCustomBigContentView(custom(context, R.layout.notification_big, card))
         }
-        if (promotable() && canPromote(context)) builder.setRequestPromotedOngoing(true)
-        if (counting && Tuning.CHIP == Chip.EndTime && promotable()) builder.setShortCriticalText(formatTime(context, state.endAt))
+        if (promotable() && promote) builder.setRequestPromotedOngoing(true)
         return builder.build()
+    }
+
+    private fun custom(context: Context, layout: Int, card: Card): RemoteViews {
+        val views = RemoteViews(context.packageName, layout)
+        views.setTextViewText(R.id.title, card.title)
+        views.setTextViewText(R.id.line, card.line)
+        views.setChronometer(R.id.timer, SystemClock.elapsedRealtime() + (card.until - System.currentTimeMillis()), null, true)
+        views.setChronometerCountDown(R.id.timer, true)
+        return views
     }
 
     private fun notice(context: Context, finished: LockState.Finished): Notification? {
@@ -185,7 +216,7 @@ object SessionNotification {
             Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        return Notification.Builder(context, CHANNEL_ID)
+        val builder = Notification.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setColor(ACCENT)
             .setContentTitle(context.getString(R.string.notification_ended_early, formatEnd(context, finished.endedAt)))
@@ -201,8 +232,19 @@ object SessionNotification {
             .setTimeoutAfter(left)
             .setCategory(Notification.CATEGORY_STATUS)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
-            .build()
+        if (guides(finished.reason)) {
+            val guide = PendingIntent.getActivity(
+                context,
+                4,
+                Intent(context, MainActivity::class.java).putExtra(EXTRA_GUIDE, true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+            builder.addAction(Notification.Action.Builder(icon(context), context.getString(R.string.notification_keep_running), guide).build())
+        }
+        return builder.build()
     }
+
+    fun guides(reason: EndReason): Boolean = reason == EndReason.Stopped || reason == EndReason.Restricted
 
     fun postEnded(context: Context, finished: LockState.Finished) {
         val open = PendingIntent.getActivity(

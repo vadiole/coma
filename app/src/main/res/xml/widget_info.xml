@@ -1,14 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-    android:description="@string/widget_description"
-    android:initialLayout="@layout/widget_loading"
+    android:configure="vadiole.brick.widget.WidgetConfigActivity"
+    android:description="@string/widget_lock_description"
+    android:initialLayout="@layout/widget_preview_lock"
     android:minWidth="40dp"
     android:minHeight="40dp"
     android:minResizeWidth="40dp"
     android:minResizeHeight="40dp"
-    android:previewLayout="@layout/widget_preview"
+    android:maxResizeWidth="530dp"
+    android:maxResizeHeight="276dp"
+    android:previewLayout="@layout/widget_preview_lock"
     android:resizeMode="horizontal|vertical"
     android:targetCellWidth="2"
     android:targetCellHeight="1"
     android:updatePeriodMillis="0"
-    android:widgetCategory="home_screen|keyguard" />
+    android:widgetCategory="home_screen|keyguard"
+    android:widgetFeatures="reconfigurable" />
