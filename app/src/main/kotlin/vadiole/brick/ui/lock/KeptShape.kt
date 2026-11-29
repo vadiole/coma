@@ -32,7 +32,7 @@ class KeptShape(context: Context, colors: Colors) : View(context), Choreographer
     }
     private val path = Path()
     private val bounds = Rect()
-    private val runs = ArrayList<Pair<String, Boolean>>()
+    private val runs = ArrayList<Pair<String, Float>>()
     private var textSize = 0f
     private var textWidth = 0f
 
@@ -76,11 +76,16 @@ class KeptShape(context: Context, colors: Colors) : View(context), Choreographer
             while (end < clean.length && clean[end].isDigit() == digit) end++
             val run = clean.substring(at, end)
             if (digit) {
-                runs += run to false
+                runs += run to 1f
             } else {
-                val word = run.trimEnd()
-                if (word.isNotEmpty()) runs += word to true
-                if (word.length < run.length) runs += " " to false
+                val word = run.trim()
+                if (word.isEmpty()) {
+                    runs += " " to 1f
+                } else {
+                    if (run.first().isWhitespace() && runs.isNotEmpty()) runs += " " to UNIT * UNIT_GAP
+                    runs += word to UNIT
+                    if (run.last().isWhitespace()) runs += " " to 1f
+                }
             }
             at = end
         }
@@ -206,16 +211,16 @@ class KeptShape(context: Context, colors: Colors) : View(context), Choreographer
 
     private fun measure(size: Float): Float {
         var total = 0f
-        for ((run, small) in runs) {
-            style(size, small)
+        for ((run, scale) in runs) {
+            style(size, scale)
             total += ink.measureText(run)
         }
         return total
     }
 
-    private fun style(size: Float, small: Boolean) {
-        ink.textSize = if (small) size * UNIT else size
-        ink.letterSpacing = if (small) 0f else TRACKING
+    private fun style(size: Float, scale: Float) {
+        ink.textSize = size * scale
+        ink.letterSpacing = if (scale < 1f) 0f else TRACKING
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -240,13 +245,13 @@ class KeptShape(context: Context, colors: Colors) : View(context), Choreographer
         }
         if (numberAlpha <= 0f || runs.isEmpty()) return
         fit()
-        style(textSize, false)
+        style(textSize, 1f)
         ink.getTextBounds(DIGIT, 0, 1, bounds)
         val baseline = cy + bounds.height() / 2f + numberShift
         var x = cx - textWidth / 2f
         ink.alpha = (numberAlpha * 255).toInt()
-        for ((run, small) in runs) {
-            style(textSize, small)
+        for ((run, scale) in runs) {
+            style(textSize, scale)
             canvas.drawText(run, x, baseline, ink)
             x += ink.measureText(run)
         }
@@ -266,6 +271,7 @@ class KeptShape(context: Context, colors: Colors) : View(context), Choreographer
         const val MAX_TEXT = 88f
         const val MIN_TEXT = 28f
         const val UNIT = 0.45f
+        const val UNIT_GAP = 0.3f
         const val TRACKING = -0.02f
         const val POINTS = 9
         const val STEPS = 180
