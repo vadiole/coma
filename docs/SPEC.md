@@ -40,7 +40,7 @@ Chosen on Start for each lock. The hold is 3 s at every level.
 ## Ending early and Strict locks
 
 - Without Strict locks, End early is on the lock screen in every locked state, except Pause ready, the wait itself, and the last 5 min of a lock. During a pause it ends the pause and starts the wait.
-- End early asks to confirm; "End in 5 min" starts a 5 min wait shown as Ending early. The phone stays locked during the wait and no emergency pause is offered. Keep locked cancels the wait and the lock goes on as before. When the wait ends, the lock ends early.
+- End early asks to confirm; holding "Hold to end in 5 min" for 3 s starts a 5 min wait shown as Ending early. The phone stays locked during the wait and no emergency pause is offered. Keep locked cancels the wait and the lock goes on as before. When the wait ends, the lock ends early.
 - Strict locks, a switch in Settings, off by default, removes End early. Settings is unreachable during a lock, so a change applies from the next lock.
 - No setting can stop device admin being turned off during a pause (see below). Copy never says a Strict lock can't be escaped.
 

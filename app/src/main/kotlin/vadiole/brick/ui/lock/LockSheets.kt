@@ -50,9 +50,11 @@ class EndEarlySheet(context: Context, colors: Colors, waitMs: Long, endsAt: Long
             context.getText(R.string.lock_end_title),
             context.say(R.string.lock_end_body, formatEnd(context, endsAt), sayDuration(context, waitMs), formatEnd(context, endAt)),
         )
-        val end = ActionButton(context, colors, ActionButton.Kind.Tonal, ActionButton.Size.Medium)
-        end.text = context.say(R.string.lock_end_in, sayDuration(context, waitMs))
-        end.setOnClickListener { onEnd() }
+        val end = HoldButton(context, colors, context.say(R.string.lock_hold_to_end, sayDuration(context, waitMs)), { context.getString(R.string.lock_hold_end_counting, it) }) { onEnd() }
+        end.accessibilityDelegate = ClickLabel(
+            Button::class.java.name,
+            context.getString(R.string.lock_hold_end_action, spokenDuration(context, waitMs), spokenDuration(context, Presets.HOLD_MS)),
+        )
         val keep = ActionButton(context, colors, ActionButton.Kind.Text, ActionButton.Size.Medium, R.string.keep_locked)
         keep.setOnClickListener { dismiss() }
         actions(end, keep)

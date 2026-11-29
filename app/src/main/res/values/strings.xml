@@ -181,7 +181,9 @@
     <string name="lock_hold_to_pause">Hold to pause</string>
     <string name="lock_end_title">End this lock early?</string>
     <string name="lock_end_body">The lock ends early, at %1$s, after a %2$s wait. It was set to end at %3$s. Until then, you can keep it locked.</string>
-    <string name="lock_end_in">End in %1$s</string>
+    <string name="lock_hold_to_end">Hold to end in %1$s</string>
+    <string name="lock_hold_end_counting">Wait starts in %1$d</string>
+    <string name="lock_hold_end_action">End the lock in %1$s after holding for %2$s</string>
     <plurals name="lock_pauses_after">
         <item quantity="one">%d pause left after this one.</item>
         <item quantity="other">%d pauses left after this one.</item>

@@ -1170,8 +1170,7 @@ function undoScreen(app, hooks = {}) {
   return el
 }
 
-function holdButton(onDone) {
-  const idle = 'Hold to pause'
+function holdButton(onDone, idle = 'Hold to pause', counting = 'Pausing in') {
   const fill = h('div', { class: 'hold-fill' }), base = h('span', { class: 'hold-lbl' }, idle), over = h('span', { class: 'hold-lbl over' }, idle)
   const el = h('button', { class: 'hold', 'data-c': 'hold to pause button' }, fill, base, over)
   let progress = 0, down = false, start = 0, stop = null
@@ -1185,7 +1184,7 @@ function holdButton(onDone) {
     if (!down) return
     const passed = now - start
     progress = Math.min(1, passed / 3000)
-    label(`Pausing in ${Math.max(1, Math.ceil(3 - passed / 1000))}`)
+    label(`${counting} ${Math.max(1, Math.ceil(3 - passed / 1000))}`)
     paint()
     if (progress >= 1) { down = false; onDone(); return }
     requestAnimationFrame(frame)
@@ -1273,7 +1272,7 @@ function lockScreen(app, options = {}) {
       h('h4', { class: 't-headlineMedium em' }, 'End this lock early?'),
       h('p', { class: 't-bodyMedium' }, `The lock ends early, at ${at(300)}, after a 5 min wait. It was set to end at ${lockEnd}. Until then, you can keep it locked.`),
       h('div', { class: 'sacts' },
-        button('tonal', 'End in 5 min', () => open.close(() => { waitLeft = 300; setState('waiting') })),
+        holdButton(() => { if (!open || done) return; open.close(() => { waitLeft = 300; setState('waiting') }) }, 'Hold to end in 5 min', 'Wait starts in'),
         textSlot('Keep locked', () => open.close())),
     ], () => (open = null))
   }

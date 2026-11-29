@@ -46,6 +46,7 @@ Settled with the owner. Reopen only with new evidence.
 
 **Lock screen and pause**
 - The hold lives inside the Emergency pause sheet, which states this lock's pause length, that the end time doesn't move, and what is left: "2 pauses left after this one.", "This is your last pause.", "The next one is at 21:00." The label is "Hold to pause".
+- Ending early is a hold too: "Hold to end in 5 min" in the End early sheet, 3 s, counting "Wait starts in 3". Both holds tick lightly every 150 ms while held and end on one stronger pulse.
 - After the hold the PIN comes straight away and the pause starts on success; Pause ready is only the fallback (PIN cancelled, or the lock screen came back during the pause).
 - Paused has Lock now, plus End early. End early during a pause ends the pause and starts the wait, so the wait never runs with the phone open. No End early during Pause ready, the wait, or the last 5 min. Outside Strict it shows in every other locked state, so leaving is never discovered late.
 - Pause ready keeps counting the lock, not the pause, so it never looks like a stalled timer.
@@ -80,7 +81,7 @@ One name per concept, everywhere.
 | level rule | "5 min, any time" · "1 min, once an hour" · "1 min, 3 times" · "No emergency pause" | |
 | ending a pause | Lock now | Lock again |
 | staying locked (closes a sheet, cancels the wait, gives a pause back) | Keep locked | Cancel, Close |
-| the person ends a lock | End early, End this lock early?, End in 5 min, Ending early | quit, stop |
+| the person ends a lock | End early, End this lock early?, Hold to end in 5 min, Ending early | quit, stop |
 | the phone or a fault ended a lock | Lock ended early at 19:12, plus the cause | stopped (as a title) |
 | the battery fix | Keep Brick running | |
 | the setting that removes ending early | Strict locks | hard mode |

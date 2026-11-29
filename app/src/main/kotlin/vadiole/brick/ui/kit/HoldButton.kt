@@ -33,6 +33,7 @@ class HoldButton(context: Context, private val colors: Colors, private val idle:
     private var timed = false
     private var done = false
     private var start = 0L
+    private var beat = 0L
     private var release: ValueAnimator? = null
     private val shape = Path()
     private val rect = RectF()
@@ -134,6 +135,7 @@ class HoldButton(context: Context, private val colors: Colors, private val idle:
         release?.cancel()
         holding = true
         start = SystemClock.uptimeMillis() - (progress * duration).toLong()
+        beat = (progress * duration).toLong() / BEAT
         step()
     }
 
@@ -145,6 +147,10 @@ class HoldButton(context: Context, private val colors: Colors, private val idle:
         if (passed >= duration) {
             finish()
             return
+        }
+        if (passed / BEAT > beat) {
+            beat = passed / BEAT
+            if (!timed) Haptics.tick(this)
         }
         postOnAnimation(frame)
     }
@@ -217,6 +223,7 @@ class HoldButton(context: Context, private val colors: Colors, private val idle:
 
     private companion object {
         const val HEIGHT = 56
+        const val BEAT = 150L
         const val RELEASE = 200L
         const val GRACE = 300L
         const val KEEP = 3000L

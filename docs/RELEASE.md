@@ -46,7 +46,7 @@ Mark "All functionality is available without special access", then add instructi
 2. Open Brick, tap "Choose how long", choose 5 min and "Any time", tap "Lock for 5 min".
 3. Tap "Allow locking" and activate the device admin app, then "Allow notifications".
 4. To pause: tap the notification on the lock screen, tap "Emergency pause", hold "Hold to pause" for 3 s, unlock with the PIN.
-5. To end early: on the lock screen tap "End early", then "End in 5 min".
+5. To end early: on the lock screen tap "End early", then hold "Hold to end in 5 min" for 3 s.
 6. To remove the app: when no lock runs, Brick's Settings > Uninstall Brick, or App info > Uninstall > Deactivate & uninstall.
 
 ### Target audience
