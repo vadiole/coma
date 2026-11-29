@@ -10,6 +10,7 @@ import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -18,6 +19,7 @@ import android.provider.Settings
 import android.util.Log
 import vadiole.brick.ui.LockActivity
 import java.time.DateTimeException
+import java.time.ZoneId
 
 class SessionEngine(private val context: Context, val store: SessionStore) {
     private val policy = context.getSystemService(DevicePolicyManager::class.java)
@@ -41,6 +43,22 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
         retryPresent = false
         enforce(present && !isDeviceLocked)
     }
+    private var pending: Pending? = null
+    private var uninstallReady: ((Intent) -> Unit)? = null
+    private var uninstallDeadline = 0L
+    private val uninstallPoll = object : Runnable {
+        override fun run() {
+            if (uninstallReady == null) return
+            if (!isAdminActive) return fireUninstall()
+            if (SystemClock.elapsedRealtime() >= uninstallDeadline) {
+                Log.w(TAG, "admin still active, uninstall not ready")
+                uninstallReady = null
+                return
+            }
+            handler.postDelayed(this, UNINSTALL_POLL_MS)
+        }
+    }
+    var lockScreenVisible = false
 
     val isAdminActive: Boolean get() = policy.isAdminActive(admin)
     val isLockScreenSecure: Boolean get() = keyguard.isDeviceSecure
@@ -74,9 +92,10 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
     fun recordCrash() {
         val now = now()
         store.recordCrash(now.bootCount, now.elapsed)
-        if (CrashGuard.tripped(store.crashes(now.bootCount), now.elapsed) && store.read() != null) {
+        val session = store.read() ?: return
+        if (CrashGuard.tripped(store.crashes(now.bootCount), now.elapsed)) {
             store.clearCrashes()
-            store.end(EndReason.Fault, now.wall, notify = false, plannedEnd = store.read()?.endsAt(now) ?: now.wall)
+            finish(session, EndReason.Fault, now.wall, now, notify = false)
         }
     }
 
@@ -93,15 +112,193 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
 
     fun resolved(): Resolved? = settle()
 
-    fun start(durationMs: Long, preset: Preset): Boolean {
+    fun route(): Route {
+        val now = SystemClock.elapsedRealtime()
+        pending?.takeIf { it.isStale(now) }?.let { pending = null }
+        return Route.of(state(), pending, welcomed) { startInfo() }
+    }
+
+    val welcomed: Boolean get() = store.welcomed || store.lockCount > 0 || store.adminWasActive
+
+    fun welcomeDone() {
+        store.welcomed = true
+    }
+
+    fun startInfo(): StartInfo {
+        if (fullScreenTimer) store.offerDone = true
+        val finished = store.finished()?.takeIf { !it.needsDone }
+        return StartInfo(
+            totalMs = store.totalMs,
+            lockCount = store.lockCount,
+            gain = store.gain,
+            card = StartCard.pick(finished, store.interruptions, StartCard.offerDue(store.lockCount, store.offerDone, fullScreenTimer)),
+            setup = readiness.missing().filter { it.blocking },
+            durationMs = store.lastDurationMs,
+            preset = store.lastPreset,
+            strict = store.strictLocks,
+            fullScreenTimer = fullScreenTimer,
+        )
+    }
+
+    fun consumeGain(): Gain? = store.takeGain()
+
+    fun dismissCard() {
+        val finished = store.finished()
+        if (finished != null && !finished.needsDone) store.acknowledge()
+        if (store.interruptions.isNotEmpty()) {
+            store.interruptions = emptyList()
+            store.notifyListeners()
+        }
+        SessionNotification.cancelNotice(context)
+    }
+
+    fun dismissOffer() {
+        store.offerDone = true
+    }
+
+    fun acknowledge(): LockState.Finished? {
+        if (store.finished()?.needsDone != true) return null
+        val finished = store.acknowledge() ?: return null
+        SessionNotification.cancelEnded(context)
+        Log.i(TAG, "end acknowledged, ${finished.keptMs / 1000}s added")
+        return finished
+    }
+
+    fun onEndShown() {
+        SessionNotification.cancelEnded(context)
+    }
+
+    val strict: Boolean get() = store.strictLocks
+
+    fun setStrict(on: Boolean): Boolean {
+        if (isLockRunning) return false
+        store.strictLocks = on
+        return true
+    }
+
+    val fullScreenTimer: Boolean get() = store.fullScreenTimerWanted && canShowLock
+
+    fun setFullScreenTimer(on: Boolean): Boolean {
+        store.fullScreenTimerWanted = on
+        if (on) store.offerDone = true
+        return on && !canShowLock
+    }
+
+    private val packageUri get() = Uri.fromParts("package", context.packageName, null)
+
+    fun overlaySettings(): Intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, packageUri)
+
+    val isLockRunning: Boolean get() = pending != null || settle() != null
+
+    fun arm(plan: LockPlan, preset: Preset, windowMs: Long = -1L): Pending? {
+        if (settle() != null) return null
+        acknowledge()
+        val wall = System.currentTimeMillis()
+        val durationMs = plan.durationAt(wall, ZoneId.systemDefault())
+        val window = if (windowMs >= 0) windowMs else UndoWindow.windowMs(durationMs, preset)
+        val armed = Pending(plan, preset, durationMs, wall + window + durationMs, SystemClock.elapsedRealtime(), window)
+        pending = armed
+        store.notifyListeners()
+        return armed
+    }
+
+    fun disarm() {
+        if (pending == null) return
+        pending = null
+        store.notifyListeners()
+    }
+
+    fun commit(): Boolean {
+        val armed = pending ?: return false
+        pending = null
+        return start(armed.plan, armed.preset)
+    }
+
+    fun start(durationMs: Long, preset: Preset): Boolean = start(LockPlan.For(durationMs), preset)
+
+    fun start(plan: LockPlan, preset: Preset): Boolean {
         if (!canStart || settle() != null) return false
-        val session = Session.start(now(), durationMs, preset.id) ?: return false
+        val now = now()
+        val durationMs = plan.durationAt(now.wall, ZoneId.systemDefault())
+        val session = Session.start(now, durationMs, preset.id, strict = store.strictLocks) ?: return false
+        acknowledge()
+        pending = null
         store.clearCrashes()
         store.interruptions = emptyList()
+        store.lastPlan = plan
+        store.lastPreset = preset
+        if (plan is LockPlan.For) store.lastDurationMs = durationMs
         SessionNotification.cancelNotice(context)
+        SessionNotification.cancelEnded(context)
         store.write(session, notify = true)
-        Log.i(TAG, "started ${preset.id} for ${durationMs / 1000}s")
+        Log.i(TAG, "started ${preset.id} for ${durationMs / 1000}s, strict ${session.strict}")
         return true
+    }
+
+    fun requestEnd(): Boolean {
+        val next = settle()?.requestEnd() ?: return false
+        store.write(next, notify = true)
+        Log.i(TAG, "ending early after the wait")
+        return true
+    }
+
+    fun onAdminDisabled() {
+        if (store.read() != null) end(EndReason.Admin)
+        if (uninstallReady != null) fireUninstall()
+    }
+
+    fun beginUninstall(onReady: (Intent) -> Unit): Boolean {
+        if (isLockRunning) return false
+        uninstallReady = onReady
+        if (!isAdminActive) {
+            fireUninstall()
+            return true
+        }
+        try {
+            policy.removeActiveAdmin(admin)
+        } catch (e: SecurityException) {
+            Log.e(TAG, "admin removal refused", e)
+            uninstallReady = null
+            return false
+        }
+        uninstallDeadline = SystemClock.elapsedRealtime() + UNINSTALL_WAIT_MS
+        handler.removeCallbacks(uninstallPoll)
+        handler.postDelayed(uninstallPoll, UNINSTALL_POLL_MS)
+        return true
+    }
+
+    fun uninstallIntent(): Intent = Intent(Intent.ACTION_DELETE, packageUri)
+
+    private fun fireUninstall() {
+        val ready = uninstallReady ?: return
+        uninstallReady = null
+        handler.removeCallbacks(uninstallPoll)
+        handler.post { ready(uninstallIntent()) }
+    }
+
+    fun showEnd(): Boolean {
+        if (!fullScreenTimer || store.finished()?.needsDone != true) return false
+        return try {
+            context.startActivity(
+                Intent(context, LockActivity::class.java)
+                    .putExtra(LockActivity.EXTRA_END, true)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION),
+            )
+            true
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "end screen launch refused", e)
+            false
+        }
+    }
+
+    fun onLockEnded() {
+        val finished = store.finished() ?: return
+        if (!finished.needsDone) {
+            SessionNotification.cancelEnded(context)
+            SessionNotification.postNotice(context)
+            return
+        }
+        if (lockScreenVisible || showEnd()) SessionNotification.cancelEnded(context) else SessionNotification.postEnded(context, finished)
     }
 
     fun reservation(): Resolved? {
@@ -193,8 +390,14 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
 
     fun end(reason: EndReason, endedAt: Long = System.currentTimeMillis()) {
         val session = store.read() ?: return
-        Log.i(TAG, "ended: $reason")
-        store.end(reason, endedAt, plannedEnd = session.endsAt(now()))
+        finish(session, reason, endedAt, now())
+    }
+
+    private fun finish(session: Session, reason: EndReason, endedAt: Long, now: Clock, notify: Boolean = true) {
+        val planned = session.endsAt(now)
+        val kept = session.keptMs(endedAt, planned)
+        Log.i(TAG, "ended: $reason, kept ${kept / 1000}s")
+        store.end(reason, endedAt, notify = notify, plannedEnd = planned, keptMs = kept)
     }
 
     fun lockNow(present: Boolean = false): Boolean = try {
@@ -217,7 +420,9 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
     val canShowLock: Boolean get() = Settings.canDrawOverlays(context)
 
     fun showLock() {
-        if (!canShowLock || settle()?.state !is LockState.Locked) return
+        if (!fullScreenTimer) return
+        val state = settle()?.state
+        if (state !is LockState.Locked && state !is LockState.EndingEarly) return
         try {
             context.startActivity(Intent(context, LockActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION))
         } catch (e: RuntimeException) {
@@ -233,8 +438,10 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
     }
 
     fun onWake() {
+        val had = store.read() != null
         checkpoint()
         enforce()
+        if (had && store.read() == null && SessionService.running == null) onLockEnded()
         if (syncService()) return
         val resolved = settle() ?: return
         SessionNotification.post(context, resolved.state)
@@ -273,21 +480,25 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
             else -> null
         }
         if (missing != null) {
-            end(missing, now.wall)
+            finish(stored, missing, now.wall, now)
             return null
         }
         if (CrashGuard.tripped(store.crashes(now.bootCount), now.elapsed)) {
             store.clearCrashes()
-            end(EndReason.Fault, now.wall)
+            finish(stored, EndReason.Fault, now.wall, now)
             return null
         }
         val rules = Presets.find(stored.presetId)?.rules
         if (rules == null) {
-            end(EndReason.Fault, now.wall)
+            finish(stored, EndReason.Fault, now.wall, now)
             return null
         }
         val resolved = stored.resolve(now, rules)
-        if (resolved == null) end(EndReason.Time, stored.endsAt(now))
+        if (resolved == null) {
+            val over = stored.over(now) ?: Over(EndReason.Time, stored.endsAt(now), stored.endsAt(now), stored.durationMs)
+            Log.i(TAG, "ended: ${over.reason}, kept ${over.keptMs / 1000}s")
+            store.end(over.reason, over.endedAt, plannedEnd = over.plannedEnd, keptMs = over.keptMs)
+        }
         return resolved
     }
 
@@ -298,5 +509,7 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
         const val LOCK_SCREEN_SHOW_NOTIFICATIONS = "lock_screen_show_notifications"
         const val LOCK_SCREEN_SHOW_SILENT = "lock_screen_show_silent_notifications"
         const val MAX_EXITS = 8
+        const val UNINSTALL_POLL_MS = 100L
+        const val UNINSTALL_WAIT_MS = 5_000L
     }
 }

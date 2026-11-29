@@ -17,7 +17,11 @@ class PresetRules(val pauseMs: Long, val windowMs: Long? = null, val cap: Int? =
 
 class Clock(val wall: Long, val elapsed: Long, val bootCount: Int, val network: Long? = null)
 
-enum class EndReason { Time, Admin, Notifications, ScreenLock, Fault, Restricted, Stopped }
+enum class EndReason { Time, Admin, Notifications, ScreenLock, Fault, Restricted, Stopped, Early }
+
+enum class EndKind { Done, Early, Interrupted }
+
+class Over(val reason: EndReason, val endedAt: Long, val plannedEnd: Long, val keptMs: Long)
 
 sealed interface Enforcement {
     data object Stay : Enforcement
@@ -26,7 +30,10 @@ sealed interface Enforcement {
 }
 
 sealed interface Pause {
-    data class Available(val pauseMs: Long, val left: Int?, val total: Int?) : Pause
+    data class Available(val pauseMs: Long, val left: Int?, val total: Int?, val nextAt: Long? = null) : Pause {
+        val leftAfter: Int? get() = left?.minus(1)
+    }
+
     data class NotYet(val at: Long, val inMs: Long) : Pause
     data object NoneLeft : Pause
     data object NoPauses : Pause
@@ -35,8 +42,23 @@ sealed interface Pause {
 sealed interface LockState {
     data object Idle : LockState
 
-    data class Finished(val endedAt: Long, val reason: EndReason, val plannedEnd: Long = endedAt) : LockState {
+    data class Finished(val endedAt: Long, val reason: EndReason, val plannedEnd: Long = endedAt, val keptMs: Long = 0L) : LockState {
         val early: Boolean get() = reason != EndReason.Time
+
+        val kind: EndKind
+            get() = when (reason) {
+                EndReason.Time -> EndKind.Done
+                EndReason.Early -> EndKind.Early
+                else -> EndKind.Interrupted
+            }
+
+        val needsDone: Boolean get() = kind != EndKind.Interrupted
+
+        fun isLate(now: Long): Boolean = now - endedAt >= LATE_MS
+
+        companion object {
+            const val LATE_MS = 60_000L
+        }
     }
 
     sealed interface Active : LockState {
@@ -44,13 +66,21 @@ sealed interface LockState {
         val leftMs: Long
     }
 
-    data class Locked(override val endAt: Long, override val leftMs: Long, val pause: Pause) : Active
+    data class Locked(override val endAt: Long, override val leftMs: Long, val pause: Pause, val endEarly: EndEarly = EndEarly.TooLate) : Active
 
     data class Reserved(override val endAt: Long, override val leftMs: Long, val pauseMs: Long, val lapsesInMs: Long) : Active
 
     data class Paused(override val endAt: Long, override val leftMs: Long, val pauseEndAt: Long, val pauseLeftMs: Long) : Active {
         val endsLock: Boolean get() = pauseLeftMs >= leftMs
     }
+
+    data class EndingEarly(override val endAt: Long, override val leftMs: Long, val endsEarlyAt: Long, val waitLeftMs: Long) : Active
+}
+
+sealed interface EndEarly {
+    data class Available(val waitMs: Long, val endsAt: Long) : EndEarly
+    data object Strict : EndEarly
+    data object TooLate : EndEarly
 }
 
 data class Session(
@@ -68,10 +98,13 @@ data class Session(
     val trustEnd: Long = NONE,
     val trustFrom: Long = NONE,
     val networkEnd: Long = NONE,
+    val earlyEnd: Long = NONE,
+    val strict: Boolean = false,
 ) {
     val isValid: Boolean
         get() = durationMs in 1..MAX_DURATION_MS && remaining in 0..durationMs && usedPauses >= 0 &&
-            lastHold in NONE..durationMs && reservedAt in NONE..durationMs && pauseEnd in NONE..durationMs
+            lastHold in NONE..durationMs && reservedAt in NONE..durationMs && pauseEnd in NONE..durationMs &&
+            earlyEnd in NONE..durationMs
 
     private fun sameBoot(now: Clock) = bootCount >= 0 && now.bootCount == bootCount
 
@@ -94,10 +127,22 @@ data class Session(
 
     fun endsAt(now: Clock): Long = now.wall + left(now)
 
-    fun resolve(now: Clock, rules: PresetRules): Resolved? {
+    fun over(now: Clock): Over? {
+        val left = left(now)
+        val offset = durationMs - left
+        val planned = now.wall + left
+        if (earlyEnd != NONE && offset >= earlyEnd) return Over(EndReason.Early, now.wall - (offset - earlyEnd), planned, earlyEnd)
+        if (left <= 0) return Over(EndReason.Time, planned, planned, durationMs)
+        return null
+    }
+
+    fun keptMs(endedAt: Long, plannedEnd: Long): Long = (durationMs - (plannedEnd - endedAt)).coerceIn(0, durationMs)
+
+    fun resolve(now: Clock, rules: PresetRules, waitMs: Long = Tuning.EARLY_WAIT_MS): Resolved? {
         val left = left(now)
         if (left <= 0) return null
         val offset = durationMs - left
+        if (earlyEnd != NONE && offset >= earlyEnd) return null
         val pauseEnd = pauseEnd.takeIf { it > offset } ?: NONE
         val reservedAt = reservedAt.takeIf { pauseEnd == NONE && it != NONE && offset < it + RESERVATION_MS } ?: NONE
         val suspect = trustEnd == NONE && !sameBoot(now) && now.wall < checkpointWall
@@ -112,7 +157,7 @@ data class Session(
             pauseEnd = pauseEnd,
             networkEnd = if (networkEnd == NONE && now.network != null) now.network + left else networkEnd,
         )
-        return Resolved(session, now, rules.at(durationMs), left, offset)
+        return Resolved(session, now, rules.at(durationMs), left, offset, waitMs)
     }
 
     companion object {
@@ -120,7 +165,7 @@ data class Session(
         const val RESERVATION_MS = 60_000L
         const val MAX_DURATION_MS = 24 * 60 * 60_000L
 
-        fun start(now: Clock, durationMs: Long, presetId: String, minDurationMs: Long = Tuning.MIN_DURATION_MS): Session? {
+        fun start(now: Clock, durationMs: Long, presetId: String, minDurationMs: Long = Tuning.MIN_DURATION_MS, strict: Boolean = false): Session? {
             if (durationMs !in minDurationMs..MAX_DURATION_MS) return null
             return Session(
                 presetId = presetId,
@@ -131,18 +176,31 @@ data class Session(
                 bootCount = now.bootCount,
                 remaining = durationMs,
                 networkEnd = now.network?.plus(durationMs) ?: NONE,
+                strict = strict,
             )
         }
     }
 }
 
-class Resolved(val session: Session, now: Clock, private val rules: PresetRules, val left: Long, val offset: Long) {
+class Resolved(
+    val session: Session,
+    now: Clock,
+    private val rules: PresetRules,
+    val left: Long,
+    val offset: Long,
+    private val waitMs: Long = Tuning.EARLY_WAIT_MS,
+) {
     val state: LockState.Active
     val nextChangeMs: Long
 
     init {
         val endAt = now.wall + left
         when {
+            session.earlyEnd != Session.NONE -> {
+                val waitLeft = session.earlyEnd - offset
+                state = LockState.EndingEarly(endAt, left, now.wall + waitLeft, waitLeft)
+                nextChangeMs = waitLeft
+            }
             session.pauseEnd != Session.NONE -> {
                 val pauseLeft = session.pauseEnd - offset
                 state = LockState.Paused(endAt, left, now.wall + pauseLeft, pauseLeft)
@@ -155,7 +213,12 @@ class Resolved(val session: Session, now: Clock, private val rules: PresetRules,
             }
             else -> {
                 val pause = pause(now)
-                state = LockState.Locked(endAt, left, pause)
+                val endEarly = when {
+                    session.strict -> EndEarly.Strict
+                    left <= waitMs -> EndEarly.TooLate
+                    else -> EndEarly.Available(waitMs, now.wall + waitMs)
+                }
+                state = LockState.Locked(endAt, left, pause, endEarly)
                 nextChangeMs = if (pause is Pause.NotYet) minOf(pause.inMs, left) else left
             }
         }
@@ -172,9 +235,11 @@ class Resolved(val session: Session, now: Clock, private val rules: PresetRules,
             val next = (window + 1) * windowMs
             return if (next >= session.durationMs) Pause.NoneLeft else Pause.NotYet(now.wall + next - offset, next - offset)
         }
-        if (cap == null) return Pause.Available(available(), null, null)
+        val next = (window + 1) * windowMs
+        val nextAt = if (next < session.durationMs) now.wall + next - offset else null
+        if (cap == null) return Pause.Available(available(), if (nextAt == null) 1 else null, null, nextAt)
         val windowsLeft = rules.windows(session.durationMs)!! - window.toInt()
-        return Pause.Available(available(), minOf(cap - used, windowsLeft), rules.pauseCount(session.durationMs))
+        return Pause.Available(available(), minOf(cap - used, windowsLeft), rules.pauseCount(session.durationMs), nextAt)
     }
 
     private fun available() = minOf(rules.pauseMs, left)
@@ -182,7 +247,13 @@ class Resolved(val session: Session, now: Clock, private val rules: PresetRules,
     fun unlocked(present: Boolean): Enforcement = when (state) {
         is LockState.Paused -> Enforcement.Stay
         is LockState.Reserved -> if (present) Enforcement.Begin(begin()!!) else Enforcement.Lock
-        is LockState.Locked -> Enforcement.Lock
+        is LockState.Locked, is LockState.EndingEarly -> Enforcement.Lock
+    }
+
+    fun requestEnd(): Session? {
+        val locked = state as? LockState.Locked ?: return null
+        val endEarly = locked.endEarly as? EndEarly.Available ?: return null
+        return session.copy(earlyEnd = offset + endEarly.waitMs)
     }
 
     fun reserve(): Session? {
@@ -204,6 +275,7 @@ class Resolved(val session: Session, now: Clock, private val rules: PresetRules,
     fun lockAgain(): Session? = when (state) {
         is LockState.Paused -> session.copy(pauseEnd = Session.NONE)
         is LockState.Reserved -> session.copy(reservedAt = Session.NONE)
+        is LockState.EndingEarly -> session.copy(earlyEnd = Session.NONE)
         is LockState.Locked -> null
     }
 }

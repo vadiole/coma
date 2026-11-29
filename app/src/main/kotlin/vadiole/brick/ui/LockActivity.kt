@@ -51,6 +51,8 @@ class LockActivity : Activity(), LockScreen.Delegate, SessionStore.Listener {
 
     override fun onResume() {
         super.onResume()
+        engine.lockScreenVisible = true
+        engine.onEndShown()
         engine.store.addListener(this)
         tick.run()
         if (lockOnResume) {
@@ -67,6 +69,7 @@ class LockActivity : Activity(), LockScreen.Delegate, SessionStore.Listener {
     }
 
     override fun onPause() {
+        engine.lockScreenVisible = false
         engine.store.removeListener(this)
         window.decorView.removeCallbacks(tick)
         super.onPause()
@@ -114,6 +117,7 @@ class LockActivity : Activity(), LockScreen.Delegate, SessionStore.Listener {
     override fun onClose() = close()
 
     private fun close() {
+        if ((engine.state() as? LockState.Finished)?.needsDone == true) engine.acknowledge()
         if (!isFinishing) finishWith(android.R.anim.fade_out)
     }
 
@@ -167,6 +171,7 @@ class LockActivity : Activity(), LockScreen.Delegate, SessionStore.Listener {
 
     companion object {
         const val EXTRA_LOCK = "lock"
+        const val EXTRA_END = "end"
         private const val DISMISS_DELAY_MS = 400L
         private const val LOCK_DELAY_MS = 300L
         private const val TAG = "LockActivity"

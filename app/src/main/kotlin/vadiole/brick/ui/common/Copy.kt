@@ -66,6 +66,7 @@ object Copy {
         EndReason.Notifications -> context.getString(R.string.end_notifications)
         EndReason.Restricted -> context.getString(R.string.end_restricted)
         EndReason.Stopped -> context.getString(R.string.end_stopped, appName(context))
+        EndReason.Early -> context.getString(R.string.end_early)
     }
 
     fun howToPause(context: Context): String = context.getString(R.string.start_how, formatDuration(context, Presets.HOLD_MS))

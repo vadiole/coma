@@ -64,6 +64,14 @@ data class WidgetFace(
                     line = formatAt(context, if (state.endsLock) state.endAt else state.pauseEndAt, R.string.widget_at, R.string.widget_at_tomorrow, now),
                     opensLock = true,
                 )
+                is LockState.EndingEarly -> WidgetFace(
+                    kind = Kind.Timer,
+                    caption = context.getString(R.string.widget_ending),
+                    heroTarget = state.endsEarlyAt,
+                    widest = digits(elapsed(state.waitLeftMs)),
+                    line = formatAt(context, state.endsEarlyAt, R.string.widget_at, R.string.widget_at_tomorrow, now),
+                    opensLock = true,
+                )
                 is LockState.Finished -> finished(context, state, now) ?: idle(context, now)
                 LockState.Idle -> idle(context, now)
             }

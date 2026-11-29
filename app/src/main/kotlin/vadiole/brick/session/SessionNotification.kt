@@ -117,6 +117,12 @@ object SessionNotification {
                     until = state.pauseEndAt
                 }
             }
+            is LockState.EndingEarly -> {
+                title = context.getString(R.string.notification_ending_title)
+                text = context.getString(R.string.notification_ending_text, formatEnd(context, state.endsEarlyAt))
+                expanded = text
+                until = state.endsEarlyAt
+            }
             is LockState.Reserved -> {
                 title = locked
                 text = context.getString(R.string.notification_reserved, formatDuration(context, state.pauseMs))
@@ -169,7 +175,7 @@ object SessionNotification {
     }
 
     private fun notice(context: Context, finished: LockState.Finished): Notification? {
-        if (!Tuning.END_NOTICE || !finished.early || finished.reason == EndReason.Notifications) return null
+        if (!Tuning.END_NOTICE || finished.kind != EndKind.Interrupted || finished.reason == EndReason.Notifications) return null
         val left = finished.plannedEnd + NOTICE_MS - System.currentTimeMillis()
         if (left <= 0) return null
         val cause = Copy.endCause(context, finished.reason)
@@ -196,6 +202,45 @@ object SessionNotification {
             .setCategory(Notification.CATEGORY_STATUS)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .build()
+    }
+
+    fun postEnded(context: Context, finished: LockState.Finished) {
+        val open = PendingIntent.getActivity(
+            context,
+            3,
+            Intent(context, LockActivity::class.java)
+                .putExtra(LockActivity.EXTRA_END, true)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val title = context.getString(R.string.notification_ended_title, formatDuration(context, finished.keptMs))
+        val text = context.getString(if (finished.kind == EndKind.Early) R.string.notification_ended_early_text else R.string.notification_ended_text, formatEnd(context, finished.endedAt))
+        val notification = Notification.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setColor(ACCENT)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .setOngoing(false)
+            .setOnlyAlertOnce(true)
+            .setGroup(SILENT_GROUP)
+            .setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY)
+            .setShowWhen(false)
+            .setCategory(Notification.CATEGORY_STATUS)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .build()
+        try {
+            context.getSystemService(NotificationManager::class.java).notify(ID, notification)
+            posted = null
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "ended notification refused", e)
+        }
+    }
+
+    fun cancelEnded(context: Context) {
+        if (SessionService.running != null) return
+        cancel(context)
     }
 
     fun cancelNotice(context: Context) {

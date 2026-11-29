@@ -28,6 +28,60 @@ class SessionStore(context: Context) {
             settings.edit().putString(KEY_PRESET, value.id).apply()
         }
 
+    var lastPlan: LockPlan?
+        get() = LockPlan.decode(settings.getString(KEY_PLAN, null))
+        set(value) {
+            settings.edit().putString(KEY_PLAN, value?.encode()).apply()
+        }
+
+    var strictLocks: Boolean
+        get() = settings.getBoolean(KEY_STRICT, false)
+        set(value) {
+            if (value == strictLocks) return
+            settings.edit().putBoolean(KEY_STRICT, value).commit()
+            notifyListeners()
+        }
+
+    var fullScreenTimerWanted: Boolean
+        get() = settings.getBoolean(KEY_FULL_SCREEN, true)
+        set(value) {
+            if (value == fullScreenTimerWanted) return
+            settings.edit().putBoolean(KEY_FULL_SCREEN, value).commit()
+            notifyListeners()
+        }
+
+    var offerDone: Boolean
+        get() = settings.getBoolean(KEY_OFFER_DONE, false)
+        set(value) {
+            if (value == offerDone) return
+            settings.edit().putBoolean(KEY_OFFER_DONE, value).commit()
+            notifyListeners()
+        }
+
+    var welcomed: Boolean
+        get() = settings.getBoolean(KEY_WELCOMED, false)
+        set(value) {
+            if (value == welcomed) return
+            settings.edit().putBoolean(KEY_WELCOMED, value).commit()
+            notifyListeners()
+        }
+
+    val totalMs: Long get() = settings.getLong(KEY_TOTAL, 0L)
+
+    val lockCount: Int get() = settings.getInt(KEY_LOCK_COUNT, 0)
+
+    val gain: Gain?
+        get() {
+            val delta = settings.getLong(KEY_GAIN_MS, 0L)
+            return if (delta > 0) Gain(settings.getLong(KEY_GAIN_FROM, 0L), delta) else null
+        }
+
+    fun takeGain(): Gain? {
+        val gain = gain ?: return null
+        settings.edit().remove(KEY_GAIN_FROM).remove(KEY_GAIN_MS).commit()
+        return gain
+    }
+
     var adminWasActive: Boolean
         get() = settings.getBoolean(KEY_ADMIN_WAS_ACTIVE, false)
         set(value) {
@@ -132,6 +186,8 @@ class SessionStore(context: Context) {
                 trustEnd = prefs.getLong(KEY_TRUST_END, Session.NONE),
                 trustFrom = prefs.getLong(KEY_TRUST_FROM, Session.NONE),
                 networkEnd = prefs.getLong(KEY_NETWORK_END, Session.NONE),
+                earlyEnd = prefs.getLong(KEY_EARLY_END, Session.NONE),
+                strict = prefs.getBoolean(KEY_STRICT, false),
             )
         } catch (e: RuntimeException) {
             Log.e(TAG, "unreadable session", e)
@@ -149,7 +205,7 @@ class SessionStore(context: Context) {
         if (!prefs.contains(KEY_ENDED_AT)) return null
         val reason = EndReason.entries.getOrNull(prefs.getInt(KEY_ENDED_REASON, -1)) ?: EndReason.Fault
         val endedAt = prefs.getLong(KEY_ENDED_AT, 0)
-        return LockState.Finished(endedAt, reason, prefs.getLong(KEY_PLANNED_END, endedAt))
+        return LockState.Finished(endedAt, reason, prefs.getLong(KEY_PLANNED_END, endedAt), prefs.getLong(KEY_KEPT, 0L))
     }
 
     fun write(session: Session, notify: Boolean) {
@@ -169,18 +225,52 @@ class SessionStore(context: Context) {
             .putLong(KEY_TRUST_END, session.trustEnd)
             .putLong(KEY_TRUST_FROM, session.trustFrom)
             .putLong(KEY_NETWORK_END, session.networkEnd)
+            .putLong(KEY_EARLY_END, session.earlyEnd)
+            .putBoolean(KEY_STRICT, session.strict)
             .commit()
         if (notify) notifyListeners()
     }
 
-    fun end(reason: EndReason, endedAt: Long, notify: Boolean = true, plannedEnd: Long = endedAt) {
+    fun end(reason: EndReason, endedAt: Long, notify: Boolean = true, plannedEnd: Long = endedAt, keptMs: Long = 0L) {
+        val finished = LockState.Finished(endedAt, reason, maxOf(plannedEnd, endedAt), keptMs.coerceAtLeast(0L))
         prefs.edit()
             .clear()
-            .putLong(KEY_ENDED_AT, endedAt)
+            .putLong(KEY_ENDED_AT, finished.endedAt)
             .putInt(KEY_ENDED_REASON, reason.ordinal)
-            .putLong(KEY_PLANNED_END, maxOf(plannedEnd, endedAt))
+            .putLong(KEY_PLANNED_END, finished.plannedEnd)
+            .putLong(KEY_KEPT, finished.keptMs)
+            .commit()
+        if (!finished.needsDone) credit(finished.keptMs)
+        if (notify) notifyListeners()
+    }
+
+    fun acknowledge(): LockState.Finished? {
+        val finished = finished() ?: return null
+        if (prefs.contains(KEY_END_WALL)) return null
+        prefs.edit().clear().commit()
+        if (finished.needsDone) credit(finished.keptMs)
+        notifyListeners()
+        return finished
+    }
+
+    private fun credit(keptMs: Long) {
+        val next = Totals(totalMs, lockCount, gain).credit(keptMs)
+        resetTotals(next.totalMs, next.lockCount, next.gain, notify = false)
+    }
+
+    fun resetTotals(totalMs: Long, lockCount: Int, gain: Gain?, notify: Boolean = true) {
+        settings.edit()
+            .putLong(KEY_TOTAL, totalMs)
+            .putInt(KEY_LOCK_COUNT, lockCount)
+            .putLong(KEY_GAIN_FROM, gain?.fromMs ?: 0L)
+            .putLong(KEY_GAIN_MS, gain?.deltaMs ?: 0L)
             .commit()
         if (notify) notifyListeners()
+    }
+
+    fun clearSession() {
+        prefs.edit().clear().commit()
+        notifyListeners()
     }
 
     fun addListener(listener: Listener) {
@@ -191,7 +281,7 @@ class SessionStore(context: Context) {
         listeners -= listener
     }
 
-    private fun notifyListeners() = listeners.toList().forEach { it.onSessionChanged() }
+    fun notifyListeners() = listeners.toList().forEach { it.onSessionChanged() }
 
     private companion object {
         const val TAG = "SessionStore"
@@ -225,5 +315,16 @@ class SessionStore(context: Context) {
         const val KEY_REVIVED = "revived"
         const val KEY_INTERRUPTIONS = "interruptions"
         const val KEY_EXITS_SEEN = "exits_seen"
+        const val KEY_EARLY_END = "early_end"
+        const val KEY_STRICT = "strict"
+        const val KEY_KEPT = "kept"
+        const val KEY_PLAN = "plan"
+        const val KEY_FULL_SCREEN = "full_screen_timer"
+        const val KEY_OFFER_DONE = "offer_done"
+        const val KEY_WELCOMED = "welcomed"
+        const val KEY_TOTAL = "total"
+        const val KEY_LOCK_COUNT = "lock_count"
+        const val KEY_GAIN_FROM = "gain_from"
+        const val KEY_GAIN_MS = "gain_ms"
     }
 }

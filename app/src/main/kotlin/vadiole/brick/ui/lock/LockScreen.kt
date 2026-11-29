@@ -133,6 +133,7 @@ class LockScreen(context: Context, private val delegate: Delegate) : Screen(cont
             is LockState.Locked -> renderLocked(state, session)
             is LockState.Reserved -> renderPaused(state, keyguardLocked, reserved = true)
             is LockState.Paused -> renderPaused(state, keyguardLocked, reserved = false)
+            is LockState.EndingEarly -> renderLocked(LockState.Locked(state.endsEarlyAt, state.waitLeftMs, Pause.NoPauses), session)
         }
         if (pendingUpdate == null) announceMode()
     }

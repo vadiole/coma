@@ -148,6 +148,13 @@
     <string name="end_notifications">The timer notification was turned off or hidden.</string>
     <string name="end_restricted">Background use was restricted.</string>
     <string name="end_stopped">%1$s was force stopped, so the lock ended.</string>
+    <string name="end_early">You ended it early.</string>
+    <string name="notification_ending_title">Ending early</string>
+    <string name="notification_ending_text">Ends at %1$s</string>
+    <string name="notification_ended_title">%1$s locked</string>
+    <string name="notification_ended_text">Ended at %1$s</string>
+    <string name="notification_ended_early_text">Ended early at %1$s</string>
+    <string name="widget_ending">Ending early</string>
 
     <string name="time_tomorrow">tomorrow, %1$s</string>
     <string name="duration_seconds">%1$d&#160;s</string>

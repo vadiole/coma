@@ -14,6 +14,6 @@ class AdminReceiver : DeviceAdminReceiver() {
     }
 
     override fun onDisabled(context: Context, intent: Intent) {
-        BrickApp.engine.end(EndReason.Admin)
+        BrickApp.engine.onAdminDisabled()
     }
 }

@@ -107,7 +107,7 @@ class SessionService : Service(), SessionStore.Listener {
             engine.cancelWake()
             stopForeground(STOP_FOREGROUND_REMOVE)
             SessionNotification.cancel(this)
-            SessionNotification.postNotice(this)
+            engine.onLockEnded()
             stopSelf()
             return
         }

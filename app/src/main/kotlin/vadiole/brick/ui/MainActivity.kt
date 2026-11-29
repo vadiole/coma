@@ -61,7 +61,7 @@ class MainActivity : Activity() {
             adminDeclined = savedInstanceState.getBoolean(STATE_ADMIN_DECLINED)
             notificationsDeclined = savedInstanceState.getBoolean(STATE_NOTIFICATIONS_DECLINED)
         }
-        if (engine.state() is LockState.Active) {
+        if (engine.route().showsLock) {
             startCut(Intent(this, LockActivity::class.java))
             finishWith()
             return
@@ -174,7 +174,7 @@ class MainActivity : Activity() {
     }
 
     private fun route() {
-        if (engine.state() is LockState.Active) {
+        if (engine.route().showsLock) {
             startCut(Intent(this, LockActivity::class.java))
             return
         }
