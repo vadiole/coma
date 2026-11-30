@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coma rendered icons</title>
+<style>
+:root { color-scheme: dark; --bg: #0b0c10; --line: #23252d; --dim: #8b8e99; --text: #ececf1; --accent: #7fd4c1; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.4 system-ui, sans-serif; }
+header, footer { display: flex; gap: 12px; align-items: center; padding: 12px 20px; border-bottom: 1px solid var(--line); }
+footer { border: 0; border-top: 1px solid var(--line); color: var(--dim); font-size: 12px; flex-wrap: wrap; }
+h1 { font-size: 15px; margin: 0 auto 0 0; font-weight: 600; }
+button { font: inherit; color: var(--text); background: #16181e; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+main { padding: 28px 20px 40px; display: grid; gap: 32px; justify-items: center; }
+.grid { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; }
+.tile { background: none; border: 0; border-radius: 0; padding: 0; display: grid; gap: 10px; justify-items: center; }
+.ic { overflow: hidden; background: #000; flex: none; }
+.ic img { display: block; width: 150%; height: 150%; margin: -25%; }
+.raw .ic img { width: 100%; height: 100%; margin: 0; }
+.circle .ic { border-radius: 50%; }
+.squircle .ic { border-radius: 28%; }
+.raw .ic, .full .ic { border-radius: 0; }
+.s220 { width: 220px; height: 220px; }
+.s420 { width: 420px; height: 420px; }
+.s48 { width: 48px; height: 48px; }
+.untitled .name { display: none; }
+.homes { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; }
+.home { display: flex; gap: 22px; padding: 22px 26px; border-radius: 28px; }
+.home.light { background: radial-gradient(120% 140% at 15% 0%, #fde7d6 0%, #eadff0 45%, #cfe0ee 100%); color: #1f1f22; }
+.home.dark { background: radial-gradient(120% 140% at 85% 0%, #2b2547 0%, #141a2c 50%, #090b12 100%); color: #f2f2f4; }
+.app { display: grid; gap: 6px; justify-items: center; font-size: 11.5px; width: 62px; }
+.app.me { font-weight: 700; }
+.dot { width: 48px; height: 48px; display: grid; place-items: center; font-size: 22px; }
+.circle .dot { border-radius: 50%; }
+.squircle .dot, .full .dot, .raw .dot { border-radius: 28%; }
+.focus { display: grid; gap: 24px; justify-items: center; }
+.pair { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; align-items: center; }
+.plate { padding: 28px; border-radius: 24px; }
+.plate.l { background: #eeeef0; }
+.plate.d { background: #17171a; }
+kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; color: var(--text); }
+@media (max-width: 520px) { .s420 { width: 280px; height: 280px; } .s220 { width: 150px; height: 150px; } }
+</style>
+</head>
+<body class="circle">
+<header>
+    <h1 id="title">Rendered icons</h1>
+    <button id="b-grid">All</button>
+    <button id="b-prev">Prev</button>
+    <button id="b-next">Next</button>
+    <button id="b-mask">Mask</button>
+    <button id="b-names">Names</button>
+</header>
+<main id="stage"></main>
+<footer><span><kbd>←</kbd> <kbd>→</kbd> previous, next</span><span><kbd>Esc</kbd> <kbd>G</kbd> all</span><span><kbd>M</kbd> mask: circle, squircle, square crop, whole render</span><span><kbd>N</kbd> names</span><span><kbd>1</kbd>–<kbd>9</kbd> open by number</span></footer>
+<script>
+const ICONS = [
+    ['nucleus', 'Nucleus'],
+    ['green-coma', 'Green coma'],
+    ['shells', 'Shells'],
+    ['ice', 'Ice'],
+]
+const MASKS = ['circle', 'squircle', 'full', 'raw']
+const NEIGHBOURS = [['Phone', '#34c26b', '📞'], ['Messages', '#dfe7ff', '💬'], null, ['Camera', '#ececec', '📷'], ['Calendar', '#ffffff', '📅']]
+const state = { open: null, mask: 0, names: true }
+try { Object.assign(state, JSON.parse(localStorage.getItem('coma-render') || '{}')) } catch {}
+const save = () => { try { localStorage.setItem('coma-render', JSON.stringify(state)) } catch {} }
+const stage = document.getElementById('stage')
+const el = (tag, cls, ...kids) => { const n = document.createElement(tag); if (cls) n.className = cls; n.append(...kids.filter(Boolean)); return n }
+const ic = (slug, size) => { const d = el('div', 'ic ' + size); const i = new Image(); i.src = `render/${slug}.png`; i.alt = ''; d.append(i); return d }
+const home = (tone, slug, name) => el('div', 'home ' + tone, ...NEIGHBOURS.map((n) => {
+    if (!n) return el('div', 'app me', ic(slug, 's48'), el('span', 'name', name))
+    const dot = el('div', 'dot'); dot.style.background = n[1]; dot.textContent = n[2]
+    return el('div', 'app', dot, el('span', 'name', n[0]))
+}))
+function render() {
+    document.body.className = MASKS[state.mask] + (state.names ? '' : ' untitled')
+    const cur = ICONS.find((x) => x[0] === state.open)
+    document.getElementById('title').textContent = cur ? cur[1] : 'Rendered icons'
+    if (!cur) {
+        stage.replaceChildren(
+            el('div', 'grid', ...ICONS.map(([slug, name]) => { const b = el('button', 'tile', ic(slug, 's220'), el('span', 'name', name)); b.onclick = () => open(slug); return b })),
+            el('div', 'homes', ...ICONS.flatMap(([slug, name]) => [home('light', slug, name), home('dark', slug, name)])),
+        )
+    } else {
+        const [slug, name] = cur
+        stage.replaceChildren(el('div', 'focus',
+            el('div', 'pair', el('div', 'plate l', ic(slug, 's420')), el('div', 'plate d', ic(slug, 's420'))),
+            el('div', 'homes', home('light', slug, name), home('dark', slug, name)),
+        ))
+    }
+    save()
+}
+function open(slug) { state.open = slug; render() }
+function step(d) { const i = ICONS.findIndex((x) => x[0] === state.open); open(ICONS[(i < 0 ? (d > 0 ? 0 : ICONS.length - 1) : i + d + ICONS.length) % ICONS.length][0]) }
+const grid = () => { state.open = null; render() }
+const mask = () => { state.mask = (state.mask + 1) % MASKS.length; render() }
+const names = () => { state.names = !state.names; render() }
+document.getElementById('b-grid').onclick = grid
+document.getElementById('b-prev').onclick = () => step(-1)
+document.getElementById('b-next').onclick = () => step(1)
+document.getElementById('b-mask').onclick = mask
+document.getElementById('b-names').onclick = names
+addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return
+    const k = e.key.length === 1 ? e.key.toUpperCase() : e.key
+    if (k === 'Escape' || k === 'G') grid()
+    else if (k === 'ArrowRight') step(1)
+    else if (k === 'ArrowLeft') step(-1)
+    else if (k === 'M') mask()
+    else if (k === 'N') names()
+    else if (/^[1-9]$/.test(k) && ICONS[k - 1]) open(ICONS[k - 1][0])
+    else return
+    e.preventDefault()
+})
+render()
+</script>
+</body>
+</html>
