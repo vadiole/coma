@@ -1,4 +1,9 @@
 window.ICON_MANIFEST = [
+    'monolith',
+    'temple',
+    'tunnel',
+    'surface',
+    'far-planet',
     'totality',
     'taped',
     'curfew',
