@@ -12,7 +12,6 @@ import android.widget.TextView
 import vadiole.coma.R
 import vadiole.coma.ui.common.formatCountdown
 import vadiole.coma.ui.common.formatEnd
-import vadiole.coma.ui.kit.ActionButton
 import vadiole.coma.ui.kit.Colors
 import vadiole.coma.ui.kit.RoundDrawable
 import vadiole.coma.ui.kit.Sheet
@@ -38,11 +37,7 @@ class FullScreenTimerSheet(context: Context, colors: Colors, restricted: Boolean
             note.text = context.withBold(R.string.overlay_restricted, context.getString(R.string.overlay_restricted_allow))
             detail.addView(note, linear(MATCH_PARENT, WRAP_CONTENT, top = dp(12)))
         }
-        val open = ActionButton(context, colors, ActionButton.Kind.Filled, ActionButton.Size.Medium, R.string.overlay_open)
-        open.setOnClickListener { onOpen() }
-        val later = ActionButton(context, colors, ActionButton.Kind.Text, ActionButton.Size.Medium, R.string.kit_not_now)
-        later.setOnClickListener { dismiss() }
-        actions(open, later)
+        actions(R.string.overlay_open, onOpen)
     }
 
     override fun arrange(short: Boolean) {

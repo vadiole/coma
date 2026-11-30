@@ -10,12 +10,14 @@ import android.text.method.LinkMovementMethod
 import android.text.style.ClickableSpan
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import vadiole.coma.R
+import kotlin.math.max
 
 class Card(context: Context, private val colors: Colors, private val kind: Kind, title: CharSequence, body: CharSequence?) : FrameLayout(context) {
     enum class Kind { Tonal, Error }
@@ -23,10 +25,7 @@ class Card(context: Context, private val colors: Colors, private val kind: Kind,
     private val container = if (kind == Kind.Error) colors.errorContainer else colors.secondaryContainer
     private val content = if (kind == Kind.Error) colors.onErrorContainer else colors.onSecondaryContainer
     private val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-    private val row = LinearLayout(context).apply {
-        orientation = LinearLayout.HORIZONTAL
-        gravity = Gravity.END
-    }
+    private val row = ActionRow(context)
     val heading: TextView = text(context, Type.titleMedium, content).apply {
         text = title
         isAccessibilityHeading = true
@@ -53,10 +52,55 @@ class Card(context: Context, private val colors: Colors, private val kind: Kind,
             this.kind == Kind.Tonal && kind == ActionButton.Kind.Text -> button.tint(Color.TRANSPARENT, colors.onSecondaryContainer)
         }
         button.setOnClickListener { onClick() }
-        val slack = (dp(48) - dp(40)) / 2
+        val slack = dp((48 - ActionButton.Size.Small.height) / 2)
         if (row.parent == null) column.addView(row, linear(top = dp(12) - slack, bottom = -slack))
-        row.addView(button, 0, linear(WRAP_CONTENT, WRAP_CONTENT, end = if (row.childCount == 0) 0 else dp(8)))
+        row.addView(button, LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
         return button
+    }
+
+    private class ActionRow(context: Context) : ViewGroup(context) {
+        private val gap = dp(8)
+
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            val room = MeasureSpec.getSize(widthMeasureSpec)
+            var line = 0
+            var lineHeight = 0
+            var height = 0
+            for (i in 0 until childCount) {
+                val child = getChildAt(i)
+                measureChild(child, widthMeasureSpec, heightMeasureSpec)
+                if (line > 0 && line + gap + child.measuredWidth > room) {
+                    height += lineHeight
+                    line = 0
+                    lineHeight = 0
+                }
+                line += (if (line > 0) gap else 0) + child.measuredWidth
+                lineHeight = max(lineHeight, child.measuredHeight)
+            }
+            setMeasuredDimension(room, height + lineHeight)
+        }
+
+        override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+            val rtl = layoutDirection == LAYOUT_DIRECTION_RTL
+            val room = r - l
+            var line = 0
+            var top = 0
+            var lineHeight = 0
+            for (i in 0 until childCount) {
+                val child = getChildAt(i)
+                val width = child.measuredWidth
+                if (line > 0 && line + gap + width > room) {
+                    top += lineHeight
+                    line = 0
+                    lineHeight = 0
+                }
+                val offset = line + (if (line > 0) gap else 0)
+                val left = if (rtl) offset else room - offset - width
+                child.layout(left, top, left + width, top + child.measuredHeight)
+                line = offset + width
+                lineHeight = max(lineHeight, child.measuredHeight)
+            }
+        }
     }
 }
 
