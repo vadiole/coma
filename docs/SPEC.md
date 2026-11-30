@@ -1,6 +1,6 @@
 # Coma: product rules
 
-The rules a build must follow, each stated once. Every screen, string and state these rules produce is in the prototype, `docs/ui-draft/index.html` (see DESIGN.md). How the engine enforces them (relock triggers, timekeeping, reboot, fail-open) is in ENGINE.md. The product doc is `~/Documents/projects-metadata/brick/product.md`; where it disagrees with this file, the differences are listed under Open.
+The rules a build must follow, each stated once. Every screen, string and state these rules produce is in the prototype, `docs/ui-draft/index.html` (see DESIGN.md). How the engine enforces them (relock triggers, timekeeping, reboot, fail-open) is in ENGINE.md. The product doc is `~/Documents/projects-metadata/coma/product.md`; where it disagrees with this file, the differences are listed under Open.
 
 Example times assume now is 20:05.
 
