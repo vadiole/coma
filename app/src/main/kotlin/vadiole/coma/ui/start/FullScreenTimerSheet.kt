@@ -21,9 +21,10 @@ import vadiole.coma.ui.kit.Type
 import vadiole.coma.ui.kit.dp
 import vadiole.coma.ui.kit.linear
 import vadiole.coma.ui.kit.text
+import vadiole.coma.ui.kit.withBold
 import vadiole.coma.ui.setup.Maker
 
-class FullScreenTimerSheet(context: Context, colors: Colors, onOpen: () -> Unit) : Sheet(context, colors, R.string.offer_title) {
+class FullScreenTimerSheet(context: Context, colors: Colors, restricted: Boolean, onOpen: () -> Unit) : Sheet(context, colors, R.string.offer_title) {
     private val mini = MiniLock(context, Colors.lock(context))
 
     init {
@@ -32,6 +33,11 @@ class FullScreenTimerSheet(context: Context, colors: Colors, onOpen: () -> Unit)
         val steps = StepList(context, colors)
         Maker.current.overlay.forEach { steps.step(context.getText(it)) }
         detail.addView(steps, linear(MATCH_PARENT, WRAP_CONTENT))
+        if (restricted) {
+            val note = text(context, Type.bodySmall, colors.onSurfaceVariant)
+            note.text = context.withBold(R.string.overlay_restricted, context.getString(R.string.overlay_restricted_allow))
+            detail.addView(note, linear(MATCH_PARENT, WRAP_CONTENT, top = dp(12)))
+        }
         val open = ActionButton(context, colors, ActionButton.Kind.Filled, ActionButton.Size.Medium, R.string.overlay_open)
         open.setOnClickListener { onOpen() }
         val later = ActionButton(context, colors, ActionButton.Kind.Text, ActionButton.Size.Medium, R.string.kit_not_now)

@@ -138,6 +138,9 @@
     <string name="offer_never">Don’t ask again</string>
     <string name="overlay_body">Turn on the screen during a lock and the timer is already there, with the emergency pause one tap away. It shows only during a lock.</string>
     <string name="overlay_open">Open Settings</string>
+    <!-- “Restricted setting” is the title of an Android dialog, "App info" is an Android settings screen. %1$s is the menu item "Allow restricted settings". Use Android's own wording for all three. -->
+    <string name="overlay_restricted">If Settings says “Restricted setting”, open Coma’s App info, tap the 3 dots, then %1$s.</string>
+    <string name="overlay_restricted_allow">Allow restricted settings</string>
     <string name="overlay_preview">Lock timer preview</string>
     <string name="locked_until">Locked until %1$s</string>
     <string name="keep_running_body">Your phone can stop apps in the background to save battery. These settings keep your locks running.</string>

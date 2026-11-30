@@ -6,7 +6,9 @@ import android.app.admin.DevicePolicyManager
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageInstaller
 import android.net.Uri
+import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
 import vadiole.coma.R
@@ -34,6 +36,18 @@ class Readiness(private val context: Context, private val engine: SessionEngine)
         Requirement.Overlay -> Settings.canDrawOverlays(context)
         Requirement.Battery -> power.isIgnoringBatteryOptimizations(context.packageName)
     }
+
+    // https://developer.android.com/about/versions/13/behavior-changes-13#restricted_settings
+    val overlayRestricted: Boolean
+        get() {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return false
+            val source = try {
+                context.packageManager.getInstallSourceInfo(context.packageName).packageSource
+            } catch (_: Exception) {
+                return false
+            }
+            return source == PackageInstaller.PACKAGE_SOURCE_LOCAL_FILE || source == PackageInstaller.PACKAGE_SOURCE_DOWNLOADED_FILE
+        }
 
     fun missing(): List<Requirement> = Requirement.entries.filter { it.blocking && !isMet(it) }
 

@@ -154,7 +154,7 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
         Screens.Settings -> SettingsScreen(this, colors, this)
         Screens.Undo -> UndoScreen(this, colors, pending(), { nav.isBacking }, onCancel = { nav.popToRoot() }, onDone = ::commit)
         Screens.KeepRunning -> KeepRunningSheet(this, colors, this)
-        Screens.FullScreenTimer -> FullScreenTimerSheet(this, colors, ::enableFullScreenTimer)
+        Screens.FullScreenTimer -> FullScreenTimerSheet(this, colors, readiness.overlayRestricted, ::enableFullScreenTimer)
         Screens.Start -> {
             val info = engine.startInfo()
             val minutes = draftMinutes.takeIf { it > 0 } ?: (info.durationMs / 60_000L).toInt()
@@ -302,7 +302,7 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
     }
 
     override fun fullScreenTimer(on: Boolean) {
-        if (engine.setFullScreenTimer(on)) openOverlaySettings()
+        if (on && !engine.canShowLock) nav.push(Screens.FullScreenTimer) else engine.setFullScreenTimer(on)
         nav.refresh()
     }
 
