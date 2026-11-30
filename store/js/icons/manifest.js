@@ -23,4 +23,10 @@ window.ICON_MANIFEST = [
     'tilt',
     'gnomon',
     'velvet-rope',
+    'stitched',
+    'iced',
+    'sabbath-timer',
+    'one-armed',
+    'hanger',
+    'closed',
 ]
