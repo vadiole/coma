@@ -55,7 +55,7 @@
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Keeps the phone locked for the time the user chose, locking again after each unlock that is not a pause." />
+                android:value="Keeps the phone locked for a time the user chose and started. It locks the screen again after every unlock that is not an emergency pause, and shows the time left in an ongoing notification until the lock ends." />
         </service>
 
         <service

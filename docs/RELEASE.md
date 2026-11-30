@@ -19,17 +19,18 @@ Sources:
 
 ### Foreground service (App content > Foreground service permissions)
 
-Type `specialUse`. Policy: the service must be started by the user or be perceptible, and run only as long as the task. Fill in:
-- Use case (other, entered by hand): "Keeps the phone locked for a duration the user chose and started. It locks the screen again after every unlock that is not one of the pauses the user allowed, and shows the time left in an ongoing notification."
+Type `specialUse`. Policy: the service must be started by the user or be perceptible, and run only as long as the task. The final text for every field, the video and the upload steps are in `~/Documents/projects-metadata/brick/play/foreground-service.md`; the texts here match it word for word.
+- Description of the functionality: "Keeps the phone locked for a time the user chose and started. It locks the screen again after every unlock that is not an emergency pause, and shows the time left in an ongoing notification until the lock ends."
+- Use case (other, entered by hand): "A lock timer the user starts: it keeps their own phone locked for the time they chose, from 5 minutes to 24 hours, and stops when that time is up or when the user ends the lock early."
 - Impact if deferred: "The lock the user just started would not hold: the phone could be unlocked and used before the chosen time is up."
-- Impact if interrupted: "The phone stays unlocked after the next unlock until Coma restarts, which breaks the commitment the user made."
-- Video (unlisted YouTube link, under 1 min, on a real phone or emulator): open the app, set 5 min on the roller, choose an emergency pause level, tap "Lock for 5 min", wait out the Undo countdown, show the lock screen and the ongoing notification, unlock with the PIN and show it relock, then the end of the lock: the end screen, Done, and the notification and the service gone.
+- Impact if interrupted: "After the next unlock the phone would stay unlocked until Coma restarts, so the lock would end before the time the user chose."
+- Video: `coma-foreground-service-93s.mp4` in the same folder, uploaded to YouTube as unlisted. Recorded on an Android 17 emulator with the alpha build (release code and timings): open Coma, choose 20 min and "Any time", tap Lock, setup (device admin, notifications), the Undo countdown, the lock screen, the ongoing notification, an unlock that locks again, an emergency pause and the relock after it, End early and its wait, the ended lock with no notification left, and Settings > Uninstall Coma opening App info.
 
-The manifest property `android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE` carries the same sentence as a literal string.
+The manifest property `android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE` carries the description of the functionality as a literal string.
 
 ### Exact alarm (App content > Exact alarm permission)
 
-`USE_EXACT_ALARM` is restricted to apps whose core function is an alarm, a timer or a calendar with event notifications. Coma's case: it is a timer for a lock, and the exact alarm brings the lock back and ends it on time while the phone sleeps. If review rejects it, switch to `SCHEDULE_EXACT_ALARM` on every API level (user granted, off by default on 14+); the engine already falls back to `setAndAllowWhileIdle` without the grant.
+`USE_EXACT_ALARM` is restricted to apps whose core function is an alarm, a timer or a calendar with event notifications. Coma's case: it is a timer for a lock, and the exact alarm brings the lock back and ends it on time while the phone sleeps. Choose "Timer" and, where the form asks why, enter: "Coma is a timer: the user locks their own phone for a time they choose, and the lock must end at that time. An exact alarm ends the lock on time and restarts the lock timer if the system stopped the app, also while the phone is idle. With an inexact alarm the lock could end late or stop holding." If review rejects it, switch to `SCHEDULE_EXACT_ALARM` on every API level (user granted, off by default on 14+); the engine already falls back to `setAndAllowWhileIdle` without the grant.
 
 ### Data safety
 
@@ -43,11 +44,15 @@ Required for every app with a Data safety form. One page: no data leaves the dev
 
 Mark "All functionality is available without special access", then add instructions, because the app needs a screen lock:
 1. Set a PIN in Settings (any PIN).
-2. Open Coma, tap "Choose how long", choose 5 min and "Any time", tap "Lock for 5 min".
-3. Tap "Allow locking" and activate the device admin app, then "Allow notifications".
-4. To pause: tap the notification on the lock screen, tap "Emergency pause", hold "Hold to pause" for 3 s, unlock with the PIN.
-5. To end early: on the lock screen tap "End early", then hold "Hold to end in 5 min" for 3 s.
+2. Open Coma, tap "Choose how long", choose 20 min and "Any time", tap "Lock for 20 min". End early is not offered in the last 5 minutes of a lock, so a 5 minute lock has none.
+3. Tap "Allow locking" and activate the device admin app, then "Allow notifications". The lock starts after a 5 second countdown with Cancel.
+4. To pause: tap the notification on the lock screen, tap "Emergency pause", hold "Hold to pause" for 3 s, unlock with the PIN. The phone stays unlocked for 1 minute.
+5. To end early: on the lock screen tap "End early", then hold "Hold to end in 5 min" for 3 s. The lock ends after the 5 minute wait.
 6. To remove the app: when no lock runs, Coma's Settings > Uninstall Coma, then Uninstall in App info; or App info > Uninstall > Deactivate & uninstall.
+
+### Health apps (App content > Health apps)
+
+Answer "My app doesn't provide any health features".
 
 ### Target audience
 
@@ -72,4 +77,4 @@ The listing that meets this, in the bugged layout: `~/Documents/projects-metadat
 
 ## Review notes (Play Console > Publishing overview, "Notes for review")
 
-"Coma is a timer that locks the user's own phone for a time they choose (5 minutes to 24 hours). It uses the device admin API with the `force-lock` policy only, to call `lockNow()` when a lock the user started is running; it holds no other policy and does not prevent its own deactivation or uninstall. Whenever no lock runs, the app's Settings > Uninstall Coma deactivates it and opens App info to uninstall, and Settings > Security > Device admin apps can deactivate it. A lock can be ended early after a 5 minute wait unless the user turned on Strict locks. `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` is asked only after the system stopped the app during a lock, because the lock stops holding when the service is stopped. The `specialUse` foreground service runs only during a lock the user started and shows an ongoing notification with the time left. `USE_EXACT_ALARM` restarts the lock timer if the system stops it and ends the lock on time. The app has no internet permission. To test: set any PIN, open the app, follow setup, choose 5 min and 'Any time', and tap 'Lock for 5 min'. Calls and emergency calls stay available during a lock."
+"Coma is a timer that locks the user's own phone for a time they choose (5 minutes to 24 hours). It uses the device admin API with the `force-lock` policy only, to call `lockNow()` when a lock the user started is running; it holds no other policy and does not prevent its own deactivation or uninstall. Whenever no lock runs, the app's Settings > Uninstall Coma deactivates it and opens App info to uninstall, and Settings > Security > Device admin apps can deactivate it. A lock can be ended early after a 5 minute wait unless the user turned on Strict locks. `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` is asked only after the system stopped the app during a lock, because the lock stops holding when the service is stopped. The `specialUse` foreground service runs only during a lock the user started and shows an ongoing notification with the time left. `USE_EXACT_ALARM` restarts the lock timer if the system stops it and ends the lock on time. The app has no internet permission. To test: set any PIN, open the app, choose 20 min and 'Any time', tap 'Lock for 20 min' and follow setup; End early is not offered in the last 5 minutes of a lock. Calls and emergency calls stay available during a lock."
