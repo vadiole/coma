@@ -14,7 +14,7 @@ The design is the HTML prototype at `docs/ui-draft/index.html` (v4). It is the s
 
 **Comments:** C, then click anything. A pin stores the text, the element (its `data-c` name and text), the frame and every HUD and variant setting at that moment. Replies go in the pin's `reply`; resolved pins show a tick.
 
-**Finding things in the source:** strings live next to the screen that uses them: `welcomeScreen`, `STEPS` and `GUIDES` (setup and per-maker steps), `startScreen` (cards, full-screen timer sheet, Keep Coma running sheet), `OFFERS`, `LEVEL_RULE`, `aboutScreen` (Settings), `undoScreen`, `lockScreen` (states, both sheets, the end screen), `noteState` (every notification), `lockWidget`, `presetsWidget`, `totalWidget`, `wstatus` (widget states). Kit helpers: `button(kind, …)`, `iconButton`, `listRow`, `group`, `sheet`, `Motion`. Every example time comes from the fake clock `NOW`, Sat 28 Nov 2026 20:05.
+**Finding things in the source:** strings live next to the screen that uses them: `welcomeScreen`, `STEPS` and `GUIDES` (setup and per-maker steps), `startScreen` (cards, full-screen timer sheet, Keep the app running sheet), `OFFERS`, `LEVEL_RULE`, `aboutScreen` (Settings), `undoScreen`, `lockScreen` (states, both sheets, the end screen), `noteState` (every notification), `lockWidget`, `presetsWidget`, `totalWidget`, `wstatus` (widget states). Kit helpers: `button(kind, …)`, `iconButton`, `listRow`, `group`, `sheet`, `Motion`. Every example time comes from the fake clock `NOW`, Sat 28 Nov 2026 20:05.
 
 **Archived versions:** `v1.html`, `v2.html`, `v3.html` with `comments-v1.json` to `comments-v3.json` show earlier rounds and the comments that shaped them. Read them, don't comment there: `v2.html` writes its comments into v4's `comments.json`.
 
@@ -62,7 +62,7 @@ Settled with the owner. Reopen only with new evidence.
 - Welcome is one value screen; setup steps come at the first Lock tap, only the ones this phone needs, and the last goes straight to Undo.
 - Start's title is the total time locked; after a lock it counts up with a "+1 h 35 min" pill.
 - The full-screen timer is offered as a card on Start after the first lock, never in setup, and once more 5 locks after "Not now" (with "Don't ask again"): it's secondary and its system name sounds alarming, so it's taught in context with a preview (NN/g permission requests; Android "Request special permissions").
-- Settings: Strict locks ("Locks can't end early."), Full-screen timer, Uninstall Coma ("Turns off locking, then opens App info, where you can uninstall.", trailing open-in-new icon, since it leaves the app), Privacy policy, Rate on Google Play, Send feedback. Footer "Version 1.0 (1) · Made by @vadiole", @vadiole linking to https://vadiole.me. No Version row.
+- Settings: Strict locks ("Locks can't end early."), Full-screen timer, Uninstall app ("Turns off locking, then opens App info, where you can uninstall.", trailing open-in-new icon, since it leaves the app), Privacy policy, Rate on Google Play, Send feedback. Footer "Version 1.0 (1) · Made by @vadiole", @vadiole linking to https://vadiole.me. No Version row.
 
 **Notification and widgets**
 - The notification mirrors the lock screen: title = the lock screen's label, line = the line under the time, the number = the big timer, one button = the state's main button. No timestamp anywhere (`setShowWhen(false)`).
@@ -85,7 +85,7 @@ One name per concept, everywhere.
 | staying locked (closes a sheet, cancels the wait, gives a pause back) | Keep locked | Cancel, Close |
 | the person ends a lock | End early, End this lock early?, Hold to end in 5 min, Ending early | quit, stop |
 | the phone or a fault ended a lock | Lock ended early at 19:12, plus the cause | stopped (as a title) |
-| the battery fix | Keep Coma running | |
+| the battery fix | Keep the app running | |
 | the app | Coma, capitalised, as a name only | coma, Coma as the subject of a state ("Coma stopped") |
 | the phone stopped Coma during a lock | "Your last lock was off for 12 min" | Coma stopped |
 | showing the screen | turn on the screen | wake the phone |

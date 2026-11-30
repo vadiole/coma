@@ -81,12 +81,12 @@ Chosen on Start for each lock. The hold is 3 s at every level.
 
 ## When the phone stops Coma
 
-- A killed Coma is restarted by the system and locks again; the gap is recorded. After the lock, Start shows "Your last lock was off for 12 min" with Keep Coma running.
+- A killed Coma is restarted by the system and locks again; the gap is recorded. After the lock, Start shows "Your last lock was off for 12 min" with Keep the app running.
 - A force stop on Android 15+ ends the lock at the stop time (`ApplicationStartInfo.wasForceStopped`). Below 15 nothing locks again until Coma is opened or the phone reboots, and then the lock goes on.
-- A lock ended this way, or by a fault, ends early. The person sees it in three places: a notification "Lock ended early at 19:12" with Keep Coma running, the widgets (above), and a card on Start with Dismiss and Keep Coma running.
+- A lock ended this way, or by a fault, ends early. The person sees it in three places: a notification "Lock ended early at 19:12" with Keep the app running, the widgets (above), and a card on Start with Dismiss and Keep the app running.
 - Faults fail open: 3 crashes in 10 min, corrupt state or a service that can't start end the lock early.
 - Removing a requirement during a lock (screen lock, notifications or their lock-screen visibility, background use) ends it early; the next Lock tap asks for what is missing.
-- Keep Coma running opens a sheet: the one-tap "Allow background use" system dialog (`ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`), then the maker's manual steps (Samsung, Xiaomi) and a link to dontkillmyapp.com.
+- Keep the app running opens a sheet: the one-tap "Allow background use" system dialog (`ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`), then the maker's manual steps (Samsung, Xiaomi) and a link to dontkillmyapp.com.
 
 ## Device admin turned off
 
@@ -96,7 +96,7 @@ Chosen on Start for each lock. The hold is 3 s at every level.
 
 ## Uninstall
 
-- Settings has Uninstall Coma, reachable only when no lock runs: it removes device admin (`removeActiveAdmin`), waits until admin is inactive, then opens the system App info page (`ACTION_APPLICATION_DETAILS_SETTINGS`), where the person taps Uninstall. The app holds no `REQUEST_DELETE_PACKAGES`. If the person leaves App info without uninstalling, admin stays off and the next Lock tap asks for it again.
+- Settings has Uninstall app, reachable only when no lock runs: it removes device admin (`removeActiveAdmin`), waits until admin is inactive, then opens the system App info page (`ACTION_APPLICATION_DETAILS_SETTINGS`), where the person taps Uninstall. The app holds no `REQUEST_DELETE_PACKAGES`. If the person leaves App info without uninstalling, admin stays off and the next Lock tap asks for it again.
 - While admin is active, uninstalling from the launcher or with `adb uninstall` fails ("Can't uninstall active device admin app"). App info > Uninstall stays enabled and opens "Device admin app" with "Deactivate & uninstall", which turns admin off and then asks to uninstall (31, 37). Coma blocks neither path.
 
 ## Open

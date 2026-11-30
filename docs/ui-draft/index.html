@@ -925,10 +925,10 @@ const GUIDES = {
 }
 const STEPS = {
   screenlock: { icon: 'password', title: 'Set a screen lock first', body: () => ['Each lock keeps your phone behind your PIN, pattern or password. Without one, a swipe would unlock it.'], action: 'Set a screen lock' },
-  admin: { icon: 'lock', title: 'Lock your phone for {dur}', body: () => ['The next screen asks to activate a device admin app. It allows one thing: locking the screen.', 'To uninstall later, use <b>Uninstall Coma</b> in Coma’s Settings.'], action: 'Allow locking' },
+  admin: { icon: 'lock', title: 'Lock your phone for {dur}', body: () => ['The next screen asks to activate a device admin app. It allows one thing: locking the screen.', 'To uninstall later, use <b>Uninstall app</b> in this app’s Settings.'], action: 'Allow locking' },
   notifications: { icon: 'notifications', title: 'Reach the emergency pause while locked', body: () => ['During a lock, a notification on your lock screen shows the time left. Tap it for the timer and the emergency pause.', 'The only other notification tells you when a lock ends early.'], action: 'Allow notifications' },
   lockscreen: { icon: 'screen_lock_portrait', title: 'Show the emergency pause while locked', body: () => ['Your lock screen hides notifications, so the timer and the emergency pause wouldn’t show during a lock.', { steps: [GUIDES[S.phone].lockscreen] }], action: 'Open Settings' },
-  background: { icon: 'battery_alert', title: 'Keep Coma running', body: () => ['Battery settings restrict Coma, so your phone could stop it during a lock.', { steps: GUIDES[S.phone].restricted }, { link: true }], action: 'Open App info' },
+  background: { icon: 'battery_alert', title: 'Keep the app running', body: () => ['Battery settings restrict the app, so your phone could stop it during a lock.', { steps: GUIDES[S.phone].restricted }, { link: true }], action: 'Open App info' },
 }
 const stepList = steps => h('ol', { class: 'steps t-bodyMedium', 'data-c': 'steps for this phone' }, steps.map(step => h('li', null, h('span', { html: step }))))
 const killLink = () => h('button', { class: 'link t-bodyMedium', 'data-c': 'dontkillmyapp link' }, 'More steps on dontkillmyapp.com')
@@ -1020,7 +1020,7 @@ function startScreen(app, hooks = {}) {
     const paint = () => {
       const todo = guide.readable && !app.guideDone
       list.replaceChildren(...[
-        guide.readable && h('li', { class: app.guideDone ? 'done' : '' }, h('span', null, 'Let Coma always run in the background')),
+        guide.readable && h('li', { class: app.guideDone ? 'done' : '' }, h('span', null, 'Let the app always run in the background')),
         ...guide.steps.map(step => h('li', null, h('span', { html: step }))),
       ].filter(Boolean))
       acts.replaceChildren(...[
@@ -1030,8 +1030,8 @@ function startScreen(app, hooks = {}) {
       ].filter(Boolean))
     }
     paint()
-    open = sheet(el, 'Keep Coma running sheet', [
-      h('h4', { class: 't-headlineMedium em' }, 'Keep Coma running'),
+    open = sheet(el, 'Keep the app running sheet', [
+      h('h4', { class: 't-headlineMedium em' }, 'Keep the app running'),
       h('p', { class: 't-bodyMedium' }, `${guide.name ? guide.name + ' phones stop' : 'Your phone can stop'} apps in the background to save battery. These settings keep your locks running.`),
       list,
       killLink(),
@@ -1050,8 +1050,8 @@ function startScreen(app, hooks = {}) {
       const gap = app.stopped === 'gap'
       card = h('div', { class: 'card err', 'data-c': 'last lock was stopped card' },
         h('div', { class: 't-titleMedium ctitle' }, gap ? 'Your last lock was off for 12 min' : `Lock ended early at ${app.stoppedAt || '19:12'}`),
-        h('div', { class: 't-bodyMedium cbody' }, 'Your phone stopped Coma in the background.'),
-        cardActs(button('filled', 'Keep Coma running', openGuide, 's'), button('text', 'Dismiss', () => collapse(() => { app.stopped = false }), 's')))
+        h('div', { class: 't-bodyMedium cbody' }, 'Your phone stopped the app in the background.'),
+        cardActs(button('filled', 'Keep the app running', openGuide, 's'), button('text', 'Dismiss', () => collapse(() => { app.stopped = false }), 's')))
     } else if ((app.offer === 'shown' || app.offer === 'again') && !S.overlay) {
       const again = app.offer === 'again'
       card = h('div', { class: 'card offer', 'data-c': again ? 'full-screen timer offer, second time' : 'full-screen timer offer' },
@@ -1110,7 +1110,7 @@ function overlaySheet(onOpen, onLater) {
     h('h4', { class: 't-headlineMedium em' }, S.phone === 'samsung' ? 'Appear on top' : 'Display over other apps'),
     h('p', { class: 't-bodyMedium' }, 'Turn on the screen during a lock and the timer is already there, with the emergency pause one tap away. It shows only during a lock.'),
     stepList(GUIDES[S.phone].overlay),
-    S.sideload && h('p', { class: 't-bodySmall restricted', 'data-c': 'restricted setting note', html: 'If Settings says “Restricted setting”, open Coma’s App info, tap the 3 dots, then <b>Allow restricted settings</b>.' }),
+    S.sideload && h('p', { class: 't-bodySmall restricted', 'data-c': 'restricted setting note', html: 'If Settings says “Restricted setting”, open this app’s App info, tap the 3 dots, then <b>Allow restricted settings</b>.' }),
     h('div', { class: 'sacts' }, button('filled', 'Open Settings', onOpen), textSlot('Not now', onLater)),
   ]
 }
@@ -1131,7 +1131,7 @@ function aboutScreen(hooks = {}) {
     h('div', { class: 'topbar' }, iconButton('arrow_back', 'Back', hooks.onBack), h('div', { class: 'title t-titleLarge em' }, 'Settings')),
     h('div', { class: 'about' },
       toggles,
-      h('div', { class: 'lgroup' }, listRow('Uninstall Coma', { sub: 'Turns off locking, then opens App info, where you can uninstall.' })),
+      h('div', { class: 'lgroup' }, listRow('Uninstall app', { sub: 'Turns off locking, then opens App info, where you can uninstall.' })),
       h('div', { class: 'lgroup' },
         listRow('Privacy policy'), listRow('Rate on Google Play'), listRow('Send feedback')),
     ),
@@ -1477,7 +1477,7 @@ function noteState(kind) {
   if (kind === 'paused') return { title: 'Paused', label: `Locks again at ${endTime(52)}`, seconds: 52, action: { label: 'Lock now' } }
   if (kind === 'ending') return { title: 'Ending early', label: `Ends at ${endTime(52)}`, seconds: 52, action: { label: 'Keep locked' } }
   if (kind === 'receipt') return { title: `${prose(TIERS[V.tier])} locked`, text: `Ended at ${endTime(TIERS[V.tier] * 60)}`, action: null }
-  return { title: 'Lock ended early at 19:12', text: 'Your phone stopped Coma in the background.', action: { label: 'Keep Coma running' } }
+  return { title: 'Lock ended early at 19:12', text: 'Your phone stopped the app in the background.', action: { label: 'Keep the app running' } }
 }
 function noteValue(st, cls, aod) {
   const s = st.seconds, hours = Math.floor(s / 3600), minutes = Math.floor(s % 3600 / 60)
@@ -1734,8 +1734,8 @@ function renderAll() {
       frame('start-stopped', 'Start: the phone stopped the last lock', () => startScreen(mkApp({ stopped: 'ended', dur: 240 }))),
       frame('start-stopped-gap', 'Start: Coma was stopped and came back', () => startScreen(mkApp({ stopped: 'gap', dur: 240 }))),
       frame('start-admin-off', 'Start: locking was turned off in Settings during a lock', () => startScreen(mkApp({ stopped: 'admin', dur: 240 }))),
-      frame('start-guide', 'Keep Coma running', () => opened(startScreen(mkApp({ stopped: 'ended', dur: 240 })), '_openGuide'), replay),
-      frame('start-guide-done', 'Keep Coma running: first step done', () => opened(startScreen(mkApp({ stopped: 'ended', dur: 240, guideDone: true })), '_openGuide'), replay),
+      frame('start-guide', 'Keep the app running', () => opened(startScreen(mkApp({ stopped: 'ended', dur: 240 })), '_openGuide'), replay),
+      frame('start-guide-done', 'Keep the app running: first step done', () => opened(startScreen(mkApp({ stopped: 'ended', dur: 240, guideDone: true })), '_openGuide'), replay),
       frame('about', 'Settings, reachable only when no lock is running. Turning on Full-screen timer opens its sheet.', () => aboutScreen()),
     ]),
     section('Undo', 'The countdown loops here; in the live phone it goes on to Lock.', [
@@ -2039,7 +2039,7 @@ function wstatus(state) {
   if (state === 'locked') return { tone: 'wlocked', cap: 'Locked until ' + end, short: 'Locked', shapeSub: 'Until ' + end, timer: ws(5520, 85930) }
   if (state === 'paused') return { tone: 'wpaused', cap: 'Locks again in', short: 'Locks again in', timer: 52, sub: 'at ' + relock, act: 'Lock now' }
   if (state === 'ending') return { tone: 'wending', cap: 'Ending early', short: 'Ending early', timer: 52, sub: 'at ' + relock, act: 'Keep locked' }
-  return { tone: 'wearly', cap: 'Lock ended early', short: 'Ended early', time: at, sub: 'at ' + at, act: 'Keep Coma running', cause: 'Your phone stopped Coma in the background.' }
+  return { tone: 'wearly', cap: 'Lock ended early', short: 'Ended early', time: at, sub: 'at ' + at, act: 'Keep the app running', cause: 'Your phone stopped the app in the background.' }
 }
 
 function statusWidget(size, state, form, kind) {

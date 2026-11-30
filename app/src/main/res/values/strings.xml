@@ -9,7 +9,7 @@
     <string name="admin_description">Used only to lock the screen during a lock you start.</string>
     <string name="admin_disable_warning">This ends the lock now, before %1$s.</string>
 
-    <string name="setup_admin_explanation">To uninstall later, use Uninstall Coma in Coma’s Settings.</string>
+    <string name="setup_admin_explanation">To uninstall later, use Uninstall app in this app’s Settings.</string>
     <string name="done">Done</string>
 
     <string name="preset_any">Any time</string>
@@ -53,7 +53,7 @@
     <string name="card_admin_body">Locking was turned off in Settings.</string>
     <string name="end_notifications">The Lock timer notification was turned off or hidden.</string>
     <string name="end_restricted">Background use was restricted.</string>
-    <string name="card_stopped_body">Your phone stopped Coma in the background.</string>
+    <string name="card_stopped_body">Your phone stopped the app in the background.</string>
     <string name="ending_early">Ending early</string>
     <string name="ends_at">Ends at %1$s</string>
     <string name="duration_locked">%1$s locked</string>
@@ -86,7 +86,7 @@
     <string name="step_screen_lock_action">Set a screen lock</string>
     <string name="step_admin_title">Lock your phone for %1$s</string>
     <string name="step_admin_body_1">The next screen asks to activate a device admin app. It allows one thing: locking the screen.</string>
-    <string name="step_admin_body_2">To uninstall later, use <b>Uninstall Coma</b> in Coma’s Settings.</string>
+    <string name="step_admin_body_2">To uninstall later, use <b>Uninstall app</b> in this app’s Settings.</string>
     <string name="step_admin_action">Allow locking</string>
     <string name="step_notifications_title">Reach the emergency pause while locked</string>
     <string name="step_notifications_body_1">During a lock, a notification on your lock screen shows the time left. Tap it for the timer and the emergency pause.</string>
@@ -95,7 +95,7 @@
     <string name="step_lock_screen_title">Show the emergency pause while locked</string>
     <string name="step_lock_screen_body">Your lock screen hides notifications, so the timer and the emergency pause wouldn’t show during a lock.</string>
     <string name="step_lock_screen_action">Open Settings</string>
-    <string name="step_background_body">Battery settings restrict Coma, so your phone could stop it during a lock.</string>
+    <string name="step_background_body">Battery settings restrict the app, so your phone could stop it during a lock.</string>
     <string name="step_background_action">Open App info</string>
     <string name="guide_lock_screen_pixel">In Settings, tap <b>Notifications on lock screen</b> and choose <b>Show conversations, default, and silent</b>.</string>
     <string name="guide_lock_screen_samsung">In Settings, tap <b>Lock screen</b> and turn on <b>Notifications</b>.</string>
@@ -131,7 +131,7 @@
     <string name="start_notice_background">Background use allowed</string>
     <!-- %1$s is how long the lock did not relock the phone, e.g. 12 min -->
     <string name="card_gap_title">Your last lock was off for %1$s</string>
-    <string name="keep_running">Keep Coma running</string>
+    <string name="keep_running">Keep the app running</string>
     <string name="offer_title">See the timer full screen</string>
     <string name="offer_body">Turn on the screen during a lock and the timer is already there.</string>
     <string name="offer_turn_on">Turn on</string>
@@ -143,13 +143,13 @@
     <string name="overlay_body">Turn on the screen during a lock and the timer is already there, with the emergency pause one tap away. It shows only during a lock.</string>
     <string name="overlay_open">Open Settings</string>
     <!-- “Restricted setting” is the title of an Android dialog, "App info" is an Android settings screen. %1$s is the menu item "Allow restricted settings". Use Android's own wording for all three. -->
-    <string name="overlay_restricted">If Settings says “Restricted setting”, open Coma’s App info, tap the 3 dots, then %1$s.</string>
+    <string name="overlay_restricted">If Settings says “Restricted setting”, open this app’s App info, tap the 3 dots, then %1$s.</string>
     <string name="overlay_restricted_allow">Allow restricted settings</string>
     <string name="overlay_preview">Lock timer preview</string>
     <string name="locked_until">Locked until %1$s</string>
     <string name="keep_running_body">Your phone can stop apps in the background to save battery. These settings keep your locks running.</string>
     <string name="keep_running_body_maker">%1$s phones stop apps in the background to save battery. These settings keep your locks running.</string>
-    <string name="keep_running_first">Let Coma always run in the background</string>
+    <string name="keep_running_first">Let the app always run in the background</string>
     <string name="keep_running_allow">Allow background use</string>
 
     <string name="settings_title">Settings</string>
@@ -157,7 +157,7 @@
     <string name="settings_strict_sub">Locks can’t end early.</string>
     <string name="settings_overlay">Full-screen timer</string>
     <string name="settings_overlay_sub">Shows the timer when you turn on the screen during a lock.</string>
-    <string name="settings_uninstall">Uninstall Coma</string>
+    <string name="settings_uninstall">Uninstall app</string>
     <string name="settings_uninstall_sub">Turns off locking, then opens App info, where you can uninstall.</string>
     <string name="settings_privacy">Privacy policy</string>
     <string name="settings_rate">Rate on Google Play</string>
