@@ -24,7 +24,7 @@ Type `specialUse`. Policy: the service must be started by the user or be percept
 - Use case (other, entered by hand): "A lock timer the user starts: it keeps their own phone locked for the time they chose, from 5 minutes to 24 hours, and stops when that time is up or when the user ends the lock early."
 - Impact if deferred: "The lock the user just started would not hold: the phone could be unlocked and used before the chosen time is up."
 - Impact if interrupted: "After the next unlock the phone would stay unlocked until Coma restarts, so the lock would end before the time the user chose."
-- Video: `coma-foreground-service-93s.mp4` in the same folder, uploaded to YouTube as unlisted. Recorded on an Android 17 emulator with the alpha build (release code and timings): open Coma, choose 20 min and "Any time", tap Lock, setup (device admin, notifications), the Undo countdown, the lock screen, the ongoing notification, an unlock that locks again, an emergency pause and the relock after it, End early and its wait, the ended lock with no notification left, and Settings > Uninstall Coma opening App info.
+- Video: `coma-foreground-service.mp4` in the same folder, uploaded to YouTube as unlisted. Recorded on an Android 17 emulator with the alpha build (release code and timings): open Coma, choose 20 min and "Any time", tap Lock, setup (device admin, notifications), the Undo countdown, the lock screen, the ongoing notification, an unlock that locks again, an emergency pause and the relock after it, End early and its wait, the ended lock with no notification left, and Settings > Uninstall Coma opening App info.
 
 The manifest property `android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE` carries the description of the functionality as a literal string.
 
