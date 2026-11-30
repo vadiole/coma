@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>coma UI draft v4</title>
+<title>Coma UI draft v4</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wdth,wght@25..151,400..700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=block" rel="stylesheet">
@@ -915,21 +915,21 @@ function endTime(seconds) {
 const LEVEL_RULE = ['1 min, any time', '1 min, once an hour', '1 min, 3 times', 'No emergency pause']
 const EMPTY = { a: 'Your first lock', b: 'No time locked yet' }
 const OFFERS = {
-  a: ['See the timer full screen', 'Wake the phone during a lock and the timer is already there.'],
-  b: ['Full-screen timer', 'Shows when you wake the phone during a lock, with the emergency pause one tap away.'],
-  c: ['See the timer each time you wake the phone', 'During a lock it opens by itself, so there’s no notification to find.'],
+  a: ['See the timer full screen', 'Turn on the screen during a lock and the timer is already there.'],
+  b: ['Full-screen timer', 'Shows when you turn on the screen during a lock, with the emergency pause one tap away.'],
+  c: ['See the timer each time you turn on the screen', 'During a lock it opens by itself, so there’s no notification to find.'],
 }
 const GUIDES = {
-  pixel: { name: null, readable: true, open: null, steps: [], restricted: ['In App info, tap <b>App battery usage</b>, then <b>Allow background usage</b>, and choose <b>Unrestricted</b>'], overlay: ['Find <b>coma</b> in the list', 'Turn on <b>Allow display over other apps</b>'], lockscreen: 'In Settings, tap <b>Notifications on lock screen</b> and choose <b>Show conversations, default, and silent</b>.' },
-  samsung: { name: 'Samsung', readable: true, open: 'Open Settings', steps: ['In Settings, tap <b>Battery</b>, then <b>Background usage limits</b>, and add coma to <b>Never auto sleeping apps</b>'], restricted: ['In App info, tap <b>Battery</b> and choose <b>Unrestricted</b>', 'In Settings, tap <b>Battery</b>, then <b>Background usage limits</b>, and add coma to <b>Never auto sleeping apps</b>'], overlay: ['Turn on the switch next to <b>coma</b>'], lockscreen: 'In Settings, tap <b>Lock screen</b> and turn on <b>Notifications</b>.' },
-  xiaomi: { name: 'Xiaomi', readable: false, open: 'Open App info', steps: ['In App info, turn on <b>Autostart</b>', 'In App info, open the battery setting and choose <b>No restrictions</b>', 'In recent apps, touch &amp; hold coma and tap the lock'], restricted: ['In App info, turn on <b>Autostart</b>', 'In App info, open the battery setting and choose <b>No restrictions</b>', 'In recent apps, touch &amp; hold coma and tap the lock'], overlay: ['Tap <b>coma</b>', 'Choose <b>Allow</b>'], lockscreen: 'In Settings, tap <b>Lock screen</b> and turn on <b>Lock screen notifications</b>.' },
+  pixel: { name: null, readable: true, open: null, steps: [], restricted: ['In App info, tap <b>App battery usage</b>, then <b>Allow background usage</b>, and choose <b>Unrestricted</b>'], overlay: ['Find <b>Coma</b> in the list', 'Turn on <b>Allow display over other apps</b>'], lockscreen: 'In Settings, tap <b>Notifications on lock screen</b> and choose <b>Show conversations, default, and silent</b>.' },
+  samsung: { name: 'Samsung', readable: true, open: 'Open Settings', steps: ['In Settings, tap <b>Battery</b>, then <b>Background usage limits</b>, and add Coma to <b>Never auto sleeping apps</b>'], restricted: ['In App info, tap <b>Battery</b> and choose <b>Unrestricted</b>', 'In Settings, tap <b>Battery</b>, then <b>Background usage limits</b>, and add Coma to <b>Never auto sleeping apps</b>'], overlay: ['Turn on the switch next to <b>Coma</b>'], lockscreen: 'In Settings, tap <b>Lock screen</b> and turn on <b>Notifications</b>.' },
+  xiaomi: { name: 'Xiaomi', readable: false, open: 'Open App info', steps: ['In App info, turn on <b>Autostart</b>', 'In App info, open the battery setting and choose <b>No restrictions</b>', 'In recent apps, touch &amp; hold Coma and tap the lock'], restricted: ['In App info, turn on <b>Autostart</b>', 'In App info, open the battery setting and choose <b>No restrictions</b>', 'In recent apps, touch &amp; hold Coma and tap the lock'], overlay: ['Tap <b>Coma</b>', 'Choose <b>Allow</b>'], lockscreen: 'In Settings, tap <b>Lock screen</b> and turn on <b>Lock screen notifications</b>.' },
 }
 const STEPS = {
-  screenlock: { icon: 'password', title: 'Set a screen lock first', body: () => ['A lock holds your phone behind your PIN, pattern or password. Without one, a swipe would unlock it.'], action: 'Set a screen lock' },
-  admin: { icon: 'lock', title: 'Lock your phone for {dur}', body: () => ['The next screen asks to activate a device admin app. It allows one thing: locking the screen.', 'To uninstall later, use <b>Uninstall coma</b> in coma’s Settings.'], action: 'Allow locking' },
-  notifications: { icon: 'notifications', title: 'Reach the emergency pause while locked', body: () => ['During a lock, a notification on your lock screen shows the time left. Tap it for the timer and the emergency pause.', 'The only other notification tells you when a lock ended early.'], action: 'Allow notifications' },
-  lockscreen: { icon: 'screen_lock_portrait', title: 'Show the emergency pause while locked', body: () => ['Your lock screen hides notifications, so the timer and the emergency pause wouldn’t show during a lock.', { steps: [GUIDES[S.phone].lockscreen] }], action: 'Open lock screen settings' },
-  background: { icon: 'battery_alert', title: 'Keep coma running', body: () => ['Battery settings restrict coma, so your phone could stop it during a lock.', { steps: GUIDES[S.phone].restricted }, { link: true }], action: 'Open App info' },
+  screenlock: { icon: 'password', title: 'Set a screen lock first', body: () => ['Each lock keeps your phone behind your PIN, pattern or password. Without one, a swipe would unlock it.'], action: 'Set a screen lock' },
+  admin: { icon: 'lock', title: 'Lock your phone for {dur}', body: () => ['The next screen asks to activate a device admin app. It allows one thing: locking the screen.', 'To uninstall later, use <b>Uninstall Coma</b> in Coma’s Settings.'], action: 'Allow locking' },
+  notifications: { icon: 'notifications', title: 'Reach the emergency pause while locked', body: () => ['During a lock, a notification on your lock screen shows the time left. Tap it for the timer and the emergency pause.', 'The only other notification tells you when a lock ends early.'], action: 'Allow notifications' },
+  lockscreen: { icon: 'screen_lock_portrait', title: 'Show the emergency pause while locked', body: () => ['Your lock screen hides notifications, so the timer and the emergency pause wouldn’t show during a lock.', { steps: [GUIDES[S.phone].lockscreen] }], action: 'Open Settings' },
+  background: { icon: 'battery_alert', title: 'Keep Coma running', body: () => ['Battery settings restrict Coma, so your phone could stop it during a lock.', { steps: GUIDES[S.phone].restricted }, { link: true }], action: 'Open App info' },
 }
 const stepList = steps => h('ol', { class: 'steps t-bodyMedium', 'data-c': 'steps for this phone' }, steps.map(step => h('li', null, h('span', { html: step }))))
 const killLink = () => h('button', { class: 'link t-bodyMedium', 'data-c': 'dontkillmyapp link' }, 'More steps on dontkillmyapp.com')
@@ -939,9 +939,9 @@ function welcomeScreen(hooks = {}) {
   return h('div', { class: 'screen' },
     h('div', { class: 'setup-scroll' },
       h('div', { class: 'uses', 'data-c': 'use cases' }, badge('work', 'cookie9'), badge('restaurant', 'clover4'), badge('bedtime', 'scallop12')),
-      h('h3', { class: 't-displaySmall em', 'data-c': 'welcome title' }, 'Focus better while your phone is locked'),
-      h('p', { class: 't-bodyLarge', 'data-c': 'welcome paragraph' }, 'Lock it for a work block, a dinner or a night’s sleep. Until the time is up, it locks again each time you unlock it.'),
-      h('p', { class: 't-bodyLarge', 'data-c': 'welcome paragraph' }, 'You can still answer calls and make emergency calls. You choose how often you can take an emergency pause, and a lock can end early after a 5 min wait.'),
+      h('h3', { class: 't-displaySmall em', 'data-c': 'welcome title' }, 'Take time away from your phone'),
+      h('p', { class: 't-bodyLarge', 'data-c': 'welcome paragraph' }, 'Lock it for a work block, a dinner or the night. Until the time is up, it locks again each time you unlock it.'),
+      h('p', { class: 't-bodyLarge', 'data-c': 'welcome paragraph' }, 'You can still answer calls and make emergency calls. Before each lock, you choose how often you can take an emergency pause. You can also end a lock early after a 5 min wait.'),
     ),
     h('div', { class: 'footer' }, button('filled', 'Choose how long', hooks.onPrimary)),
   )
@@ -1012,7 +1012,7 @@ function startScreen(app, hooks = {}) {
     open = sheet(el, 'full-screen timer sheet', [
       miniLock(),
       h('h4', { class: 't-headlineMedium em' }, OFFERS[V.offer][0]),
-      h('p', { class: 't-bodyMedium' }, 'Wake the phone during a lock and the timer is already there, with the emergency pause one tap away. It shows only while a lock is running.'),
+      h('p', { class: 't-bodyMedium' }, 'Turn on the screen during a lock and the timer is already there, with the emergency pause one tap away. It shows only during a lock.'),
       stepList(GUIDES[S.phone].overlay),
       h('div', { class: 'sacts' },
         button('filled', 'Open Settings', () => open.close(() => collapse(() => { S.overlay = true; app.offer = 'done'; renderHud(); flash('Full-screen timer is on') }))),
@@ -1027,7 +1027,7 @@ function startScreen(app, hooks = {}) {
     const paint = () => {
       const todo = guide.readable && !app.guideDone
       list.replaceChildren(...[
-        guide.readable && h('li', { class: app.guideDone ? 'done' : '' }, h('span', null, 'Let coma always run in the background')),
+        guide.readable && h('li', { class: app.guideDone ? 'done' : '' }, h('span', null, 'Let Coma always run in the background')),
         ...guide.steps.map(step => h('li', null, h('span', { html: step }))),
       ].filter(Boolean))
       acts.replaceChildren(...[
@@ -1037,8 +1037,8 @@ function startScreen(app, hooks = {}) {
       ].filter(Boolean))
     }
     paint()
-    open = sheet(el, 'keep coma running sheet', [
-      h('h4', { class: 't-headlineMedium em' }, 'Keep coma running'),
+    open = sheet(el, 'Keep Coma running sheet', [
+      h('h4', { class: 't-headlineMedium em' }, 'Keep Coma running'),
       h('p', { class: 't-bodyMedium' }, `${guide.name ? guide.name + ' phones stop' : 'Your phone can stop'} apps in the background to save battery. These settings keep your locks running.`),
       list,
       killLink(),
@@ -1056,9 +1056,9 @@ function startScreen(app, hooks = {}) {
     } else if (app.stopped) {
       const gap = app.stopped === 'gap'
       card = h('div', { class: 'card err', 'data-c': 'last lock was stopped card' },
-        h('div', { class: 't-titleMedium ctitle' }, gap ? 'coma stopped for 12 min during your last lock' : `Lock ended early at ${app.stoppedAt || '19:12'}`),
-        h('div', { class: 't-bodyMedium cbody' }, 'Your phone stopped coma in the background.'),
-        cardActs(button('filled', 'Keep coma running', openGuide), button('text', 'Dismiss', () => collapse(() => { app.stopped = false }))))
+        h('div', { class: 't-titleMedium ctitle' }, gap ? 'Your last lock was off for 12 min' : `Lock ended early at ${app.stoppedAt || '19:12'}`),
+        h('div', { class: 't-bodyMedium cbody' }, 'Your phone stopped Coma in the background.'),
+        cardActs(button('filled', 'Keep Coma running', openGuide), button('text', 'Dismiss', () => collapse(() => { app.stopped = false }))))
     } else if ((app.offer === 'shown' || app.offer === 'again') && !S.overlay) {
       const again = app.offer === 'again'
       card = h('div', { class: 'card offer', 'data-c': again ? 'full-screen timer offer, second time' : 'full-screen timer offer' },
@@ -1115,14 +1115,14 @@ function aboutScreen(hooks = {}) {
   const toggles = h('div', { class: 'lgroup' })
   const paint = () => toggles.replaceChildren(
     listRow('Strict locks', { sub: 'Locks can’t end early.', toggle: S.strict, onClick: () => { S.strict = !S.strict; paint(); renderHud() } }),
-    listRow('Full-screen timer', { sub: 'Shows the timer when you wake the phone during a lock.', toggle: S.overlay, onClick: () => { S.overlay = !S.overlay; paint(); renderHud() } }),
+    listRow('Full-screen timer', { sub: 'Shows the timer when you turn on the screen during a lock.', toggle: S.overlay, onClick: () => { S.overlay = !S.overlay; paint(); renderHud() } }),
   )
   paint()
   return h('div', { class: 'screen' },
     h('div', { class: 'topbar' }, iconButton('arrow_back', 'Back', hooks.onBack), h('div', { class: 'title t-titleLarge em' }, 'Settings')),
     h('div', { class: 'about' },
       toggles,
-      h('div', { class: 'lgroup' }, listRow('Uninstall coma', { sub: 'Turns off locking, then opens App info, where you can uninstall.' })),
+      h('div', { class: 'lgroup' }, listRow('Uninstall Coma', { sub: 'Turns off locking, then opens App info, where you can uninstall.' })),
       h('div', { class: 'lgroup' },
         listRow('Privacy policy'), listRow('Rate on Google Play'), listRow('Send feedback')),
     ),
@@ -1145,8 +1145,8 @@ function undoScreen(app, hooks = {}) {
     ),
     h('div', { class: 'pad' }, h('div', { class: 'lgroup', 'data-c': 'undo details' },
       app.until ? listRow(prose(app.dur), { lead: 'timer', fixed: true }) : listRow('Until ' + endTime(app.dur * 60), { lead: 'schedule', fixed: true }),
-      app.level === 3 ? crossed(listRow('No emergency pause', { lead: 'pause_circle', sub: 'You can still answer calls.', fixed: true }))
-        : listRow('Emergency pause', { lead: 'pause_circle', sub: LEVEL_RULE[app.level], fixed: true }),
+      app.level === 3 ? crossed(listRow('No emergency pause', { lead: 'pause_circle', sub: (S.strict ? 'Can’t end early. ' : '') + 'You can still answer calls.', fixed: true }))
+        : listRow('Emergency pause', { lead: 'pause_circle', sub: LEVEL_RULE[app.level] + (S.strict ? '. Can’t end early.' : ''), fixed: true }),
     )),
     h('div', { class: 'footer' }, button('tonal', 'Cancel', hooks.onCancel)),
   )
@@ -1244,7 +1244,7 @@ function lockScreen(app, options = {}) {
     const left = app.level === 0 ? '' : app.level === 1 ? ` The next one is at ${nextHour()}.` : ` ${after === 0 ? 'This is your last pause' : after === 1 ? '1 pause left after this one' : after + ' pauses left after this one'}.`
     open = sheet(el, 'emergency pause sheet', [
       h('h4', { class: 't-headlineMedium em' }, 'Emergency pause'),
-      h('p', { class: 't-bodyMedium' }, `Your phone opens for ${prose(pauseLength / 60)}, then locks again. The lock still ends at ${lockEnd}.${left}`),
+      h('p', { class: 't-bodyMedium' }, `Your phone stays unlocked for ${prose(pauseLength / 60)}, then locks again. The lock still ends at ${lockEnd}.${left}`),
       h('div', { class: 'sacts' },
         holdButton(() => { if (!open || done) return; open.close(askPin) }),
         textSlot('Keep locked', () => open.close())),
@@ -1270,7 +1270,7 @@ function lockScreen(app, options = {}) {
     if (open) return
     open = sheet(el, 'end early sheet', [
       h('h4', { class: 't-headlineMedium em' }, 'End this lock early?'),
-      h('p', { class: 't-bodyMedium' }, `The lock ends early, at ${at(300)}, after a 5 min wait. It was set to end at ${lockEnd}. Until then, you can keep it locked.`),
+      h('p', { class: 't-bodyMedium' }, `After a 5 min wait, it ends at ${at(300)} instead of ${lockEnd}. During the wait, you can still keep it locked.`),
       h('div', { class: 'sacts' },
         holdButton(() => { if (!open || done) return; open.close(() => { waitLeft = 300; setState('waiting') }) }, 'Hold to end in 5 min', 'Wait starts in'),
         textSlot('Keep locked', () => open.close())),
@@ -1466,7 +1466,7 @@ function noteState(kind) {
   if (kind === 'paused') return { title: 'Paused', label: `Locks again at ${endTime(52)}`, seconds: 52, action: { label: 'Lock now' } }
   if (kind === 'ending') return { title: 'Ending early', label: `Ends at ${endTime(52)}`, seconds: 52, action: { label: 'Keep locked' } }
   if (kind === 'receipt') return { title: `${prose(TIERS[V.tier])} locked`, text: `Ended at ${endTime(TIERS[V.tier] * 60)}`, action: null }
-  return { title: 'Lock ended early at 19:12', text: 'Your phone stopped coma in the background.', action: { label: 'Keep coma running' } }
+  return { title: 'Lock ended early at 19:12', text: 'Your phone stopped Coma in the background.', action: { label: 'Keep Coma running' } }
 }
 function noteValue(st, cls, aod) {
   const s = st.seconds, hours = Math.floor(s / 3600), minutes = Math.floor(s % 3600 / 60)
@@ -1476,7 +1476,7 @@ function noteValue(st, cls, aod) {
 }
 const noteIcon = () => h('span', { class: 'nic' }, glyph())
 const noteChev = up => h('span', { class: 'nchev' }, icon(up ? 'expand_less' : 'expand_more'))
-const noteApp = () => h('span', { class: 'nmuted' }, h('span', { class: 'nmid' }, '·'), 'coma')
+const noteApp = () => h('span', { class: 'nmuted' }, h('span', { class: 'nmid' }, '·'), 'Coma')
 const notePills = st => st.action && h('div', { class: 'nacts' }, h('span', { class: 'npill' + (st.action.off ? ' off' : ''), 'data-c': 'notification action' }, st.action.label))
 const noteTexts = st => st.action && h('div', { class: 'ntexts' }, h('span', { class: 'ntext' + (st.action.off ? ' off' : ''), 'data-c': 'notification action' }, st.action.label))
 function notePromoted(kind, st, aod) {
@@ -1497,7 +1497,7 @@ function noteExpanded(kind, st) {
 }
 function noteOld(kind, st, open) {
   const custom = NV.t === 'b' && !st.text
-  const head = h('div', { class: 'nhead' }, 'coma', !custom && !st.text && [h('span', { class: 'nmid' }, '·'), noteValue(st, '')])
+  const head = h('div', { class: 'nhead' }, 'Coma', !custom && !st.text && [h('span', { class: 'nmid' }, '·'), noteValue(st, '')])
   if (open && custom) return h('div', { class: 'nc old e', 'data-c': `${kind} notification` }, noteIcon(), noteChev(true), head,
     h('div', { class: 'nt' }, st.title), noteValue(st, 'nbig'), h('div', { class: 'nmuted' }, st.label), noteTexts(st))
   if (open) return h('div', { class: 'nc old e', 'data-c': `${kind} notification` }, noteIcon(), noteChev(true), head,
@@ -1559,11 +1559,11 @@ function noteSection() {
     frame('note-none', 'Locked: no emergency pause', () => noteKeyguard(noteCard('none'))),
     frame('note-ready', 'Pause ready: Unlock asks for the PIN', () => noteKeyguard(noteCard('ready'))),
     frame('note-paused', 'Paused: the phone is open, so it’s in the shade', () => noteShade(noteCard('paused'))),
-    frame('note-chip', 'Paused, while using another app: the status bar chip counts down (coma itself opened: see Lock)', noteInApp, say(t === 'a' ? 'The chip shows the critical metric' : t === 'b' ? 'No chip: a custom view can’t be promoted' : 'Chip on 16 QPR1 and later only')),
+    frame('note-chip', 'Paused, while using another app: the status bar chip counts down (Coma itself opened: see Lock)', noteInApp, say(t === 'a' ? 'The chip shows the critical metric' : t === 'b' ? 'No chip: a custom view can’t be promoted' : 'Chip on 16 QPR1 and later only')),
     frame('note-ending', 'Ending early', () => noteKeyguard(noteCard('ending'))),
     frame('note-aod', 'Always-on display', noteAod, say(t === 'a' ? 'Ticks once a minute here' : 'Only the icon')),
     t === 'a'
-      ? frame('note-demoted', 'Live updates turned off for coma', () => noteShade(noteCollapsed('locked', noteState('locked'))), say('Plain notification, collapsed until opened'))
+      ? frame('note-demoted', 'Live updates turned off for Coma', () => noteShade(noteCollapsed('locked', noteState('locked'))), say('Plain notification, collapsed until opened'))
       : frame('note-collapsed', 'Locked, collapsed', () => noteKeyguard(noteCard('locked', false)), say('How the lock screen shows it until you open it')),
     frame('note-early', 'Ended early, stopped by the phone', () => noteKeyguard(noteCard('early', false))),
     frame('note-early-open', 'Ended early, opened', () => noteShade(noteCard('early'))),
@@ -1694,7 +1694,7 @@ function renderAll() {
         act('Back (B)', () => LIVE.back()),
         act('Restart flow', () => { LIVE = freshLive(); LIVE_SECTION.remove(); renderAll() }),
         act('End the lock', () => LIVE.finish()),
-        act('Phone stops coma', () => LIVE.kill()),
+        act('Phone stops Coma', () => LIVE.kill()),
         act('Locking turned off in Settings', () => LIVE.adminOff()),
         act('Tap the Lock widget', () => LIVE.entry('widget')),
         act('Tap the notification', () => LIVE.entry('notification')),
@@ -1710,7 +1710,7 @@ function renderAll() {
       frame('setup-notifications', 'Before the first lock: notifications', () => setupScreen(STEPS.notifications, { count: '2 of 2' })),
       frame('setup-screenlock', 'Only when the phone has no PIN', () => setupScreen(STEPS.screenlock, { count: '1 of 3' })),
       frame('setup-lockscreen', 'Only when the lock screen hides notifications', () => setupScreen(STEPS.lockscreen, { count: '3 of 3' })),
-      frame('setup-background', 'Only when battery settings restrict coma', () => setupScreen(STEPS.background, { count: '3 of 3' })),
+      frame('setup-background', 'Only when battery settings restrict Coma', () => setupScreen(STEPS.background, { count: '3 of 3' })),
     ]),
     section('Start', 'The title is the time locked so far. One card at most sits above the controls, and the duration stays where it is. Card buttons are stacked full width, the primary on top, as in the sheets.', [
       frame('start-first', 'Start: first run', () => startScreen(mkApp({ dur: 60, total: null })), () => choice('Title', 'empty', [['a', 'Your first lock'], ['b', 'No time locked yet']])),
@@ -1721,10 +1721,10 @@ function renderAll() {
       frame('start-offer-again', 'Start: the offer once more, 5 locks after Not now', () => startScreen(mkApp({ total: 9300, offer: 'again' }))),
       frame('start-overlay', 'The sheet it opens', () => opened(startScreen(mkApp({ total: 95, offer: 'shown' })), '_openOverlay'), replay),
       frame('start-stopped', 'Start: the phone stopped the last lock', () => startScreen(mkApp({ stopped: 'ended', dur: 240 }))),
-      frame('start-stopped-gap', 'Start: coma was stopped and came back', () => startScreen(mkApp({ stopped: 'gap', dur: 240 }))),
+      frame('start-stopped-gap', 'Start: Coma was stopped and came back', () => startScreen(mkApp({ stopped: 'gap', dur: 240 }))),
       frame('start-admin-off', 'Start: locking was turned off in Settings during a lock', () => startScreen(mkApp({ stopped: 'admin', dur: 240 }))),
-      frame('start-guide', 'Keep coma running', () => opened(startScreen(mkApp({ stopped: 'ended', dur: 240 })), '_openGuide'), replay),
-      frame('start-guide-done', 'Keep coma running: first step done', () => opened(startScreen(mkApp({ stopped: 'ended', dur: 240, guideDone: true })), '_openGuide'), replay),
+      frame('start-guide', 'Keep Coma running', () => opened(startScreen(mkApp({ stopped: 'ended', dur: 240 })), '_openGuide'), replay),
+      frame('start-guide-done', 'Keep Coma running: first step done', () => opened(startScreen(mkApp({ stopped: 'ended', dur: 240, guideDone: true })), '_openGuide'), replay),
       frame('about', 'Settings, reachable only when no lock is running', () => aboutScreen()),
     ]),
     section('Undo', 'The countdown loops here; in the live phone it goes on to Lock.', [
@@ -1732,7 +1732,7 @@ function renderAll() {
       frame('undo-none', 'Undo: 8 h, no pauses, 10 s', () => undoScreen(mkApp({ dur: 480, level: 3 }))),
       frame('undo-until', 'Undo: from the widget set to a time', () => undoScreen(mkApp({ dur: 655, until: '07:00' }))),
     ]),
-    section('Lock', 'Shown over the system lock screen and always dark, as in the build. Five fixed rows: label, time, line, main action, second action. From the end of Undo until the lock ends, this is the only screen coma opens to, from the launcher, the notification or a widget, the pause and the 5 min wait included. Start and Settings come back when the lock ends. After the 3 s hold your PIN comes up and the pause starts once you unlock; Pause ready is only the fallback.', [
+    section('Lock', 'Shown over the system lock screen and always dark, as in the build. Five fixed rows: label, time, line, main action, second action. From the end of Undo until the lock ends, this is the only screen Coma opens to, from the launcher, the notification or a widget, the pause and the 5 min wait included. Start and Settings come back when the lock ends. After the 3 s hold your PIN comes up and the pause starts once you unlock; Pause ready is only the fallback.', [
       frame('lock-active', 'Lock', () => lockScreen(mkApp({ level: 0 }), { remaining: 5700 }), () => [...choice('Timer', 'timer', [['clock', 'Clock'], ['units', 'Units']]), ...choice('End early', 'endEarly', [['always', 'Always'], ['nopause', 'When no pause']])]),
       frame('lock-sheet', 'Lock: emergency pause', () => lockScreen(mkApp({ level: 2 }), { remaining: 5700, sheet: true }), replay),
       frame('lock-later', 'Lock: next pause later', () => lockScreen(mkApp({ dur: 300 }), { base: 'later', remaining: 11400 })),
@@ -1740,7 +1740,7 @@ function renderAll() {
       frame('lock-none', 'Lock: no emergency pause', () => lockScreen(mkApp({ dur: 480, level: 3 }), { remaining: 20400 })),
       frame('lock-pin', 'Lock: after the hold, straight to your PIN, then the pause', () => lockScreen(mkApp({ level: 0 }), { remaining: 5700, pin: true })),
       frame('lock-ready', 'Lock: pause ready, only as the fallback (PIN cancelled, or the lock screen came back during the pause)', () => lockScreen(mkApp({ level: 0 }), { state: 'ready', remaining: 5700 })),
-      frame('lock-paused', 'Lock: coma opened during the pause (in another app, see Notification: paused, while using another app)', () => lockScreen(mkApp({ level: 0 }), { state: 'paused', remaining: 5700, pauseLeft: 41 })),
+      frame('lock-paused', 'Lock: Coma opened during the pause (in another app, see Notification: paused, while using another app)', () => lockScreen(mkApp({ level: 0 }), { state: 'paused', remaining: 5700, pauseLeft: 41 })),
       frame('lock-exit', 'Lock: ending early', () => lockScreen(mkApp({ dur: 480, level: 3 }), { remaining: 20400, sheet: 'exit' }), replay),
       frame('lock-waiting', 'Lock: the 5 min wait', () => lockScreen(mkApp({ dur: 480, level: 3 }), { state: 'waiting', remaining: 20400 })),
     ]),
@@ -2028,7 +2028,7 @@ function wstatus(state) {
   if (state === 'locked') return { tone: 'wlocked', cap: 'Locked until ' + end, short: 'Locked', shapeSub: 'Until ' + end, timer: ws(5520, 85930) }
   if (state === 'paused') return { tone: 'wpaused', cap: 'Locks again in', short: 'Locks again in', timer: 52, sub: 'at ' + relock, act: 'Lock now' }
   if (state === 'ending') return { tone: 'wending', cap: 'Ending early', short: 'Ending early', timer: 52, sub: 'at ' + relock, act: 'Keep locked' }
-  return { tone: 'wearly', cap: 'Lock ended early', short: 'Ended early', time: at, sub: 'at ' + at, act: 'Keep coma running', cause: 'Your phone stopped coma in the background.' }
+  return { tone: 'wearly', cap: 'Lock ended early', short: 'Ended early', time: at, sub: 'at ' + at, act: 'Keep Coma running', cause: 'Your phone stopped Coma in the background.' }
 }
 
 function statusWidget(size, state, form, kind) {
@@ -2134,14 +2134,14 @@ function wpanel(id, label, key, widgets) {
 }
 function widgetsSection() {
   const gap = size => h('div', { class: `w s${size}` })
-  return section('Widgets', 'Three widgets. A tap that starts a lock opens Undo, already counting, so a stray tap costs one more tap. During a lock every tap opens the lock screen. After a lock ends early they show “Lock ended early” until you open coma. Keys: S state, V variant, X worst-case text.', [
+  return section('Widgets', 'Three widgets. A tap that starts a lock opens Undo, already counting, so a stray tap costs one more tap. During a lock every tap opens the lock screen. After a lock ends early they show “Lock ended early” until you open Coma. Keys: S state, V variant, X worst-case text.', [
     wpanel('widget-lock', 'Lock: one tap locks for the time you last used. Resizes from 1×1 to 4×1.', 'wlead',
       [lockWidget('1x1'), lockWidget('2x1'), gap('1x1'), lockWidget('2x2'), gap('2x2'), lockWidget('4x1')]),
     wpanel('widget-until', 'The same widget set to a time when you add it, for sleep. Its Undo reads “Locking until 07:00”.', 'wlead',
       [lockWidget('1x1', true), lockWidget('2x1', true), gap('1x1'), lockWidget('2x2', true), gap('2x2'), lockWidget('4x1', true)]),
     wpanel('widget-presets', 'Presets: up to four locks, picked when you add it. The filled one is the lock you used last.', 'presets',
       [presetsWidget('2x2'), gap('2x2'), presetsWidget('4x1'), presetsWidget('4x2')]),
-    wpanel('widget-total', 'Total: the time locked so far. Opens coma.', null,
+    wpanel('widget-total', 'Total: the time locked so far. Opens Coma.', null,
       [totalWidget('1x1'), gap('1x1'), totalWidget('2x1'), totalWidget('2x2')]),
   ])
 }
@@ -2165,7 +2165,7 @@ function renderHud() {
   const open = C.list.filter(item => !item.resolved).length
   document.getElementById('hud').replaceChildren(
     h('div', { class: 'line' },
-      h('h1', null, 'coma UI draft v4'),
+      h('h1', null, 'Coma UI draft v4'),
       set('Theme', chip('Light', S.theme === 'light', () => setTheme('light')), chip('Dark', S.theme === 'dark', () => setTheme('dark'))),
       set('Wallpaper', Object.keys(SCHEMES).map(name => chip(cap(name), S.scheme === name, () => setScheme(name)))),
       set('Phone', PHONES.map(name => chip(cap(name), S.phone === name, () => setPhone(name)))),

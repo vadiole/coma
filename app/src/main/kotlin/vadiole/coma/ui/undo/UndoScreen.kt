@@ -12,6 +12,7 @@ import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import vadiole.coma.ComaApp
 import vadiole.coma.R
 import vadiole.coma.session.LockPlan
 import vadiole.coma.session.Pending
@@ -100,10 +101,12 @@ class UndoScreen(
         } else {
             details.row(context.getString(R.string.until, formatEnd(context, pending.endAt)), lead = R.drawable.ic_schedule)
         }
+        val strict = ComaApp.engine.strict
         if (pending.preset.rules.hasPauses) {
-            details.row(context.getString(R.string.emergency_pause), Levels.rule(context, pending.preset), lead = R.drawable.ic_pause_circle)
+            val rule = Levels.rule(context, pending.preset)
+            details.row(context.getString(R.string.emergency_pause), if (strict) context.say(R.string.start_line_strict, rule) else rule, lead = R.drawable.ic_pause_circle)
         } else {
-            details.row(context.getString(R.string.no_emergency_pause), context.getString(R.string.undo_calls), lead = R.drawable.ic_pause_circle, crossed = true)
+            details.row(context.getString(R.string.no_emergency_pause), context.getString(if (strict) R.string.undo_calls_strict else R.string.undo_calls), lead = R.drawable.ic_pause_circle, crossed = true)
         }
         column.addView(details, linear(top = dp(32)))
         cancel.setOnClickListener { cancel() }

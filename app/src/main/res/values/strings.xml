@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">coma</string>
+    <string name="app_name" translatable="false">Coma</string>
 
     <string name="channel_session">Lock timer</string>
-    <string name="channel_session_description">Keep this on Default. On Silent, your lock screen can hide the timer, and that ends the lock.</string>
+    <string name="channel_session_description">Keep this on Default. On Silent, your lock screen can hide the timer, which ends the lock early.</string>
     <string name="ended_early_at">Lock ended early at %1$s</string>
 
     <string name="admin_description">Used only to lock the screen during a lock you start.</string>
     <string name="admin_disable_warning">This ends the lock now, before %1$s.</string>
 
-    <string name="setup_admin_explanation">To uninstall later, use Uninstall coma in coma’s Settings.</string>
+    <string name="setup_admin_explanation">To uninstall later, use Uninstall Coma in Coma’s Settings.</string>
     <string name="done">Done</string>
 
     <string name="preset_any">Any time</string>
@@ -50,10 +50,10 @@
     <string name="ended_early">Ended early</string>
     <string name="end_fault">An error ended it.</string>
     <string name="end_screen_lock">The screen lock was removed.</string>
-    <string name="card_admin_body">Device admin was turned off.</string>
+    <string name="card_admin_body">Locking was turned off in Settings.</string>
     <string name="end_notifications">The Lock timer notification was turned off or hidden.</string>
     <string name="end_restricted">Background use was restricted.</string>
-    <string name="card_stopped_body">Your phone stopped %1$s in the background.</string>
+    <string name="card_stopped_body">Your phone stopped Coma in the background.</string>
     <string name="ending_early">Ending early</string>
     <string name="ends_at">Ends at %1$s</string>
     <string name="duration_locked">%1$s locked</string>
@@ -74,42 +74,42 @@
     <string name="kit_close">Close</string>
     <string name="kit_dismiss">Dismiss</string>
     <string name="kit_not_now">Not now</string>
-    <string name="welcome_title">Focus better while your phone is locked</string>
-    <string name="welcome_body_1">Lock it for a work block, a dinner or a night’s sleep. Until the time is up, it locks again each time you unlock it.</string>
-    <string name="welcome_body_2">You can still answer calls and make emergency calls. You choose how often you can take an emergency pause, and a lock can end early after a %1$s wait.</string>
+    <string name="welcome_title">Take time away from your phone</string>
+    <string name="welcome_body_1">Lock it for a work block, a dinner or the night. Until the time is up, it locks again each time you unlock it.</string>
+    <string name="welcome_body_2">You can still answer calls and make emergency calls. Before each lock, you choose how often you can take an emergency pause. You can also end a lock early after a %1$s wait.</string>
     <string name="welcome_action">Choose how long</string>
 
     <!-- Setup step, e.g. 1 of 2 -->
     <string name="step_count">%1$d of %2$d</string>
     <string name="step_screen_lock_title">Set a screen lock first</string>
-    <string name="step_screen_lock_body">A lock holds your phone behind your PIN, pattern or password. Without one, a swipe would unlock it.</string>
+    <string name="step_screen_lock_body">Each lock keeps your phone behind your PIN, pattern or password. Without one, a swipe would unlock it.</string>
     <string name="step_screen_lock_action">Set a screen lock</string>
     <string name="step_admin_title">Lock your phone for %1$s</string>
     <string name="step_admin_body_1">The next screen asks to activate a device admin app. It allows one thing: locking the screen.</string>
-    <string name="step_admin_body_2">To uninstall later, use <b>Uninstall coma</b> in coma’s Settings.</string>
+    <string name="step_admin_body_2">To uninstall later, use <b>Uninstall Coma</b> in Coma’s Settings.</string>
     <string name="step_admin_action">Allow locking</string>
     <string name="step_notifications_title">Reach the emergency pause while locked</string>
     <string name="step_notifications_body_1">During a lock, a notification on your lock screen shows the time left. Tap it for the timer and the emergency pause.</string>
-    <string name="step_notifications_body_2">The only other notification tells you when a lock ended early.</string>
+    <string name="step_notifications_body_2">The only other notification tells you when a lock ends early.</string>
     <string name="step_notifications_action">Allow notifications</string>
     <string name="step_lock_screen_title">Show the emergency pause while locked</string>
     <string name="step_lock_screen_body">Your lock screen hides notifications, so the timer and the emergency pause wouldn’t show during a lock.</string>
-    <string name="step_lock_screen_action">Open lock screen settings</string>
-    <string name="step_background_body">Battery settings restrict coma, so your phone could stop it during a lock.</string>
+    <string name="step_lock_screen_action">Open Settings</string>
+    <string name="step_background_body">Battery settings restrict Coma, so your phone could stop it during a lock.</string>
     <string name="step_background_action">Open App info</string>
     <string name="guide_lock_screen_pixel">In Settings, tap <b>Notifications on lock screen</b> and choose <b>Show conversations, default, and silent</b>.</string>
     <string name="guide_lock_screen_samsung">In Settings, tap <b>Lock screen</b> and turn on <b>Notifications</b>.</string>
     <string name="guide_lock_screen_xiaomi">In Settings, tap <b>Lock screen</b> and turn on <b>Lock screen notifications</b>.</string>
     <string name="guide_restricted_pixel">In App info, tap <b>App battery usage</b>, then <b>Allow background usage</b>, and choose <b>Unrestricted</b></string>
     <string name="guide_restricted_samsung">In App info, tap <b>Battery</b> and choose <b>Unrestricted</b></string>
-    <string name="guide_never_sleeping_samsung">In Settings, tap <b>Battery</b>, then <b>Background usage limits</b>, and add coma to <b>Never auto sleeping apps</b></string>
+    <string name="guide_never_sleeping_samsung">In Settings, tap <b>Battery</b>, then <b>Background usage limits</b>, and add Coma to <b>Never auto sleeping apps</b></string>
     <string name="guide_autostart_xiaomi">In App info, turn on <b>Autostart</b></string>
     <string name="guide_battery_xiaomi">In App info, open the battery setting and choose <b>No restrictions</b></string>
-    <string name="guide_recents_xiaomi">In recent apps, touch &amp; hold coma and tap the lock</string>
-    <string name="guide_overlay_find">Find <b>coma</b> in the list</string>
+    <string name="guide_recents_xiaomi">In recent apps, touch &amp; hold Coma and tap the lock</string>
+    <string name="guide_overlay_find">Find <b>Coma</b> in the list</string>
     <string name="guide_overlay_allow">Turn on <b>Allow display over other apps</b></string>
-    <string name="guide_overlay_samsung">Turn on the switch next to <b>coma</b></string>
-    <string name="guide_overlay_tap_xiaomi">Tap <b>coma</b></string>
+    <string name="guide_overlay_samsung">Turn on the switch next to <b>Coma</b></string>
+    <string name="guide_overlay_tap_xiaomi">Tap <b>Coma</b></string>
     <string name="guide_overlay_allow_xiaomi">Choose <b>Allow</b></string>
     <string name="guide_link">More steps on dontkillmyapp.com</string>
     <string name="maker_samsung" translatable="false">Samsung</string>
@@ -129,49 +129,51 @@
     <string name="start_line_calls">%1$s. You can still answer calls.</string>
     <string name="start_notice_overlay">Full-screen timer is on</string>
     <string name="start_notice_background">Background use allowed</string>
-    <string name="card_gap_title">coma stopped for %1$s during your last lock</string>
-    <string name="keep_running">Keep coma running</string>
+    <!-- %1$s is how long the lock did not relock the phone, e.g. 12 min -->
+    <string name="card_gap_title">Your last lock was off for %1$s</string>
+    <string name="keep_running">Keep Coma running</string>
     <string name="offer_title">See the timer full screen</string>
-    <string name="offer_body">Wake the phone during a lock and the timer is already there.</string>
+    <string name="offer_body">Turn on the screen during a lock and the timer is already there.</string>
     <string name="offer_turn_on">Turn on</string>
     <string name="offer_never">Don’t ask again</string>
-    <string name="overlay_body">Wake the phone during a lock and the timer is already there, with the emergency pause one tap away. It shows only while a lock is running.</string>
+    <string name="overlay_body">Turn on the screen during a lock and the timer is already there, with the emergency pause one tap away. It shows only during a lock.</string>
     <string name="overlay_open">Open Settings</string>
     <string name="overlay_preview">Lock timer preview</string>
     <string name="locked_until">Locked until %1$s</string>
     <string name="keep_running_body">Your phone can stop apps in the background to save battery. These settings keep your locks running.</string>
     <string name="keep_running_body_maker">%1$s phones stop apps in the background to save battery. These settings keep your locks running.</string>
-    <string name="keep_running_first">Let coma always run in the background</string>
+    <string name="keep_running_first">Let Coma always run in the background</string>
     <string name="keep_running_allow">Allow background use</string>
 
     <string name="settings_title">Settings</string>
     <string name="settings_strict">Strict locks</string>
     <string name="settings_strict_sub">Locks can’t end early.</string>
     <string name="settings_overlay">Full-screen timer</string>
-    <string name="settings_overlay_sub">Shows the timer when you wake the phone during a lock.</string>
-    <string name="settings_uninstall">Uninstall coma</string>
+    <string name="settings_overlay_sub">Shows the timer when you turn on the screen during a lock.</string>
+    <string name="settings_uninstall">Uninstall Coma</string>
     <string name="settings_uninstall_sub">Turns off locking, then opens App info, where you can uninstall.</string>
     <string name="settings_privacy">Privacy policy</string>
     <string name="settings_rate">Rate on Google Play</string>
     <string name="settings_feedback">Send feedback</string>
-    <string name="settings_feedback_subject">coma feedback</string>
+    <string name="settings_feedback_subject">Coma feedback</string>
     <!-- %3$s is the author handle, shown as a link -->
     <string name="settings_footer">Version %1$s (%2$d) · Made by %3$s</string>
     <string name="settings_author" translatable="false">\@vadiole</string>
 
     <string name="undo_title_until">Locking until %1$s</string>
     <string name="undo_calls">You can still answer calls.</string>
+    <string name="undo_calls_strict">Can’t end early. You can still answer calls.</string>
     <string name="undo_announce_until">Locking in %2$s, until %1$s.</string>
 
-        <string name="lock_end_early">End early</string>
+    <string name="lock_end_early">End early</string>
     <string name="keep_locked">Keep locked</string>
     <string name="lock_now">Lock now</string>
-    <string name="lock_unlock_for">Unlock for your %1$s pause</string>
+    <string name="lock_unlock_for">Unlock for your %1$s&#160;pause</string>
     <string name="lock_wait_description">Ending early, %1$s left</string>
     <!-- Under the time locked on the end screen -->
     <string name="lock_kept">locked</string>
-    <string name="lock_pause_body">Your phone opens for %1$s, then locks again. The lock still ends at %2$s.</string>
-    <string name="lock_pause_body_end">Your phone opens until the lock ends at %1$s.</string>
+    <string name="lock_pause_body">Your phone stays unlocked for %1$s, then locks again. The lock still ends at %2$s.</string>
+    <string name="lock_pause_body_end">Your phone stays unlocked until the lock ends at %1$s.</string>
     <!-- Two sentences of the emergency pause sheet in a row -->
     <string name="lock_pause_body_two">%1$s %2$s</string>
     <!-- End screen announcement: the label (Ended at 21:40), then the time locked spoken -->
@@ -180,18 +182,19 @@
     <string name="lock_pause_next">The next one is at %1$s.</string>
     <string name="lock_hold_to_pause">Hold to pause</string>
     <string name="lock_end_title">End this lock early?</string>
-    <string name="lock_end_body">The lock ends early, at %1$s, after a %2$s wait. It was set to end at %3$s. Until then, you can keep it locked.</string>
+    <!-- %1$s is when the lock will end after the wait, %2$s the wait, %3$s the end time the lock was set to -->
+    <string name="lock_end_body">After a %2$s wait, it ends at %1$s instead of %3$s. During the wait, you can still keep it locked.</string>
     <string name="lock_hold_to_end">Hold to end in %1$s</string>
     <string name="lock_hold_end_counting">Wait starts in %1$d</string>
-    <string name="lock_hold_end_action">End the lock in %1$s after holding for %2$s</string>
+    <string name="lock_hold_end_action">End in %1$s after waiting %2$s</string>
     <plurals name="lock_pauses_after">
-        <item quantity="one">%d pause left after this one.</item>
-        <item quantity="other">%d pauses left after this one.</item>
+        <item quantity="one">%d&#160;pause left after this one.</item>
+        <item quantity="other">%d&#160;pauses left after this one.</item>
     </plurals>
     <string name="widget_lock_name">Lock</string>
-    <string name="widget_lock_description">Locks for the time you last used, a set time or until a time</string>
+    <string name="widget_lock_description">Locks for the time you last used, for a set time or until a time</string>
     <string name="widget_presets_name">Presets</string>
-    <string name="widget_presets_description">Up to four locks, one tap each</string>
+    <string name="widget_presets_description">Up to 4 locks, one tap each</string>
     <string name="widget_total_name">Total</string>
     <string name="widget_total_description">The time locked so far</string>
     <string name="widget_lock">Lock</string>

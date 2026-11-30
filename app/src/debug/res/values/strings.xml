@@ -37,8 +37,8 @@
     <string name="catalog_strict">Strict locks</string>
     <string name="catalog_strict_sub">Locks can’t end early.</string>
     <string name="catalog_overlay">Full-screen timer</string>
-    <string name="catalog_overlay_sub">Shows the timer when you wake the phone during a lock.</string>
-    <string name="catalog_uninstall">Uninstall coma</string>
+    <string name="catalog_overlay_sub">Shows the timer when you turn on the screen during a lock.</string>
+    <string name="catalog_uninstall">Uninstall Coma</string>
     <string name="catalog_privacy">Privacy policy</string>
     <string name="catalog_rate">Rate on Google Play</string>
     <string name="catalog_feedback">Send feedback</string>
@@ -52,15 +52,15 @@
     <string name="catalog_level_none">None</string>
 
     <string name="catalog_offer_title">See the timer full screen</string>
-    <string name="catalog_offer_body">Wake the phone during a lock and the timer is already there.</string>
+    <string name="catalog_offer_body">Turn on the screen during a lock and the timer is already there.</string>
     <string name="catalog_turn_on">Turn on</string>
     <string name="catalog_stopped_title">Your last lock ended early</string>
-    <string name="catalog_stopped_body">Your phone stopped coma in the background.</string>
-    <string name="catalog_keep_running">Keep coma running</string>
+    <string name="catalog_stopped_body">Your phone stopped Coma in the background.</string>
+    <string name="catalog_keep_running">Keep Coma running</string>
     <string name="catalog_dismiss">Dismiss</string>
 
     <string name="catalog_step_one">In App info, tap <b>App battery usage</b>, then <b>Allow background usage</b>, and choose <b>Unrestricted</b></string>
-    <string name="catalog_step_two">Find <b>coma</b> in the list and turn on <b>Allow display over other apps</b></string>
+    <string name="catalog_step_two">Find <b>Coma</b> in the list and turn on <b>Allow display over other apps</b></string>
     <string name="catalog_link">More steps on dontkillmyapp.com</string>
     <string name="catalog_made_by">Version 1.0 (1) · Made by %1$s</string>
     <string name="catalog_author">\@vadiole</string>
@@ -77,13 +77,13 @@
 
     <string name="catalog_setup_title">Lock your phone for 1\u00a0h</string>
     <string name="catalog_setup_body_1">The next screen asks to activate a device admin app. It allows one thing: locking the screen.</string>
-    <string name="catalog_setup_body_2">To uninstall later, use <b>Uninstall coma</b> in coma’s Settings.</string>
+    <string name="catalog_setup_body_2">To uninstall later, use <b>Uninstall Coma</b> in Coma’s Settings.</string>
     <string name="catalog_open_settings">Open the settings screen</string>
 
     <string name="catalog_sheet_title">Emergency pause</string>
-    <string name="catalog_sheet_body">Your phone opens for 1 min, then locks again. The lock still ends at 21:40. After this one, the next is at 21:00.</string>
+    <string name="catalog_sheet_body">Your phone stays unlocked for 1 min, then locks again. The lock still ends at 21:40. The next one is at 21:00.</string>
     <string name="catalog_keep_locked">Keep locked</string>
-    <string name="catalog_guide_title">Keep coma running</string>
+    <string name="catalog_guide_title">Keep Coma running</string>
     <string name="catalog_guide_body">Your phone can stop apps in the background to save battery. These settings keep your locks running.</string>
     <string name="catalog_allow_background">Allow background use</string>
 
