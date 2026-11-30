@@ -15,6 +15,7 @@
 .tile:hover .ic { scale: 1.04; }
 .tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; border-radius: 12px; }
 .tile b { font-weight: 600; font-size: 12.5px; line-height: 16px; }
+.untitled .tile b, .untitled .app span { display: none; }
 .tile.empty { cursor: default; }
 .tile.empty .ic { display: grid; place-items: center; border: 1px dashed var(--line); border-radius: 50%; color: var(--dim); font: 11px/1.4 var(--mono); padding: 18px; }
 .tile.broken .ic { border-color: var(--danger); color: var(--danger); }
@@ -87,7 +88,7 @@ const only = params.get('only')
 const slugs = only ? [only] : [...new Set(window.ICON_MANIFEST || [])]
 const MASKS = [['circle', 'Circle'], ['squircle', 'Squircle'], ['full', 'Full bleed']]
 const TONES = { tl: ['#d8e2ff', '#2b4378'], td: ['#262b38', '#d8e2ff'] }
-const KEYS = [['← →', 'Previous, next icon'], ['Esc G', 'Grid'], ['M', 'Mask: circle, squircle, full bleed'], ['L', 'Launcher row, 48dp on light and dark'], ['T', 'Themed (monochrome)'], ['Z', 'Safe zone outline']]
+const KEYS = [['← →', 'Previous, next icon'], ['Esc G', 'Grid'], ['M', 'Mask: circle, squircle, full bleed'], ['L', 'Launcher row, 48dp on light and dark'], ['T', 'Themed (monochrome)'], ['N', 'Names'], ['Z', 'Safe zone outline']]
 const runtime = {}
 
 addEventListener('error', (e) => {
@@ -138,7 +139,7 @@ const store = (() => {
     const key = 'coma-lab:icons'
     let saved = {}
     try { saved = JSON.parse(localStorage.getItem(key) || '{}') } catch {}
-    const values = { mask: 'circle', zone: false, launcher: true, themed: false, view: 'grid', open: null, ...saved }
+    const values = { mask: 'circle', zone: false, launcher: true, themed: false, titles: true, view: 'grid', open: null, ...saved }
     return {
         get: (k) => values[k],
         set(k, v) {
@@ -149,7 +150,7 @@ const store = (() => {
 })()
 const override = {}
 for (const k of ['mask', 'view', 'open']) if (params.has(k)) override[k] = params.get(k)
-for (const k of ['zone', 'launcher', 'themed']) if (params.has(k)) override[k] = params.get(k) !== '0'
+for (const k of ['zone', 'launcher', 'themed', 'titles']) if (params.has(k)) override[k] = params.get(k) !== '0'
 const look = (k) => (k in override ? override[k] : store.get(k))
 const set = (k, v) => {
     delete override[k]
@@ -234,6 +235,7 @@ function renderSide(e) {
             el('div', { class: 'row' }, el('span', { class: 'label dim', text: 'Mask' }), chips('mask', MASKS)),
             toggle('launcher', 'Launcher row'),
             toggle('themed', 'Themed'),
+            toggle('titles', 'Names'),
             toggle('zone', 'Safe zone'),
         ),
         el('div', { class: 'keys' }, KEYS.flatMap(([k, label]) => [el('kbd', { text: k }), el('span', { text: label })])),
@@ -246,6 +248,7 @@ document.getElementById('hint').textContent = KEYS.map(([k, label]) => `${k} ${l
 
 function render() {
     const view = look('view')
+    document.body.classList.toggle('untitled', !look('titles'))
     const e = entries.find((x) => x.slug === look('open') && x.icon)
     let node, heading
     if (view === 'sheet') {
@@ -292,6 +295,7 @@ addEventListener('keydown', (event) => {
     else if (key === 'M') set('mask', MASKS[(MASKS.findIndex((m) => m[0] === look('mask')) + 1) % MASKS.length][0])
     else if (key === 'L') set('launcher', !look('launcher'))
     else if (key === 'T') set('themed', !look('themed'))
+    else if (key === 'N') set('titles', !look('titles'))
     else if (key === 'Z') set('zone', !look('zone'))
     else return
     event.preventDefault()
