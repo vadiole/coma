@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>coma comet icon</title>
+<link rel="stylesheet" href="lab.css">
+<style>
+.app-icon { display: grid; grid-template-columns: minmax(0, 1fr) 328px; min-height: 0; }
+.app-icon .stagebox { overflow: auto; grid-template-columns: minmax(0, 1fr); place-items: start center; padding: 32px 24px; }
+.sections { display: grid; gap: 40px; width: 100%; max-width: 1240px; }
+.sections h2 { color: var(--dim); font-weight: 500; margin-bottom: 18px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, 176px); justify-content: center; align-items: start; gap: 32px 24px; width: 100%; }
+.tile { font: inherit; color: inherit; background: none; border: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; justify-items: center; text-align: center; cursor: pointer; }
+.tile .ic { width: 132px; height: 132px; transition: scale 140ms; }
+.tile:hover .ic { scale: 1.04; }
+.tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; border-radius: 12px; }
+.tile b { margin-top: 14px; font-weight: 600; font-size: 12.5px; line-height: 18px; display: flex; gap: 6px; align-items: center; justify-content: center; max-width: 100%; white-space: nowrap; }
+.tile small { margin-top: 6px; color: var(--dim); font-size: 11.5px; line-height: 16px; height: 48px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.tile.cut .ic { opacity: .45; }
+.tile .tag { font: 600 10px/1 var(--font); letter-spacing: .04em; text-transform: uppercase; color: var(--bg); background: var(--accent); border-radius: 4px; padding: 3px 5px; }
+.tile.cut .tag { background: var(--line); color: var(--dim); }
+.sections.bare small, .sections.untitled b { display: none; }
+.view[hidden] { display: none !important; }
+.focus { display: grid; gap: 28px; justify-items: center; align-self: center; }
+.previews { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; align-items: end; }
+figure { margin: 0; display: grid; gap: 8px; justify-items: center; color: var(--dim); font-size: 12px; }
+.ic { position: relative; flex: none; overflow: hidden; }
+.ic img { display: block; width: 100%; height: 100%; }
+.ic.layer { background: repeating-conic-gradient(#2a2b2f 0 25%, #222326 0 50%) 0 0 / 16px 16px; }
+.ic .zone { position: absolute; inset: 0; pointer-events: none; }
+.mask-circle { clip-path: circle(50%); }
+.mask-squircle { -webkit-mask: var(--squircle) center / 100% 100% no-repeat; mask: var(--squircle) center / 100% 100% no-repeat; }
+.mask-square { border-radius: 22%; }
+.mask-play { border-radius: 20%; }
+.s216 { width: 216px; height: 216px; }
+.s120 { width: 120px; height: 120px; }
+.home { position: relative; display: grid; grid-auto-flow: column; gap: 0; padding: 20px 14px 16px; border-radius: 26px; overflow: hidden; }
+.home.light { background: radial-gradient(120% 140% at 15% 0%, #fde7d6 0%, #eadff0 45%, #cfe0ee 100%); --label: #1f1f22; }
+.home.dark { background: radial-gradient(120% 140% at 85% 0%, #2b2547 0%, #141a2c 50%, #090b12 100%); --label: #f2f2f4; }
+.home.photo { background: linear-gradient(170deg, #9fb7c9 0%, #5e7f8f 45%, #2f3d33 75%, #1c2419 100%); --label: #fff; }
+.home.tl { background: #f4f1f8; --label: #1d1b20; }
+.home.td { background: #141218; --label: #e6e0e9; }
+.app { width: 72px; display: grid; justify-items: center; gap: 7px; }
+.app .ic { width: 48px; height: 48px; }
+.app span { font: 500 11.5px/1.2 Roboto, var(--font); color: var(--label); max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app.me span { font-weight: 600; }
+.review { display: grid; gap: 22px; width: 100%; max-width: 1240px; }
+.review h2 { color: var(--dim); font-weight: 500; }
+.review .home { width: 100%; grid-auto-flow: row; grid-template-columns: repeat(auto-fill, 76px); justify-content: center; row-gap: 18px; padding: 22px 18px; }
+.review .app span { font-size: 10.5px; }
+.review .masks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.review .masks .home { grid-template-columns: repeat(auto-fill, 72px); padding: 18px 10px; }
+.review .big { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; }
+.log { max-width: 760px; width: 100%; display: grid; gap: 18px; }
+.log h2 { font-size: 13px; }
+.log p, .log li { color: var(--dim); }
+.log b { color: var(--text); font-weight: 600; }
+.log ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.info { padding: 14px; display: grid; gap: 10px; border-bottom: 1px solid var(--line); }
+.info h2 { font-size: 15px; letter-spacing: 0; }
+.info p { color: var(--dim); }
+.info p.verdict { color: var(--text); }
+.looks { padding: 12px 14px; display: grid; gap: 10px; }
+.looks .row { display: grid; gap: 6px; }
+@media (max-width: 760px) { body { overflow: auto; } .app-icon { grid-template-columns: minmax(0, 1fr); } .side { border-left: 0; border-top: 1px solid var(--line); } .review .masks { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<header class="bar">
+    <h1>coma <span>comet icon</span></h1>
+    <p class="dim" id="title">All candidates</p>
+    <span class="spacer"></span>
+    <a class="dim" href="app-icon.html">First round</a>
+</header>
+<main class="app-icon">
+    <div class="work">
+        <div class="strip" id="actions"></div>
+        <div class="stagebox" id="stage">
+            <div class="sections view" id="grid"></div>
+            <div class="focus view" id="focus" hidden></div>
+            <div class="review view" id="review" hidden></div>
+            <div class="review view" id="morning" hidden></div>
+            <div class="review view" id="refine" hidden></div>
+            <div class="log view" id="log" hidden></div>
+        </div>
+    </div>
+    <aside class="side" id="side"></aside>
+</main>
+<footer class="bar foot"><p class="dim">Click a candidate or press its key · ← → next · Esc or G grid · V pass 2 at 48dp · N pass 4, the morning after · S pass 5, Perihelion refined · L log · M mask · Z safe zone · T titles · D descriptions</p></footer>
+<script src="js/icons.js"></script>
+<script src="js/comets.js"></script>
+<script>
+const KEYS = '1234567890QWERYUIOPAFHJK'
+const MASKS = [['circle', 'Circle'], ['squircle', 'Squircle'], ['square', 'Rounded square']]
+const TONES = { light: ['#d8e2ff', '#2b4378'], dark: ['#262b38', '#d8e2ff'] }
+const GROUPS = [['refine', 'Pass 5 and 6 · Perihelion refined: three variants, then the midpoint'], ['final', 'Pass 3 · the two finalists, polished'], ['treatment', 'Pass 1 · ten treatments of the comet-comma, judged in pass 2'], ['ref', 'Round one · the finalists and Eclipse, for the morning comparison']]
+const REFS = ['cookie', 'pebble', 'sumi', 'eclipse']
+const { neighbours } = window.COMA
+const icons = [
+    ...window.COMETS.icons.filter((i) => i.pass === 5).map((i) => ({ ...i, group: 'refine' })),
+    ...window.COMETS.icons.filter((i) => i.pass === 3).map((i) => ({ ...i, group: 'final' })),
+    ...window.COMETS.icons.filter((i) => i.pass === 1).map((i) => ({ ...i, group: 'treatment' })),
+    ...REFS.map((id) => ({ ...window.COMA.icons.find((i) => i.id === id), group: 'ref' })),
+]
+const verdicts = window.COMETS.verdicts || {}
+const log = window.COMETS.log || []
+
+const el = (tag, attrs = {}, ...children) => {
+    const node = document.createElement(tag)
+    for (const [k, v] of Object.entries(attrs)) {
+        if (v == null || v === false) continue
+        if (k === 'class') node.className = v
+        else if (k.startsWith('on')) node.addEventListener(k.slice(2), v)
+        else if (k === 'text') node.textContent = v
+        else if (k === 'html') node.innerHTML = v
+        else node.setAttribute(k, v === true ? '' : v)
+    }
+    for (const child of children.flat()) if (child != null) node.append(child)
+    return node
+}
+
+const superellipse = (() => {
+    let d = ''
+    for (let i = 0; i < 200; i++) {
+        const a = (i / 200) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a)
+        const x = 50 + 50 * Math.sign(c) * Math.pow(Math.abs(c), 2 / 4.6), y = 50 + 50 * Math.sign(s) * Math.pow(Math.abs(s), 2 / 4.6)
+        d += (i ? 'L' : 'M') + x.toFixed(2) + ' ' + y.toFixed(2)
+    }
+    return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="${d}Z"/></svg>`)}")`
+})()
+document.documentElement.style.setProperty('--squircle', superellipse)
+
+const scope = (svg, p) => svg.replace(/id="([^"]+)"/g, `id="${p}$1"`).replace(/url\(#([^)]+)\)/g, `url(#${p}$1)`).replace(/href="#([^"]+)"/g, `href="#${p}$1"`)
+const doc = (inner, box = '18 18 72 72') => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}" width="1024" height="1024">${inner}</svg>`)
+const monoDoc = (glyph, [bg, ink], box = '18 18 72 72') => doc(`<style>.cut{stroke:${bg}}.cutf{fill:${bg}}</style><rect width="108" height="108" fill="${bg}"/><g color="${ink}">${glyph}</g>`, box)
+
+for (const icon of icons) {
+    const bg = scope(icon.bg, 'b-'), fg = scope(icon.fg, 'f-')
+    icon.svg = { full: bg + fg, bg, fg, mono: icon.mono }
+    icon.src = {
+        full: doc(bg + fg),
+        fg: doc(fg, '0 0 108 108'),
+        bg: doc(bg, '0 0 108 108'),
+        light: monoDoc(icon.mono, TONES.light),
+        dark: monoDoc(icon.mono, TONES.dark),
+    }
+}
+for (const n of neighbours) n.src = { full: doc(n.art), light: monoDoc(n.mono, TONES.light), dark: monoDoc(n.mono, TONES.dark) }
+window.LAB = { icons, doc, monoDoc, TONES }
+
+const store = (() => {
+    const key = 'coma-lab:comet'
+    let saved = {}
+    try { saved = JSON.parse(localStorage.getItem(key) || '{}') } catch {}
+    const values = { mask: 'circle', zone: false, titles: true, notes: true, view: 'grid', open: -1, ...saved }
+    return {
+        get: (k) => values[k],
+        set(k, v) {
+            values[k] = v
+            try { localStorage.setItem(key, JSON.stringify(values)) } catch {}
+            render()
+        },
+    }
+})()
+const params = new URLSearchParams(location.search)
+const override = { mask: params.get('mask'), view: params.get('view'), open: params.has('open') ? icons.findIndex((i) => i.id === params.get('open')) : null, zone: params.has('zone') ? params.get('zone') === '1' : null }
+
+const look = (k) => override[k] ?? store.get(k)
+const setLook = (k, v) => {
+    override[k] = null
+    store.set(k, v)
+}
+
+const zoneSvg = (box) => {
+    const s = box === 'layer' ? { o: 0, w: 108 } : { o: 18, w: 72 }
+    return `<svg class="zone" viewBox="${s.o} ${s.o} ${s.w} ${s.w}"><rect x="18" y="18" width="72" height="72" fill="none" stroke="#7fd6ff" stroke-width=".5" stroke-dasharray="1.5 1.5"/><circle cx="54" cy="54" r="33" fill="none" stroke="#ffd166" stroke-width=".5" stroke-dasharray="1.5 1.5"/></svg>`
+}
+const ic = (src, cls = '', { zone = null, alt = '' } = {}) => {
+    const node = el('div', { class: 'ic ' + cls }, el('img', { src, alt, decoding: 'sync' }))
+    if (zone) node.insertAdjacentHTML('beforeend', zoneSvg(zone))
+    return node
+}
+const app = (src, label, me = false, mask = look('mask')) => el('div', { class: 'app' + (me ? ' me' : '') }, ic(src, 'mask-' + mask, { alt: label }), el('span', { text: label }))
+
+const grid = document.getElementById('grid')
+const focus = document.getElementById('focus')
+const review = document.getElementById('review')
+const morning = document.getElementById('morning')
+const refine = document.getElementById('refine')
+const logView = document.getElementById('log')
+const side = document.getElementById('side')
+const title = document.getElementById('title')
+
+const tagOf = (icon) => icon.group === 'treatment' ? (verdicts[icon.id]?.kept ? 'kept' : verdicts[icon.id] ? 'cut' : null) : icon.group === 'refine' ? (icon.winner ? 'ship' : null) : icon.group === 'final' ? (icon.id === 'lantern-final' ? 'runner-up' : 'v1') : null
+
+function renderGrid() {
+    grid.classList.toggle('bare', !look('notes'))
+    grid.classList.toggle('untitled', !look('titles'))
+    grid.replaceChildren(...GROUPS.flatMap(([group, label]) => {
+        const items = icons.map((icon, i) => [icon, i]).filter(([icon]) => icon.group === group)
+        if (!items.length) return []
+        return el('section', {}, el('h2', { text: label }), el('div', { class: 'grid' }, items.map(([icon, i]) => {
+            const tag = tagOf(icon)
+            return el('button', { class: 'tile' + (tag === 'cut' ? ' cut' : ''), type: 'button', onclick: () => open(i) },
+                ic(icon.src.full, 'mask-' + look('mask'), { zone: look('zone') ? 'full' : null, alt: icon.name }),
+                el('b', {}, el('kbd', { text: KEYS[i] }), icon.name, tag ? el('span', { class: 'tag', text: tag }) : null),
+                el('small', { text: icon.note }),
+            )
+        })))
+    }))
+}
+
+function homeRow(icon, tone, mask) {
+    const pick = (n) => (tone === 'tl' ? n.src.light : tone === 'td' ? n.src.dark : n.src.full)
+    const [a, b, c, d] = neighbours
+    return el('div', { class: 'home ' + tone }, app(pick(a), a.name, false, mask), app(pick(b), b.name, false, mask), app(pick(icon), 'coma', true, mask), app(pick(c), c.name, false, mask), app(pick(d), d.name, false, mask))
+}
+
+function renderFocus(i) {
+    const icon = icons[i]
+    const mask = 'mask-' + look('mask')
+    const zone = look('zone') ? 'full' : null
+    const fig = (node, label) => el('figure', {}, node, el('figcaption', { text: label }))
+    focus.replaceChildren(
+        el('div', { class: 'previews' },
+            fig(ic(icon.src.full, 's216 ' + mask, { zone }), 'Adaptive icon, ' + MASKS.find((m) => m[0] === look('mask'))[1].toLowerCase()),
+            fig(ic(icon.src.fg, 's216 layer', { zone: 'layer' }), 'Foreground, 108dp, safe zone 66dp'),
+            fig(ic(icon.src.bg, 's216'), 'Background, 108dp'),
+            fig(ic(icon.src.full, 's216 mask-play'), 'Play, 512'),
+        ),
+        el('div', { class: 'previews' },
+            ...MASKS.map(([m, label]) => fig(ic(icon.src.full, 's120 mask-' + m, { zone }), label)),
+            fig(ic(icon.src.light, 's120 ' + mask), 'Themed, light'),
+            fig(ic(icon.src.dark, 's120 ' + mask), 'Themed, dark'),
+        ),
+        el('div', { class: 'previews' },
+            fig(homeRow(icon, 'light', look('mask')), 'Home screen, 48dp, light wallpaper'),
+            fig(homeRow(icon, 'dark', look('mask')), 'Home screen, 48dp, dark wallpaper'),
+        ),
+        el('div', { class: 'previews' },
+            fig(homeRow(icon, 'tl', look('mask')), 'Themed icons, light'),
+            fig(homeRow(icon, 'td', look('mask')), 'Themed icons, dark'),
+        ),
+    )
+}
+
+function bands(container, set, heading) {
+    const label = (icon) => KEYS[icons.indexOf(icon)] + ' ' + icon.name
+    const band = (tone) => el('div', { class: 'masks' }, MASKS.map(([m]) => el('div', { class: 'home ' + tone }, set.map((icon) => app(tone === 'tl' ? icon.src.light : tone === 'td' ? icon.src.dark : icon.src.full, label(icon), false, m)))))
+    container.replaceChildren(
+        el('h2', { text: heading }),
+        el('h2', { text: 'Light wallpaper, 48dp · circle, squircle, rounded square' }), band('light'),
+        el('h2', { text: 'Dark wallpaper, 48dp' }), band('dark'),
+        el('h2', { text: 'Photo wallpaper, 48dp' }), band('photo'),
+        el('h2', { text: 'Themed, light and dark' }), band('tl'), band('td'),
+        el('h2', { text: '512px, Play mask' }), el('div', { class: 'big' }, set.map((icon) => el('figure', {}, ic(icon.src.full, 's120 mask-play'), el('figcaption', { text: label(icon) })))),
+    )
+}
+const renderReview = () => bands(review, icons.filter((i) => i.group === 'treatment'), 'Pass 2 · every treatment at 48dp in three masks on three wallpapers, then 512px')
+const renderRefine = () => bands(refine, [icons.find((i) => i.id === 'perihelion-final'), ...icons.filter((i) => i.group === 'refine')], 'Pass 5 and 6 · Perihelion v1 against the refinements (glow was v2, midpoint is v3)')
+const renderMorning = () => bands(morning, [...icons.filter((i) => i.winner), ...icons.filter((i) => i.group === 'final'), ...icons.filter((i) => i.group === 'ref')], 'Pass 4 · the morning after: the two comets against Cookie, Pebble, Sumi and Eclipse')
+
+function renderLog() {
+    logView.replaceChildren(...log.map(([h, body]) => el('section', {}, el('h2', { text: h }), el('div', { html: body }))))
+}
+
+function renderSide(i) {
+    const icon = icons[i]
+    const chips = (k, options) => el('div', { class: 'chips', role: 'radiogroup' }, options.map(([id, label]) => el('button', { class: 'chip', type: 'button', role: 'radio', 'aria-checked': String(look(k) === id), onclick: () => setLook(k, id) }, label)))
+    const toggle = (k, label) => el('label', { class: 'knob toggle' }, el('span', { text: label }), el('input', { type: 'checkbox', checked: look(k), onchange: (e) => setLook(k, e.target.checked) }))
+    const v = icon && verdicts[icon.id]
+    side.replaceChildren(
+        icon ? el('div', { class: 'info' }, el('h2', { text: `${KEYS[i]} · ${icon.name}` }), el('p', { text: icon.note }), v ? el('p', { class: 'verdict', text: (v.kept ? 'Pass 2, kept: ' : 'Pass 2, cut: ') + v.text }) : null, icon.why ? el('p', { class: 'verdict', text: icon.why }) : null)
+            : el('div', { class: 'info' }, el('h2', { text: 'A comet that is a comma' }), el('p', { text: 'The glowing head of a comet is its coma; head and tail make a comma, which is what “coma” means in Ukrainian and Spanish. It also comes back exactly when it said it would.' })),
+        el('div', { class: 'looks' },
+            el('div', { class: 'row' }, el('span', { class: 'label dim', text: 'Mask' }), chips('mask', MASKS)),
+            toggle('zone', 'Safe zone outline'),
+            toggle('titles', 'Titles in the grid'),
+            toggle('notes', 'Descriptions in the grid'),
+        ),
+    )
+}
+
+const back = el('button', { class: 'chip action', type: 'button', onclick: () => show('grid') }, 'All candidates')
+document.getElementById('actions').append(back, el('span', { class: 'spacer' }),
+    el('button', { class: 'chip action', type: 'button', onclick: () => show('review') }, 'Pass 2 · 48dp'),
+    el('button', { class: 'chip action', type: 'button', onclick: () => show('morning') }, 'Pass 4 · morning'),
+    el('button', { class: 'chip action', type: 'button', onclick: () => show('refine') }, 'Pass 5 · refine'),
+    el('button', { class: 'chip action', type: 'button', onclick: () => show('log') }, 'Log'))
+
+function render() {
+    const view = look('view')
+    const i = look('open')
+    const focused = view === 'focus' && i >= 0 && i < icons.length
+    grid.hidden = view !== 'grid'
+    focus.hidden = !focused
+    review.hidden = view !== 'review'
+    morning.hidden = view !== 'morning'
+    refine.hidden = view !== 'refine'
+    logView.hidden = view !== 'log'
+    if (view === 'grid') renderGrid()
+    if (focused) renderFocus(i)
+    if (view === 'review') renderReview()
+    if (view === 'morning') renderMorning()
+    if (view === 'refine') renderRefine()
+    if (view === 'log') renderLog()
+    renderSide(focused ? i : -1)
+    title.textContent = focused ? `${KEYS[i]} · ${icons[i].name}` : { review: 'Pass 2 · all treatments at 48dp', morning: 'Pass 4 · the morning after', refine: 'Pass 5 · Perihelion refined', log: 'What each pass changed' }[view] || 'All candidates'
+    back.disabled = view === 'grid'
+}
+
+function open(i) {
+    override.open = null
+    override.view = null
+    store.set('open', i)
+    store.set('view', 'focus')
+}
+function show(view) {
+    override.view = null
+    store.set('view', view)
+}
+
+if (override.view === 'focus' || (override.open != null && override.open >= 0)) override.view = 'focus'
+
+addEventListener('keydown', (event) => {
+    if (event.metaKey || event.ctrlKey || event.altKey) return
+    if (event.target.matches?.('input:not([type="checkbox"]), textarea')) return
+    const key = event.key.toUpperCase()
+    const i = look('open')
+    const focused = look('view') === 'focus'
+    if (key === 'ESCAPE' || key === 'G') show('grid')
+    else if (key === 'V') show('review')
+    else if (key === 'N') show('morning')
+    else if (key === 'S') show('refine')
+    else if (key === 'L') show('log')
+    else if (key === 'Z') setLook('zone', !look('zone'))
+    else if (key === 'T') setLook('titles', !look('titles'))
+    else if (key === 'D') setLook('notes', !look('notes'))
+    else if (key === 'M') setLook('mask', MASKS[(MASKS.findIndex((m) => m[0] === look('mask')) + 1) % MASKS.length][0])
+    else if (key === 'ARROWRIGHT') open(focused ? (i + 1) % icons.length : 0)
+    else if (key === 'ARROWLEFT') open(focused ? (i - 1 + icons.length) % icons.length : icons.length - 1)
+    else if (key.length === 1 && KEYS.slice(0, icons.length).includes(key)) open(KEYS.indexOf(key))
+    else return
+    event.preventDefault()
+})
+
+render()
+document.documentElement.dataset.ready = '1'
+</script>
+</body>
+</html>
