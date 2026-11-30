@@ -7,6 +7,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.os.Build
 import android.text.TextUtils
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
@@ -175,6 +176,10 @@ class ButtonGroup(context: Context, private val colors: Colors, labels: List<Cha
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val room = MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight - dp(GAP) * items.lastIndex
+        val text = items.sumOf { it.baseText().toDouble() }.toFloat()
+        val pads = items.sumOf { it.pads() }
+        val scale = if (text + pads > room) ((room - pads) / text * FIT_MARGIN).coerceAtMost(1f) else 1f
+        items.forEach { it.fit(scale) }
         val natural = items.map { it.natural() }
         val equal = natural.all { it <= room / items.size }
         items.forEachIndexed { index, item -> (item.layoutParams as LayoutParams).weight = if (equal) 1f else natural[index] }
@@ -211,7 +216,18 @@ class ButtonGroup(context: Context, private val colors: Colors, labels: List<Cha
             paint()
         }
 
-        fun natural(): Float = name.paint.measureText(name.text, 0, name.text.length) + name.paddingLeft + name.paddingRight
+        private val base = Paint(name.paint)
+
+        fun baseText(): Float = base.measureText(name.text, 0, name.text.length)
+
+        fun fit(scale: Float) {
+            val size = base.textSize * scale
+            if (size != name.textSize) name.setTextSize(TypedValue.COMPLEX_UNIT_PX, size)
+        }
+
+        fun pads(): Int = name.paddingLeft + name.paddingRight
+
+        fun natural(): Float = name.paint.measureText(name.text, 0, name.text.length) + pads()
 
         fun select(value: Boolean, animate: Boolean) {
             on = value
@@ -266,6 +282,7 @@ class ButtonGroup(context: Context, private val colors: Colors, labels: List<Cha
         const val TARGET = 48
         const val HEIGHT = 40
         const val GAP = 2
+        const val FIT_MARGIN = 0.96f
         const val INNER = 8f
         const val PRESSED = 4f
     }
