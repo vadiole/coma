@@ -925,7 +925,7 @@ const GUIDES = {
 }
 const STEPS = {
   screenlock: { icon: 'password', title: 'Set a screen lock first', body: () => ['Each lock keeps your phone behind your PIN, pattern or password. Without one, a swipe would unlock it.'], action: 'Set a screen lock' },
-  admin: { icon: 'lock', title: 'Lock your phone for {dur}', body: () => ['The next screen asks to activate a device admin app. It allows one thing: locking the screen.', 'To uninstall later, use <b>Uninstall app</b> in this app’s Settings.'], action: 'Allow locking' },
+  admin: { icon: 'lock', title: 'Lock your phone for {dur}', body: () => ['The next screen asks to activate a device admin app. It allows one thing: locking the screen.', 'To uninstall later, use <b>Uninstall app</b> in Settings.'], action: 'Allow locking' },
   notifications: { icon: 'notifications', title: 'Reach the emergency pause while locked', body: () => ['During a lock, a notification on your lock screen shows the time left. Tap it for the timer and the emergency pause.', 'The only other notification tells you when a lock ends early.'], action: 'Allow notifications' },
   lockscreen: { icon: 'screen_lock_portrait', title: 'Show the emergency pause while locked', body: () => ['Your lock screen hides notifications, so the timer and the emergency pause wouldn’t show during a lock.', { steps: [GUIDES[S.phone].lockscreen] }], action: 'Open Settings' },
   background: { icon: 'battery_alert', title: 'Keep the app running', body: () => ['Battery settings restrict the app, so your phone could stop it during a lock.', { steps: GUIDES[S.phone].restricted }, { link: true }], action: 'Open App info' },
@@ -1110,7 +1110,7 @@ function overlaySheet(onOpen, onLater) {
     h('h4', { class: 't-headlineMedium em' }, S.phone === 'samsung' ? 'Appear on top' : 'Display over other apps'),
     h('p', { class: 't-bodyMedium' }, 'Turn on the screen during a lock and the timer is already there, with the emergency pause one tap away. It shows only during a lock.'),
     stepList(GUIDES[S.phone].overlay),
-    S.sideload && h('p', { class: 't-bodySmall restricted', 'data-c': 'restricted setting note', html: 'If Settings says “Restricted setting”, open this app’s App info, tap the 3 dots, then <b>Allow restricted settings</b>.' }),
+    S.sideload && h('p', { class: 't-bodySmall restricted', 'data-c': 'restricted setting note', html: 'If Settings says “Restricted setting”, open App info, tap the 3 dots, then <b>Allow restricted settings</b>.' }),
     h('div', { class: 'sacts' }, button('filled', 'Open Settings', onOpen), textSlot('Not now', onLater)),
   ]
 }
