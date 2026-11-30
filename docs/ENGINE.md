@@ -117,7 +117,7 @@ Code: `session/`. `Session.resolve` is the only place time is computed; `Session
 | The offer shows from the first counted lock until the full-screen timer is on. "Not now" records the lock count; it returns once 5 locks later with "Don't ask again", which retires it. | Owner feedback on v4. |
 | Totals: `Gain(fromMs, deltaMs)` adds up across locks Start never showed and is consumed once when the count-up starts. | Start counts from the last total the person saw. |
 | Last used: the level from any start, the duration only from `For` plans. | A sleep lock shouldn't move the roller. |
-| Uninstall: `removeActiveAdmin`, then `ACTION_DELETE` on `onDisabled` or when `isAdminActive` turns false (polled 100 ms, 5 s cap). Refused while a lock or Undo runs. | Uninstalling from the launcher fails while admin is active. |
+| Uninstall: `removeActiveAdmin`, then App info (`ACTION_APPLICATION_DETAILS_SETTINGS`) on `onDisabled` or when `isAdminActive` turns false (polled 100 ms, 5 s cap); the person uninstalls there. Refused while a lock or Undo runs. | Uninstalling from the launcher fails while admin is active; App info needs no `REQUEST_DELETE_PACKAGES`. |
 
 Debug builds force any state from adb: `am broadcast -a vadiole.coma.debug.STATE -p vadiole.coma.debug --es state <locked|ready|paused|ending|ended|ended-late|ended-early|stopped|admin-off|gap|offer|total|undo|welcome|notice|idle>` (extras `--el duration`, `--el elapsed`, `--el kept`, `--es preset any|hourly|three|none`, `--ez strict true`, `--el total --el gain`, `--ez again true` for the second offer, `--ei until <minuteOfDay>` for Undo). `debug/Tuning.kt` shortens the hour window to 5 min and the wait to 1 min; a pause is 1 min in every build.
 

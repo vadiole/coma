@@ -274,13 +274,13 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
         return true
     }
 
-    fun uninstallIntent(): Intent = Intent(Intent.ACTION_DELETE, packageUri)
+    fun appInfo(): Intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri)
 
     private fun fireUninstall() {
         val ready = uninstallReady ?: return
         uninstallReady = null
         handler.removeCallbacks(uninstallPoll)
-        handler.post { ready(uninstallIntent()) }
+        handler.post { ready(appInfo()) }
     }
 
     fun showEnd(): Boolean {

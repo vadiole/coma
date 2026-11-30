@@ -96,8 +96,8 @@ Chosen on Start for each lock. The hold is 3 s at every level.
 
 ## Uninstall
 
-- Settings has Uninstall coma, reachable only when no lock runs: it removes device admin (`removeActiveAdmin`), waits until admin is inactive, then opens the system uninstall dialog (`ACTION_DELETE`). If the person cancels that dialog, admin stays off and the next Lock tap asks for it again.
-- While admin is active, uninstalling from the launcher or with `adb uninstall` fails ("Can't uninstall active device admin app"). App info > Uninstall works through "Deactivate & uninstall". coma blocks neither path.
+- Settings has Uninstall coma, reachable only when no lock runs: it removes device admin (`removeActiveAdmin`), waits until admin is inactive, then opens the system App info page (`ACTION_APPLICATION_DETAILS_SETTINGS`), where the person taps Uninstall. The app holds no `REQUEST_DELETE_PACKAGES`. If the person leaves App info without uninstalling, admin stays off and the next Lock tap asks for it again.
+- While admin is active, uninstalling from the launcher or with `adb uninstall` fails ("Can't uninstall active device admin app"). App info > Uninstall stays enabled and opens "Device admin app" with "Deactivate & uninstall", which turns admin off and then asks to uninstall (31, 37). coma blocks neither path.
 
 ## Open
 

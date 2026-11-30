@@ -47,7 +47,7 @@ Mark "All functionality is available without special access", then add instructi
 3. Tap "Allow locking" and activate the device admin app, then "Allow notifications".
 4. To pause: tap the notification on the lock screen, tap "Emergency pause", hold "Hold to pause" for 3 s, unlock with the PIN.
 5. To end early: on the lock screen tap "End early", then hold "Hold to end in 5 min" for 3 s.
-6. To remove the app: when no lock runs, coma's Settings > Uninstall coma, or App info > Uninstall > Deactivate & uninstall.
+6. To remove the app: when no lock runs, coma's Settings > Uninstall coma, then Uninstall in App info; or App info > Uninstall > Deactivate & uninstall.
 
 ### Target audience
 
@@ -58,7 +58,7 @@ Mark "All functionality is available without special access", then add instructi
 Malware policy treats an app that locks people out of their device, or uses device policy features to block its own removal, as ransomware; Unauthorized Interference bans disrupting the device without the user's consent. The listing must therefore make the consent and the limits explicit, in the short or full description, not only in screenshots:
 - coma locks the whole phone, through the system lock screen, for a time the user picks, up to 24 hours. It starts only when the user taps "Lock for …" or a Lock widget, after a 5 second chance to cancel (10 seconds with no emergency pause or for 8 hours and longer).
 - It uses device admin only to lock the screen (`force-lock`), nothing else: no wipe, no password rules, no blocking of uninstall.
-- When no lock is running, "Uninstall coma" in the app's Settings turns device admin off and uninstalls it. Turning device admin off during a pause ends the lock.
+- When no lock is running, "Uninstall coma" in the app's Settings turns device admin off and opens the system App info page to uninstall it. Turning device admin off during a pause ends the lock.
 - Before each lock the user chooses how often it can be paused: any time, hourly, 3 times or not at all. A lock can end early after a 5 minute wait, unless the user turned on Strict locks; with Strict locks and no emergency pause the phone stays locked until the end time.
 - Calls and emergency calls keep working during every lock.
 - No internet access, no accounts, no data collected.
@@ -68,4 +68,4 @@ No promises a manufacturer's lock screen may break: do not claim alarms, the cam
 
 ## Review notes (Play Console > Publishing overview, "Notes for review")
 
-"coma is a self-control timer that locks the user's own phone for a time they choose (5 minutes to 24 hours). It uses the device admin API with the `force-lock` policy only, to call `lockNow()` when a lock the user started is running; it holds no other policy and does not prevent its own deactivation or uninstall. Whenever no lock runs, the app's Settings > Uninstall coma deactivates it and uninstalls, and Settings > Security > Device admin apps can deactivate it. A lock can be ended early after a 5 minute wait unless the user turned on Strict locks. `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` is asked only after the system stopped the app during a lock, because the lock stops holding when the service is stopped. The `specialUse` foreground service runs only during a lock the user started and shows an ongoing notification with the time left. `USE_EXACT_ALARM` restarts the lock timer if the system stops it and ends the lock on time. The app has no internet permission. To test: set any PIN, open the app, follow setup, choose 5 min and 'Any time', and tap 'Lock for 5 min'. Calls and emergency calls stay available during a lock."
+"coma is a self-control timer that locks the user's own phone for a time they choose (5 minutes to 24 hours). It uses the device admin API with the `force-lock` policy only, to call `lockNow()` when a lock the user started is running; it holds no other policy and does not prevent its own deactivation or uninstall. Whenever no lock runs, the app's Settings > Uninstall coma deactivates it and opens App info to uninstall, and Settings > Security > Device admin apps can deactivate it. A lock can be ended early after a 5 minute wait unless the user turned on Strict locks. `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` is asked only after the system stopped the app during a lock, because the lock stops holding when the service is stopped. The `specialUse` foreground service runs only during a lock the user started and shows an ongoing notification with the time left. `USE_EXACT_ALARM` restarts the lock timer if the system stops it and ends the lock on time. The app has no internet permission. To test: set any PIN, open the app, follow setup, choose 5 min and 'Any time', and tap 'Lock for 5 min'. Calls and emergency calls stay available during a lock."

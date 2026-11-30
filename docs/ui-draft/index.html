@@ -1122,7 +1122,7 @@ function aboutScreen(hooks = {}) {
     h('div', { class: 'topbar' }, iconButton('arrow_back', 'Back', hooks.onBack), h('div', { class: 'title t-titleLarge em' }, 'Settings')),
     h('div', { class: 'about' },
       toggles,
-      h('div', { class: 'lgroup' }, listRow('Uninstall coma', { sub: 'Uninstalling from the home screen fails while locking is allowed.', icon: 'chevron_right' })),
+      h('div', { class: 'lgroup' }, listRow('Uninstall coma', { sub: 'Turns off locking, then opens App info, where you can uninstall.' })),
       h('div', { class: 'lgroup' },
         listRow('Privacy policy'), listRow('Rate on Google Play'), listRow('Send feedback')),
     ),

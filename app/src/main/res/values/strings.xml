@@ -150,7 +150,7 @@
     <string name="settings_overlay">Full-screen timer</string>
     <string name="settings_overlay_sub">Shows the timer when you wake the phone during a lock.</string>
     <string name="settings_uninstall">Uninstall coma</string>
-    <string name="settings_uninstall_sub">Uninstalling from the home screen fails while locking is allowed.</string>
+    <string name="settings_uninstall_sub">Turns off locking, then opens App info, where you can uninstall.</string>
     <string name="settings_privacy">Privacy policy</string>
     <string name="settings_rate">Rate on Google Play</string>
     <string name="settings_feedback">Send feedback</string>

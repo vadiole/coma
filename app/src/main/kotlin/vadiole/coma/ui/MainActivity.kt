@@ -328,7 +328,13 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
     }
 
     override fun uninstall() {
-        engine.beginUninstall { startActivity(it) }
+        engine.beginUninstall {
+            try {
+                startActivity(it)
+            } catch (_: ActivityNotFoundException) {
+                startActivity(Intent(Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS))
+            }
+        }
     }
 
     override fun visit(url: String) {

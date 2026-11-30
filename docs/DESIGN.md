@@ -60,7 +60,7 @@ Settled with the owner. Reopen only with new evidence.
 - Welcome is one value screen; setup steps come at the first Lock tap, only the ones this phone needs, and the last goes straight to Undo.
 - Start's title is the total time locked; after a lock it counts up with a "+1 h 35 min" pill.
 - The full-screen timer is offered as a card on Start after the first lock, never in setup, and once more 5 locks after "Not now" (with "Don't ask again"): it's secondary and its system name sounds alarming, so it's taught in context with a preview (NN/g permission requests; Android "Request special permissions").
-- Settings: Strict locks ("Locks can't end early."), Full-screen timer, Uninstall coma ("Uninstalling from the home screen fails while locking is allowed."), Privacy policy, Rate on Google Play, Send feedback. Footer "Version 1.0 (1) · Made by @vadiole", @vadiole linking to https://vadiole.me. No Version row.
+- Settings: Strict locks ("Locks can't end early."), Full-screen timer, Uninstall coma ("Turns off locking, then opens App info, where you can uninstall.", trailing open-in-new icon, since it leaves the app), Privacy policy, Rate on Google Play, Send feedback. Footer "Version 1.0 (1) · Made by @vadiole", @vadiole linking to https://vadiole.me. No Version row.
 
 **Notification and widgets**
 - The notification mirrors the lock screen: title = the lock screen's label, line = the line under the time, the number = the big timer, one button = the state's main button. No timestamp anywhere (`setShowWhen(false)`).
@@ -126,8 +126,8 @@ Facts the design depends on. "31" and "37" mean observed on that API level's emu
 **Device admin and uninstall**
 - Only `<force-lock/>`; consumer use of it stays supported after the device admin deprecation. ([deprecation](https://developers.google.com/android/work/device-admin-deprecation))
 - An app can't block its own deactivation; during an emergency pause system Settings can turn admin off and end any lock.
-- With admin active, launcher and `adb uninstall` fail with `DELETE_FAILED_DEVICE_POLICY_MANAGER` ("Can't uninstall active device admin app", PackageInstaller `uninstall_failed_device_policy_manager`); App info > Uninstall opens Settings' `DeviceAdminAdd` with "Deactivate & uninstall". Play Store untested.
-- In-app uninstall: `removeActiveAdmin`, wait for `onDisabled` or `isAdminActive` false, then `ACTION_DELETE` with a `package:` URI.
+- With admin active, launcher and `adb uninstall` fail with `DELETE_FAILED_DEVICE_POLICY_MANAGER` ("Can't uninstall active device admin app", PackageInstaller `uninstall_failed_device_policy_manager`); App info > Uninstall stays enabled (AOSP disables it only for device or profile owners and for system apps with an active admin, `AppButtonsPreferenceController.updateUninstallButton`) and opens Settings' `DeviceAdminAdd` with "Deactivate & uninstall", which calls `uninstallPackageWithActiveAdmins`: admin is off before the "Uninstall this app?" dialog shows, so Cancel leaves it off. Seen on 31 and 37; OEM skins and Play Store untested.
+- In-app uninstall: `removeActiveAdmin`, wait for `onDisabled` or `isAdminActive` false, then `ACTION_APPLICATION_DETAILS_SETTINGS` with a `package:` URI, where Uninstall is the plain system dialog. Turning admin off first keeps App info's path the ordinary one on every skin, rather than relying on each maker's handling of an active admin, and needs no `REQUEST_DELETE_PACKAGES`.
 
 **Widgets**
 - `RemoteViews` only: platform layouts and views, no custom views, no animation beyond drawable state changes. ([RemoteViews](https://developer.android.com/reference/android/widget/RemoteViews)) Press feedback is a `StateListDrawable` with about 150 ms enter and exit fades; a pressed tile swaps to fully rounded with an 8–12% state layer, a pressed shape to a smoother version. Crossfade, not morph.

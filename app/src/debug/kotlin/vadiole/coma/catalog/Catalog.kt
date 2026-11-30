@@ -263,7 +263,7 @@ class CatalogScreen(private val activity: CatalogActivity) : Screen(activity, ac
         overlay.checked = true
         add(toggles)
         val single = ListGroup(context, colors)
-        single.row(context.getString(R.string.catalog_uninstall), context.getString(R.string.settings_uninstall_sub), trailing = ListRow.Trailing.Chevron) {}
+        single.row(context.getString(R.string.catalog_uninstall), context.getString(R.string.settings_uninstall_sub), trailing = ListRow.Trailing.External) {}
         add(single, top = 16)
         val links = ListGroup(context, colors)
         links.row(context.getString(R.string.catalog_privacy), trailing = ListRow.Trailing.External) {}
@@ -436,7 +436,7 @@ class SettingsSample(private val activity: CatalogActivity) : Screen(activity, a
         toggles.switchRow(R.string.catalog_overlay, R.string.catalog_overlay_sub)
         page.column.addView(toggles, params(top = px(8)))
         val uninstall = ListGroup(context, colors)
-        uninstall.row(context.getString(R.string.catalog_uninstall), context.getString(R.string.settings_uninstall_sub), trailing = ListRow.Trailing.Chevron) {}
+        uninstall.row(context.getString(R.string.catalog_uninstall), context.getString(R.string.settings_uninstall_sub), trailing = ListRow.Trailing.External) {}
         page.column.addView(uninstall, params(top = px(16)))
         val links = ListGroup(context, colors)
         links.row(context.getString(R.string.catalog_privacy), trailing = ListRow.Trailing.External) {}
