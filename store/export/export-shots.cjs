@@ -1,0 +1,22 @@
+const { chromium } = require('playwright-core')
+const path = require('path')
+const out = process.argv[2]
+const scale = Number(process.argv[3] || 2)
+const frames = ['lock', 'start', 'undo', 'pause', 'early', 'end', 'widgets', 'privacy', 'feature']
+;(async () => {
+    const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH })
+    for (const [index, id] of frames.entries()) {
+        const wide = id === 'feature'
+        const page = await browser.newPage({ viewport: wide ? { width: 1024, height: 500 } : { width: 1080, height: 1920 }, deviceScaleFactor: wide ? 1 : scale })
+        await page.goto(`http://127.0.0.1:8732/shots.html?plain&frame=${id}`)
+        await page.waitForFunction(async () => {
+            await Promise.all([document.fonts.load('24px "Material Symbols Rounded"'), document.fonts.load('700 96px "Google Sans Flex"'), document.fonts.load('500 44px "Google Sans Flex"')])
+            return document.fonts.check('24px "Material Symbols Rounded"') && document.fonts.check('700 96px "Google Sans Flex"')
+        }, null, { timeout: 30000 })
+        await page.waitForLoadState('networkidle')
+        await page.waitForTimeout(400)
+        await page.screenshot({ path: path.join(out, wide ? 'coma-feature-graphic.png' : `coma-en-${index + 1}-${id}.png`) })
+        await page.close()
+    }
+    await browser.close()
+})()
