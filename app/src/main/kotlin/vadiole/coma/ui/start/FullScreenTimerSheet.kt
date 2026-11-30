@@ -24,11 +24,11 @@ import vadiole.coma.ui.kit.text
 import vadiole.coma.ui.kit.withBold
 import vadiole.coma.ui.setup.Maker
 
-class FullScreenTimerSheet(context: Context, colors: Colors, restricted: Boolean, onOpen: () -> Unit) : Sheet(context, colors, R.string.offer_title) {
+class FullScreenTimerSheet(context: Context, colors: Colors, restricted: Boolean, onOpen: () -> Unit) : Sheet(context, colors, Maker.current.overlayTitle) {
     private val mini = MiniLock(context, Colors.lock(context))
 
     init {
-        header(context.getText(R.string.offer_title), context.getText(R.string.overlay_body))
+        header(context.getText(Maker.current.overlayTitle), context.getText(R.string.overlay_body))
         intro.addView(mini, 0, linear(dp(112), dp(168), gravity = Gravity.CENTER_HORIZONTAL, bottom = dp(16)))
         val steps = StepList(context, colors)
         Maker.current.overlay.forEach { steps.step(context.getText(it)) }

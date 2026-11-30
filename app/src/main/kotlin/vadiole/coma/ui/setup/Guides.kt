@@ -49,6 +49,8 @@ enum class Maker(
     ),
     ;
 
+    val overlayTitle: Int get() = if (this == Samsung) R.string.overlay_title_samsung else R.string.overlay_title
+
     val killUrl: String get() = "https://dontkillmyapp.com/$slug"
 
     fun openIntent(context: Context): Intent = when (this) {

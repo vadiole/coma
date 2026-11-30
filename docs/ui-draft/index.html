@@ -467,9 +467,7 @@ body[data-theme="dark"] .w.wcard.wearly .wtitle { color: var(--error); }
 .card.offer { background: var(--secondaryContainer); color: var(--onSecondaryContainer); }
 .card.err { background: var(--errorContainer); color: var(--onErrorContainer); }
 .card .cbody { margin-top: 4px; opacity: .86; }
-.card .acts { display: flex; flex-direction: column; gap: 4px; margin-top: 16px; }
-.card .acts > .btn { width: 100%; }
-.card .acts > .btn::before { content: none; }
+.card .acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 12px; }
 .card.err .btn.filled { background: var(--error); color: var(--onError); }
 .card.err .btn.text { color: var(--onErrorContainer); }
 .card.offer .btn.text { color: var(--onSecondaryContainer); }
@@ -1040,26 +1038,26 @@ function startScreen(app, hooks = {}) {
       acts,
     ], () => (open = null))
   }
-  const cardActs = (primary, secondary) => h('div', { class: 'acts' }, primary, secondary)
+  const cardActs = (primary, secondary) => h('div', { class: 'acts' }, secondary, primary)
   function paintCards() {
     let card = null
     if (app.stopped === 'admin') {
       card = h('div', { class: 'card err', 'data-c': 'locking turned off card' },
         h('div', { class: 't-titleMedium ctitle' }, `Lock ended early at ${app.stoppedAt || '19:12'}`),
         h('div', { class: 't-bodyMedium cbody' }, 'Locking was turned off in Settings.'),
-        cardActs(button('filled', 'Allow locking', () => hooks.onAllow && hooks.onAllow()), button('text', 'Dismiss', () => collapse(() => { app.stopped = false }))))
+        cardActs(button('filled', 'Allow locking', () => hooks.onAllow && hooks.onAllow(), 's'), button('text', 'Dismiss', () => collapse(() => { app.stopped = false }), 's')))
     } else if (app.stopped) {
       const gap = app.stopped === 'gap'
       card = h('div', { class: 'card err', 'data-c': 'last lock was stopped card' },
         h('div', { class: 't-titleMedium ctitle' }, gap ? 'Your last lock was off for 12 min' : `Lock ended early at ${app.stoppedAt || '19:12'}`),
         h('div', { class: 't-bodyMedium cbody' }, 'Your phone stopped Coma in the background.'),
-        cardActs(button('filled', 'Keep Coma running', openGuide), button('text', 'Dismiss', () => collapse(() => { app.stopped = false }))))
+        cardActs(button('filled', 'Keep Coma running', openGuide, 's'), button('text', 'Dismiss', () => collapse(() => { app.stopped = false }), 's')))
     } else if ((app.offer === 'shown' || app.offer === 'again') && !S.overlay) {
       const again = app.offer === 'again'
       card = h('div', { class: 'card offer', 'data-c': again ? 'full-screen timer offer, second time' : 'full-screen timer offer' },
         h('div', { class: 't-titleMedium ctitle' }, OFFERS[V.offer][0]),
         h('div', { class: 't-bodyMedium cbody' }, OFFERS[V.offer][1]),
-        cardActs(button('filled', 'Turn on', openOverlay), button('text', again ? 'Don’t ask again' : 'Not now', () => collapse(() => { app.offer = again ? 'done' : 'later'; app.sinceOffer = 0 }))))
+        cardActs(button('filled', 'Turn on', openOverlay, 's'), button('text', again ? 'Don’t ask again' : 'Not now', () => collapse(() => { app.offer = again ? 'done' : 'later'; app.sinceOffer = 0 }), 's')))
     }
     cards.replaceChildren(...(card ? [card] : []))
   }
@@ -1109,7 +1107,7 @@ function startScreen(app, hooks = {}) {
 function overlaySheet(onOpen, onLater) {
   return [
     miniLock(),
-    h('h4', { class: 't-headlineMedium em' }, OFFERS[V.offer][0]),
+    h('h4', { class: 't-headlineMedium em' }, S.phone === 'samsung' ? 'Appear on top' : 'Display over other apps'),
     h('p', { class: 't-bodyMedium' }, 'Turn on the screen during a lock and the timer is already there, with the emergency pause one tap away. It shows only during a lock.'),
     stepList(GUIDES[S.phone].overlay),
     S.sideload && h('p', { class: 't-bodySmall restricted', 'data-c': 'restricted setting note', html: 'If Settings says “Restricted setting”, open Coma’s App info, tap the 3 dots, then <b>Allow restricted settings</b>.' }),

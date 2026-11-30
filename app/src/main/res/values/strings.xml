@@ -136,6 +136,10 @@
     <string name="offer_body">Turn on the screen during a lock and the timer is already there.</string>
     <string name="offer_turn_on">Turn on</string>
     <string name="offer_never">Don’t ask again</string>
+    <!-- "Display over other apps" is the name of this permission page in Android settings. Use Android's own wording. -->
+    <string name="overlay_title">Display over other apps</string>
+    <!-- "Appear on top" is the name of this permission in Samsung settings. Use Samsung's own wording. -->
+    <string name="overlay_title_samsung">Appear on top</string>
     <string name="overlay_body">Turn on the screen during a lock and the timer is already there, with the emergency pause one tap away. It shows only during a lock.</string>
     <string name="overlay_open">Open Settings</string>
     <!-- “Restricted setting” is the title of an Android dialog, "App info" is an Android settings screen. %1$s is the menu item "Allow restricted settings". Use Android's own wording for all three. -->
