@@ -1,4 +1,10 @@
 window.ICON_MANIFEST = [
+    'deep-sleep',
+    'dreams',
+    'heaven',
+    'chained',
+    'one-light',
+    'above-clouds',
     'monolith',
     'temple',
     'tunnel',
