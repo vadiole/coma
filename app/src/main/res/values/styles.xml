@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Widget.Brick.Brand" parent="@android:style/TextAppearance.DeviceDefault" />
+    <style name="Widget.Coma.Brand" parent="@android:style/TextAppearance.DeviceDefault" />
 
-    <style name="Widget.Brick.Text" parent="@android:style/TextAppearance.DeviceDefault">
+    <style name="Widget.Coma.Text" parent="@android:style/TextAppearance.DeviceDefault">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:includeFontPadding">false</item>
@@ -12,14 +12,14 @@
         <item name="android:importantForAccessibility">no</item>
     </style>
 
-    <style name="Widget.Brick.Text.Label">
+    <style name="Widget.Coma.Text.Label">
         <item name="android:textSize">14sp</item>
         <item name="android:lineHeight">20sp</item>
         <item name="android:letterSpacing">0.018</item>
         <item name="android:textColor">@color/w_on_surface_variant</item>
     </style>
 
-    <style name="Widget.Brick.Text.Small">
+    <style name="Widget.Coma.Text.Small">
         <item name="android:textSize">13sp</item>
         <item name="android:lineHeight">18sp</item>
         <item name="android:letterSpacing">0.008</item>
@@ -27,7 +27,7 @@
         <item name="android:alpha">0.86</item>
     </style>
 
-    <style name="Widget.Brick.Text.Title" parent="Widget.Brick.Brand">
+    <style name="Widget.Coma.Text.Title" parent="Widget.Coma.Brand">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:includeFontPadding">false</item>
@@ -42,7 +42,7 @@
         <item name="android:breakStrategy">balanced</item>
     </style>
 
-    <style name="Widget.Brick.Text.Value" parent="Widget.Brick.Brand">
+    <style name="Widget.Coma.Text.Value" parent="Widget.Coma.Brand">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:includeFontPadding">false</item>
@@ -55,7 +55,7 @@
         <item name="android:textFontWeight">400</item>
     </style>
 
-    <style name="Widget.Brick.Button" parent="@android:style/TextAppearance.DeviceDefault">
+    <style name="Widget.Coma.Button" parent="@android:style/TextAppearance.DeviceDefault">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">48dp</item>
         <item name="android:gravity">center</item>

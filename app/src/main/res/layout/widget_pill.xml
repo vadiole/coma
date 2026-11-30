@@ -19,25 +19,25 @@
 
         <TextView
             android:id="@+id/label"
-            style="@style/Widget.Brick.Text.Small"
+            style="@style/Widget.Coma.Text.Small"
             android:layout_marginBottom="2dp" />
 
         <TextView
             android:id="@+id/value"
-            style="@style/Widget.Brick.Text.Value" />
+            style="@style/Widget.Coma.Text.Value" />
 
         <Chronometer
             android:id="@+id/timer"
-            style="@style/Widget.Brick.Text.Value" />
+            style="@style/Widget.Coma.Text.Value" />
 
         <TextView
             android:id="@+id/sub"
-            style="@style/Widget.Brick.Text.Small"
+            style="@style/Widget.Coma.Text.Small"
             android:layout_marginTop="2dp" />
 
         <TextClock
             android:id="@+id/subClock"
-            style="@style/Widget.Brick.Text.Small"
+            style="@style/Widget.Coma.Text.Small"
             android:layout_marginTop="2dp" />
     </LinearLayout>
 </FrameLayout>

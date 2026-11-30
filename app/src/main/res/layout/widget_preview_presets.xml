@@ -27,14 +27,14 @@
 
             <TextView
                 android:id="@+id/p_cap0"
-                style="@style/Widget.Brick.Text.Small"
+                style="@style/Widget.Coma.Text.Small"
                 android:alpha="0.8"
                 android:textSize="12sp"
                 android:lineHeight="16sp" />
 
             <TextView
                 android:id="@+id/p_value0"
-                style="@style/Widget.Brick.Text.Value"
+                style="@style/Widget.Coma.Text.Value"
                 android:gravity="center"
                 android:maxLines="2"
                 android:textFontWeight="500"
@@ -45,14 +45,14 @@
 
             <TextView
                 android:id="@+id/p_rich0"
-                style="@style/Widget.Brick.Text.Value"
+                style="@style/Widget.Coma.Text.Value"
                 android:gravity="center"
                 android:maxLines="2"
                 android:visibility="gone" />
 
             <TextClock
                 android:id="@+id/p_sub0"
-                style="@style/Widget.Brick.Text.Small"
+                style="@style/Widget.Coma.Text.Small"
                 android:layout_marginTop="2dp"
                 android:alpha="0.8"
                 android:textFontWeight="400" />
@@ -72,14 +72,14 @@
 
             <TextView
                 android:id="@+id/p_cap1"
-                style="@style/Widget.Brick.Text.Small"
+                style="@style/Widget.Coma.Text.Small"
                 android:alpha="0.8"
                 android:textSize="12sp"
                 android:lineHeight="16sp" />
 
             <TextView
                 android:id="@+id/p_value1"
-                style="@style/Widget.Brick.Text.Value"
+                style="@style/Widget.Coma.Text.Value"
                 android:gravity="center"
                 android:maxLines="2"
                 android:textFontWeight="500"
@@ -90,14 +90,14 @@
 
             <TextView
                 android:id="@+id/p_rich1"
-                style="@style/Widget.Brick.Text.Value"
+                style="@style/Widget.Coma.Text.Value"
                 android:gravity="center"
                 android:maxLines="2"
                 android:visibility="gone" />
 
             <TextClock
                 android:id="@+id/p_sub1"
-                style="@style/Widget.Brick.Text.Small"
+                style="@style/Widget.Coma.Text.Small"
                 android:layout_marginTop="2dp"
                 android:alpha="0.8"
                 android:textFontWeight="400" />
@@ -126,14 +126,14 @@
 
             <TextView
                 android:id="@+id/p_cap2"
-                style="@style/Widget.Brick.Text.Small"
+                style="@style/Widget.Coma.Text.Small"
                 android:alpha="0.8"
                 android:textSize="12sp"
                 android:lineHeight="16sp" />
 
             <TextView
                 android:id="@+id/p_value2"
-                style="@style/Widget.Brick.Text.Value"
+                style="@style/Widget.Coma.Text.Value"
                 android:gravity="center"
                 android:maxLines="2"
                 android:textFontWeight="500"
@@ -144,14 +144,14 @@
 
             <TextView
                 android:id="@+id/p_rich2"
-                style="@style/Widget.Brick.Text.Value"
+                style="@style/Widget.Coma.Text.Value"
                 android:gravity="center"
                 android:maxLines="2"
                 android:visibility="gone" />
 
             <TextClock
                 android:id="@+id/p_sub2"
-                style="@style/Widget.Brick.Text.Small"
+                style="@style/Widget.Coma.Text.Small"
                 android:layout_marginTop="2dp"
                 android:alpha="0.8"
                 android:textFontWeight="400" />
@@ -171,7 +171,7 @@
 
             <TextView
                 android:id="@+id/p_cap3"
-                style="@style/Widget.Brick.Text.Small"
+                style="@style/Widget.Coma.Text.Small"
                 android:alpha="0.8"
                 android:textSize="12sp"
                 android:lineHeight="16sp" 
@@ -181,7 +181,7 @@
 
             <TextView
                 android:id="@+id/p_value3"
-                style="@style/Widget.Brick.Text.Value"
+                style="@style/Widget.Coma.Text.Value"
                 android:gravity="center"
                 android:maxLines="2"
                 android:textFontWeight="500"
@@ -192,14 +192,14 @@
 
             <TextView
                 android:id="@+id/p_rich3"
-                style="@style/Widget.Brick.Text.Value"
+                style="@style/Widget.Coma.Text.Value"
                 android:gravity="center"
                 android:maxLines="2"
                 android:visibility="gone" />
 
             <TextClock
                 android:id="@+id/p_sub3"
-                style="@style/Widget.Brick.Text.Small"
+                style="@style/Widget.Coma.Text.Small"
                 android:layout_marginTop="2dp"
                 android:alpha="0.8"
                 android:textFontWeight="400" />

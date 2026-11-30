@@ -3,18 +3,18 @@ plugins {
 }
 
 android {
-    namespace = "vadiole.brick"
+    namespace = "vadiole.coma"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "vadiole.brick"
+        applicationId = "vadiole.coma"
         minSdk = 31
         targetSdk = 37
         versionCode = 1
         versionName = "0.1.0"
-        base.archivesName = "brick-v$versionName"
+        base.archivesName = "coma-v$versionName"
     }
 
     androidResources {

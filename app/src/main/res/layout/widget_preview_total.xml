@@ -19,7 +19,7 @@
         android:orientation="vertical">
 
         <TextView
-            style="@style/Widget.Brick.Text.Value"
+            style="@style/Widget.Coma.Text.Value"
             android:text="@string/widget_preview_total"
             android:textColor="@color/w_on_surface"
             android:textFontWeight="500"
@@ -27,14 +27,14 @@
             android:visibility="visible" />
 
         <TextView
-            style="@style/Widget.Brick.Text.Value"
+            style="@style/Widget.Coma.Text.Value"
             android:text="@string/widget_preview_minutes"
             android:textColor="@color/w_on_surface"
             android:textSize="20sp"
             android:visibility="visible" />
 
         <TextView
-            style="@style/Widget.Brick.Text.Small"
+            style="@style/Widget.Coma.Text.Small"
             android:layout_marginTop="2dp"
             android:text="@string/widget_total_label"
             android:textColor="@color/w_on_surface"

@@ -17,13 +17,13 @@
         tools:ignore="UselessParent">
 
         <TextView
-            style="@style/Widget.Brick.Text.Value"
+            style="@style/Widget.Coma.Text.Value"
             android:text="@string/widget_preview_duration"
             android:textColor="@color/w_on_primary"
             android:visibility="visible" />
 
         <TextView
-            style="@style/Widget.Brick.Text.Small"
+            style="@style/Widget.Coma.Text.Small"
             android:layout_marginTop="2dp"
             android:text="@string/widget_preview_until"
             android:textColor="@color/w_on_primary"

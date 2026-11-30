@@ -1,4 +1,4 @@
-# Brick design
+# coma design
 
 The design is the HTML prototype at `docs/ui-draft/index.html` (v4). It is the source of truth for every screen, string, state, widget and notification; the rules behind it are in SPEC.md. This file holds only what the prototype can't say: how to read it, the rules it was built by, the decisions not to reopen, and the platform facts the Android build depends on.
 
@@ -6,7 +6,7 @@ The design is the HTML prototype at `docs/ui-draft/index.html` (v4). It is the s
 
 **Run it:** `cd docs/ui-draft && PORT=4761 node server.mjs`, then open http://localhost:4761. Without `PORT` it takes 4747, the owner's live server, so pick another port. Served this way, comments save to `comments.json`; opened as a file, they stay in the browser's local storage (the HUD's "Copy all" exports them).
 
-**What's on the board:** sections Live (the whole flow in one phone, with buttons to end the lock, stop Brick, turn off device admin, tap a widget or the notification), First run, Start, Undo, Lock, The end of a lock, Notification, Widgets. The live phone supports predictive back from its left edge.
+**What's on the board:** sections Live (the whole flow in one phone, with buttons to end the lock, stop coma, turn off device admin, tap a widget or the notification), First run, Start, Undo, Lock, The end of a lock, Notification, Widgets. The live phone supports predictive back from its left edge.
 
 **The HUD** sets what every frame shows: theme, wallpaper (each wallpaper is a sampled Material dynamic colour scheme, `SCHEMES`), phone (Pixel, Samsung or Xiaomi steps in guides), widget state, Ending early (Allowed or Strict), Full-screen timer (Off or On), slow motion 4×, comments. Keys: D theme, W wallpaper, P phone, S widget state, E ending early, F full-screen timer, V widget variant, X worst-case widget text, K end-of-lock version, N notification template, C comment, B back in the live phone, Esc leave comment mode. Query parameters `theme`, `wallpaper`, `phone` and `widgets` preset the HUD.
 
@@ -14,7 +14,7 @@ The design is the HTML prototype at `docs/ui-draft/index.html` (v4). It is the s
 
 **Comments:** C, then click anything. A pin stores the text, the element (its `data-c` name and text), the frame and every HUD and variant setting at that moment. Replies go in the pin's `reply`; resolved pins show a tick.
 
-**Finding things in the source:** strings live next to the screen that uses them: `welcomeScreen`, `STEPS` and `GUIDES` (setup and per-maker steps), `startScreen` (cards, full-screen timer sheet, Keep Brick running sheet), `OFFERS`, `LEVEL_RULE`, `aboutScreen` (Settings), `undoScreen`, `lockScreen` (states, both sheets, the end screen), `noteState` (every notification), `lockWidget`, `presetsWidget`, `totalWidget`, `wstatus` (widget states). Kit helpers: `button(kind, …)`, `iconButton`, `listRow`, `group`, `sheet`, `Motion`. Every example time comes from the fake clock `NOW`, Sat 28 Nov 2026 20:05.
+**Finding things in the source:** strings live next to the screen that uses them: `welcomeScreen`, `STEPS` and `GUIDES` (setup and per-maker steps), `startScreen` (cards, full-screen timer sheet, Keep coma running sheet), `OFFERS`, `LEVEL_RULE`, `aboutScreen` (Settings), `undoScreen`, `lockScreen` (states, both sheets, the end screen), `noteState` (every notification), `lockWidget`, `presetsWidget`, `totalWidget`, `wstatus` (widget states). Kit helpers: `button(kind, …)`, `iconButton`, `listRow`, `group`, `sheet`, `Motion`. Every example time comes from the fake clock `NOW`, Sat 28 Nov 2026 20:05.
 
 **Archived versions:** `v1.html`, `v2.html`, `v3.html` with `comments-v1.json` to `comments-v3.json` show earlier rounds and the comments that shaped them. Read them, don't comment there: `v2.html` writes its comments into v4's `comments.json`.
 
@@ -22,7 +22,7 @@ The design is the HTML prototype at `docs/ui-draft/index.html` (v4). It is the s
 
 1. Value first: lead with what the person gets.
 2. Say less. Cut any line that doesn't change what the person does.
-3. Write as a person. Never "Brick" or "Android" as the subject of a sentence when "you", "the lock" or "your phone" works. Plain words, sentence case, no exclamation marks, no em dashes.
+3. Write as a person. Never "coma" or "Android" as the subject of a sentence when "you", "the lock" or "your phone" works. Plain words, sentence case, no exclamation marks, no em dashes.
 4. Every state offers its next action as a real button.
 5. Don't show what isn't needed: no decorative icons, no status that repeats.
 6. One obvious primary action per screen.
@@ -60,7 +60,7 @@ Settled with the owner. Reopen only with new evidence.
 - Welcome is one value screen; setup steps come at the first Lock tap, only the ones this phone needs, and the last goes straight to Undo.
 - Start's title is the total time locked; after a lock it counts up with a "+1 h 35 min" pill.
 - The full-screen timer is offered as a card on Start after the first lock, never in setup, and once more 5 locks after "Not now" (with "Don't ask again"): it's secondary and its system name sounds alarming, so it's taught in context with a preview (NN/g permission requests; Android "Request special permissions").
-- Settings: Strict locks ("Locks can't end early."), Full-screen timer, Uninstall Brick ("Uninstalling from the home screen fails while locking is allowed."), Privacy policy, Rate on Google Play, Send feedback. Footer "Version 1.0 (1) · Made by @vadiole", @vadiole linking to https://vadiole.me. No Version row.
+- Settings: Strict locks ("Locks can't end early."), Full-screen timer, Uninstall coma ("Uninstalling from the home screen fails while locking is allowed."), Privacy policy, Rate on Google Play, Send feedback. Footer "Version 1.0 (1) · Made by @vadiole", @vadiole linking to https://vadiole.me. No Version row.
 
 **Notification and widgets**
 - The notification mirrors the lock screen: title = the lock screen's label, line = the line under the time, the number = the big timer, one button = the state's main button. No timestamp anywhere (`setShowWhen(false)`).
@@ -83,7 +83,7 @@ One name per concept, everywhere.
 | staying locked (closes a sheet, cancels the wait, gives a pause back) | Keep locked | Cancel, Close |
 | the person ends a lock | End early, End this lock early?, Hold to end in 5 min, Ending early | quit, stop |
 | the phone or a fault ended a lock | Lock ended early at 19:12, plus the cause | stopped (as a title) |
-| the battery fix | Keep Brick running | |
+| the battery fix | Keep coma running | |
 | the setting that removes ending early | Strict locks | hard mode |
 | the timer over the lock screen | full-screen timer | overlay |
 | device admin | locking ("Allow locking", "Turning off locking…"); "device admin app" only right before the system screen that uses the term | admin rights |
@@ -133,7 +133,7 @@ Facts the design depends on. "31" and "37" mean observed on that API level's emu
 - `RemoteViews` only: platform layouts and views, no custom views, no animation beyond drawable state changes. ([RemoteViews](https://developer.android.com/reference/android/widget/RemoteViews)) Press feedback is a `StateListDrawable` with about 150 ms enter and exit fades; a pressed tile swaps to fully rounded with an 8–12% state layer, a pressed shape to a smoother version. Crossfade, not morph.
 - One layout per reported size with `RemoteViews(Map<SizeF, RemoteViews>)` (31+). ([layouts](https://developer.android.com/develop/ui/views/appwidgets/layouts))
 - Shapes are square centred VectorDrawables, not bitmaps: bitmaps in a RemoteViews may total at most screen width × height × 4 × 1.5 bytes. ([`updateAppWidget`](https://developer.android.com/reference/android/appwidget/AppWidgetManager#updateAppWidget(int,%20android.widget.RemoteViews))) Rectangles use `setViewOutlinePreferredRadiusDimen(android.R.dimen.system_app_widget_background_radius)` with `clipToOutline`; tiles use `system_app_widget_inner_radius` outer corners, 8 dp inner, 2 dp margins.
-- Every number is a `Chronometer` (countdowns) or `TextClock` (end times, through a fixed-offset zone of local offset + duration, `widget/IdleClock.kt`), so the launcher ticks it and Brick never wakes to redraw.
+- Every number is a `Chronometer` (countdowns) or `TextClock` (end times, through a fixed-offset zone of local offset + duration, `widget/IdleClock.kt`), so the launcher ticks it and coma never wakes to redraw.
 - Configuration on add and from long-press: `android:configure` with `widgetFeatures="reconfigurable|configuration_optional"`, defaults for both widgets. ([configuration](https://developer.android.com/develop/ui/views/appwidgets/configuration))
 - A tap that starts a lock is an activity PendingIntent straight to Undo, no broadcast trampoline (background starts above).
 - Nothing can be pushed before the first unlock after boot ("User 0 must be unlocked for widgets to be available"); push on `USER_UNLOCKED`. (37)
@@ -147,7 +147,7 @@ Where the build differs from the prototype, and why.
 **Everywhere**
 - System fonts (Roboto on AOSP) instead of Google Sans Flex: bundling the font needs an asset and a licence decision. Hero units and the end shape's number sit slightly differently.
 - Links are 48 dp tall (standalone links and Settings link rows), about 14 dp more than the prototype's text-height link, to meet the touch target.
-- After the hold and the PIN, the phone opens to wherever the person was (usually the home screen), not to the Paused screen: the pause exists to use the phone. Opening Brick during the pause shows Paused.
+- After the hold and the PIN, the phone opens to wherever the person was (usually the home screen), not to the Paused screen: the pause exists to use the phone. Opening coma during the pause shows Paused.
 - No keyboard focus ring on buttons and rows; the prototype's `secondary` outline isn't drawn.
 - The 3-line list row (88 dp) isn't enforced: rows grow with their text. Sheets don't keep the prototype's 120 dp minimum actions block.
 - On the API 37 emulator the error-container roles come out more saturated than the prototype's sampled schemes; they are the system's dynamic colours, unchanged.

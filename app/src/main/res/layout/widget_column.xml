@@ -16,40 +16,40 @@
 
     <TextView
         android:id="@+id/title"
-        style="@style/Widget.Brick.Text.Title" />
+        style="@style/Widget.Coma.Text.Title" />
 
     <TextView
         android:id="@+id/label"
-        style="@style/Widget.Brick.Text.Label" />
+        style="@style/Widget.Coma.Text.Label" />
 
     <TextView
         android:id="@+id/value"
-        style="@style/Widget.Brick.Text.Value"
+        style="@style/Widget.Coma.Text.Value"
         android:layout_marginTop="4dp"
         android:layout_marginBottom="2dp" />
 
     <TextView
         android:id="@+id/valueStrong"
-        style="@style/Widget.Brick.Text.Value"
+        style="@style/Widget.Coma.Text.Value"
         android:textFontWeight="500" />
 
     <Chronometer
         android:id="@+id/timer"
-        style="@style/Widget.Brick.Text.Value"
+        style="@style/Widget.Coma.Text.Value"
         android:layout_marginTop="6dp"
         android:layout_marginBottom="4dp" />
 
     <TextView
         android:id="@+id/sub"
-        style="@style/Widget.Brick.Text.Label" />
+        style="@style/Widget.Coma.Text.Label" />
 
     <TextClock
         android:id="@+id/subClock"
-        style="@style/Widget.Brick.Text.Label" />
+        style="@style/Widget.Coma.Text.Label" />
 
     <TextView
         android:id="@+id/cause"
-        style="@style/Widget.Brick.Text.Label"
+        style="@style/Widget.Coma.Text.Label"
         android:layout_marginTop="8dp"
         android:maxLines="3" />
 
@@ -62,12 +62,12 @@
 
     <TextView
         android:id="@+id/action"
-        style="@style/Widget.Brick.Button"
+        style="@style/Widget.Coma.Button"
         android:layout_marginTop="8dp" />
 
     <TextView
         android:id="@+id/cta"
-        style="@style/Widget.Brick.Button"
+        style="@style/Widget.Coma.Button"
         android:duplicateParentState="true"
         android:importantForAccessibility="no"
         android:layout_marginTop="8dp" />

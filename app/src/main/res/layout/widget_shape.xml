@@ -24,56 +24,56 @@
 
         <TextView
             android:id="@+id/label"
-            style="@style/Widget.Brick.Text.Small"
+            style="@style/Widget.Coma.Text.Small"
             android:breakStrategy="balanced"
             android:gravity="center"
             android:maxLines="2" />
 
         <TextView
             android:id="@+id/value"
-            style="@style/Widget.Brick.Text.Value"
+            style="@style/Widget.Coma.Text.Value"
             android:gravity="center"
             android:maxLines="2" />
 
         <TextView
             android:id="@+id/valueStrong"
-            style="@style/Widget.Brick.Text.Value"
+            style="@style/Widget.Coma.Text.Value"
             android:gravity="center"
             android:maxLines="2"
             android:textFontWeight="500" />
 
         <TextView
             android:id="@+id/value2"
-            style="@style/Widget.Brick.Text.Value"
+            style="@style/Widget.Coma.Text.Value"
             android:layout_marginBottom="2dp"
             android:gravity="center" />
 
         <Chronometer
             android:id="@+id/timer"
-            style="@style/Widget.Brick.Text.Value"
+            style="@style/Widget.Coma.Text.Value"
             android:gravity="center" />
 
         <Chronometer
             android:id="@+id/timerStrong"
-            style="@style/Widget.Brick.Text.Value"
+            style="@style/Widget.Coma.Text.Value"
             android:gravity="center"
             android:textFontWeight="500" />
 
         <TextView
             android:id="@+id/sub"
-            style="@style/Widget.Brick.Text.Small"
+            style="@style/Widget.Coma.Text.Small"
             android:layout_marginTop="2dp"
             android:gravity="center" />
 
         <TextClock
             android:id="@+id/subClock"
-            style="@style/Widget.Brick.Text.Small"
+            style="@style/Widget.Coma.Text.Small"
             android:layout_marginTop="2dp"
             android:gravity="center" />
 
         <TextView
             android:id="@+id/action"
-            style="@style/Widget.Brick.Button"
+            style="@style/Widget.Coma.Button"
             android:layout_height="32dp"
             android:layout_marginTop="6dp"
             android:paddingStart="14dp"

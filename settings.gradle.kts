@@ -20,5 +20,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Brick"
+rootProject.name = "coma"
 include(":app")

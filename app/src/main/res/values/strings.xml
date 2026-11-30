@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Brick</string>
+    <string name="app_name" translatable="false">coma</string>
 
     <string name="channel_session">Lock timer</string>
     <string name="channel_session_description">Keep this on Default. On Silent, your lock screen can hide the timer, and that ends the lock.</string>
@@ -9,7 +9,7 @@
     <string name="admin_description">Used only to lock the screen during a lock you start.</string>
     <string name="admin_disable_warning">This ends the lock now, before %1$s.</string>
 
-    <string name="setup_admin_explanation">To uninstall later, use Uninstall Brick in Brick’s Settings.</string>
+    <string name="setup_admin_explanation">To uninstall later, use Uninstall coma in coma’s Settings.</string>
     <string name="done">Done</string>
 
     <string name="preset_any">Any time</string>
@@ -86,7 +86,7 @@
     <string name="step_screen_lock_action">Set a screen lock</string>
     <string name="step_admin_title">Lock your phone for %1$s</string>
     <string name="step_admin_body_1">The next screen asks to activate a device admin app. It allows one thing: locking the screen.</string>
-    <string name="step_admin_body_2">To uninstall later, use <b>Uninstall Brick</b> in Brick’s Settings.</string>
+    <string name="step_admin_body_2">To uninstall later, use <b>Uninstall coma</b> in coma’s Settings.</string>
     <string name="step_admin_action">Allow locking</string>
     <string name="step_notifications_title">Reach the emergency pause while locked</string>
     <string name="step_notifications_body_1">During a lock, a notification on your lock screen shows the time left. Tap it for the timer and the emergency pause.</string>
@@ -95,21 +95,21 @@
     <string name="step_lock_screen_title">Show the emergency pause while locked</string>
     <string name="step_lock_screen_body">Your lock screen hides notifications, so the timer and the emergency pause wouldn’t show during a lock.</string>
     <string name="step_lock_screen_action">Open lock screen settings</string>
-    <string name="step_background_body">Battery settings restrict Brick, so your phone could stop it during a lock.</string>
+    <string name="step_background_body">Battery settings restrict coma, so your phone could stop it during a lock.</string>
     <string name="step_background_action">Open App info</string>
     <string name="guide_lock_screen_pixel">In Settings, tap <b>Notifications on lock screen</b> and choose <b>Show conversations, default, and silent</b>.</string>
     <string name="guide_lock_screen_samsung">In Settings, tap <b>Lock screen</b> and turn on <b>Notifications</b>.</string>
     <string name="guide_lock_screen_xiaomi">In Settings, tap <b>Lock screen</b> and turn on <b>Lock screen notifications</b>.</string>
     <string name="guide_restricted_pixel">In App info, tap <b>App battery usage</b>, then <b>Allow background usage</b>, and choose <b>Unrestricted</b></string>
     <string name="guide_restricted_samsung">In App info, tap <b>Battery</b> and choose <b>Unrestricted</b></string>
-    <string name="guide_never_sleeping_samsung">In Settings, tap <b>Battery</b>, then <b>Background usage limits</b>, and add Brick to <b>Never auto sleeping apps</b></string>
+    <string name="guide_never_sleeping_samsung">In Settings, tap <b>Battery</b>, then <b>Background usage limits</b>, and add coma to <b>Never auto sleeping apps</b></string>
     <string name="guide_autostart_xiaomi">In App info, turn on <b>Autostart</b></string>
     <string name="guide_battery_xiaomi">In App info, open the battery setting and choose <b>No restrictions</b></string>
-    <string name="guide_recents_xiaomi">In recent apps, touch &amp; hold Brick and tap the lock</string>
-    <string name="guide_overlay_find">Find <b>Brick</b> in the list</string>
+    <string name="guide_recents_xiaomi">In recent apps, touch &amp; hold coma and tap the lock</string>
+    <string name="guide_overlay_find">Find <b>coma</b> in the list</string>
     <string name="guide_overlay_allow">Turn on <b>Allow display over other apps</b></string>
-    <string name="guide_overlay_samsung">Turn on the switch next to <b>Brick</b></string>
-    <string name="guide_overlay_tap_xiaomi">Tap <b>Brick</b></string>
+    <string name="guide_overlay_samsung">Turn on the switch next to <b>coma</b></string>
+    <string name="guide_overlay_tap_xiaomi">Tap <b>coma</b></string>
     <string name="guide_overlay_allow_xiaomi">Choose <b>Allow</b></string>
     <string name="guide_link">More steps on dontkillmyapp.com</string>
     <string name="maker_samsung" translatable="false">Samsung</string>
@@ -129,8 +129,8 @@
     <string name="start_line_calls">%1$s. You can still answer calls.</string>
     <string name="start_notice_overlay">Full-screen timer is on</string>
     <string name="start_notice_background">Background use allowed</string>
-    <string name="card_gap_title">Brick stopped for %1$s during your last lock</string>
-    <string name="keep_running">Keep Brick running</string>
+    <string name="card_gap_title">coma stopped for %1$s during your last lock</string>
+    <string name="keep_running">Keep coma running</string>
     <string name="offer_title">See the timer full screen</string>
     <string name="offer_body">Wake the phone during a lock and the timer is already there.</string>
     <string name="offer_turn_on">Turn on</string>
@@ -141,7 +141,7 @@
     <string name="locked_until">Locked until %1$s</string>
     <string name="keep_running_body">Your phone can stop apps in the background to save battery. These settings keep your locks running.</string>
     <string name="keep_running_body_maker">%1$s phones stop apps in the background to save battery. These settings keep your locks running.</string>
-    <string name="keep_running_first">Let Brick always run in the background</string>
+    <string name="keep_running_first">Let coma always run in the background</string>
     <string name="keep_running_allow">Allow background use</string>
 
     <string name="settings_title">Settings</string>
@@ -149,12 +149,12 @@
     <string name="settings_strict_sub">Locks can’t end early.</string>
     <string name="settings_overlay">Full-screen timer</string>
     <string name="settings_overlay_sub">Shows the timer when you wake the phone during a lock.</string>
-    <string name="settings_uninstall">Uninstall Brick</string>
+    <string name="settings_uninstall">Uninstall coma</string>
     <string name="settings_uninstall_sub">Uninstalling from the home screen fails while locking is allowed.</string>
     <string name="settings_privacy">Privacy policy</string>
     <string name="settings_rate">Rate on Google Play</string>
     <string name="settings_feedback">Send feedback</string>
-    <string name="settings_feedback_subject">Brick feedback</string>
+    <string name="settings_feedback_subject">coma feedback</string>
     <!-- %3$s is the author handle, shown as a link -->
     <string name="settings_footer">Version %1$s (%2$d) · Made by %3$s</string>
     <string name="settings_author" translatable="false">\@vadiole</string>

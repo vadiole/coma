@@ -1,4 +1,4 @@
-# Brick: product rules
+# coma: product rules
 
 The rules a build must follow, each stated once. Every screen, string and state these rules produce is in the prototype, `docs/ui-draft/index.html` (see DESIGN.md). How the engine enforces them (relock triggers, timekeeping, reboot, fail-open) is in ENGINE.md. The product doc is `~/Documents/projects-metadata/brick/product.md`; where it disagrees with this file, the differences are listed under Open.
 
@@ -10,7 +10,7 @@ Example times assume now is 20:05.
 - Duration: 5 min to 24 h, in 5 min steps on Start. The last used duration and pause level are remembered; the first run opens at 1 h and Hourly.
 - The end time is fixed when the lock starts. Pauses, restarts, reboots and clock changes never move it later. When the time can't be trusted, the lock ends early, never late (ENGINE "Time across a reboot").
 - Unlocking after a relock takes the PIN, pattern or password; fingerprint and face don't work, because `lockNow()` requires strong auth on the next unlock.
-- A lock needs, and Brick asks at the first Lock tap for only what is missing, in this order: a screen lock (PIN, pattern or password), device admin, notifications allowed, notifications shown on the lock screen, background use not restricted by battery settings. Each return from Settings or a system dialog reads them again.
+- A lock needs, and coma asks at the first Lock tap for only what is missing, in this order: a screen lock (PIN, pattern or password), device admin, notifications allowed, notifications shown on the lock screen, background use not restricted by battery settings. Each return from Settings or a system dialog reads them again.
 - Nothing about a lock counts as started until Undo reaches zero.
 
 ## Undo
@@ -46,17 +46,17 @@ Chosen on Start for each lock. The hold is 3 s at every level.
 
 ## The end of a lock
 
-- At the end time the lock stops locking. The phone keeps its own lock screen; Brick never turns the screen on, sounds or vibrates with the screen off.
+- At the end time the lock stops locking. The phone keeps its own lock screen; coma never turns the screen on, sounds or vibrates with the screen off.
 - The end screen shows over the lock screen: the time locked and Done. It stays until Done and never times out. The time locked is from the start to the end, pauses included.
 - Its top label: none when the person watched it reach zero (the lock screen was showing with the screen on), "Ended at 21:40" whenever it was picked up later, "Ended early" after the wait.
 - With the full-screen timer on, the end screen opens at zero, behind the screen-off lock screen. Without it: if the lock screen was on top, it turns into the end screen; otherwise the lock notification becomes "1 h 35 min locked · Ended at 21:40", and its tap opens the end screen.
-- Done asks for the PIN if the phone is locked and closes on success; if the PIN is cancelled the end screen stays. Leaving it with Home once the phone is unlocked counts as Done. Done, or opening Brick, removes the notification.
+- Done asks for the PIN if the phone is locked and closes on success; if the PIN is cancelled the end screen stays. Leaving it with Home once the phone is unlocked counts as Done. Done, or opening coma, removes the notification.
 - One confirm haptic plays when the end screen settles, only while it is visible.
 - Start then counts its total up and shows the time added ("+1 h 35 min").
 
 ## Routing during a lock
 
-- From Undo's zero until the lock ends, every way into Brick (launcher, recents, notification, any widget) opens only the lock screen, during a pause, Pause ready and the wait included.
+- From Undo's zero until the lock ends, every way into coma (launcher, recents, notification, any widget) opens only the lock screen, during a pause, Pause ready and the wait included.
 - Start, Settings and Setup come back after the end screen's Done.
 - The lock screen and end screen are always dark.
 
@@ -68,25 +68,25 @@ Chosen on Start for each lock. The hold is 3 s at every level.
 ## Widgets
 
 - Lock widget: locks for the last used duration (default), a fixed duration or until a time, chosen when it's added and changeable later. Presets widget: up to four locks. A tap that starts a lock opens Undo directly, already counting.
-- Total widget: the time locked so far; opens Brick.
+- Total widget: the time locked so far; opens coma.
 - During a lock every widget tap opens the lock screen.
-- After the phone stopped Brick and the lock ended early, the Lock and Presets widgets say so until Brick is opened once.
+- After the phone stopped coma and the lock ended early, the Lock and Presets widgets say so until coma is opened once.
 
 ## Full-screen timer
 
 - Optional, a switch in Settings (on by default, effective only with the permission), offered on Start after the first lock ends; "Not now" brings it back once, 5 locks later, with "Don't ask again". Turning it on sends the person to the system "Display over other apps" list.
-- With it, waking the phone during a lock shows the lock screen after every relock, at the end of a pause, after a reboot and after Brick is restarted. The notification gets an Emergency pause button, and the end screen opens at zero.
+- With it, waking the phone during a lock shows the lock screen after every relock, at the end of a pause, after a reboot and after coma is restarted. The notification gets an Emergency pause button, and the end screen opens at zero.
 - Without it, the lock screen opens by itself only when the lock starts; afterwards it is one tap on the notification.
-- It shows only while a lock runs. Copy never says Brick never draws over other apps: the lock screen can show over the open app for a moment before the relock.
+- It shows only while a lock runs. Copy never says coma never draws over other apps: the lock screen can show over the open app for a moment before the relock.
 
-## When the phone stops Brick
+## When the phone stops coma
 
-- A killed Brick is restarted by the system and locks again; the gap is recorded. After the lock, Start shows "Brick stopped for 12 min during your last lock" with Keep Brick running.
-- A force stop on Android 15+ ends the lock at the stop time (`ApplicationStartInfo.wasForceStopped`). Below 15 nothing locks again until Brick is opened or the phone reboots, and then the lock goes on.
-- A lock ended this way, or by a fault, ends early. The person sees it in three places: a notification "Lock ended early at 19:12" with Keep Brick running, the widgets (above), and a card on Start with Dismiss and Keep Brick running.
+- A killed coma is restarted by the system and locks again; the gap is recorded. After the lock, Start shows "coma stopped for 12 min during your last lock" with Keep coma running.
+- A force stop on Android 15+ ends the lock at the stop time (`ApplicationStartInfo.wasForceStopped`). Below 15 nothing locks again until coma is opened or the phone reboots, and then the lock goes on.
+- A lock ended this way, or by a fault, ends early. The person sees it in three places: a notification "Lock ended early at 19:12" with Keep coma running, the widgets (above), and a card on Start with Dismiss and Keep coma running.
 - Faults fail open: 3 crashes in 10 min, corrupt state or a service that can't start end the lock early.
 - Removing a requirement during a lock (screen lock, notifications or their lock-screen visibility, background use) ends it early; the next Lock tap asks for what is missing.
-- Keep Brick running opens a sheet: the one-tap "Allow background use" system dialog (`ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`), then the maker's manual steps (Samsung, Xiaomi) and a link to dontkillmyapp.com.
+- Keep coma running opens a sheet: the one-tap "Allow background use" system dialog (`ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`), then the maker's manual steps (Samsung, Xiaomi) and a link to dontkillmyapp.com.
 
 ## Device admin turned off
 
@@ -96,14 +96,13 @@ Chosen on Start for each lock. The hold is 3 s at every level.
 
 ## Uninstall
 
-- Settings has Uninstall Brick, reachable only when no lock runs: it removes device admin (`removeActiveAdmin`), waits until admin is inactive, then opens the system uninstall dialog (`ACTION_DELETE`). If the person cancels that dialog, admin stays off and the next Lock tap asks for it again.
-- While admin is active, uninstalling from the launcher or with `adb uninstall` fails ("Can't uninstall active device admin app"). App info > Uninstall works through "Deactivate & uninstall". Brick blocks neither path.
+- Settings has Uninstall coma, reachable only when no lock runs: it removes device admin (`removeActiveAdmin`), waits until admin is inactive, then opens the system uninstall dialog (`ACTION_DELETE`). If the person cancels that dialog, admin stays off and the next Lock tap asks for it again.
+- While admin is active, uninstalling from the launcher or with `adb uninstall` fails ("Can't uninstall active device admin app"). App info > Uninstall works through "Deactivate & uninstall". coma blocks neither path.
 
 ## Open
 
 - A lock until a time less than 5 min away: not designed. The build shows Undo and then refuses the start, back on Start.
 - Quick Settings tile: the build keeps the tile (no Setup step); v4 doesn't show it.
 - Device checks owed: a disabled notification action, a lock-screen widget tap opening the lock screen without the PIN, Play Store uninstall with admin active, and Samsung and Xiaomi rendering of the notification.
-- The name: Brick LLC has an app and trademark filings in this category. `applicationId` is fixed once published.
 - What each manufacturer's lock screen offers, and behaviour under Xiaomi, Samsung, Vivo, Oppo and OnePlus battery managers.
 - product.md, to be updated by its owner: it says a lock can't be ended early, that pausing is the only way out, that the app has one kind of session, that Device Admin is the only special permission, and that the widget goes through the rules screen. This file follows v4 on all five; its "nobody is ever stuck" goal also doesn't hold for No emergency pause with Strict locks, where only calls remain.

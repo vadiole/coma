@@ -55,4 +55,4 @@ http.createServer((req, res) => {
     if (error) return send(res, 404, 'Not found', 'text/plain')
     send(res, 200, data, types[path.extname(target)] || 'application/octet-stream')
   })
-}).listen(port, '127.0.0.1', () => console.log(`Brick UI draft: http://localhost:${port}`))
+}).listen(port, '127.0.0.1', () => console.log(`coma UI draft: http://localhost:${port}`))
