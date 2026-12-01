@@ -11,12 +11,13 @@ class Handler(SimpleHTTPRequestHandler):
         super().__init__(*args, directory=str(ROOT), **kwargs)
 
     def do_POST(self):
-        if self.path != "/save-shots":
+        target = {"/save-shots": "shots.json", "/save-glyphs": "glyphs.json"}.get(self.path)
+        if target is None:
             self.send_error(404)
             return
         data = self.rfile.read(int(self.headers.get("Content-Length", "0")))
         json.loads(data)
-        (ROOT / "shots.json").write_bytes(data)
+        (ROOT / target).write_bytes(data)
         self.send_response(204)
         self.end_headers()
 

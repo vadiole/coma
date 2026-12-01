@@ -97,6 +97,7 @@ kbd { font: 11px var(--mono); color: var(--text); border: 1px solid var(--line);
 <body>
 <header>
     <h1>Coma <span>film tuner</span></h1>
+    <a href="glyph-tuner.html" style="color:var(--dim);font-size:12px">Glyph tuner (themed and notification icons)</a>
     <div class="group" id="presets"></div>
     <div class="spacer"></div>
     <div class="group">
@@ -190,31 +191,7 @@ const DEF = Object.fromEntries(SPEC.flatMap(([, , rows]) => rows.map((r) => [r[0
 const META = Object.fromEntries(SPEC.flatMap(([, , rows]) => rows.map((r) => [r[0], { label: r[1], min: r[2], max: r[3], step: r[4] }])))
 
 const PRESETS = [
-    ['Coma v1', {"seed":551088,"x":689,"y":619,"size":74,"peak":3,"edge":1,"elong":0,"comaAng":37,"tear":0.5,"lumps":0,"struct":0,"tailOn":1,"tailAng":150,"tailLen":1300,"spread":1.44,"streak":1.17,"knots":0,"bend":0,"tailBright":0.04,"density":0.74,"sizeSpread":1.22,"starGain":1,"bloat":1.8,"trail":0,"trailAng":-62,"odd":1,"grain":0.11,"grainSize":1,"halation":3.1,"contrast":3.6,"push":0,"gamma":1.15,"soft":1,"sky":0.03,"dust":1,"scratch":0,"shHue":191,"shStr":1,"black":0.024,"hiHue":197,"hiStr":0.8}],
-    ['Coma v2', {"seed":551088,"x":689,"y":619,"size":74,"peak":3,"edge":1,"elong":0,"comaAng":37,"tear":0.5,"lumps":0,"struct":0,"tailOn":1,"tailAng":150,"tailLen":650,"spread":2.5,"streak":0.25,"knots":0.35,"bend":0.55,"tailBright":0.2,"density":0.74,"sizeSpread":1.22,"starGain":1,"bloat":1.8,"trail":0,"trailAng":-62,"odd":1,"grain":0.11,"grainSize":1,"halation":3.1,"contrast":3.6,"push":0,"gamma":1.15,"soft":1,"sky":0.03,"dust":1,"scratch":0,"shHue":191,"shStr":1,"black":0.024,"hiHue":197,"hiStr":0.8}],
     ['Coma v3', {"seed":7310,"x":440,"y":600,"size":70,"peak":2.2,"edge":1.5,"elong":0.5,"comaAng":-48,"tear":0.55,"lumps":1.6,"struct":0,"tailOn":1,"tailAng":-48,"tailLen":650,"spread":2.5,"streak":0.25,"knots":0.35,"bend":0.55,"tailBright":0.2,"density":0.9,"sizeSpread":1.4,"starGain":0.7,"bloat":1.7,"trail":5,"trailAng":18,"odd":2.2,"grain":0.14,"grainSize":1.8,"halation":1.4,"contrast":3.4,"push":-0.2,"gamma":1.1,"soft":1.4,"sky":0.03,"dust":0,"scratch":0,"shHue":282,"shStr":0.5,"black":0.028,"hiHue":185,"hiStr":0.605}],
-    ['Halley', {}],
-    ['Ion blue', {
-        seed: 4271, x: 590, y: 450, size: 72, peak: 1.5, edge: 0.8, elong: 0.12, comaAng: 158, tear: 0.3, lumps: 0.6, struct: 1.0,
-        tailAng: 158, tailLen: 2400, spread: 0.3, streak: 2.2, knots: 0.8, bend: -0.08, tailBright: 0.2,
-        density: 0.55, sizeSpread: 1.3, starGain: 0.9, bloat: 1.4, trail: 0, odd: 0.4,
-        grain: 0.085, grainSize: 0.8, halation: 1.6, contrast: 4.3, push: -0.3, gamma: 1.2, soft: 0.9, sky: 0.03, dust: 0.4, scratch: 0,
-        shHue: 222, shStr: 0.7, black: 0.034, hiHue: 205, hiStr: 0.34,
-    }],
-    ['Sepia dust', {
-        seed: 7310, x: 440, y: 600, size: 70, peak: 2.2, edge: 1.5, elong: 0.5, comaAng: -48, tear: 0.55, lumps: 1.6, struct: 0,
-        tailAng: -48, tailLen: 650, spread: 2.5, streak: 0.25, knots: 0.35, bend: 0.55, tailBright: 0.2,
-        density: 0.9, sizeSpread: 1.4, starGain: 0.7, bloat: 1.7, trail: 5, trailAng: 18, odd: 2.2,
-        grain: 0.14, grainSize: 1.8, halation: 1.4, contrast: 3.4, push: -0.2, gamma: 1.1, soft: 1.4, sky: 0.03, dust: 2.4, scratch: 1.6,
-        shHue: 28, shStr: 0.62, black: 0.04, hiHue: 34, hiStr: 0.36,
-    }],
-    ['Silver ghost', {
-        seed: 52, x: 512, y: 500, size: 90, peak: 2.3, edge: 1.8, elong: 0.06, comaAng: 0, tear: 0.1, lumps: 0.5, struct: 0.6,
-        tailOn: 0,
-        density: 1.7, sizeSpread: 1.7, starGain: 0.7, bloat: 1.3, trail: 1, odd: 0.5,
-        grain: 0.12, grainSize: 1.2, halation: 2.2, contrast: 4.4, push: -0.3, gamma: 1.2, soft: 1, sky: 0.02, dust: 1, scratch: 0.5,
-        shHue: 220, shStr: 0, black: 0.012, hiHue: 200, hiStr: 0,
-    }],
 ]
 
 const COMMON = `#version 300 es
@@ -1020,8 +997,9 @@ function load() {
     }
     try {
         const saved = JSON.parse(localStorage.getItem('film-tuner') || 'null')
-        if (saved) apply(saved)
+        if (saved) return apply(saved)
     } catch {}
+    apply(PRESETS[0][1])
 }
 
 function toast(msg) {
