@@ -59,7 +59,9 @@ body.plain .slot { border-radius: 0; }
 .phone { position: absolute; left: 96px; top: 420px; width: 648px; filter: drop-shadow(0 40px 80px rgb(0 0 0 / .7)); }
 .bezel { position: relative; padding: 11px; background: #2d3c3a; border-radius: 88px; }
 .rim { position: absolute; inset: 2px; background: #0c1111; border-radius: 86px; }
-.bezel img { position: relative; display: block; width: 100%; border-radius: 77px; }
+.screen { position: relative; overflow: hidden; border-radius: 77px; }
+.part { overflow: hidden; }
+.part img { display: block; width: 100%; }
 
 .widgets { position: absolute; left: 96px; top: 430px; width: 680px; display: grid; gap: 56px; }
 .widgets img { display: block; width: 100%; filter: drop-shadow(0 30px 50px rgb(0 0 0 / .6)); }
@@ -96,7 +98,7 @@ const shots = FRAMES.filter((f) => !f.wide);
 const used = () => shots.filter((f) => !state.frames[f.id].off);
 const defaults = (f) => f.wide
   ? { plate: 'feature', bx: 0, by: -262, bs: 1, name: 'Coma', line: 'Locks your phone for a time you choose' }
-  : { plate: f.id, bx: -420, by: 0, bs: 1, caption: f.caption, size: 92, px: 0, py: 0, pw: f.widgets ? 720 : 700, pr: 88, gap: 30, facts: f.facts ? FACTS.map((r) => r[1]) : undefined };
+  : { plate: f.id, bx: -420, by: 0, bs: 1, caption: f.caption, size: 92, px: 0, py: 0, pw: f.widgets ? 720 : 700, pr: 88, gap: 30, cut: 0, cutAt: 1100, facts: f.facts ? FACTS.map((r) => r[1]) : undefined };
 const GLOBAL = { align: 'center', label: true };
 const query = new URLSearchParams(location.search);
 const plain = query.has('plain');
@@ -125,7 +127,7 @@ function body(f) {
   const list = used(), n = list.indexOf(f) + 1;
   const main = f.widgets
     ? `<div class="widgets movable">${['lock-1', 'lock-2', 'lock-3', 'presets-1', 'presets-2'].map((n) => `<img src="ui/widgets-${n}.png" draggable="false">`).join('')}</div>`
-    : `<div class="phone movable"><div class="bezel"><div class="rim"></div><img src="ui/${f.shot}.png" draggable="false"></div></div>`;
+    : `<div class="phone movable"><div class="bezel"><div class="rim"></div><div class="screen"><div class="part"><img src="ui/${f.shot}.png" draggable="false"></div><div class="part"><img src="ui/${f.shot}.png" draggable="false"></div></div></div></div>`;
   const facts = f.facts ? `<div class="facts">${s.facts.map((t, i) => `<div class="row"><span class="sym">${FACTS[i][0]}</span><span data-k="facts" data-i="${i}"${ed}>${esc(t)}</span></div>`).join('')}</div>` : '';
   return `<div class="dodge"></div>${main}${facts}<div class="label">${n ? String(n).padStart(2, '0') : '—'}<i></i>${String(list.length).padStart(2, '0')}</div><div class="caption" data-k="caption"${ed}>${esc(s.caption)}</div>`;
 }
@@ -151,10 +153,16 @@ function apply(frame, f) {
   main.style.width = `${s.pw}px`;
   if (f.widgets) main.style.gap = `${s.gap}px`;
   const bezel = frame.querySelector('.bezel');
-  if (bezel) { bezel.style.borderRadius = `${s.pr}px`; bezel.querySelector('.rim').style.borderRadius = `${Math.max(0, s.pr - 2)}px`; bezel.querySelector('img').style.borderRadius = `${Math.max(0, s.pr - 11)}px`; }
+  if (bezel) { bezel.style.borderRadius = `${s.pr}px`; bezel.querySelector('.rim').style.borderRadius = `${Math.max(0, s.pr - 2)}px`; const screen = bezel.querySelector('.screen'); screen.style.borderRadius = `${Math.max(0, s.pr - 11)}px`;
+    const [top, bottom] = bezel.querySelectorAll('.part'), img = top.firstElementChild;
+    const nw = img.naturalWidth || 1080, nh = img.naturalHeight || 2230, k = (s.pw - 22) / nw;
+    const at = Math.min(s.cutAt, nh - 100), cut = Math.max(0, Math.min(s.cut, nh - at - 100));
+    top.style.height = `${at * k}px`;
+    bottom.style.height = `${(nh - at - cut) * k}px`;
+    bottom.firstElementChild.style.marginTop = `${-(at + cut) * k}px`; }
   main.style.left = `${(state.global.align === 'center' ? (w - s.pw) / 2 : 96) + s.px}px`;
   main.style.top = `${caption.offsetTop + caption.offsetHeight + 84 + s.py}px`;
-  frame.querySelectorAll('.bezel, .rim, .bezel img').forEach((el) => squircleClip(el));
+  frame.querySelectorAll('.bezel, .rim, .screen').forEach((el) => squircleClip(el));
 }
 function scaleOf(f) {
   const [w, h] = size(f);
@@ -231,7 +239,7 @@ function wire(slot, frame, f) {
     apply(frame, f); sync(); touch();
   }, { passive: false });
 }
-const RANGES = { bs: [0.5, 4, 0.01, 'Sky zoom'], bx: [-6000, 0, 1, 'Sky x'], by: [-6000, 0, 1, 'Sky y'], size: [56, 128, 1, 'Text size'], pw: [420, 960, 2, 'Size'], pr: [0, 160, 1, 'Corners'], gap: [0, 120, 1, 'Spacing'], px: [-400, 400, 1, 'Move x'], py: [-300, 600, 1, 'Move y'] };
+const RANGES = { bs: [0.5, 4, 0.01, 'Sky zoom'], bx: [-6000, 0, 1, 'Sky x'], by: [-6000, 0, 1, 'Sky y'], size: [56, 128, 1, 'Text size'], pw: [420, 960, 2, 'Size'], pr: [0, 160, 1, 'Corners'], gap: [0, 120, 1, 'Spacing'], cut: [0, 1400, 10, 'Shorten'], cutAt: [200, 2000, 10, 'Cut at'], px: [-400, 400, 1, 'Move x'], py: [-300, 600, 1, 'Move y'] };
 function row(k) { const [min, max, step, label] = RANGES[k]; return `<label>${label}<input type="range" data-k="${k}" min="${min}" max="${max}" step="${step}"><output data-o="${k}"></output></label>`; }
 function sync() {
   const s = state.frames[FRAMES[current].id];
@@ -245,7 +253,7 @@ function panel() {
     ${f.wide ? '' : `<label class="two" style="grid-template-columns:auto 1fr;cursor:pointer"><input type="checkbox" data-a="use" ${s.off ? '' : 'checked'}>Include this screenshot in the set</label>`}
     <fieldset><legend>Sky</legend>${f.wide ? '' : `<label class="two">Plate<select data-k="plate">${PLATES.map((p) => `<option${p === s.plate ? ' selected' : ''}>${p}</option>`).join('')}</select></label>`}${row('bs')}${row('bx')}${row('by')}${f.wide ? '' : '<button data-a="all-sky">Apply sky zoom and position to all</button>'}</fieldset>
     ${f.wide ? '' : `<fieldset><legend>Text</legend><textarea data-k="caption">${esc(s.caption)}</textarea>${row('size')}<button data-a="all-text">Apply text size to all</button></fieldset>
-    <fieldset><legend>${f.widgets ? 'Widgets' : 'Phone'}</legend>${row('pw')}${f.widgets ? row('gap') : row('pr')}${row('px')}${row('py')}<button data-a="all-phone">Apply size and position to all</button></fieldset>
+    <fieldset><legend>${f.widgets ? 'Widgets' : 'Phone'}</legend>${row('pw')}${f.widgets ? row('gap') : row('pr') + row('cut') + row('cutAt')}${row('px')}${row('py')}<button data-a="all-phone">Apply size and position to all</button></fieldset>
     <fieldset><legend>All screenshots</legend><label class="two">Layout<select data-g="align"><option value="center">Centred</option><option value="left">Left</option></select></label><label class="two">Number<select data-g="label"><option value="1">Show 01 — 08</option><option value="0">Hide</option></select></label></fieldset>`}
     <div class="btns"><button data-a="save">Save</button><button data-a="reset">Reset this one</button><button data-a="revert">Discard unsaved</button><button data-a="copy">Copy settings</button><button data-a="paste">Paste settings</button></div>
     <p>Save writes shots.json, which the PNG export reads. Unsaved changes are kept in this browser.</p>`;
