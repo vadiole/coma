@@ -4,7 +4,7 @@ plugins {
     id("com.android.application")
 }
 
-val uploadKey = file(System.getenv("COMA_KEYSTORE_PROPERTIES") ?: "${System.getProperty("user.home")}/Documents/projects-metadata/coma/keystore/keystore.properties")
+val uploadKey = (System.getenv("COMA_KEYSTORE_PROPERTIES")?.let(::file) ?: rootProject.file("keystore.properties"))
     .takeIf { it.exists() }
     ?.let { Properties().apply { it.inputStream().use(::load) } }
 

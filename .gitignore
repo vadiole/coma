@@ -12,6 +12,7 @@ local.properties
 *.hprof
 *.jks
 *.keystore
+keystore.properties
 google-services.json
 .claude/settings.local.json
 CLAUDE.local.md
