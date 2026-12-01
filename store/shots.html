@@ -162,7 +162,7 @@ function apply(frame, f) {
   if (bezel) { bezel.style.borderRadius = `${s.pr}px`; bezel.querySelector('.rim').style.borderRadius = `${Math.max(0, s.pr - 2)}px`; const screen = bezel.querySelector('.screen'); screen.style.borderRadius = `${Math.max(0, s.pr - 11)}px`;
     const [top, bottom] = bezel.querySelectorAll('.part'), img = top.firstElementChild;
     const nw = img.naturalWidth || 1080, nh = img.naturalHeight || 2230, k = (s.pw - 22) / nw;
-    const at = Math.min(s.cutAt, nh - 100), cut = Math.max(0, Math.min(s.cut, nh - at - 100));
+    const at = Math.min(s.cutAt, nh - 100), cut = Math.max(0, Math.min(s.cut + s.pad, nh - at - 100));
     top.style.height = `${at * k}px`;
     top.style.marginTop = `${s.pad * k}px`;
     if (img.naturalWidth && !screen.dataset.bg) { const c = document.createElement('canvas'); c.width = c.height = 1; const x = c.getContext('2d'); x.drawImage(img, 4, 4, 1, 1, 0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; screen.dataset.bg = '1'; screen.style.background = `rgb(${d[0]} ${d[1]} ${d[2]})`; }
