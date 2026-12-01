@@ -6,7 +6,7 @@ Open after the fixes of 2026-12-01. Checked on the Android 17 emulator only; not
 
 - **Themed icon and notification icon.** Seen only in `store/glyph-tuner.html` and on the emulator.
 - **The lock timer right after Undo.** On the emulator it shows its start value for about 1.5 s: the first second is real, the rest is the emulator's slow screen-off after `lockNow()`. Nothing in the app holds it; confirm a phone turns the screen off faster.
-- **The PIN screen wording after a relock.** Android 14 and later says "For added security, device was locked by work policy", 12 and 13 "Device locked by admin"; Samsung and others may differ. Any `lockNow()` shows it and no API changes it. The device admin setup step now says so in advance.
+- **The PIN screen wording after a relock.** Android 14 and later says "For added security, device was locked by work policy", 12 and 13 "Device locked by admin"; Samsung and others may differ. Any `lockNow()` shows it and no API changes it. The app does not mention it.
 - **"Restricted setting" note on a file install.** The Android 15 cut-off matches AOSP (`EnhancedConfirmationService`); test with `adb install --package-source 3 <apk>` on 35 and 37, then walk the overlay and device admin steps.
 
 ## Decisions for the owner

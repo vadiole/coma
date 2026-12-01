@@ -100,7 +100,7 @@ class SetupScreen(
 
         fun paragraphs(requirement: Requirement) = when (requirement) {
             Requirement.ScreenLock -> listOf(R.string.step_screen_lock_body)
-            Requirement.Admin -> listOf(R.string.step_admin_body_1, R.string.step_admin_body_relock, R.string.step_admin_body_2)
+            Requirement.Admin -> listOf(R.string.step_admin_body_1, R.string.step_admin_body_2)
             Requirement.Notifications -> listOf(R.string.step_notifications_body_1)
             Requirement.LockScreenNotifications -> listOf(R.string.step_lock_screen_body)
             else -> listOf(R.string.step_background_body)

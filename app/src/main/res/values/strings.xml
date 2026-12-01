@@ -87,8 +87,6 @@
     <string name="step_screen_lock_action">Set a screen lock</string>
     <string name="step_admin_title">Lock your phone for %1$s</string>
     <string name="step_admin_body_1">The next screen asks to activate a device admin app. It allows one thing: locking the screen.</string>
-    <!-- "locked by work policy" is what Android's own lock screen says after an app locks the phone -->
-    <string name="step_admin_body_relock">During a lock, unlocking takes your PIN, pattern or password, not your fingerprint or face. Your lock screen may say the phone was locked by work policy.</string>
     <string name="step_admin_body_2">To uninstall later, use <b>Uninstall app</b> in Settings.</string>
     <string name="step_admin_action">Allow locking</string>
     <string name="step_notifications_title">Reach the emergency pause while locked</string>
