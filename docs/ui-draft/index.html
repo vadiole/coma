@@ -395,7 +395,7 @@ body[data-theme="dark"] .w.wcard.wearly .wtitle { color: var(--error); }
 
 .wgroup { flex: 1; display: grid; gap: 2px; min-height: 0; }
 .wgroup.g2x2, .wgroup.g4x2 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
-.wgroup.g4x1 { grid-template-columns: 1fr 1.18fr 1fr 1fr; }
+.wgroup.g4x1 { grid-template-columns: repeat(4, 1fr); }
 .wtile { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; background: var(--surfaceContainerLow); color: var(--onSurface); border-radius: var(--wIn); padding: 0 6px; text-align: center; transition: border-radius var(--wPress), background-color var(--wPress); }
 .wtile .tv { font: 500 20px/24px var(--brand); letter-spacing: -.01em; }
 .wtile .tv .u { font-size: .7em; letter-spacing: .1px; }
