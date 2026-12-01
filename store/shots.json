@@ -1,0 +1,142 @@
+{
+  "global": {
+    "align": "center",
+    "label": false
+  },
+  "frames": {
+    "lock": {
+      "plate": "lock",
+      "bx": -146,
+      "by": 0,
+      "bs": 1.013,
+      "caption": "Take time away from your phone",
+      "size": 92,
+      "px": 0,
+      "py": 21,
+      "pw": 892,
+      "pr": 75,
+      "gap": 30,
+      "cut": 190,
+      "cutAt": 1100
+    },
+    "start": {
+      "plate": "start",
+      "bx": -993.6000000000004,
+      "by": 0,
+      "bs": 1.08,
+      "caption": "Choose how long",
+      "size": 92,
+      "px": 0,
+      "py": 21,
+      "pw": 740,
+      "pr": 75,
+      "gap": 30,
+      "cut": 0,
+      "cutAt": 1100
+    },
+    "undo": {
+      "plate": "undo",
+      "bx": -318,
+      "by": 0,
+      "bs": 1,
+      "caption": "5 seconds to cancel",
+      "size": 92,
+      "px": 0,
+      "py": 21,
+      "pw": 740,
+      "pr": 75,
+      "gap": 30,
+      "cut": 0,
+      "cutAt": 1100,
+      "off": true
+    },
+    "pause": {
+      "plate": "pause",
+      "bx": -405,
+      "by": 0,
+      "bs": 1,
+      "caption": "Emergency pause",
+      "size": 92,
+      "px": 0,
+      "py": 21,
+      "pw": 740,
+      "pr": 75,
+      "gap": 30,
+      "cut": 0,
+      "cutAt": 1100
+    },
+    "early": {
+      "plate": "early",
+      "bx": -603,
+      "by": 0,
+      "bs": 1,
+      "caption": "End early after a delay",
+      "size": 92,
+      "px": 0,
+      "py": 21,
+      "pw": 740,
+      "pr": 75,
+      "gap": 30,
+      "cut": 0,
+      "cutAt": 1100
+    },
+    "end": {
+      "plate": "end",
+      "bx": -419,
+      "by": 0,
+      "bs": 1,
+      "caption": "Stay until the end",
+      "size": 92,
+      "px": 0,
+      "py": 21,
+      "pw": 740,
+      "pr": 75,
+      "gap": 30,
+      "cut": 0,
+      "cutAt": 1100
+    },
+    "widgets": {
+      "plate": "widgets",
+      "bx": -420,
+      "by": 0,
+      "bs": 1,
+      "caption": "One-tap widgets",
+      "size": 92,
+      "px": 0,
+      "py": 21,
+      "pw": 720,
+      "pr": 88,
+      "gap": 30,
+      "cut": 0,
+      "cutAt": 1100
+    },
+    "privacy": {
+      "plate": "privacy",
+      "bx": -408,
+      "by": 0,
+      "bs": 1,
+      "caption": "Offline, no ads",
+      "size": 92,
+      "px": 0,
+      "py": 21,
+      "pw": 740,
+      "pr": 75,
+      "gap": 30,
+      "cut": 0,
+      "cutAt": 1100,
+      "facts": [
+        "No internet access",
+        "No account, no ads",
+        "Device admin only locks the screen"
+      ]
+    },
+    "feature": {
+      "plate": "feature",
+      "bx": 0,
+      "by": -262,
+      "bs": 1,
+      "name": "Coma",
+      "line": "Locks your phone for a time you choose"
+    }
+  }
+}
