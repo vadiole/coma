@@ -3,10 +3,8 @@ package vadiole.coma.session
 import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
-import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
 import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.SystemClock
@@ -18,8 +16,6 @@ import vadiole.coma.MainActivity
 import vadiole.coma.R
 import vadiole.coma.ui.common.Copy
 import vadiole.coma.ui.common.formatEnd
-import vadiole.coma.ui.common.say
-import vadiole.coma.ui.common.sayDuration
 import java.time.Instant
 
 object SessionNotification {
@@ -30,11 +26,9 @@ object SessionNotification {
     private const val NOTICE_ID = 2
     private const val TAG = "SessionNotification"
     private const val ACCENT = 0xFF2C7D58.toInt()
-    private const val NOTICE_MS = 60 * 60_000L
+    private const val ENDED_MS = 10_000L
     private const val SILENT_GROUP = "silent"
     private var posted: List<Any?>? = null
-    private var keyguardWatch: BroadcastReceiver? = null
-    private var endedOverLock = false
 
     private class Card(val title: String, val line: String, val until: Long, val action: Notification.Action?)
 
@@ -62,7 +56,6 @@ object SessionNotification {
 
     fun cancel(context: Context) {
         posted = null
-        unwatchKeyguard(context)
         context.getSystemService(NotificationManager::class.java).cancel(ID)
     }
 
@@ -234,8 +227,6 @@ object SessionNotification {
 
     private fun notice(context: Context, finished: LockState.Finished): Notification? {
         if (finished.kind != EndKind.Interrupted || finished.reason == EndReason.Notifications) return null
-        val left = finished.plannedEnd + NOTICE_MS - System.currentTimeMillis()
-        if (left <= 0) return null
         val cause = Copy.endCause(context, finished.reason)
         val open = PendingIntent.getActivity(
             context,
@@ -246,7 +237,7 @@ object SessionNotification {
         val builder = Notification.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setColor(ACCENT)
-            .setContentTitle(context.getString(R.string.ended_early_at, formatEnd(context, finished.endedAt)))
+            .setContentTitle(context.getString(R.string.lock_ended_early))
             .setContentText(cause)
             .setStyle(Notification.BigTextStyle().bigText(cause))
             .setContentIntent(open)
@@ -255,8 +246,8 @@ object SessionNotification {
             .setOnlyAlertOnce(true)
             .setGroup(SILENT_GROUP)
             .setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY)
-            .setShowWhen(false)
-            .setTimeoutAfter(left)
+            .setShowWhen(true)
+            .setWhen(finished.endedAt)
             .setCategory(Notification.CATEGORY_STATUS)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
         if (guides(finished.reason)) {
@@ -273,61 +264,28 @@ object SessionNotification {
 
     fun guides(reason: EndReason): Boolean = reason == EndReason.Stopped || reason == EndReason.Restricted
 
-    fun postEnded(context: Context, finished: LockState.Finished) {
-        val overLock = ComaApp.engine.keyguardUp
-        val open = open(context, overLock)
-        val title = context.say(R.string.duration_locked, sayDuration(context, finished.keptMs))
-        val text = context.getString(if (finished.kind == EndKind.Early) R.string.notification_ended_early_text else R.string.ended_at, formatEnd(context, finished.endedAt))
+    fun postEnded(context: Context) {
         val notification = Notification.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setColor(ACCENT)
-            .setContentTitle(title)
-            .setContentText(text)
-            .setContentIntent(open)
+            .setContentTitle(context.getString(R.string.notification_ended))
+            .setContentIntent(open(context, ComaApp.engine.keyguardUp))
             .setAutoCancel(true)
             .setOngoing(false)
             .setOnlyAlertOnce(true)
             .setGroup(SILENT_GROUP)
             .setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY)
             .setShowWhen(false)
+            .setTimeoutAfter(ENDED_MS)
             .setCategory(Notification.CATEGORY_STATUS)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .build()
         try {
             context.getSystemService(NotificationManager::class.java).notify(ID, notification)
             posted = null
-            endedOverLock = overLock
-            watchKeyguard(context.applicationContext)
         } catch (e: RuntimeException) {
             Log.w(TAG, "ended notification refused", e)
         }
-    }
-
-    private fun watchKeyguard(context: Context) {
-        if (keyguardWatch != null) return
-        val receiver = object : BroadcastReceiver() {
-            override fun onReceive(context: Context, intent: Intent) {
-                val finished = ComaApp.engine.store.finished()?.takeIf { it.needsDone }
-                val shown = context.getSystemService(NotificationManager::class.java).activeNotifications.any { it.id == ID }
-                when {
-                    finished == null || !shown || SessionService.running != null -> unwatchKeyguard(context)
-                    ComaApp.engine.keyguardUp != endedOverLock -> postEnded(context, finished)
-                }
-            }
-        }
-        keyguardWatch = receiver
-        val filter = IntentFilter().apply {
-            addAction(Intent.ACTION_USER_PRESENT)
-            addAction(Intent.ACTION_SCREEN_ON)
-            addAction(Intent.ACTION_SCREEN_OFF)
-        }
-        context.registerReceiver(receiver, filter)
-    }
-
-    private fun unwatchKeyguard(context: Context) {
-        val receiver = keyguardWatch ?: return
-        keyguardWatch = null
-        context.applicationContext.unregisterReceiver(receiver)
     }
 
     fun cancelEnded(context: Context) {

@@ -565,10 +565,7 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
         if (!::nav.isInitialized) return
         lock?.let {
             it.stop(isChangingConfigurations)
-            if (!isChangingConfigurations && !it.gone) {
-                if (engine.keyguardUp || engine.lockScreenVisible) moveTaskToBack(true)
-                engine.onEndHidden()
-            }
+            if (!isChangingConfigurations && !it.gone && (engine.keyguardUp || engine.lockScreenVisible)) moveTaskToBack(true)
             return
         }
         if (!isChangingConfigurations && nav.current()?.route == Screens.Undo) {

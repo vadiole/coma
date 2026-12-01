@@ -187,7 +187,7 @@ internal class WidgetViews(val context: Context) {
         }
         is WidgetStatus.Early -> Look(
             context.getString(R.string.ended_early),
-            context.getString(R.string.widget_ended_early),
+            context.getString(R.string.lock_ended_early),
             context.getString(R.string.widget_at, formatTime(context, status.endedAt)),
             if (SessionNotification.guides(status.reason)) context.getString(R.string.keep_running) else null,
             0L,

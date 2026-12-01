@@ -47,7 +47,7 @@
     <string name="widget_paused_end">Lock ends in</string>
     <!-- Under a countdown that follows Locks again in, Ending early or Lock ended early; %1$s is a time -->
     <string name="widget_at">at %1$s</string>
-    <string name="widget_ended_early">Lock ended early</string>
+    <string name="lock_ended_early">Lock ended early</string>
     <string name="ended_early">Ended early</string>
     <string name="end_fault">An error ended it.</string>
     <string name="end_screen_lock">The screen lock was removed.</string>
@@ -59,7 +59,7 @@
     <string name="ends_at">Ends at %1$s</string>
     <string name="duration_locked">%1$s locked</string>
     <string name="ended_at">Ended at %1$s</string>
-    <string name="notification_ended_early_text">Ended early at %1$s</string>
+    <string name="notification_ended">Lock ended</string>
 
     <!-- %1$s is a time of day, for a time more than 12 h away -->
     <string name="time_tomorrow">%1$s tomorrow</string>

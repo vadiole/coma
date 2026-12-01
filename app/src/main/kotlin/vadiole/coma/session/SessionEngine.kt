@@ -171,11 +171,6 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
         SessionNotification.cancelEnded(context)
     }
 
-    fun onEndHidden() {
-        val finished = store.finished()?.takeIf { it.needsDone } ?: return
-        if (!lockScreenVisible) SessionNotification.postEnded(context, finished)
-    }
-
     val strict: Boolean get() = store.strictLocks
 
     fun setStrict(on: Boolean): Boolean {
@@ -283,7 +278,7 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
             SessionNotification.cancelEnded(context)
             return
         }
-        SessionNotification.postEnded(context, finished)
+        SessionNotification.postEnded(context)
         showEnd()
     }
 

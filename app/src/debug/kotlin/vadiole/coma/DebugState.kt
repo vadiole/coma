@@ -84,7 +84,7 @@ class DebugState : BroadcastReceiver() {
                 engine.arm(if (until >= 0) LockPlan.Until(until) else LockPlan.For(duration), preset)
                 context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
-            "notice" -> store.finished()?.let { if (it.needsDone) SessionNotification.postEnded(context, it) }
+            "notice" -> store.finished()?.let { if (it.needsDone) SessionNotification.postEnded(context) }
             else -> Log.w(TAG, "unknown state $state")
         }
     }
