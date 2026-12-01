@@ -12,7 +12,8 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_POST(self):
         target = {"/save-shots": "shots.json", "/save-glyphs": "glyphs.json"}.get(self.path)
-        if target is None:
+        origin = self.headers.get("Origin")
+        if target is None or (origin and origin.split("//")[-1] != self.headers.get("Host")):
             self.send_error(404)
             return
         data = self.rfile.read(int(self.headers.get("Content-Length", "0")))

@@ -28,7 +28,6 @@ class KeepRunningSheet(context: Context, colors: Colors, private val actions: Ac
     private val maker = Maker.current
     private val manual = maker.manual.isNotEmpty()
     private val steps = StepList(context, colors)
-    private var built = false
 
     init {
         val body = if (maker.label != 0) context.getString(R.string.keep_running_body_maker, context.getString(maker.label)) else context.getString(R.string.keep_running_body)
@@ -37,21 +36,19 @@ class KeepRunningSheet(context: Context, colors: Colors, private val actions: Ac
         maker.manual.forEach { steps.step(context.getText(it)) }
         detail.addView(steps, linear(MATCH_PARENT, WRAP_CONTENT))
         detail.addView(Link(context, colors, R.string.guide_link) { actions.link(maker.killUrl) }, linear(WRAP_CONTENT, WRAP_CONTENT, top = dp(12) - (dp(48) - dp(20)) / 2))
-    }
-
-    override fun refresh() {
-        if (built) return
-        built = true
-        if (maker.readable) {
-            actions(button(Kind.Filled, R.string.keep_running_allow) { actions.allowBackground() }, button(Kind.Text, R.string.kit_not_now) { dismiss() })
-        } else {
-            actions(openButton(), doneButton())
+        when {
+            maker.readable && !allowed() -> actions(R.string.keep_running_allow) { actions.allowBackground() }
+            manual -> actions(openButton(), doneButton())
+            else -> actions(button(Kind.Filled, R.string.done) { actions.finishGuide(manual = false) }, null)
         }
     }
 
     fun returned() {
-        if (manual) swapActions(openButton(), doneButton()) else if (ComaApp.engine.readiness.isMet(Requirement.Battery)) actions.finishGuide(manual = false)
+        if (!allowed()) return
+        if (manual) swapActions(openButton(), doneButton()) else actions.finishGuide(manual = false)
     }
+
+    private fun allowed() = ComaApp.engine.readiness.isMet(Requirement.Battery)
 
     private fun openButton() = button(Kind.Filled, maker.open) { actions.open(maker) }
 

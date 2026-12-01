@@ -1,6 +1,12 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
 }
+
+val uploadKey = file(System.getenv("COMA_KEYSTORE_PROPERTIES") ?: "${System.getProperty("user.home")}/Documents/projects-metadata/coma/keystore/keystore.properties")
+    .takeIf { it.exists() }
+    ?.let { Properties().apply { it.inputStream().use(::load) } }
 
 android {
     namespace = "vadiole.coma"
@@ -22,6 +28,17 @@ android {
         localeFilters += listOf("en")
     }
 
+    signingConfigs {
+        if (uploadKey != null) {
+            create("upload") {
+                storeFile = file(uploadKey.getProperty("storeFile"))
+                storePassword = uploadKey.getProperty("storePassword")
+                keyAlias = uploadKey.getProperty("keyAlias")
+                keyPassword = uploadKey.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
@@ -31,7 +48,7 @@ android {
                 enable = true
             }
             vcsInfo.include = false
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("debug")
         }
         create("alpha") {
             initWith(getByName("release"))
