@@ -3,250 +3,71 @@ package vadiole.coma.ui
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.ActivityOptions
-import android.app.KeyguardManager
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
-import android.os.PowerManager
-import android.util.Log
-import android.widget.FrameLayout
 import android.window.SplashScreen
 import vadiole.coma.ComaApp
-import vadiole.coma.session.EndEarly
-import vadiole.coma.session.LockState
-import vadiole.coma.session.Pause
-import vadiole.coma.session.SessionNotification
-import vadiole.coma.session.SessionStore
 import vadiole.coma.ui.common.finishWith
-import vadiole.coma.ui.kit.Back
-import vadiole.coma.ui.kit.Colors
-import vadiole.coma.ui.kit.Nav
-import vadiole.coma.ui.kit.Route
 import vadiole.coma.ui.kit.edgeToEdge
-import vadiole.coma.ui.lock.EndEarlySheet
-import vadiole.coma.ui.lock.LockScreen
-import vadiole.coma.ui.lock.PauseSheet
+import vadiole.coma.ui.lock.LockHost
 
-class LockActivity : Activity(), LockScreen.Delegate, SessionStore.Listener {
-    private enum class LockRoute : Route { Lock, Pause, End }
-
-    private enum class After { Pause, Done, Close }
-
-    private val engine get() = ComaApp.engine
-    private lateinit var colors: Colors
-    private lateinit var nav: Nav
-    private lateinit var back: Back
-    private var screen: LockScreen? = null
-    private var lockOnResume = false
-    private var dismissing = false
-    private var reserving = false
-    private var leaving = false
-    private var resumed = false
-    private var shownActive = false
-    private var restoredLabel: String? = null
-    private var restoredEnded = false
-    private var restoredAngle = 0f
-    private val tick = object : Runnable {
-        override fun run() {
-            val state = render() as? LockState.Active ?: return
-            val left = screen?.countdownMs ?: state.leftMs
-            window.decorView.postDelayed(this, (left - 1).coerceAtLeast(0L) % 1000L + 1L)
-        }
-    }
+class LockActivity : Activity() {
+    private lateinit var host: LockHost
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (savedInstanceState == null && !engine.route().showsLock) {
+        if (savedInstanceState == null && !ComaApp.engine.route().showsLock) {
             startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             finish()
             return
         }
         if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(false)
-        colors = Colors.lock(this)
-        edgeToEdge(colors)
-        if (savedInstanceState != null) {
-            restoredEnded = savedInstanceState.getBoolean(STATE_ENDED)
-            restoredLabel = savedInstanceState.getString(STATE_LABEL)
-            restoredAngle = savedInstanceState.getFloat(STATE_ANGLE)
-        }
-        val container = object : FrameLayout(this) {
-            override fun dispatchSaveInstanceState(container: android.util.SparseArray<android.os.Parcelable>) = Unit
-
-            override fun dispatchRestoreInstanceState(container: android.util.SparseArray<android.os.Parcelable>) = Unit
-        }
-        nav = Nav(container, LockRoute.entries) { route ->
-            when (route as LockRoute) {
-                LockRoute.Lock -> LockScreen(this, colors, this).also { screen = it }
-                LockRoute.Pause -> pauseSheet()
-                LockRoute.End -> endSheet()
-            }
-        }
-        back = Back(this, nav)
-        nav.onChange = { back.update() }
-        val restored = savedInstanceState?.getBundle(STATE_NAV)?.let(nav::restore) ?: false
-        if (!restored) nav.setRoot(LockRoute.Lock)
-        setContentView(container)
-        lockOnResume = savedInstanceState == null && intent.getBooleanExtra(EXTRA_LOCK, false)
-        if (savedInstanceState == null) openFromIntent(intent)
-    }
-
-    private fun openFromIntent(intent: Intent) {
-        if (!intent.getBooleanExtra(SessionNotification.EXTRA_PAUSE, false)) return
-        intent.removeExtra(SessionNotification.EXTRA_PAUSE)
-        if (nav.current() !is PauseSheet) {
-            while (nav.canPop()) nav.pop()
-            onEmergencyPause()
-        }
-    }
-
-    private fun pauseSheet(): PauseSheet {
-        val locked = engine.state() as? LockState.Locked
-        val pause = locked?.pause as? Pause.Available ?: Pause.Available(0L, null, null)
-        return PauseSheet(this, colors, pause, locked?.endAt ?: 0L, locked != null && pause.pauseMs >= locked.leftMs) { onHoldComplete() }
-    }
-
-    private fun endSheet(): EndEarlySheet {
-        val state = engine.state()
-        val endEarly = endEarly(state)
-        val endAt = (state as? LockState.Active)?.endAt ?: 0L
-        return EndEarlySheet(this, colors, endEarly?.waitMs ?: 0L, endEarly?.endsAt ?: 0L, endAt) { onEndConfirmed() }
+        host = LockHost(this, savedInstanceState?.getBundle(STATE_LOCK), overKeyguard = true, onExit = ::close, onFinished = ::done)
+        edgeToEdge(host.colors)
+        setContentView(host.view)
+        if (savedInstanceState == null) host.open(intent)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        if (intent.getBooleanExtra(EXTRA_LOCK, false)) lockOnResume = true
-        openFromIntent(intent)
+        host.open(intent)
     }
 
     override fun onResume() {
         super.onResume()
-        resumed = true
-        engine.lockScreenVisible = true
-        engine.onEndShown()
-        engine.store.addListener(this)
-        tick.run()
-        updateVisible()
-        if (lockOnResume) {
-            lockOnResume = false
-            window.decorView.viewTreeObserver.registerFrameCommitCallback {
-                window.decorView.postDelayed({
-                    engine.lockNow()
-                    engine.syncService()
-                }, LOCK_DELAY_MS)
-            }
-        } else {
-            engine.syncService()
-        }
+        host.resume()
     }
 
     override fun onPause() {
-        resumed = false
-        shownActive = false
-        updateVisible()
-        engine.lockScreenVisible = false
-        engine.store.removeListener(this)
-        window.decorView.removeCallbacks(tick)
+        host.pause()
         super.onPause()
     }
 
     override fun onStop() {
         super.onStop()
-        if (isChangingConfigurations || isFinishing || leaving) return
-        val finished = engine.state() as? LockState.Finished ?: return
-        if (finished.needsDone && !engine.isKeyguardLocked && getSystemService(PowerManager::class.java).isInteractive) {
-            leaving = true
-            engine.acknowledge()
-            finish()
-        }
+        host.stop(isChangingConfigurations)
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        updateVisible()
-        if (hasFocus) render()
+        host.focus(hasFocus)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        if (!::nav.isInitialized) return
-        outState.putBundle(STATE_NAV, nav.save())
-        val screen = screen ?: return
-        outState.putBoolean(STATE_ENDED, screen.ended && screen.entered)
-        outState.putString(STATE_LABEL, screen.endLabel)
-        outState.putFloat(STATE_ANGLE, screen.angle)
+        if (::host.isInitialized) outState.putBundle(STATE_LOCK, host.save())
     }
 
     @SuppressLint("GestureBackNavigation")
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         @Suppress("DEPRECATION")
-        if (!nav.pop()) super.onBackPressed()
-    }
-
-    private fun updateVisible() {
-        screen?.setVisibleNow(resumed && getSystemService(PowerManager::class.java).isInteractive)
-    }
-
-    override fun onSessionChanged() {
-        render()
-    }
-
-    override fun onEmergencyPause() {
-        if (engine.state().let { it is LockState.Locked && it.pause is Pause.Available }) nav.push(LockRoute.Pause)
-    }
-
-    override fun onEndEarly() {
-        nav.push(LockRoute.End)
-    }
-
-    private fun onHoldComplete() {
-        val reservation = engine.reservation()
-        nav.pop()
-        if (reservation == null) {
-            render()
-            return
-        }
-        reserving = true
-        screen?.render(reservation.state, engine.isKeyguardLocked)
-        val decor = window.decorView
-        decor.postOnAnimation {
-            decor.post {
-                reserving = false
-                engine.reserve(reservation)
-                if (engine.state() is LockState.Paused && !engine.isKeyguardLocked) close() else unlock(After.Pause)
-            }
-        }
-    }
-
-    private fun onEndConfirmed() {
-        nav.pop()
-        engine.requestEnd()
-        render()
-    }
-
-    override fun onUnlock() {
-        unlock(if (engine.state() is LockState.Paused) After.Close else After.Pause)
-    }
-
-    override fun onLockNow() {
-        engine.lockAgain()
-        render()
-    }
-
-    override fun onKeepLocked() {
-        engine.lockAgain()
-        render()
-    }
-
-    override fun onDone() {
-        unlock(After.Done)
+        if (!host.pop()) super.onBackPressed()
     }
 
     private fun done() {
-        if (leaving) return
-        leaving = true
-        engine.acknowledge()
         val options = ActivityOptions.makeCustomAnimation(this, android.R.anim.fade_in, android.R.anim.fade_out)
         if (Build.VERSION.SDK_INT >= 33) options.setSplashScreenStyle(SplashScreen.SPLASH_SCREEN_STYLE_SOLID_COLOR)
         startActivity(Intent(this, MainActivity::class.java).putExtra(MainActivity.EXTRA_FROM_LOCK, true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), options.toBundle())
@@ -257,99 +78,7 @@ class LockActivity : Activity(), LockScreen.Delegate, SessionStore.Listener {
         if (!isFinishing) finishWith(android.R.anim.fade_out)
     }
 
-    private fun render(): LockState {
-        val state = engine.state()
-        if (leaving || isFinishing) return state
-        if (reserving && state is LockState.Locked) return state
-        val screen = screen ?: return state
-        when (state) {
-            LockState.Idle -> close()
-            is LockState.Finished -> if (state.needsDone) showEnd(screen, state) else close()
-            is LockState.Active -> {
-                if (dismissing && state is LockState.Paused && !engine.isKeyguardLocked) {
-                    dismissing = false
-                    close()
-                    return state
-                }
-                if (resumed) shownActive = true
-                screen.render(state, engine.isKeyguardLocked)
-                syncSheets(state)
-            }
-        }
-        return state
-    }
-
-    private fun endEarly(state: LockState): EndEarly.Available? = when (state) {
-        is LockState.Locked -> state.endEarly
-        is LockState.Paused -> state.endEarly
-        else -> null
-    } as? EndEarly.Available
-
-    private fun syncSheets(state: LockState.Active) {
-        val top = nav.current()
-        val keep = when (top) {
-            is PauseSheet -> state is LockState.Locked && state.pause is Pause.Available
-            is EndEarlySheet -> endEarly(state)?.also { top.update(it.endsAt) } != null
-            else -> true
-        }
-        if (!keep) nav.pop()
-    }
-
-    private fun showEnd(screen: LockScreen, state: LockState.Finished) {
-        if (screen.ended) return
-        while (nav.canPop()) nav.pop()
-        val atZero = shownActive && resumed
-        screen.end(state, atZero, if (restoredEnded) restoredLabel else null, played = restoredEnded)
-        if (restoredEnded) screen.angle = restoredAngle
-        updateVisible()
-    }
-
-    private fun unlock(after: After) {
-        if (!engine.isKeyguardLocked) {
-            finishUnlock(after)
-            return
-        }
-        dismissing = true
-        getSystemService(KeyguardManager::class.java).requestDismissKeyguard(
-            this,
-            object : KeyguardManager.KeyguardDismissCallback() {
-                override fun onDismissSucceeded() {
-                    Log.i(TAG, "keyguard dismissed")
-                    dismissing = false
-                    finishUnlock(after)
-                }
-
-                override fun onDismissCancelled() {
-                    dismissing = false
-                    render()
-                }
-
-                override fun onDismissError() {
-                    dismissing = false
-                    render()
-                }
-            },
-        )
-    }
-
-    private fun finishUnlock(after: After) {
-        when (after) {
-            After.Done -> done()
-            After.Close -> close()
-            After.Pause -> {
-                engine.enforce(present = true)
-                if (engine.state() is LockState.Paused) close() else render()
-            }
-        }
-    }
-
-    companion object {
-        const val EXTRA_LOCK = "lock"
-        private const val LOCK_DELAY_MS = 300L
-        private const val STATE_NAV = "nav"
-        private const val STATE_ENDED = "ended"
-        private const val STATE_LABEL = "label"
-        private const val STATE_ANGLE = "angle"
-        private const val TAG = "LockActivity"
+    private companion object {
+        const val STATE_LOCK = "lock"
     }
 }

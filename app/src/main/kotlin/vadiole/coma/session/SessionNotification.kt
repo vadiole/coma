@@ -3,8 +3,10 @@ package vadiole.coma.session
 import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.SystemClock
@@ -31,6 +33,8 @@ object SessionNotification {
     private const val NOTICE_MS = 60 * 60_000L
     private const val SILENT_GROUP = "silent"
     private var posted: List<Any?>? = null
+    private var keyguardWatch: BroadcastReceiver? = null
+    private var endedOverLock = false
 
     private class Card(val title: String, val line: String, val until: Long, val action: Notification.Action?)
 
@@ -58,6 +62,7 @@ object SessionNotification {
 
     fun cancel(context: Context) {
         posted = null
+        unwatchKeyguard(context)
         context.getSystemService(NotificationManager::class.java).cancel(ID)
     }
 
@@ -69,6 +74,7 @@ object SessionNotification {
         notification.flags and Notification.FLAG_ONGOING_EVENT,
         notification.actions?.map { "${it.title}|${it.actionIntent != null}" },
         promotes(notification),
+        notification.contentIntent,
     )
 
     private fun promotes(notification: Notification): Boolean =
@@ -149,13 +155,24 @@ object SessionNotification {
 
     private fun icon(context: Context): Icon = Icon.createWithResource(context, R.drawable.ic_notification)
 
-    fun build(context: Context, state: LockState.Active): Notification {
-        val open = PendingIntent.getActivity(
+    private fun open(context: Context, overLock: Boolean): PendingIntent = if (overLock) {
+        PendingIntent.getActivity(
             context,
             0,
             Intent(context, LockActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
+    } else {
+        PendingIntent.getActivity(
+            context,
+            5,
+            Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+    }
+
+    fun build(context: Context, state: LockState.Active): Notification {
+        val open = open(context, state !is LockState.Paused || ComaApp.engine.isKeyguardLocked)
         val repost = PendingIntent.getBroadcast(
             context,
             0,
@@ -257,13 +274,8 @@ object SessionNotification {
     fun guides(reason: EndReason): Boolean = reason == EndReason.Stopped || reason == EndReason.Restricted
 
     fun postEnded(context: Context, finished: LockState.Finished) {
-        val open = PendingIntent.getActivity(
-            context,
-            3,
-            Intent(context, LockActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
+        val overLock = ComaApp.engine.keyguardUp
+        val open = open(context, overLock)
         val title = context.say(R.string.duration_locked, sayDuration(context, finished.keptMs))
         val text = context.getString(if (finished.kind == EndKind.Early) R.string.notification_ended_early_text else R.string.ended_at, formatEnd(context, finished.endedAt))
         val notification = Notification.Builder(context, CHANNEL_ID)
@@ -284,9 +296,38 @@ object SessionNotification {
         try {
             context.getSystemService(NotificationManager::class.java).notify(ID, notification)
             posted = null
+            endedOverLock = overLock
+            watchKeyguard(context.applicationContext)
         } catch (e: RuntimeException) {
             Log.w(TAG, "ended notification refused", e)
         }
+    }
+
+    private fun watchKeyguard(context: Context) {
+        if (keyguardWatch != null) return
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                val finished = ComaApp.engine.store.finished()?.takeIf { it.needsDone }
+                val shown = context.getSystemService(NotificationManager::class.java).activeNotifications.any { it.id == ID }
+                when {
+                    finished == null || !shown || SessionService.running != null -> unwatchKeyguard(context)
+                    ComaApp.engine.keyguardUp != endedOverLock -> postEnded(context, finished)
+                }
+            }
+        }
+        keyguardWatch = receiver
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_USER_PRESENT)
+            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_SCREEN_OFF)
+        }
+        context.registerReceiver(receiver, filter)
+    }
+
+    private fun unwatchKeyguard(context: Context) {
+        val receiver = keyguardWatch ?: return
+        keyguardWatch = null
+        context.applicationContext.unregisterReceiver(receiver)
     }
 
     fun cancelEnded(context: Context) {

@@ -2,6 +2,7 @@ package vadiole.coma.ui.kit
 
 import android.animation.ValueAnimator
 import android.app.Activity
+import android.app.ActivityManager
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -83,12 +84,19 @@ internal fun lerp(from: Float, to: Float, fraction: Float) = from + (to - from) 
 
 @Suppress("DEPRECATION")
 fun Activity.edgeToEdge(colors: Colors) {
-    window.setBackgroundDrawable(ColorDrawable(colors.surface))
     window.setDecorFitsSystemWindows(false)
     window.statusBarColor = Color.TRANSPARENT
     window.navigationBarColor = Color.TRANSPARENT
     window.isNavigationBarContrastEnforced = false
     window.isStatusBarContrastEnforced = false
+    windowColors(colors)
+}
+
+fun Activity.windowColors(colors: Colors) {
+    window.setBackgroundDrawable(ColorDrawable(colors.surface))
     val mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
     window.decorView.windowInsetsController?.setSystemBarsAppearance(if (colors.dark) 0 else mask, mask)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        setTaskDescription(ActivityManager.TaskDescription.Builder().setBackgroundColor(colors.surface).build())
+    }
 }

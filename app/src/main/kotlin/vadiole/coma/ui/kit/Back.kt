@@ -7,14 +7,17 @@ import android.window.OnBackAnimationCallback
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
 
-class Back(private val activity: Activity, private val nav: Nav) {
+class Back(private val activity: Activity, private val nav: Nav, private val enabled: () -> Boolean = { true }) {
     private var callback: Any? = null
     private var registered = false
 
-    fun update() {
+    fun update() = set(enabled() && nav.canPop())
+
+    fun clear() = set(false)
+
+    private fun set(wanted: Boolean) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
         val callback = (callback ?: create().also { callback = it }) as OnBackInvokedCallback
-        val wanted = nav.canPop()
         if (wanted == registered) return
         registered = wanted
         if (wanted) {

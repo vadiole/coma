@@ -100,8 +100,10 @@ class ComaWidget : WidgetProvider() {
                 for (kind in WidgetProvider.Kind.entries) {
                     for (id in manager.getAppWidgetIds(component(context, kind))) {
                         if (status == null) durations += idleDurations(context, views, kind, id)
-                        val sizes = sizes(manager.getAppWidgetOptions(id))
-                        val key = "$kind|$shared|$sizes|${WidgetConfig.key(context, id)}"
+                        val options = manager.getAppWidgetOptions(id)
+                        val sizes = sizes(options)
+                        views.keyguard = options.getInt(AppWidgetManager.OPTION_APPWIDGET_HOST_CATEGORY) == AppWidgetProviderInfo.WIDGET_CATEGORY_KEYGUARD
+                        val key = "$kind|$shared|$sizes|${views.keyguard}|${WidgetConfig.key(context, id)}"
                         val previous = pushed[id] ?: store.widgetKey(id)
                         if (!force && previous == key) continue
                         manager.updateAppWidget(id, build(views, kind, id, sizes, status))

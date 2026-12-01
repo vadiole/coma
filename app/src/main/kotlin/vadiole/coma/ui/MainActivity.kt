@@ -7,12 +7,15 @@ import android.app.AppOpsManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Resources
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Parcelable
 import android.provider.Settings
 import android.util.SparseArray
+import android.view.View
+import android.view.WindowManager
 import android.view.animation.LinearInterpolator
 import android.view.animation.PathInterpolator
 import android.widget.FrameLayout
@@ -31,15 +34,17 @@ import vadiole.coma.session.SessionStore
 import vadiole.coma.session.Route as Entry
 import vadiole.coma.ui.common.formatDuration
 import vadiole.coma.ui.common.formatEnd
-import vadiole.coma.ui.common.startCut
 import vadiole.coma.ui.kit.Back
 import vadiole.coma.ui.kit.Colors
 import vadiole.coma.ui.kit.Destination
+import vadiole.coma.ui.kit.Motion
 import vadiole.coma.ui.kit.Nav
 import vadiole.coma.ui.kit.Route
 import vadiole.coma.ui.kit.animatorsEnabled
 import vadiole.coma.ui.kit.copy
 import vadiole.coma.ui.kit.edgeToEdge
+import vadiole.coma.ui.kit.windowColors
+import vadiole.coma.ui.lock.LockHost
 import vadiole.coma.ui.settings.SettingsScreen
 import vadiole.coma.ui.setup.Maker
 import vadiole.coma.ui.setup.SetupScreen
@@ -76,9 +81,15 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
     private val store get() = engine.store
     private val readiness get() = engine.readiness
     private lateinit var colors: Colors
+    private lateinit var root: FrameLayout
     private lateinit var container: FrameLayout
     private lateinit var nav: Nav
     private lateinit var back: Back
+    private var lock: LockHost? = null
+    private var leavingLock: View? = null
+    private var savedLock: Bundle? = null
+    private var recents: Boolean? = null
+    private var splashLock: Boolean? = null
     private var start: StartScreen? = null
     private var plan: List<Requirement> = emptyList()
     private var planOnly = false
@@ -88,6 +99,8 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
     private var routing = false
     private var committing = false
     private var visible = false
+    private var resumed = false
+    private var entered = false
     private var overlayAsked = false
     private var overlayWatch: AppOpsManager.OnOpChangedListener? = null
 
@@ -108,13 +121,20 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
 
             override fun dispatchRestoreInstanceState(container: SparseArray<Parcelable>) = Unit
         }
-        setContentView(container)
+        root = object : FrameLayout(this) {
+            override fun dispatchSaveInstanceState(container: SparseArray<Parcelable>) = Unit
+
+            override fun dispatchRestoreInstanceState(container: SparseArray<Parcelable>) = Unit
+        }
+        root.addView(container, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        setContentView(root)
         nav = Nav(container, Screens.entries, ::create)
-        back = Back(this, nav)
+        back = Back(this, nav) { lock == null }
         nav.onChange = ::changed
-        val restored = savedInstanceState?.getBundle(STATE_NAV)?.let(nav::restore) ?: false
+        savedLock = savedInstanceState?.getBundle(STATE_LOCK)
+        val restored = !engine.route().showsLock && savedInstanceState?.getBundle(STATE_NAV)?.let(nav::restore) ?: false
         if (!restored) route()
-        if (animatorsEnabled && savedInstanceState == null && !intent.getBooleanExtra(EXTRA_FROM_LOCK, false) && !engine.route().showsLock) {
+        if (animatorsEnabled && savedInstanceState == null && !intent.getBooleanExtra(EXTRA_FROM_LOCK, false)) {
             splashScreen.setOnExitAnimationListener { splash ->
                 splash.iconView?.animate()?.alpha(0f)?.setDuration(SPLASH_ICON_MS)?.setInterpolator(LinearInterpolator())?.start()
                 splash.animate().alpha(0f).setStartDelay(SPLASH_DELAY_MS).setDuration(SPLASH_EXIT_MS).setInterpolator(EXIT).withEndAction { splash.remove() }.start()
@@ -131,6 +151,7 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
     }
 
     private fun openFromIntent(intent: Intent) {
+        lock?.open(intent)
         val guide = intent.getBooleanExtra(SessionNotification.EXTRA_GUIDE, false)
         val plan = LockPlan.decode(intent.getStringExtra(WidgetViews.EXTRA_PLAN))
         intent.removeExtra(SessionNotification.EXTRA_GUIDE)
@@ -187,6 +208,7 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
 
     private fun changed() {
         back.update()
+        recents()
         if (!routing && !committing && nav.current()?.route != Screens.Undo) engine.disarm()
     }
 
@@ -196,18 +218,17 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
         if (!::nav.isInitialized) return
         routing = true
         try {
+            val entry = engine.route()
+            if (entry.showsLock) {
+                showLock()
+                recents()
+                return
+            }
+            hideLock()
             val root = nav.routes().firstOrNull()
             val top = nav.current()?.route
-            when (engine.route()) {
-                is Entry.Lock, is Entry.Ended -> {
-                    if (root == null) nav.setRoot(Screens.Start)
-                    startCut(
-                        Intent(this, LockActivity::class.java)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-                            .apply { if (committing) putExtra(LockActivity.EXTRA_LOCK, true) },
-                    )
-                    return
-                }
+            when (entry) {
+                is Entry.Lock, is Entry.Ended -> Unit
                 Entry.Welcome -> if (root != Screens.Welcome) nav.setRoot(Screens.Welcome)
                 is Entry.Start -> when {
                     root != Screens.Start -> nav.setRoot(Screens.Start)
@@ -223,6 +244,103 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
             routing = false
         }
         nav.refresh()
+    }
+
+    private fun showLock() {
+        val current = lock
+        if (current != null && !current.gone) return
+        if (current != null) {
+            current.release()
+            root.removeView(current.view)
+        }
+        leavingLock?.let {
+            it.animate().cancel()
+            root.removeView(it)
+        }
+        leavingLock = null
+        val host = LockHost(this, savedLock, overKeyguard = false, onExit = ::route, onFinished = ::route)
+        savedLock = null
+        lock = host
+        root.addView(host.view, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        back.update()
+        recents()
+        splash(true)
+        val cover = {
+            container.visibility = View.INVISIBLE
+            val routes = nav.routes()
+            if (lock === host && routes.isNotEmpty() && (routes.first() != Screens.Start || nav.canPop())) nav.setRoot(Screens.Start)
+        }
+        if (animatorsEnabled && entered && root.isLaidOut) {
+            host.view.alpha = 0f
+            var dark = false
+            host.view.animate().alpha(1f).setDuration(LOCK_IN_MS).setInterpolator(Motion.fade).withLayer()
+                .setUpdateListener {
+                    if (!dark && host.view.alpha >= 0.5f) {
+                        dark = true
+                        windowColors(host.colors)
+                    }
+                }
+                .withEndAction {
+                    host.view.animate().setUpdateListener(null)
+                    if (!dark) windowColors(host.colors)
+                    cover()
+                }.start()
+        } else {
+            windowColors(host.colors)
+            cover()
+        }
+        if (resumed) host.resume(sync = !committing)
+        if (committing) host.lockSoon(handOff = true)
+    }
+
+    private fun hideLock() {
+        val host = lock ?: return
+        if (!visible || !entered && host.ended) return
+        host.release()
+        lock = null
+        container.visibility = View.VISIBLE
+        back.update()
+        recents()
+        splash(false)
+        val view = host.view
+        if (!animatorsEnabled || !root.isLaidOut || !entered) {
+            root.removeView(view)
+            windowColors(colors)
+            return
+        }
+        leavingLock = view
+        var light = false
+        view.animate().alpha(0f).setDuration(LOCK_OUT_MS).setInterpolator(Motion.fade).withLayer()
+            .setUpdateListener {
+                if (!light && view.alpha < 0.5f) {
+                    light = true
+                    windowColors(colors)
+                }
+            }
+            .withEndAction {
+                if (!light) windowColors(colors)
+                root.removeView(view)
+                if (leavingLock === view) leavingLock = null
+            }.start()
+    }
+
+    private fun recents() {
+        val enabled = (lock == null || engine.route() is Entry.Ended) && nav.current()?.route != Screens.Undo
+        if (enabled == recents) return
+        recents = enabled
+        if (Build.VERSION.SDK_INT >= 33) {
+            setRecentsScreenshotEnabled(enabled)
+        } else if (enabled) {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        } else {
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        }
+    }
+
+    private fun splash(locked: Boolean) {
+        if (locked == splashLock) return
+        splashLock = locked
+        splashScreen.setSplashScreenTheme(if (locked) R.style.Theme_Coma_LockSplash else Resources.ID_NULL)
     }
 
     private fun advanceSetup() {
@@ -412,6 +530,7 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
 
     override fun onResume() {
         super.onResume()
+        resumed = true
         stopWatchingOverlay()
         store.addListener(this)
         DebugGestures.attach(this, ::debugStep)
@@ -420,11 +539,17 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
         (engine.state() as? LockState.Finished)?.let { store.finishedSeen = it.endedAt }
         engine.retireOffer()
         route()
+        lock?.resume(sync = false)
         noticeOverlay()
         ComaWidget.update(this)
     }
 
     override fun onPause() {
+        resumed = false
+        lock?.let {
+            if (!it.gone && !engine.isInteractive && engine.canShowLock) engine.showLock(onScreen = true)
+            it.pause()
+        }
         store.removeListener(this)
         DebugGestures.detach(this)
         ComaWidget.update(this)
@@ -439,10 +564,15 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
     override fun onStop() {
         super.onStop()
         visible = false
+        entered = false
         ComaWidget.refreshPreview(this)
         if (!::nav.isInitialized) return
-        if (engine.route().showsLock) {
-            if (!isChangingConfigurations) finishAndRemoveTask()
+        lock?.let {
+            it.stop(isChangingConfigurations)
+            if (!isChangingConfigurations && !it.gone) {
+                if (engine.keyguardUp || engine.lockScreenVisible) moveTaskToBack(true)
+                engine.onEndHidden()
+            }
             return
         }
         if (!isChangingConfigurations && nav.current()?.route == Screens.Undo) {
@@ -452,6 +582,7 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
     }
 
     override fun onDestroy() {
+        lock?.release()
         stopWatchingOverlay()
         super.onDestroy()
     }
@@ -460,6 +591,7 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
         super.onSaveInstanceState(outState)
         if (!::nav.isInitialized) return
         outState.putBundle(STATE_NAV, nav.save())
+        lock?.takeIf { !it.gone }?.let { outState.putBundle(STATE_LOCK, it.save()) }
         outState.putStringArrayList(STATE_PLAN, ArrayList(plan.map { it.name }))
         outState.putBoolean(STATE_PLAN_ONLY, planOnly)
         outState.putBoolean(STATE_OVERLAY, overlayAsked)
@@ -483,16 +615,25 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
         if (requestCode == REQUEST_NOTIFICATIONS) route()
     }
 
+    override fun onEnterAnimationComplete() {
+        super.onEnterAnimationComplete()
+        entered = true
+        route()
+    }
+
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) entered = true
         if (hasFocus) route()
+        lock?.focus(hasFocus)
     }
 
     @SuppressLint("GestureBackNavigation")
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
+        val popped = ::nav.isInitialized && (lock?.pop() ?: nav.pop())
         @Suppress("DEPRECATION")
-        if (!::nav.isInitialized || !nav.pop()) super.onBackPressed()
+        if (!popped) super.onBackPressed()
     }
 
     private fun debugStep(name: String) {
@@ -521,6 +662,7 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
         private const val REQUEST_NOTIFICATIONS = 2
         private const val REQUEST_BATTERY = 3
         private const val STATE_NAV = "nav"
+        private const val STATE_LOCK = "lock"
         private const val STATE_PLAN = "plan"
         private const val STATE_PLAN_ONLY = "plan_only"
         private const val STATE_MINUTES = "minutes"
@@ -530,6 +672,8 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
         private const val DEBUG_MAKER = "maker:"
         private const val OVERLAY_SETTLE_MS = 300L
         private const val NOTICE_DELAY_MS = 250L
+        private const val LOCK_IN_MS = 200L
+        private const val LOCK_OUT_MS = 300L
         private const val SPLASH_EXIT_MS = 200L
         private const val SPLASH_ICON_MS = 100L
         private const val SPLASH_DELAY_MS = 60L

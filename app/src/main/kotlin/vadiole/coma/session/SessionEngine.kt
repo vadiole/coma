@@ -1,5 +1,6 @@
 package vadiole.coma.session
 
+import android.app.Activity
 import android.app.ActivityManager
 import android.app.AlarmManager
 import android.app.Notification
@@ -14,11 +15,13 @@ import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
 import vadiole.coma.Tuning
 import vadiole.coma.ui.LockActivity
+import vadiole.coma.ui.MainActivity
 import java.time.DateTimeException
 import java.time.ZoneId
 
@@ -28,6 +31,7 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
     private val notifications = context.getSystemService(NotificationManager::class.java)
     private val alarms = context.getSystemService(AlarmManager::class.java)
     private val activities = context.getSystemService(ActivityManager::class.java)
+    private val power = context.getSystemService(PowerManager::class.java)
     private val wake = PendingIntent.getBroadcast(
         context,
         1,
@@ -51,6 +55,8 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
     val isLockScreenSecure: Boolean get() = keyguard.isDeviceSecure
     val isKeyguardLocked: Boolean get() = keyguard.isKeyguardLocked
     val isDeviceLocked: Boolean get() = keyguard.isDeviceLocked
+    val isInteractive: Boolean get() = power.isInteractive
+    val keyguardUp: Boolean get() = keyguard.isKeyguardLocked || !power.isInteractive
     val sinceLockMs: Long get() = SystemClock.elapsedRealtime() - lastLock
     val appNotificationsEnabled: Boolean get() = notifications.areNotificationsEnabled()
     val notificationsEnabled: Boolean
@@ -165,6 +171,11 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
         SessionNotification.cancelEnded(context)
     }
 
+    fun onEndHidden() {
+        val finished = store.finished()?.takeIf { it.needsDone } ?: return
+        if (!lockScreenVisible) SessionNotification.postEnded(context, finished)
+    }
+
     val strict: Boolean get() = store.strictLocks
 
     fun setStrict(on: Boolean): Boolean {
@@ -250,10 +261,14 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
 
     private fun showEnd() {
         if (!fullScreenTimer) return
+        launch(if (keyguardUp) LockActivity::class.java else MainActivity::class.java, "end screen")
+    }
+
+    private fun launch(target: Class<out Activity>, what: String) {
         try {
-            context.startActivity(Intent(context, LockActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION))
+            context.startActivity(Intent(context, target).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION))
         } catch (e: RuntimeException) {
-            Log.w(TAG, "end screen launch refused", e)
+            Log.w(TAG, "$what launch refused", e)
         }
     }
 
@@ -387,15 +402,14 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
 
     val canShowLock: Boolean get() = Settings.canDrawOverlays(context)
 
-    fun showLock() {
-        if (!fullScreenTimer) return
-        val state = settle()?.state
-        if (state !is LockState.Locked && state !is LockState.EndingEarly) return
-        try {
-            context.startActivity(Intent(context, LockActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION))
-        } catch (e: RuntimeException) {
-            Log.w(TAG, "lock screen launch refused", e)
+    fun showLock(onScreen: Boolean = false) {
+        if (!fullScreenTimer && !onScreen && !lockScreenVisible) return
+        val shows = if (onScreen) {
+            route().showsLock
+        } else {
+            settle()?.state.let { it is LockState.Locked || it is LockState.EndingEarly }
         }
+        if (shows) launch(LockActivity::class.java, "lock screen")
     }
 
     fun syncService(): Boolean {

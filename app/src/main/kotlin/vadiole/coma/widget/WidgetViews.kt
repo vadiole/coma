@@ -40,6 +40,7 @@ internal class WidgetViews(val context: Context) {
     private val rtl = context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
     private val store = ComaApp.engine.store
     private val locale: Locale = context.resources.configuration.locales[0] ?: Locale.getDefault()
+    var keyguard = false
 
     enum class Form { Small, Pill, Big, Row, Tall }
 
@@ -448,7 +449,7 @@ internal class WidgetViews(val context: Context) {
     }
 
     private fun open(views: RemoteViews, status: WidgetStatus) {
-        val intent = if (status.opensLock) {
+        val intent = if (status.opensLock && keyguard) {
             activity(LockActivity::class.java, Intent().addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION), 11)
         } else {
             activity(MainActivity::class.java, Intent(), 12)

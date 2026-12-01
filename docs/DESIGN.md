@@ -173,7 +173,8 @@ Where the build differs from the prototype, and why.
 - A hold cut off by a rotation (the system cancels the touch) keeps its progress for 3 s; touching again continues it.
 - At 393 dp width the 296 dp end shape is a little smaller relative to the screen than in the 360 dp frame.
 - The kept time's units are styled by splitting digits from the rest, so a locale that puts the unit before the number is untested.
-- Done hands over to Start with the system's task switch, not a crossfade: `MainActivity` stays alive behind the lock, so Start is drawn throughout, but a custom animation between two tasks needs a hidden API (`makeCustomTaskAnimation`). After process death `MainActivity` comes back without the splash exit animation, so the plain starting window shows only until the first frame.
+- Unlocked, Done fades the lock layer out over Start inside `MainActivity` (300 ms, colours switch at the midpoint). Over the keyguard, Done in `LockActivity` hands over to `MainActivity` with the system's task switch after the PIN, not a crossfade, since a custom animation between two tasks needs a hidden API (`makeCustomTaskAnimation`).
+- While the lock layer shows, `MainActivity` turns recents screenshots off (FLAG_SECURE below 33) and sets a dark splash theme and task background, so a warm launch shows a plain dark window, never a stale timer frame. The static end screen keeps screenshots on. A cold start after process death with the task kept still gets the manifest's light splash: Android applies the persisted splash theme only to a new task.
 
 **Notification and widgets**
 - The chronometer comes from the system: "04:08" with a leading zero under an hour, where the prototype shows "4:08"; the status bar chip likewise.
