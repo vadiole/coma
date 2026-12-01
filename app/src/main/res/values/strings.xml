@@ -132,7 +132,7 @@
     <string name="card_gap_title">Your last lock was off for %1$s</string>
     <string name="keep_running">Keep the app running</string>
     <string name="offer_title">See the timer full screen</string>
-    <string name="offer_body">See a full-screen timer on your lock screen during a lock.</string>
+    <string name="offer_body">It shows on your lock screen during a lock, with the emergency pause one tap away.</string>
     <string name="offer_turn_on">Turn on</string>
     <string name="offer_never">Don’t ask again</string>
     <!-- "Display over other apps" is the name of this permission page in Android settings. Use Android's own wording. -->
