@@ -337,13 +337,22 @@ class LockScreen(context: Context, private val colors: Colors, private val deleg
         }
     }
 
+    var endLocked = false
+        set(value) {
+            if (field == value) return
+            field = value
+            if (slotAction == Action.Done) slot.change(Kind.Filled, closeLabel(), animate = false)
+        }
+
+    private fun closeLabel() = context.getString(if (endLocked) R.string.unlock else R.string.close)
+
     fun end(finished: LockState.Finished, atZero: Boolean, label: String?, played: Boolean) {
         if (ended) return
         ended = true
         endLabel = label ?: when {
-            finished.kind == EndKind.Early -> context.getString(R.string.ended_early)
-            atZero -> ""
-            else -> context.getString(R.string.ended_at, formatEnd(context, finished.endedAt))
+            finished.kind == EndKind.Early -> context.getString(R.string.ended_early_at, formatEnd(context, finished.endedAt))
+            atZero -> context.getString(R.string.lock_ended)
+            else -> context.getString(R.string.lock_ended_at, formatEnd(context, finished.endedAt))
         }
         val time = formatDuration(context, finished.keptMs)
         kept.setText(time)
@@ -398,23 +407,21 @@ class LockScreen(context: Context, private val colors: Colors, private val deleg
         label.animate().cancel()
         label.text = endLabel
         sub.animate().cancel()
-        sub.text = context.getString(R.string.lock_kept)
-        sub.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+        sub.visibility = GONE
         slot.animate().cancel()
-        slot.change(Kind.Filled, context.getString(R.string.done), animate = false)
+        slot.change(Kind.Filled, closeLabel(), animate = false)
         slotAction = Action.Done
         under.animate().cancel()
         under.alpha = 0f
         under.visibility = INVISIBLE
         note.animate().cancel()
         note.visibility = GONE
-        accessibilityPaneTitle = if (endLabel.isEmpty()) kept.contentDescription.toString() else context.getString(R.string.lock_end_announce, endLabel, keptSpoken)
+        accessibilityPaneTitle = context.getString(R.string.lock_end_announce, endLabel, keptSpoken)
         if (!play) {
             settle()
             return
         }
         label.alpha = 0f
-        sub.alpha = 0f
         slot.alpha = 0f
         slot.isClickable = false
         kept.prepare()
@@ -427,7 +434,6 @@ class LockScreen(context: Context, private val colors: Colors, private val deleg
         waitingToEnter = false
         kept.settle()
         label.alpha = 1f
-        sub.alpha = 1f
         slot.alpha = 1f
         slot.translationY = 0f
         slot.isClickable = true
@@ -447,14 +453,13 @@ class LockScreen(context: Context, private val colors: Colors, private val deleg
         label.animate().alpha(1f).setStartDelay(0L).setDuration(IN_MS).setInterpolator(Motion.decelerate).start()
         kept.play()
         kept.idle = visibleNow
-        sub.animate().alpha(1f).setStartDelay((CAPTION_AT_MS * scale).toLong()).setDuration(CAPTION_FADE_MS).setInterpolator(Motion.fade).start()
         postDelayed({
             slot.isClickable = true
             slot.translationY = dp(RISE)
             slot.animate().alpha(1f).setStartDelay(0L).setDuration(DONE_FADE_MS).setInterpolator(Motion.fade).start()
             rise.value = dp(RISE)
             rise.animateTo(0f)
-        }, ((CAPTION_AT_MS + DONE_AFTER_CAPTION_MS) * scale).toLong())
+        }, (CLOSE_AT_MS * scale).toLong())
     }
 
     private val rise = Motion.spatialDefault.animator(0.5f) { slot.translationY = it }
@@ -516,9 +521,11 @@ class LockScreen(context: Context, private val colors: Colors, private val deleg
             sub.measure(exactly(inner), atMost(height))
             hero.measure(exactly(inner), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
             val region = if (wide) height - bars.top - bars.bottom else height - bars.top - bottomBlock()
-            val fixed = label.measuredHeight + 2 * dp(GAP) + sub.measuredHeight
+            val fixed = label.measuredHeight + dp(GAP) + subBlock()
             kept.measure(atMost(inner), atMost(region - fixed - dp(SHAPE_ROOM)))
         }
+
+        private fun subBlock() = if (sub.visibility == GONE) 0 else dp(GAP) + sub.measuredHeight
 
         private fun underRow() = max(dp(BUTTON), note.measuredHeight)
 
@@ -538,7 +545,7 @@ class LockScreen(context: Context, private val colors: Colors, private val deleg
             place(under, actions - under.measuredWidth / 2, underTop)
             place(note, actions - note.measuredWidth / 2, underTop + (underRow() - note.measuredHeight) / 2)
             val middle = if (ended) kept.measuredHeight else hero.measuredHeight
-            val content = label.measuredHeight + dp(GAP) + middle + dp(GAP) + sub.measuredHeight
+            val content = label.measuredHeight + dp(GAP) + middle + subBlock()
             val region = if (wide) height - bars.top - bars.bottom else slotTop - bars.top
             val pad = if (wide) 0 else (region - content).coerceIn(0, dp(PAD))
             var y = bars.top + max(0, (region - content - pad) / 2)
@@ -566,9 +573,7 @@ class LockScreen(context: Context, private val colors: Colors, private val deleg
         const val ZERO_HOLD_MS = 450L
         const val ZERO_OUT_MS = 160L
         const val ZERO_SCALE = 0.9f
-        const val CAPTION_AT_MS = 280L
-        const val CAPTION_FADE_MS = 240L
-        const val DONE_AFTER_CAPTION_MS = 220L
+        const val CLOSE_AT_MS = 500L
         const val DONE_FADE_MS = 200L
         const val RISE = 12f
     }

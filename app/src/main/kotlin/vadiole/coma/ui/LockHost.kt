@@ -273,6 +273,7 @@ class LockHost(
     }
 
     private fun showEnd(screen: LockScreen, state: LockState.Finished) {
+        screen.endLocked = engine.isKeyguardLocked
         if (screen.ended) return
         while (nav.canPop()) nav.pop()
         val atZero = shownActive && resumed

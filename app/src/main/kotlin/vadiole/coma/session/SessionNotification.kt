@@ -268,7 +268,7 @@ object SessionNotification {
         val notification = Notification.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setColor(ACCENT)
-            .setContentTitle(context.getString(R.string.notification_ended))
+            .setContentTitle(context.getString(R.string.lock_ended))
             .setContentIntent(open(context, ComaApp.engine.keyguardUp))
             .setAutoCancel(true)
             .setOngoing(false)
