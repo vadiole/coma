@@ -1,8 +1,0 @@
-{
-  "name": "coma-store-export",
-  "private": true,
-  "type": "commonjs",
-  "dependencies": {
-    "playwright-core": "1.65.1"
-  }
-}
