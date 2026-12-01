@@ -16,12 +16,8 @@ object Levels {
         }
     }
 
-    fun line(context: Context, preset: Preset, strict: Boolean): CharSequence {
+    fun line(context: Context, preset: Preset): CharSequence {
         val rule = rule(context, preset)
-        return when {
-            strict -> context.say(R.string.start_line_strict, rule)
-            !preset.rules.hasPauses -> context.say(R.string.start_line_calls, rule)
-            else -> context.say(R.string.start_line, rule)
-        }
+        return context.say(if (preset.rules.hasPauses) R.string.start_line else R.string.start_line_calls, rule)
     }
 }

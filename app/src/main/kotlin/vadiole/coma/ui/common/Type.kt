@@ -12,6 +12,7 @@ import android.text.style.ForegroundColorSpan
 import android.text.style.StyleSpan
 import android.text.style.TypefaceSpan
 import android.util.TypedValue
+import android.view.Gravity
 import android.view.View
 import android.widget.TextView
 import kotlin.math.roundToInt
@@ -88,6 +89,16 @@ fun text(context: Context, style: TextStyle, color: Int, resource: Int = 0) = Te
     style(style)
     setTextColor(color)
     if (resource != 0) setText(resource)
+}
+
+fun iconText(context: Context, style: TextStyle, color: Int, icon: Int, resource: Int) = text(context, style, color, resource).apply {
+    val size = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, style.line, resources.displayMetrics).roundToInt()
+    val drawable = context.getDrawable(icon)?.mutate()
+    drawable?.setTint(color)
+    drawable?.setBounds(0, 0, size, size)
+    setCompoundDrawablesRelative(drawable, null, null, null)
+    compoundDrawablePadding = context.dp(8)
+    gravity = Gravity.CENTER_VERTICAL
 }
 
 fun Context.withBold(resource: Int, argument: String, color: Int? = null): CharSequence {

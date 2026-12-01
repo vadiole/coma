@@ -59,6 +59,7 @@ class LockScreen(context: Context, private val colors: Colors, private val deleg
         val slotEnabled: Boolean,
         val under: Action,
         val underLabel: String,
+        val note: String,
     )
 
     private val label = text(context, Type.titleMedium, colors.onSurfaceVariant).apply {
@@ -80,6 +81,11 @@ class LockScreen(context: Context, private val colors: Colors, private val deleg
         alpha = 0f
         visibility = INVISIBLE
         setOnClickListener { act(underAction) }
+    }
+    private val note = text(context, Type.bodyLarge, colors.onSurfaceVariant).apply {
+        gravity = Gravity.CENTER
+        textAlignment = TEXT_ALIGNMENT_CENTER
+        maxLines = 2
     }
     private val body = Body()
 
@@ -142,6 +148,7 @@ class LockScreen(context: Context, private val colors: Colors, private val deleg
                     slotEnabled = enabled,
                     under = if (canEnd) Action.EndEarly else Action.None,
                     underLabel = if (canEnd) res.getString(R.string.lock_end_early) else "",
+                    note = strictNote(state.endEarly),
                 )
             }
             is LockState.Reserved -> Face(
@@ -156,6 +163,7 @@ class LockScreen(context: Context, private val colors: Colors, private val deleg
                 slotEnabled = true,
                 under = Action.KeepLocked,
                 underLabel = res.getString(R.string.keep_locked),
+                note = "",
             )
             is LockState.Paused -> {
                 val pauseShown = !state.endsLock
@@ -178,6 +186,7 @@ class LockScreen(context: Context, private val colors: Colors, private val deleg
                         slotEnabled = true,
                         under = Action.KeepLocked,
                         underLabel = res.getString(R.string.keep_locked),
+                        note = "",
                     )
                 } else {
                     Face(
@@ -192,6 +201,7 @@ class LockScreen(context: Context, private val colors: Colors, private val deleg
                         slotEnabled = true,
                         under = if (canEnd) Action.EndEarly else Action.None,
                         underLabel = if (canEnd) res.getString(R.string.lock_end_early) else "",
+                        note = strictNote(state.endEarly),
                     )
                 }
             }
@@ -207,9 +217,12 @@ class LockScreen(context: Context, private val colors: Colors, private val deleg
                 slotEnabled = true,
                 under = Action.None,
                 underLabel = "",
+                note = "",
             )
         }
     }
+
+    private fun strictNote(endEarly: EndEarly) = if (endEarly is EndEarly.Strict) context.getString(R.string.strict_line) else ""
 
     private fun apply(next: Face, animate: Boolean) {
         val previous = face
@@ -228,6 +241,7 @@ class LockScreen(context: Context, private val colors: Colors, private val deleg
         slotAction = next.slot
         slot.change(next.slotKind, next.slotLabel, next.slotEnabled, motion)
         setUnder(next.under, next.underLabel, motion)
+        swapText(note, next.note, motion)
         val key = next.label + next.hero + next.slot
         if (previous != null && previous.label + previous.hero + previous.slot != key) {
             accessibilityPaneTitle = next.label.ifEmpty { hero.contentDescription?.toString() ?: next.sub }
@@ -349,6 +363,7 @@ class LockScreen(context: Context, private val colors: Colors, private val deleg
             hero.text = formatCountdown(0L)
             fadeOut(slot)
             fadeOut(under)
+            fadeOut(note)
             postDelayed(leaveZero, (ZERO_HOLD_MS * animatorDurationScale).toLong())
         } else {
             showKept(play = true)
@@ -391,6 +406,8 @@ class LockScreen(context: Context, private val colors: Colors, private val deleg
         under.animate().cancel()
         under.alpha = 0f
         under.visibility = INVISIBLE
+        note.animate().cancel()
+        note.visibility = GONE
         accessibilityPaneTitle = if (endLabel.isEmpty()) kept.contentDescription.toString() else context.getString(R.string.lock_end_announce, endLabel, keptSpoken)
         if (!play) {
             settle()
@@ -471,6 +488,7 @@ class LockScreen(context: Context, private val colors: Colors, private val deleg
             addView(sub)
             addView(slot)
             addView(under)
+            addView(note)
             onBars {
                 bars = it
                 requestLayout()
@@ -493,6 +511,7 @@ class LockScreen(context: Context, private val colors: Colors, private val deleg
             val inner = column - 2 * dp(SIDE)
             slot.measure(exactly(inner), exactly(dp(BUTTON)))
             under.measure(exactly(inner), exactly(dp(BUTTON)))
+            note.measure(exactly(inner), atMost(height))
             label.measure(exactly(inner), atMost(height))
             sub.measure(exactly(inner), atMost(height))
             hero.measure(exactly(inner), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
@@ -501,7 +520,9 @@ class LockScreen(context: Context, private val colors: Colors, private val deleg
             kept.measure(atMost(inner), atMost(region - fixed - dp(SHAPE_ROOM)))
         }
 
-        private fun bottomBlock() = dp(BUTTON) * 2 + dp(UNDER_GAP) + dp(SIDE) + bars.bottom
+        private fun underRow() = max(dp(BUTTON), note.measuredHeight)
+
+        private fun bottomBlock() = dp(BUTTON) + underRow() + dp(UNDER_GAP) + dp(SIDE) + bars.bottom
 
         override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
             val width = r - l
@@ -510,11 +531,12 @@ class LockScreen(context: Context, private val colors: Colors, private val deleg
             val half = (width - bars.left - bars.right) / 2
             val center = if (!wide) (bars.left + width - bars.right) / 2 else bars.left + half / 2 + if (rtl) half else 0
             val actions = if (!wide) center else bars.left + half / 2 + if (rtl) 0 else half
-            val buttons = dp(BUTTON) * 2 + dp(UNDER_GAP)
+            val buttons = dp(BUTTON) + underRow() + dp(UNDER_GAP)
             val slotTop = if (wide) bars.top + (height - bars.top - bars.bottom - buttons) / 2 else height - bars.bottom - dp(SIDE) - buttons
             val underTop = slotTop + dp(BUTTON) + dp(UNDER_GAP)
             place(slot, actions - slot.measuredWidth / 2, slotTop)
             place(under, actions - under.measuredWidth / 2, underTop)
+            place(note, actions - note.measuredWidth / 2, underTop + (underRow() - note.measuredHeight) / 2)
             val middle = if (ended) kept.measuredHeight else hero.measuredHeight
             val content = label.measuredHeight + dp(GAP) + middle + dp(GAP) + sub.measuredHeight
             val region = if (wide) height - bars.top - bars.bottom else slotTop - bars.top

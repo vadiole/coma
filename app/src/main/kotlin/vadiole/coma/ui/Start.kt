@@ -36,6 +36,7 @@ import vadiole.coma.ui.common.animatorsEnabled
 import vadiole.coma.ui.common.dp
 import vadiole.coma.ui.common.formatEnd
 import vadiole.coma.ui.common.formatTime
+import vadiole.coma.ui.common.iconText
 import vadiole.coma.ui.common.linear
 import vadiole.coma.ui.common.say
 import vadiole.coma.ui.common.sayDuration
@@ -69,10 +70,11 @@ class StartScreen(
     private val slot = CardSlot(context)
     private val levels = ButtonGroup(context, colors, Presets.all.map { context.getString(it.name) }, Presets.all.indexOf(preset).coerceAtLeast(0)) { index ->
         this.preset = Presets.all[index]
-        line.swap(Levels.line(context, this.preset, strict))
+        line.swap(Levels.line(context, this.preset))
         paint()
     }.apply { contentDescription = context.getString(R.string.emergency_pause) }
     private val line = text(context, Type.bodyMedium, colors.onSurfaceVariant).apply { minHeight = dp(20) }
+    private val strictLine = iconText(context, Type.bodyMedium, colors.onSurfaceVariant, R.drawable.ic_lock, R.string.strict_line).apply { visibility = GONE }
     private val hero = FitText(context, Type.hero, colors.onSurface, smallest = 40f).apply {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         gravity = Gravity.CENTER_HORIZONTAL or Gravity.BOTTOM
@@ -94,7 +96,6 @@ class StartScreen(
     private val button = ActionButton(context, colors, ActionButton.Kind.Filled, ActionButton.Size.Medium)
     private val scroll: ScrollView
     private val column: View
-    private var strict = false
     private var counting = false
     private var reserve = false
     private val minuteTick = Runnable { paint() }
@@ -122,6 +123,7 @@ class StartScreen(
         column.addView(label, linear(top = dp(16), bottom = dp(8)))
         column.addView(levels, linear())
         column.addView(line, linear(top = dp(8)))
+        column.addView(strictLine, linear(top = dp(4)))
         column.addView(hero, linear(top = dp(HERO_GAP)))
         column.addView(until, linear(top = dp(8)))
         column.addView(roller, linear(start = -dp(16), end = -dp(16)))
@@ -161,8 +163,8 @@ class StartScreen(
 
     override fun refresh() {
         val info = engine.startInfo()
-        strict = info.strict
-        line.swap(Levels.line(context, preset, strict))
+        strictLine.visibility = if (info.strict) VISIBLE else GONE
+        line.swap(Levels.line(context, preset))
         if (info.gain != null) reserve = true
         if (!counting) paintTotal(info, pending = info.gain != null)
         slot.show(card(info), animate = isAttachedToWindow && isShown)

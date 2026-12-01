@@ -101,12 +101,13 @@ class UndoScreen(
         } else {
             details.row(context.getString(R.string.until, formatEnd(context, pending.endAt)), startIcon = R.drawable.ic_schedule)
         }
-        val strict = ComaApp.engine.strict
         if (pending.preset.rules.hasPauses) {
-            val rule = if (strict) Levels.line(context, pending.preset, strict = true) else Levels.rule(context, pending.preset)
-            details.row(context.getString(R.string.emergency_pause), rule, startIcon = R.drawable.ic_pause_circle)
+            details.row(context.getString(R.string.emergency_pause), Levels.rule(context, pending.preset), startIcon = R.drawable.ic_pause_circle)
         } else {
-            details.row(context.getString(R.string.no_emergency_pause), context.getString(if (strict) R.string.undo_calls_strict else R.string.undo_calls), startIcon = R.drawable.ic_pause_circle, crossed = true)
+            details.row(context.getString(R.string.no_emergency_pause), context.getString(R.string.undo_calls), startIcon = R.drawable.ic_pause_circle, crossed = true)
+        }
+        if (ComaApp.engine.strict) {
+            details.row(context.getString(R.string.strict_lock), context.getString(R.string.cant_end_early), startIcon = R.drawable.ic_lock)
         }
         column.addView(details, linear(top = dp(32)))
         cancel.setOnClickListener { cancel() }

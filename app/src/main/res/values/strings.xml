@@ -125,7 +125,9 @@
     <string name="level_three">%1$s, 3&#160;times</string>
     <string name="no_emergency_pause">No emergency pause</string>
     <string name="start_line">%1$s.</string>
-    <string name="start_line_strict">%1$s. Can’t end early.</string>
+    <string name="strict_lock">Strict lock</string>
+    <string name="cant_end_early">Can’t end early.</string>
+    <string name="strict_line">Strict lock. Can’t end early.</string>
     <string name="start_line_calls">%1$s. You can still answer calls.</string>
     <string name="start_notice_overlay">Full-screen timer is on</string>
     <string name="start_notice_background">Background use allowed</string>
@@ -171,7 +173,6 @@
 
     <string name="undo_title_until">Locking until %1$s</string>
     <string name="undo_calls">You can still answer calls.</string>
-    <string name="undo_calls_strict">Can’t end early. You can still answer calls.</string>
     <string name="undo_announce_until">Locking in %2$s, until %1$s.</string>
 
     <string name="lock_end_early">End early</string>
