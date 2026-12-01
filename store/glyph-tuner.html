@@ -99,7 +99,7 @@ kbd { font: 11px var(--mono); border: 1px solid var(--line); border-radius: 5px;
 <script>
 const TARGETS = {
     themed: { name: 'Themed icon', vp: 108, file: 'ic_launcher_monochrome', zone: [54, 54, 31] },
-    note: { name: 'Notification icon', vp: 24, file: 'ic_notification', zone: [12, 12, 11.2] },
+    note: { name: 'Notification icon', vp: 24, file: 'ic_notification', zone: [12, 12, 11.2], clip: 'M0,12a12,12 0 1,0 24,0a12,12 0 1,0 -24,0Z' },
 }
 const DEF = {
     themed: { x: 40.7, y: 59.3, scale: 1, ang: -48, head: 'fill', hr: 11.1, squash: 0.29, tail: 'fill', gap: 2, w0: 7.4, len: 38, w1: 12, cap: 0.6, bend: 0, ta: 0.38, streaks: 5, stars: 4, ss: 1.5, sv: 0.3, sstyle: 'dot', seed: 7, sw: 2.2 },
@@ -176,18 +176,18 @@ function build(s, target) {
     }
     return out
 }
-const svgOf = (key, extra = '') => {
+const svgOf = (key, css = '') => {
     const t = TARGETS[key]
-    return `<svg viewBox="0 0 ${t.vp} ${t.vp}" ${extra}>${build(state.g[key], t).map((p) => p.fill
+    return `<svg viewBox="0 0 ${t.vp} ${t.vp}" style="${t.clip ? 'clip-path:circle(50%);' : ''}${css}"><g>${build(state.g[key], t).map((p) => p.fill
         ? `<path d="${p.d}" fill="currentColor" fill-opacity="${p.alpha}"/>`
-        : `<path d="${p.d}" fill="none" stroke="currentColor" stroke-width="${n(p.width)}" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="${p.alpha}"/>`).join('')}</svg>`
+        : `<path d="${p.d}" fill="none" stroke="currentColor" stroke-width="${n(p.width)}" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="${p.alpha}"/>`).join('')}</g></svg>`
 }
 const xmlOf = (key) => {
     const t = TARGETS[key]
     const paths = build(state.g[key], t).map((p) => p.fill
         ? `    <path\n${p.alpha < 1 ? `        android:fillAlpha="${n(p.alpha)}"\n` : ''}        android:fillColor="#FFFFFFFF"\n        android:pathData="${p.d}" />`
         : `    <path\n        android:pathData="${p.d}"\n${p.alpha < 1 ? `        android:strokeAlpha="${n(p.alpha)}"\n` : ''}        android:strokeColor="#FFFFFFFF"\n        android:strokeLineCap="round"\n        android:strokeLineJoin="round"\n        android:strokeWidth="${n(p.width)}" />`)
-    return `<?xml version="1.0" encoding="utf-8"?>\n<vector xmlns:android="http://schemas.android.com/apk/res/android"\n    android:width="${t.vp}dp"\n    android:height="${t.vp}dp"\n    android:viewportWidth="${t.vp}"\n    android:viewportHeight="${t.vp}">\n${paths.join('\n')}\n</vector>\n`
+    return `<?xml version="1.0" encoding="utf-8"?>\n<vector xmlns:android="http://schemas.android.com/apk/res/android"\n    android:width="${t.vp}dp"\n    android:height="${t.vp}dp"\n    android:viewportWidth="${t.vp}"\n    android:viewportHeight="${t.vp}">\n${t.clip ? `    <group>\n    <clip-path android:pathData="${t.clip}" />\n${paths.join('\n')}\n    </group>` : paths.join('\n')}\n</vector>\n`
 }
 
 const stage = document.getElementById('stage'), side = document.getElementById('side')
@@ -198,7 +198,7 @@ function paint() {
     if (key === 'themed') {
         const adaptive = (size, bg, fg, cls = '') => `<div class="ic ${cls}" style="width:${size}px;height:${size}px;background:${bg};color:${fg}">${svgOf('themed')}</div>`
         const original = (size) => `<div class="ic" style="width:${size}px;height:${size}px;background:#000"><img src="render/coma-v3.png" alt=""></div>`
-        const over = `<div class="ic zoom" data-drag style="width:300px;height:300px;background:#000;color:#fff"><img src="render/coma-v3.png" alt="" style="opacity:${state.over ? 0.75 : 0}">${svgOf('themed', `style="opacity:${state.over ? 0.7 : 1}"`)}</div>`
+        const over = `<div class="ic zoom" data-drag style="width:300px;height:300px;background:#000;color:#fff"><img src="render/coma-v3.png" alt="" style="opacity:${state.over ? 0.75 : 0}">${svgOf('themed', `opacity:${state.over ? 0.7 : 1}`)}</div>`
         stage.innerHTML = `
             <div class="rowx"><div class="tile">${over}<span>Drag to move${state.over ? ', over the app icon' : ''}</span></div><div class="tile">${original(300)}<span>App icon</span></div></div>
             <div class="rowx">${PALETTES.map(([bg, fg, name]) => `<div class="tile">${adaptive(132, bg, fg)}<span>${name}</span></div>`).join('')}</div>
@@ -208,7 +208,7 @@ function paint() {
         const card = (tone) => `<div class="note ${tone}"><span class="badge">${glyph}</span><span class="app">Coma</span><span class="t">Locked · Until 21:40</span><span class="big">1:29:21</span></div>`
         stage.innerHTML = `
             <div class="rowx"><div class="tile"><div class="grid24" data-drag style="color:#fff">${glyph}</div><span>24 dp grid, drag to move</span></div>
-            <div class="tile"><div class="sizes">${[48, 32, 24, 18, 14].map((px) => svgOf('note', `style="width:${px}px;height:${px}px"`)).join('')}</div><span>48, 32, 24, 18 and 14 px</span></div></div>
+            <div class="tile"><div class="sizes">${[48, 32, 24, 18, 14].map((px) => svgOf('note', `width:${px}px;height:${px}px`)).join('')}</div><span>48, 32, 24, 18 and 14 px</span></div></div>
             <div class="rowx"><div class="tile"><div class="bar d">9:41 ${glyph}<span class="dots">▲ ◆ ▮</span></div><span>Status bar, dark</span></div><div class="tile"><div class="bar l">9:41 ${glyph}<span class="dots">▲ ◆ ▮</span></div><span>Status bar, light</span></div><div class="tile"><div class="aod">9:41${glyph}</div><span>Always-on display</span></div></div>
             <div class="rowx">${card('d')}${card('l')}</div>`
     }

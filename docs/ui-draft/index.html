@@ -660,8 +660,9 @@ function svg(tag, attrs) {
 }
 const icon = (name, extra) => h('span', { class: 'ms' + (extra ? ' ' + extra : '') }, name)
 function glyph() {
-  const root = svg('svg', { viewBox: '0 0 19.5 10.5', class: 'glyph' })
-  for (const [x, y] of [[0, 0], [10.5, 0], [5.25, 6]]) root.append(svg('rect', { x, y, width: 9, height: 4.5, rx: .56, fill: 'currentColor' }))
+  const root = svg('svg', { viewBox: '0 0 24 24', class: 'glyph', style: 'clip-path:circle(50%)' })
+  root.append(svg('path', { d: 'M7.15,13.03Q14.43,3.12 21.72,-6.8Q27.43,-5.51 29.31,0.04Q20.21,8.32 11.11,16.6Z', fill: 'currentColor', 'fill-opacity': .38 }))
+  root.append(svg('path', { d: 'M6.29,17.97A3.53,3.53 -48 1,0 11.01,12.73A3.53,3.53 -48 1,0 6.29,17.97Z', fill: 'currentColor' }))
   return root
 }
 function whenConnected(el, fn) {
