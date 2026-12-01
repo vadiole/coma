@@ -473,7 +473,9 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
 
     override fun feedback() {
         val subject = Uri.encode(getString(R.string.settings_feedback_subject))
-        val body = Uri.encode("${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}\n\n")
+        val model = if (Build.MODEL.startsWith(Build.MANUFACTURER, ignoreCase = true)) Build.MODEL else "${Build.MANUFACTURER} ${Build.MODEL}"
+        val info = "${getString(R.string.app_name)} ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})\nAndroid ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})\n$model"
+        val body = Uri.encode("$FEEDBACK_DIVIDER\n$info\n$FEEDBACK_DIVIDER\n\n")
         try {
             startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:${SettingsScreen.EMAIL}?subject=$subject&body=$body")))
         } catch (_: ActivityNotFoundException) {
@@ -665,6 +667,7 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
         private const val DEBUG_MAKER = "maker:"
         private const val OVERLAY_SETTLE_MS = 300L
         private const val NOTICE_DELAY_MS = 250L
+        private const val FEEDBACK_DIVIDER = "— — — — — — — —"
         private const val LOCK_IN_MS = 200L
         private const val LOCK_OUT_MS = 300L
         private const val SPLASH_EXIT_MS = 200L
