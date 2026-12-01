@@ -8,7 +8,13 @@ const all = ['lock', 'start', 'undo', 'pause', 'early', 'end', 'widgets', 'priva
 let settings = {}
 try { settings = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'shots.json'), 'utf8')) } catch {}
 const frames = all.filter((id) => !(settings.frames && settings.frames[id] && settings.frames[id].off))
-if (!only) for (const file of fs.readdirSync(out)) if (/^coma-en-\d+-[a-z]+\.png$/.test(file)) fs.rmSync(path.join(out, file))
+for (const file of fs.readdirSync(out)) {
+    const [, number, id] = file.match(/^coma-en-(\d+)-([a-z]+)\.png$/) || []
+    if (!id) continue
+    const at = frames.indexOf(id) + 1
+    if (!at || !only || only.has(id)) fs.rmSync(path.join(out, file))
+    else if (at !== Number(number)) fs.renameSync(path.join(out, file), path.join(out, `coma-en-${at}-${id}.png`))
+}
 ;(async () => {
     const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH })
     for (const [index, id] of frames.entries()) {
