@@ -1517,11 +1517,11 @@ function noteOld(kind, st, open) {
   const custom = NV.t === 'b' && !st.text
   const head = h('div', { class: 'nhead' }, 'Coma', !custom && !st.text && [h('span', { class: 'nmid' }, '·'), noteValue(st, '')])
   if (open && custom) return h('div', { class: 'nc old e', 'data-c': `${kind} notification` }, noteIcon(), noteChev(true), head,
-    h('div', { class: 'nt' }, st.title), noteValue(st, 'nbig'), h('div', { class: 'nmuted' }, st.label), noteTexts(st))
+    h('div', { class: 'n1' }, h('span', { class: 'nt' }, st.title), h('span', { class: 'nmuted' }, h('span', { class: 'nmid' }, '·'), st.label)), noteValue(st, 'nbig'), noteTexts(st))
   if (open) return h('div', { class: 'nc old e', 'data-c': `${kind} notification` }, noteIcon(), noteChev(true), head,
     h('div', { class: 'nt' }, st.title), h('div', { class: 'nmuted' }, st.text || st.label), noteTexts(st) || h('div', { style: 'height:12px' }))
   if (custom) return h('div', { class: 'nc old c', 'data-c': `${kind} notification` }, noteIcon(), noteChev(),
-    h('div', { class: 'ncrow' }, noteValue(st, 'nmed'), h('div', { class: 'ntx' }, h('div', { class: 'nt n1' }, st.title), h('div', { class: 'nmuted n1' }, st.label))))
+    h('div', { class: 'ncrow' }, noteValue(st, 'nmed'), h('div', { class: 'ntx n1' }, h('span', { class: 'nt' }, st.title), h('span', { class: 'nmuted' }, h('span', { class: 'nmid' }, '·'), st.label))))
   return h('div', { class: 'nc old c', 'data-c': `${kind} notification` }, noteIcon(), noteChev(),
     h('div', { class: 'n1' }, h('span', { class: 'nt' }, st.title), !st.text && h('span', { class: 'nsmall' }, h('span', { class: 'nmid' }, '·'), noteValue(st, ''))),
     h('div', { class: 'nmuted n1' }, st.text || st.label))

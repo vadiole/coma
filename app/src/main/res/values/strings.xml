@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">Coma</string>
+    <string name="notification_dot" translatable="false">·</string>
 
     <string name="channel_session">Lock timer</string>
     <string name="channel_session_description">Keep this on Default. On Silent, your lock screen can hide the timer, which ends the lock early.</string>
