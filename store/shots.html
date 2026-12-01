@@ -12,10 +12,29 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: #0e0e11; color: #ddd; font: 13px/1.4 -apple-system, "Inter", sans-serif; }
 body.plain { background: none; }
-#bar { display: flex; gap: 14px; align-items: center; padding: 10px 16px; border-bottom: 1px solid #2a2a31; }
+#bar { display: flex; gap: 14px; align-items: center; padding: 10px 16px; border-bottom: 1px solid #2a2a31; flex-wrap: wrap; }
 #bar kbd { font: 11px ui-monospace, Menlo, monospace; background: #25252b; border-radius: 4px; padding: 1px 5px; margin-right: 4px; }
 #bar .on { color: var(--teal); }
 #stage { display: flex; gap: 24px; padding: 24px; align-items: flex-start; justify-content: center; flex-wrap: wrap; }
+#stage.one .slot { cursor: grab; }
+#stage.all .slot { cursor: pointer; }
+#panel { width: 280px; display: grid; gap: 14px; align-content: start; font-size: 12px; }
+#panel h3 { margin: 0; font-size: 13px; }
+#panel fieldset { border: 1px solid #2a2a31; border-radius: 8px; padding: 10px 12px; margin: 0; display: grid; gap: 8px; }
+#panel legend { color: #8a8a94; padding: 0 4px; }
+#panel label { display: grid; grid-template-columns: 78px 1fr 46px; gap: 8px; align-items: center; }
+#panel label.two { grid-template-columns: 78px 1fr; }
+#panel input[type=range] { width: 100%; }
+#panel select, #panel textarea, #panel button { font: inherit; color: inherit; background: #1b1b20; border: 1px solid #2a2a31; border-radius: 6px; padding: 5px 8px; }
+#panel textarea { width: 100%; min-height: 54px; resize: vertical; }
+#panel button { cursor: pointer; }
+#panel .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+#panel output { text-align: right; color: #8a8a94; font-variant-numeric: tabular-nums; }
+#panel p { margin: 0; color: #8a8a94; }
+#state.dirty { color: #f0b86a; }
+[contenteditable]:focus { outline: 3px dashed rgb(159 220 210 / .7); outline-offset: 10px; }
+.movable { cursor: move; }
+body.plain #panel { display: none; }
 .slot { position: relative; overflow: hidden; border-radius: 6px; }
 body.plain #bar { display: none; }
 body.plain #stage { padding: 0; display: block; }
@@ -27,14 +46,16 @@ body.plain .slot { border-radius: 0; }
 .wide .dodge { background: linear-gradient(90deg, rgb(2 5 6 / .9) 0, rgb(2 5 6 / .82) 560px, rgb(2 5 6 / 0) 860px); }
 .grain { position: absolute; inset: 0; pointer-events: none; background: url("ui/noise.png") 0 0 / 1080px 1920px; mix-blend-mode: overlay; opacity: .18; }
 
-.label { position: absolute; left: 96px; top: 128px; font: 500 26px/1 "Google Sans Code", ui-monospace, monospace; letter-spacing: .14em; color: var(--dim); display: flex; gap: 18px; align-items: center; }
+.label { position: absolute; left: 96px; right: 96px; top: 128px; font: 500 26px/1 "Google Sans Code", ui-monospace, monospace; letter-spacing: .14em; color: var(--dim); display: flex; gap: 18px; align-items: center; }
 .label i { width: 56px; height: 2px; background: currentColor; opacity: .5; }
-.caption { position: absolute; left: 92px; right: 96px; top: 184px; font-size: 92px; line-height: 96px; font-weight: 480; font-variation-settings: "opsz" 96; letter-spacing: -.022em; text-wrap: balance; }
+.caption { position: absolute; left: 92px; right: 96px; top: 184px; white-space: pre-line; font-size: 92px; line-height: 96px; font-weight: 480; font-variation-settings: "opsz" 96; letter-spacing: -.022em; text-wrap: balance; }
 
+.center .label { justify-content: center; }
+.center .caption { text-align: center; left: 96px; }
+.nolabel .label { display: none; }
 .phone { position: absolute; left: 96px; top: 420px; width: 648px; filter: drop-shadow(0 40px 80px rgb(0 0 0 / .7)); }
 .bezel { position: relative; padding: 11px; background: #0c1111; border-radius: 88px; box-shadow: inset 0 0 0 2px rgb(178 232 222 / .2); }
 .bezel img { display: block; width: 100%; border-radius: 77px; }
-.right .phone { left: auto; right: 96px; }
 
 .widgets { position: absolute; left: 96px; top: 430px; width: 680px; display: grid; gap: 56px; }
 .widgets img { display: block; width: 100%; filter: drop-shadow(0 30px 50px rgb(0 0 0 / .6)); }
@@ -50,65 +71,207 @@ body.plain .slot { border-radius: 0; }
 </style>
 </head>
 <body>
-<div id="bar"><b>Store shots</b><span id="keys"></span><span style="margin-left:auto"><kbd>A</kbd>all · <kbd>←</kbd><kbd>→</kbd>step</span></div>
+<div id="bar"><b>Store shots</b><span id="keys"></span><span id="state"></span><span style="margin-left:auto"><kbd>A</kbd>all · <kbd>←</kbd><kbd>→</kbd>step · <kbd>⌘S</kbd>save · drag sky or phone · scroll to zoom sky · click text to edit</span></div>
 <div id="stage"></div>
 <script type="module">
 import { squircleClip } from './js/squircle.js';
-const phone = (shot) => `<div class="phone"><div class="bezel"><img src="ui/${shot}.png"></div></div>`;
-const facts = (rows) => `<div class="facts">${rows.map(([sym, text]) => `<div class="row"><span class="sym">${sym}</span>${text}</div>`).join('')}</div>`;
-const COPY = {
-  lock: 'Lock your phone',
-  start: 'Choose how long',
-  undo: '5 seconds to cancel',
-  pause: 'Emergency pause',
-  early: 'End early after 5 min',
-  end: 'Ends on time',
-  widgets: 'One-tap widgets',
-  privacy: 'Offline, no data',
-  feature: 'Locks your phone for a time you choose',
-};
+const PLATES = ['lock', 'start', 'undo', 'pause', 'early', 'end', 'widgets', 'privacy'];
+const FACTS = [['wifi_off', 'No internet access'], ['person_off', 'No account, no ads'], ['lock', 'Device admin only locks the screen']];
 const FRAMES = [
-  { id: 'lock', plate: [-420, 0], html: () => phone('lock') },
-  { id: 'start', plate: [-420, 0], html: () => phone('start') },
-  { id: 'undo', plate: [-420, 0], html: () => phone('undo') },
-  { id: 'pause', plate: [-420, 0], html: () => phone('pause') },
-  { id: 'early', plate: [-420, 0], html: () => phone('early') },
-  { id: 'end', plate: [-420, 0], html: () => phone('end') },
-  { id: 'widgets', plate: [-420, 0], html: () => `<div class="widgets"><img src="ui/widgets-lock.png"><img src="ui/widgets-presets.png"></div>` },
-  { id: 'privacy', plate: [-420, 0], html: () => `${phone('settings')}${facts([['wifi_off', 'No internet access'], ['person_off', 'No account, no ads'], ['lock', 'Device admin only locks the screen']])}` },
-  { id: 'feature', plate: [0, -262], wide: true, html: () => `<div class="dodge"></div><img class="icon" src="ui/icon.png"><div class="name">Coma</div><div class="line">${COPY.feature}</div>` },
+  { id: 'lock', caption: 'Lock your phone', shot: 'lock' },
+  { id: 'start', caption: 'Choose how long', shot: 'start' },
+  { id: 'undo', caption: '5 seconds to cancel', shot: 'undo' },
+  { id: 'pause', caption: 'Emergency pause', shot: 'pause' },
+  { id: 'early', caption: 'End early after 5 min', shot: 'early' },
+  { id: 'end', caption: 'Ends on time', shot: 'end' },
+  { id: 'widgets', caption: 'One-tap widgets', widgets: true },
+  { id: 'privacy', caption: 'Offline, no data', shot: 'settings', facts: true },
+  { id: 'feature', wide: true },
 ];
 const shots = FRAMES.filter((f) => !f.wide);
+const defaults = (f) => f.wide
+  ? { plate: 'feature', bx: 0, by: -262, bs: 1, name: 'Coma', line: 'Locks your phone for a time you choose' }
+  : { plate: f.id, bx: -420, by: 0, bs: 1, caption: f.caption, size: 92, px: 0, py: 0, pw: f.widgets ? 720 : 700, facts: f.facts ? FACTS.map((r) => r[1]) : undefined };
+const GLOBAL = { align: 'center', label: true };
 const query = new URLSearchParams(location.search);
 const plain = query.has('plain');
+let saved = {};
+try { const r = await fetch('shots.json', { cache: 'no-store' }); if (r.ok) saved = await r.json(); } catch {}
+let draft = null;
+if (!plain) { try { draft = JSON.parse(localStorage.getItem('coma-shots-draft') || 'null'); } catch {} }
+const state = { global: { ...GLOBAL }, frames: {} };
+function adopt(src) {
+  state.global = { ...GLOBAL, ...(src && src.global) };
+  for (const f of FRAMES) state.frames[f.id] = { ...defaults(f), ...(src && src.frames && src.frames[f.id]) };
+}
+adopt(draft || saved);
+let dirty = !!draft && JSON.stringify(draft) !== JSON.stringify(saved);
 let current = Math.max(0, FRAMES.findIndex((f) => f.id === query.get('frame')));
 let all = !plain && !query.has('frame');
 document.body.classList.toggle('plain', plain);
 
+const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const size = (f) => (f.wide ? [1024, 500, 1024] : [1080, 1920, 1920]);
+const ed = plain ? '' : ' contenteditable="plaintext-only" spellcheck="false"';
+
 function body(f) {
-  if (f.wide) return f.html();
+  const s = state.frames[f.id];
+  if (f.wide) return `<div class="dodge"></div><img class="icon" src="ui/icon.png"><div class="name" data-k="name"${ed}>${esc(s.name)}</div><div class="line" data-k="line"${ed}>${esc(s.line)}</div>`;
   const n = shots.indexOf(f) + 1;
-  return `<div class="dodge"></div>${f.html()}<div class="label">${String(n).padStart(2, '0')}<i></i>${String(shots.length).padStart(2, '0')}</div><div class="caption">${COPY[f.id]}</div>`;
+  const main = f.widgets
+    ? `<div class="widgets movable"><img src="ui/widgets-lock.png" draggable="false"><img src="ui/widgets-presets.png" draggable="false"></div>`
+    : `<div class="phone movable"><div class="bezel"><img src="ui/${f.shot}.png" draggable="false"></div></div>`;
+  const facts = f.facts ? `<div class="facts">${s.facts.map((t, i) => `<div class="row"><span class="sym">${FACTS[i][0]}</span><span data-k="facts" data-i="${i}"${ed}>${esc(t)}</span></div>`).join('')}</div>` : '';
+  return `<div class="dodge"></div>${main}${facts}<div class="label">${String(n).padStart(2, '0')}<i></i>${String(shots.length).padStart(2, '0')}</div><div class="caption" data-k="caption"${ed}>${esc(s.caption)}</div>`;
+}
+function clamp(f) {
+  const s = state.frames[f.id], [w, h, base] = size(f);
+  s.bs = Math.max(Math.max(w, h) / base, Math.min(4, s.bs));
+  s.bx = Math.min(0, Math.max(w - base * s.bs, s.bx));
+  s.by = Math.min(0, Math.max(h - base * s.bs, s.by));
+}
+function apply(frame, f) {
+  const s = state.frames[f.id], [w, , base] = size(f);
+  clamp(f);
+  frame.style.backgroundImage = `url(plates/${s.plate}.png)`;
+  frame.style.backgroundSize = `${base * s.bs}px ${base * s.bs}px`;
+  frame.style.backgroundPosition = `${s.bx}px ${s.by}px`;
+  if (f.wide) return;
+  frame.classList.toggle('center', state.global.align === 'center');
+  frame.classList.toggle('nolabel', !state.global.label);
+  const caption = frame.querySelector('.caption'), main = frame.querySelector('.phone, .widgets');
+  caption.style.fontSize = `${s.size}px`;
+  caption.style.lineHeight = `${Math.round(s.size * 1.045)}px`;
+  caption.style.top = state.global.label ? '' : '128px';
+  main.style.width = `${s.pw}px`;
+  main.style.left = `${(state.global.align === 'center' ? (w - s.pw) / 2 : 96) + s.px}px`;
+  main.style.top = `${caption.offsetTop + caption.offsetHeight + 84 + s.py}px`;
+  frame.querySelectorAll('.bezel, .bezel img').forEach((el) => squircleClip(el));
+}
+function scaleOf(f) {
+  const [w, h] = size(f);
+  if (plain) return 1;
+  if (all) return f.wide ? 0.42 : 0.3;
+  return Math.min((innerHeight - 110) / h, (innerWidth - 400) / w);
 }
 function draw() {
   const stage = document.getElementById('stage');
   const list = all ? FRAMES : [FRAMES[current]];
-  const room = innerHeight - 110;
+  stage.className = all ? 'all' : 'one';
   stage.innerHTML = list.map((f) => {
-    const w = f.wide ? 1024 : 1080, h = f.wide ? 500 : 1920;
-    const scale = plain ? 1 : all ? (f.wide ? 0.42 : 0.3) : Math.min(room / h, (innerWidth - 60) / w);
-    const size = f.wide ? 1024 : 1920;
-    const bg = `background-image:url(plates/${f.id}.png);background-size:${size}px ${size}px;background-position:${f.plate[0]}px ${f.plate[1]}px`;
-    return `<div class="slot" style="width:${w * scale}px;height:${h * scale}px"><div class="frame ${f.wide ? 'wide' : ''} ${f.cls || ''}" style="transform:scale(${scale});${bg}">${body(f)}<div class="grain"></div></div></div>`;
-  }).join('');
-  stage.querySelectorAll('.frame').forEach((frame) => {
-    const caption = frame.querySelector('.caption'), shot = frame.querySelector('.phone, .widgets');
-    if (caption && shot) shot.style.top = `${caption.offsetTop + caption.offsetHeight + 84}px`;
+    const [w, h] = size(f), scale = scaleOf(f);
+    return `<div class="slot" data-id="${f.id}" style="width:${w * scale}px;height:${h * scale}px"><div class="frame ${f.wide ? 'wide' : ''}" style="transform:scale(${scale})">${body(f)}<div class="grain"></div></div></div>`;
+  }).join('') + (plain || all ? '' : '<div id="panel"></div>');
+  stage.querySelectorAll('.slot').forEach((slot) => {
+    const f = FRAMES.find((x) => x.id === slot.dataset.id), frame = slot.firstElementChild;
+    apply(frame, f);
+    frame.querySelectorAll('img').forEach((img) => img.complete || img.addEventListener('load', () => apply(frame, f), { once: true }));
+    if (!plain) wire(slot, frame, f);
   });
-  stage.querySelectorAll('.bezel, .bezel img').forEach((el) => squircleClip(el));
+  if (!plain && !all) panel();
   document.getElementById('keys').innerHTML = FRAMES.map((f, i) => `<span class="${!all && i === current ? 'on' : ''}"><kbd>${i + 1}</kbd>${f.id}</span>`).join(' ');
+  status();
+}
+function status(msg) {
+  const el = document.getElementById('state');
+  el.className = dirty ? 'dirty' : '';
+  el.textContent = msg || (dirty ? 'Unsaved changes' : 'Saved');
+}
+function touch() {
+  dirty = true;
+  try { localStorage.setItem('coma-shots-draft', JSON.stringify(state)); } catch {}
+  status();
+}
+function wire(slot, frame, f) {
+  const s = state.frames[f.id];
+  if (all) { slot.addEventListener('click', () => { current = FRAMES.indexOf(f); all = false; draw(); }); return; }
+  frame.addEventListener('input', (e) => {
+    const k = e.target.dataset && e.target.dataset.k;
+    if (!k) return;
+    const text = e.target.innerText.replace(/\n+$/, '');
+    if (k === 'facts') s.facts[+e.target.dataset.i] = text; else s[k] = text;
+    if (k === 'caption') { apply(frame, f); const t = document.querySelector('#panel textarea'); if (t) t.value = text; }
+    touch();
+  });
+  frame.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('[contenteditable]') || e.button) return;
+    const move = e.target.closest('.movable'), k = scaleOf(f);
+    const start = { x: e.clientX, y: e.clientY, bx: s.bx, by: s.by, px: s.px, py: s.py };
+    frame.setPointerCapture(e.pointerId);
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    const drag = (ev) => {
+      const dx = (ev.clientX - start.x) / k, dy = (ev.clientY - start.y) / k;
+      if (move) { s.px = Math.round(start.px + dx); s.py = Math.round(start.py + dy); }
+      else { s.bx = Math.round(start.bx + dx); s.by = Math.round(start.by + dy); }
+      apply(frame, f); sync(); touch();
+    };
+    const up = () => { frame.removeEventListener('pointermove', drag); frame.removeEventListener('pointerup', up); frame.removeEventListener('pointercancel', up); };
+    frame.addEventListener('pointermove', drag); frame.addEventListener('pointerup', up); frame.addEventListener('pointercancel', up);
+    e.preventDefault();
+  });
+  frame.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const k = scaleOf(f), r = frame.getBoundingClientRect();
+    const mx = (e.clientX - r.left) / k, my = (e.clientY - r.top) / k;
+    const next = Math.max(0.2, Math.min(4, s.bs * Math.exp(-e.deltaY * 0.0015)));
+    const [w, h, base] = size(f), min = Math.max(w, h) / base, to = Math.max(min, next);
+    s.bx = Math.round(mx - (mx - s.bx) * (to / s.bs)); s.by = Math.round(my - (my - s.by) * (to / s.bs)); s.bs = +to.toFixed(3);
+    apply(frame, f); sync(); touch();
+  }, { passive: false });
+}
+const RANGES = { bs: [0.5, 4, 0.01, 'Sky zoom'], bx: [-6000, 0, 1, 'Sky x'], by: [-6000, 0, 1, 'Sky y'], size: [56, 128, 1, 'Text size'], pw: [420, 960, 2, 'Size'], px: [-400, 400, 1, 'Move x'], py: [-300, 600, 1, 'Move y'] };
+function row(k) { const [min, max, step, label] = RANGES[k]; return `<label>${label}<input type="range" data-k="${k}" min="${min}" max="${max}" step="${step}"><output data-o="${k}"></output></label>`; }
+function sync() {
+  const s = state.frames[FRAMES[current].id];
+  document.querySelectorAll('#panel input[type=range]').forEach((i) => { i.value = s[i.dataset.k]; });
+  document.querySelectorAll('#panel output').forEach((o) => { o.textContent = s[o.dataset.o]; });
+}
+function panel() {
+  const f = FRAMES[current], s = state.frames[f.id], el = document.getElementById('panel');
+  const frame = document.querySelector('.slot .frame');
+  el.innerHTML = `<h3>${f.id}</h3>
+    <fieldset><legend>Sky</legend>${f.wide ? '' : `<label class="two">Plate<select data-k="plate">${PLATES.map((p) => `<option${p === s.plate ? ' selected' : ''}>${p}</option>`).join('')}</select></label>`}${row('bs')}${row('bx')}${row('by')}</fieldset>
+    ${f.wide ? '' : `<fieldset><legend>Text</legend><textarea data-k="caption">${esc(s.caption)}</textarea>${row('size')}</fieldset>
+    <fieldset><legend>${f.widgets ? 'Widgets' : 'Phone'}</legend>${row('pw')}${row('px')}${row('py')}</fieldset>
+    <fieldset><legend>All screenshots</legend><label class="two">Layout<select data-g="align"><option value="center">Centred</option><option value="left">Left</option></select></label><label class="two">Number<select data-g="label"><option value="1">Show 01 — 08</option><option value="0">Hide</option></select></label></fieldset>`}
+    <div class="btns"><button data-a="save">Save</button><button data-a="reset">Reset this one</button><button data-a="revert">Discard unsaved</button><button data-a="copy">Copy settings</button><button data-a="paste">Paste settings</button></div>
+    <p>Save writes shots.json, which the PNG export reads. Unsaved changes are kept in this browser.</p>`;
+  const ga = el.querySelector('[data-g=align]'), gl = el.querySelector('[data-g=label]');
+  if (ga) { ga.value = state.global.align; gl.value = state.global.label ? '1' : '0'; }
+  sync();
+  el.addEventListener('input', (e) => {
+    const t = e.target;
+    if (t.dataset.g) { state.global[t.dataset.g] = t.dataset.g === 'label' ? t.value === '1' : t.value; }
+    else if (t.dataset.k === 'caption') { s.caption = t.value; frame.querySelector('.caption').innerText = t.value; }
+    else if (t.dataset.k === 'plate') s.plate = t.value;
+    else if (t.dataset.k) s[t.dataset.k] = +t.value;
+    else return;
+    apply(frame, f); sync(); touch();
+  });
+  el.addEventListener('click', async (e) => {
+    const a = e.target.dataset.a;
+    if (a === 'save') save();
+    else if (a === 'reset') { state.frames[f.id] = { ...defaults(f) }; touch(); draw(); }
+    else if (a === 'revert') { try { localStorage.removeItem('coma-shots-draft'); } catch {} adopt(saved); dirty = false; draw(); }
+    else if (a === 'copy') { const j = JSON.stringify(state, null, 2); try { await navigator.clipboard.writeText(j); status('Settings copied'); } catch { prompt('Copy settings', JSON.stringify(state)); } }
+    else if (a === 'paste') { let j; try { j = await navigator.clipboard.readText(); } catch { j = prompt('Paste settings'); } try { adopt(JSON.parse(j)); touch(); draw(); } catch { status('That is not settings JSON'); } }
+  });
+}
+async function save() {
+  try {
+    const r = await fetch('save-shots', { method: 'POST', body: JSON.stringify(state, null, 2) });
+    if (!r.ok) throw new Error(r.status);
+    saved = JSON.parse(JSON.stringify(state)); dirty = false;
+    try { localStorage.removeItem('coma-shots-draft'); } catch {}
+    status('Saved to shots.json');
+  } catch (err) { status('Save failed: restart serve.py, or use Copy settings'); }
 }
 addEventListener('keydown', (e) => {
+  if (plain) return;
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); return; }
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const t = e.target;
+  if (t.isContentEditable || /^(TEXTAREA|SELECT|INPUT)$/.test(t.tagName)) { if (e.key === 'Escape') t.blur(); return; }
   if (e.key >= '1' && e.key <= String(FRAMES.length)) { current = +e.key - 1; all = false; }
   else if (e.key === 'a' || e.key === 'A') all = !all;
   else if (e.key === 'ArrowRight') { current = (current + 1) % FRAMES.length; all = false; }

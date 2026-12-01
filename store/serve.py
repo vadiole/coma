@@ -1,3 +1,4 @@
+import json
 import sys
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -8,6 +9,16 @@ ROOT = Path(__file__).parent
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
+
+    def do_POST(self):
+        if self.path != "/save-shots":
+            self.send_error(404)
+            return
+        data = self.rfile.read(int(self.headers.get("Content-Length", "0")))
+        json.loads(data)
+        (ROOT / "shots.json").write_bytes(data)
+        self.send_response(204)
+        self.end_headers()
 
     def end_headers(self):
         self.send_header("Cache-Control", "no-store")

@@ -2,7 +2,7 @@ const { chromium } = require('playwright-core')
 const path = require('path')
 const out = process.argv[2]
 const only = process.argv[3] && process.argv[3] !== 'all' ? new Set(process.argv[3].split(',')) : null
-const port = process.argv[4] || '8732'
+const port = process.argv[4] || '8733'
 const frames = ['lock', 'start', 'undo', 'pause', 'early', 'end', 'widgets', 'privacy', 'feature']
 ;(async () => {
     const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH })
