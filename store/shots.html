@@ -46,7 +46,7 @@ body.plain .slot { border-radius: 0; }
 .frame { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; overflow: hidden; font-family: "Google Sans Flex", sans-serif; color: var(--ink); background-color: var(--void); background-repeat: no-repeat; }
 .frame.wide { width: 1024px; height: 500px; }
 .dodge { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgb(2 5 6 / .88) 0, rgb(2 5 6 / .8) 300px, rgb(2 5 6 / .45) 440px, rgb(2 5 6 / 0) 620px); }
-.wide .dodge { background: linear-gradient(90deg, rgb(2 5 6 / .9) 0, rgb(2 5 6 / .82) 560px, rgb(2 5 6 / 0) 860px); }
+.wide .dodge { background: linear-gradient(90deg, rgb(2 5 6 / .8) 0, rgb(2 5 6 / .7) 400px, rgb(2 5 6 / 0) 640px); }
 .grain { position: absolute; inset: 0; pointer-events: none; background: url("ui/noise.png") 0 0 / 1080px 1920px; mix-blend-mode: overlay; opacity: .18; }
 
 .label { position: absolute; left: 96px; right: 96px; top: 128px; font: 500 26px/1 "Google Sans Code", ui-monospace, monospace; letter-spacing: .14em; color: var(--dim); display: flex; gap: 18px; align-items: center; }
@@ -73,7 +73,7 @@ body.plain .slot { border-radius: 0; }
 
 .wide .icon { position: absolute; left: 88px; top: 138px; width: 224px; height: 224px; border-radius: 52px; box-shadow: 0 0 0 1.5px rgb(178 232 222 / .2), 0 24px 70px rgb(0 0 0 / .7); }
 .wide .name { position: absolute; left: 360px; top: 150px; font-size: 112px; line-height: 1; font-weight: 480; font-variation-settings: "opsz" 120; letter-spacing: -.035em; }
-.wide .line { position: absolute; left: 364px; top: 290px; width: 420px; font-size: 32px; line-height: 40px; font-weight: 420; color: #c4d8d4; letter-spacing: -.005em; }
+.wide .line { position: absolute; left: 364px; top: 290px; width: 420px; font-size: 32px; line-height: 40px; font-weight: 460; font-variation-settings: "opsz" 96; color: var(--ink); letter-spacing: -.02em; white-space: pre-line; }
 </style>
 </head>
 <body>
@@ -97,8 +97,8 @@ const FRAMES = [
 const shots = FRAMES.filter((f) => !f.wide);
 const used = () => shots.filter((f) => !state.frames[f.id].off);
 const defaults = (f) => f.wide
-  ? { plate: 'feature', bx: 0, by: -262, bs: 1, name: 'Coma', line: 'Locks your phone for a time you choose', lw: 600, ls: 32 }
-  : { plate: f.id, bx: -420, by: 0, bs: 1, caption: f.caption, size: 92, px: 0, py: 0, pw: f.widgets ? 720 : 700, pr: 88, gap: 30, cut: 0, cutAt: 1100, fx: 0, fy: 0, fw: 888, fs: 42, facts: f.facts ? FACTS.map((r) => r[1]) : undefined };
+  ? { plate: 'banner', bx: 0, by: -262, bs: 1, name: 'Coma', line: 'Spend time away\nfrom your phone', lw: 640, ls: 68, lx: 72, ly: 172, icon: false, title: false }
+  : { plate: f.id, bx: -420, by: 0, bs: 1, caption: f.caption, size: 92, px: 0, py: 0, pw: f.widgets ? 720 : 700, pr: 88, gap: 30, cut: 0, cutAt: 1100, pad: 0, fx: 0, fy: 0, fw: 888, fs: 42, facts: f.facts ? FACTS.map((r) => r[1]) : undefined };
 const GLOBAL = { align: 'center', label: true };
 const query = new URLSearchParams(location.search);
 const plain = query.has('plain');
@@ -123,7 +123,7 @@ const ed = plain ? '' : ' contenteditable="plaintext-only" spellcheck="false"';
 
 function body(f) {
   const s = state.frames[f.id];
-  if (f.wide) return `<div class="dodge"></div><img class="icon" src="ui/icon.png"><div class="name" data-k="name"${ed}>${esc(s.name)}</div><div class="line" data-k="line"${ed}>${esc(s.line)}</div>`;
+  if (f.wide) return `<div class="dodge"></div>${s.icon ? '<img class="icon" src="ui/icon.png" draggable="false">' : ''}${s.title ? `<div class="name" data-k="name"${ed}>${esc(s.name)}</div>` : ''}<div class="line movable" data-move="l" data-k="line"${ed}>${esc(s.line)}</div>`;
   const list = used(), n = list.indexOf(f) + 1;
   const main = f.widgets
     ? `<div class="widgets movable">${['lock-1', 'lock-2', 'lock-3', 'presets-1', 'presets-2'].map((n) => `<img src="ui/widgets-${n}.png" draggable="false">`).join('')}</div>`
@@ -143,7 +143,7 @@ function apply(frame, f) {
   frame.style.backgroundImage = `url(plates/${s.plate}.png)`;
   frame.style.backgroundSize = `${base * s.bs}px ${base * s.bs}px`;
   frame.style.backgroundPosition = `${s.bx}px ${s.by}px`;
-  if (f.wide) { const line = frame.querySelector('.line'); line.style.width = `${s.lw}px`; line.style.fontSize = `${s.ls}px`; line.style.lineHeight = `${Math.round(s.ls * 1.25)}px`; return; }
+  if (f.wide) { const line = frame.querySelector('.line'); line.style.width = `${s.lw}px`; line.style.fontSize = `${s.ls}px`; line.style.lineHeight = `${Math.round(s.ls * 1.12)}px`; line.style.left = `${s.lx}px`; line.style.top = `${s.ly}px`; return; }
   frame.classList.toggle('center', state.global.align === 'center');
   frame.classList.toggle('nolabel', !state.global.label);
   const caption = frame.querySelector('.caption'), main = frame.querySelector('.phone, .widgets');
@@ -164,6 +164,8 @@ function apply(frame, f) {
     const nw = img.naturalWidth || 1080, nh = img.naturalHeight || 2230, k = (s.pw - 22) / nw;
     const at = Math.min(s.cutAt, nh - 100), cut = Math.max(0, Math.min(s.cut, nh - at - 100));
     top.style.height = `${at * k}px`;
+    top.style.marginTop = `${s.pad * k}px`;
+    if (img.naturalWidth && !screen.dataset.bg) { const c = document.createElement('canvas'); c.width = c.height = 1; const x = c.getContext('2d'); x.drawImage(img, 4, 4, 1, 1, 0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; screen.dataset.bg = '1'; screen.style.background = `rgb(${d[0]} ${d[1]} ${d[2]})`; }
     bottom.style.height = `${(nh - at - cut) * k}px`;
     bottom.firstElementChild.style.marginTop = `${-(at + cut) * k}px`; }
   main.style.left = `${(state.global.align === 'center' ? (w - s.pw) / 2 : 96) + s.px}px`;
@@ -220,15 +222,16 @@ function wire(slot, frame, f) {
     touch();
   });
   frame.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('[contenteditable]') || e.button) return;
+    if ((e.target.closest('[contenteditable]') && !e.altKey) || e.button) return;
     const move = e.target.closest('.movable'), k = scaleOf(f);
-    const card = move && move.dataset.move === 'f';
-    const start = { x: e.clientX, y: e.clientY, bx: s.bx, by: s.by, px: s.px, py: s.py, fx: s.fx, fy: s.fy };
+    const card = move && move.dataset.move === 'f', text = move && move.dataset.move === 'l';
+    const start = { x: e.clientX, y: e.clientY, bx: s.bx, by: s.by, px: s.px, py: s.py, fx: s.fx, fy: s.fy, lx: s.lx, ly: s.ly };
     frame.setPointerCapture(e.pointerId);
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     const drag = (ev) => {
       const dx = (ev.clientX - start.x) / k, dy = (ev.clientY - start.y) / k;
-      if (card) { s.fx = Math.round(start.fx + dx); s.fy = Math.round(start.fy + dy); }
+      if (text) { s.lx = Math.round(start.lx + dx); s.ly = Math.round(start.ly + dy); }
+      else if (card) { s.fx = Math.round(start.fx + dx); s.fy = Math.round(start.fy + dy); }
       else if (move) { s.px = Math.round(start.px + dx); s.py = Math.round(start.py + dy); }
       else { s.bx = Math.round(start.bx + dx); s.by = Math.round(start.by + dy); }
       apply(frame, f); sync(); touch();
@@ -247,7 +250,7 @@ function wire(slot, frame, f) {
     apply(frame, f); sync(); touch();
   }, { passive: false });
 }
-const RANGES = { bs: [0.5, 4, 0.01, 'Sky zoom'], bx: [-6000, 0, 1, 'Sky x'], by: [-6000, 0, 1, 'Sky y'], size: [56, 128, 1, 'Text size'], pw: [420, 960, 2, 'Size'], pr: [0, 160, 1, 'Corners'], gap: [0, 120, 1, 'Spacing'], cut: [0, 1400, 10, 'Shorten'], fw: [400, 1000, 2, 'Width'], lw: [240, 640, 2, 'Line width'], ls: [22, 48, 1, 'Line size'], fs: [28, 64, 1, 'Text size'], fx: [-300, 300, 1, 'Move x'], fy: [-1300, 200, 1, 'Move y'], cutAt: [200, 2000, 10, 'Cut at'], px: [-400, 400, 1, 'Move x'], py: [-300, 600, 1, 'Move y'] };
+const RANGES = { bs: [0.5, 4, 0.01, 'Sky zoom'], bx: [-6000, 0, 1, 'Sky x'], by: [-6000, 0, 1, 'Sky y'], size: [56, 128, 1, 'Text size'], pw: [420, 960, 2, 'Size'], pr: [0, 160, 1, 'Corners'], gap: [0, 120, 1, 'Spacing'], cut: [0, 1400, 10, 'Shorten'], pad: [0, 240, 2, 'Top padding'], fw: [400, 1000, 2, 'Width'], lw: [240, 980, 2, 'Text width'], ls: [22, 120, 1, 'Text size'], lx: [0, 900, 1, 'Move x'], ly: [0, 460, 1, 'Move y'], fs: [28, 64, 1, 'Text size'], fx: [-300, 300, 1, 'Move x'], fy: [-1300, 200, 1, 'Move y'], cutAt: [200, 2000, 10, 'Cut at'], px: [-400, 400, 1, 'Move x'], py: [-300, 600, 1, 'Move y'] };
 function row(k) { const [min, max, step, label] = RANGES[k]; return `<label>${label}<input type="range" data-k="${k}" min="${min}" max="${max}" step="${step}"><output data-o="${k}"></output></label>`; }
 function sync() {
   const s = state.frames[FRAMES[current].id];
@@ -259,10 +262,10 @@ function panel() {
   const frame = document.querySelector('.slot .frame');
   el.innerHTML = `<h3>${f.id}</h3>
     ${f.wide ? '' : `<label class="two" style="grid-template-columns:auto 1fr;cursor:pointer"><input type="checkbox" data-a="use" ${s.off ? '' : 'checked'}>Include this screenshot in the set</label>`}
-    <fieldset><legend>Sky</legend>${f.wide ? '' : `<label class="two">Plate<select data-k="plate">${PLATES.map((p) => `<option${p === s.plate ? ' selected' : ''}>${p}</option>`).join('')}</select></label>`}${row('bs')}${row('bx')}${row('by')}${f.wide ? '' : '<button data-a="all-sky">Apply sky zoom and position to all</button>'}</fieldset>
+    <fieldset><legend>Sky</legend><label class="two">Plate<select data-k="plate">${(f.wide ? ['banner', 'feature'] : PLATES).map((p) => `<option${p === s.plate ? ' selected' : ''}>${p}</option>`).join('')}</select></label>${row('bs')}${row('bx')}${row('by')}${f.wide ? '' : '<button data-a="all-sky">Apply sky zoom and position to all</button>'}</fieldset>
+    ${f.wide ? `<fieldset><legend>Text</legend><textarea data-k="line">${esc(s.line)}</textarea>${row('ls')}${row('lw')}${row('lx')}${row('ly')}<label class="two" style="grid-template-columns:auto 1fr;cursor:pointer"><input type="checkbox" data-t="icon" ${s.icon ? 'checked' : ''}>Show the icon</label><label class="two" style="grid-template-columns:auto 1fr;cursor:pointer"><input type="checkbox" data-t="title" ${s.title ? 'checked' : ''}>Show the name</label></fieldset>` : ''}
     ${f.wide ? '' : `<fieldset><legend>Text</legend><textarea data-k="caption">${esc(s.caption)}</textarea>${row('size')}<button data-a="all-text">Apply text size to all</button></fieldset>
-    <fieldset><legend>${f.widgets ? 'Widgets' : 'Phone'}</legend>${row('pw')}${f.widgets ? row('gap') : row('pr') + row('cut') + row('cutAt')}${row('px')}${row('py')}<button data-a="all-phone">Apply size and position to all</button></fieldset>
-    ${f.wide ? `<fieldset><legend>Text</legend>${row('lw')}${row('ls')}</fieldset>` : ''}
+    <fieldset><legend>${f.widgets ? 'Widgets' : 'Phone'}</legend>${row('pw')}${f.widgets ? row('gap') : row('pr') + row('pad') + row('cut') + row('cutAt')}${row('px')}${row('py')}<button data-a="all-phone">Apply size and position to all</button></fieldset>
     ${f.facts ? `<fieldset><legend>Card</legend>${s.facts.map((t, i) => `<textarea data-fact="${i}" style="min-height:34px">${esc(t)}</textarea>`).join('')}${row('fw')}${row('fs')}${row('fx')}${row('fy')}</fieldset>` : ''}
     <fieldset><legend>All screenshots</legend><label class="two">Layout<select data-g="align"><option value="center">Centred</option><option value="left">Left</option></select></label><label class="two">Number<select data-g="label"><option value="1">Show 01 — 08</option><option value="0">Hide</option></select></label></fieldset>`}
     <div class="btns"><button data-a="save">Save</button><button data-a="reset">Reset this one</button><button data-a="revert">Discard unsaved</button><button data-a="copy">Copy settings</button><button data-a="paste">Paste settings</button></div>
@@ -272,6 +275,8 @@ function panel() {
   sync();
   el.addEventListener('input', (e) => {
     const t = e.target;
+    if (t.dataset.t) { s[t.dataset.t] = t.checked; touch(); draw(); return; }
+    if (t.dataset.k === 'line') { s.line = t.value; frame.querySelector('.line').innerText = t.value; touch(); return; }
     if (t.dataset.a === 'use') { s.off = !t.checked; touch(); draw(); return; }
     if (t.dataset.g) { state.global[t.dataset.g] = t.dataset.g === 'label' ? t.value === '1' : t.value; }
     else if (t.dataset.fact) { s.facts[+t.dataset.fact] = t.value; frame.querySelector(`[data-k=facts][data-i="${t.dataset.fact}"]`).innerText = t.value; }

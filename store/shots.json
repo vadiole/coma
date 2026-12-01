@@ -9,7 +9,7 @@
       "bx": -146,
       "by": 0,
       "bs": 1.013,
-      "caption": "Take time away from your phone",
+      "caption": "Spend time away from your phone",
       "size": 92,
       "px": 0,
       "py": 21,
@@ -17,7 +17,11 @@
       "pr": 75,
       "gap": 30,
       "cut": 190,
-      "cutAt": 1100
+      "cutAt": 1100,
+      "fx": 0,
+      "fy": 0,
+      "fw": 888,
+      "fs": 42
     },
     "start": {
       "plate": "start",
@@ -32,7 +36,11 @@
       "pr": 75,
       "gap": 30,
       "cut": 0,
-      "cutAt": 1100
+      "cutAt": 1100,
+      "fx": 0,
+      "fy": 0,
+      "fw": 888,
+      "fs": 42
     },
     "undo": {
       "plate": "undo",
@@ -48,6 +56,10 @@
       "gap": 30,
       "cut": 0,
       "cutAt": 1100,
+      "fx": 0,
+      "fy": 0,
+      "fw": 888,
+      "fs": 42,
       "off": true
     },
     "pause": {
@@ -63,7 +75,11 @@
       "pr": 75,
       "gap": 30,
       "cut": 0,
-      "cutAt": 1100
+      "cutAt": 1100,
+      "fx": 0,
+      "fy": 0,
+      "fw": 888,
+      "fs": 42
     },
     "early": {
       "plate": "early",
@@ -78,7 +94,11 @@
       "pr": 75,
       "gap": 30,
       "cut": 0,
-      "cutAt": 1100
+      "cutAt": 1100,
+      "fx": 0,
+      "fy": 0,
+      "fw": 888,
+      "fs": 42
     },
     "end": {
       "plate": "end",
@@ -93,7 +113,11 @@
       "pr": 75,
       "gap": 30,
       "cut": 0,
-      "cutAt": 1100
+      "cutAt": 1100,
+      "fx": 0,
+      "fy": 0,
+      "fw": 888,
+      "fs": 42
     },
     "widgets": {
       "plate": "widgets",
@@ -108,7 +132,11 @@
       "pr": 88,
       "gap": 30,
       "cut": 0,
-      "cutAt": 1100
+      "cutAt": 1100,
+      "fx": 0,
+      "fy": 0,
+      "fw": 888,
+      "fs": 42
     },
     "privacy": {
       "plate": "privacy",
@@ -123,20 +151,30 @@
       "pr": 75,
       "gap": 30,
       "cut": 0,
-      "cutAt": 1100,
+      "cutAt": 1500,
+      "fx": 4,
+      "fy": -49,
+      "fw": 914,
+      "fs": 47,
       "facts": [
         "No internet access",
         "No account, no ads",
-        "Device admin only locks the screen"
+        "Locks the screen via Device admin"
       ]
     },
     "feature": {
-      "plate": "feature",
+      "plate": "banner",
       "bx": 0,
       "by": -262,
       "bs": 1,
       "name": "Coma",
-      "line": "Locks your phone for a time you choose"
+      "line": "Spend time away\nfrom your phone",
+      "lw": 640,
+      "ls": 68,
+      "lx": 72,
+      "ly": 172,
+      "icon": false,
+      "title": false
     }
   }
 }
