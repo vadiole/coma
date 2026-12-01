@@ -1,6 +1,7 @@
 package vadiole.coma.widget
 
 import android.app.Activity
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.util.SizeF
@@ -18,6 +19,8 @@ class WidgetGallery : Activity() {
         super.onCreate(savedInstanceState)
         val colors = Colors.of(this)
         edgeToEdge(colors)
+        val matte = if (intent.hasExtra("matte")) intent.getIntExtra("matte", 0) or 0xFF000000.toInt() else null
+        if (matte != null) window.setBackgroundDrawable(ColorDrawable(matte))
         val now = System.currentTimeMillis()
         val status = when (intent.getStringExtra("status")) {
             "locked" -> WidgetStatus.Locked(now + 92 * 60_000L)
@@ -42,7 +45,7 @@ class WidgetGallery : Activity() {
             }
             val rows = items.maxOf { it.first % 100 + it.second % 100 }
             val home = FrameLayout(this).apply {
-                background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(colors.primaryContainer, colors.secondaryContainer, colors.surfaceContainerHighest)).apply { cornerRadius = dp(28).toFloat() }
+                background = if (matte != null) null else GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(colors.primaryContainer, colors.secondaryContainer, colors.surfaceContainerHighest)).apply { cornerRadius = dp(28).toFloat() }
             }
             for ((position, span, build) in items) {
                 val col = position / 100

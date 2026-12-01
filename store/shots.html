@@ -5,42 +5,48 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Coma store shots</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,300..800&family=Google+Sans+Code:wght@400..600&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=block">
 <style>
-:root { --deep: #04191b; --sea: #0b3134; --glow: #1d5c56; --coma: #7ce8c4; --ink: #fff; }
+:root { --ink: #e6efed; --dim: #8fb3ae; --teal: #9fdcd2; --void: #020506; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: #0e0e11; color: #ddd; font: 13px/1.4 -apple-system, "Inter", sans-serif; }
 body.plain { background: none; }
 #bar { display: flex; gap: 14px; align-items: center; padding: 10px 16px; border-bottom: 1px solid #2a2a31; }
 #bar kbd { font: 11px ui-monospace, Menlo, monospace; background: #25252b; border-radius: 4px; padding: 1px 5px; margin-right: 4px; }
-#bar .on { color: var(--coma); }
+#bar .on { color: var(--teal); }
 #stage { display: flex; gap: 24px; padding: 24px; align-items: flex-start; justify-content: center; flex-wrap: wrap; }
 .slot { position: relative; overflow: hidden; border-radius: 6px; }
 body.plain #bar { display: none; }
 body.plain #stage { padding: 0; display: block; }
 body.plain .slot { border-radius: 0; }
 
-.frame { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; overflow: hidden; font-family: "Google Sans Flex", sans-serif; color: var(--ink);
-  background: radial-gradient(1200px 900px at 50% 8%, var(--glow) 0%, var(--sea) 45%, var(--deep) 100%); }
-.frame::before { content: ""; position: absolute; inset: 0; background: url("ui/noise.png") 0 0 / 1080px 1920px; opacity: .35; pointer-events: none; }
-.frame.wide { width: 1024px; height: 500px; background: radial-gradient(700px 460px at 24% 50%, var(--glow) 0%, var(--sea) 55%, var(--deep) 100%); }
-.frame.wide::before { background-size: 1080px 1920px; }
-.caption { position: absolute; left: 60px; right: 60px; top: 140px; text-align: center; font-size: 96px; line-height: 104px; font-weight: 700; letter-spacing: -1.5px; text-wrap: balance; }
-.phone { position: absolute; left: 50%; top: 340px; width: 680px; transform: translateX(-50%); filter: drop-shadow(0 40px 60px rgb(0 0 0 / .55)); }
-.bezel { padding: 12px; background: linear-gradient(160deg, #2c3634, #121716 40%, #0d1110); border-radius: 92px; box-shadow: inset 0 0 0 3px rgb(255 255 255 / .16); }
-.bezel img { display: block; width: 100%; border-radius: 80px; }
+.frame { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; overflow: hidden; font-family: "Google Sans Flex", sans-serif; color: var(--ink); background-color: var(--void); background-repeat: no-repeat; }
+.frame.wide { width: 1024px; height: 500px; }
+.dodge { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgb(2 5 6 / .88) 0, rgb(2 5 6 / .8) 300px, rgb(2 5 6 / .45) 440px, rgb(2 5 6 / 0) 620px); }
+.wide .dodge { background: linear-gradient(90deg, rgb(2 5 6 / .9) 0, rgb(2 5 6 / .82) 560px, rgb(2 5 6 / 0) 860px); }
+.grain { position: absolute; inset: 0; pointer-events: none; background: url("ui/noise.png") 0 0 / 1080px 1920px; mix-blend-mode: overlay; opacity: .18; }
 
-.widgets { position: absolute; left: 50%; top: 350px; width: 760px; transform: translateX(-50%); display: grid; gap: 44px; filter: drop-shadow(0 40px 60px rgb(0 0 0 / .5)); }
-.widgets img { display: block; width: 100%; border-radius: 64px; }
-.facts { position: absolute; left: 70px; right: 70px; bottom: 120px; background: rgb(4 25 27 / .92); border: 2px solid rgb(124 232 196 / .3); border-radius: 48px; padding: 18px 44px; box-shadow: 0 40px 100px rgb(0 0 0 / .6); backdrop-filter: blur(20px); }
-.facts .row { display: flex; align-items: center; gap: 26px; padding: 26px 0; font-size: 44px; font-weight: 500; }
-.facts .row + .row { border-top: 2px solid rgb(255 255 255 / .08); }
-.sym { font-family: "Material Symbols Rounded"; font-size: 56px; font-variation-settings: "FILL" 1; color: var(--coma); flex: none; }
+.label { position: absolute; left: 96px; top: 128px; font: 500 26px/1 "Google Sans Code", ui-monospace, monospace; letter-spacing: .14em; color: var(--dim); display: flex; gap: 18px; align-items: center; }
+.label i { width: 56px; height: 2px; background: currentColor; opacity: .5; }
+.caption { position: absolute; left: 92px; right: 96px; top: 184px; font-size: 92px; line-height: 96px; font-weight: 480; font-variation-settings: "opsz" 96; letter-spacing: -.022em; text-wrap: balance; }
 
-.wide .icon { position: absolute; left: 132px; top: 130px; width: 240px; height: 240px; border-radius: 58px; box-shadow: 0 24px 70px rgb(0 0 0 / .6); }
-.wide .name { position: absolute; left: 430px; top: 150px; font-size: 96px; line-height: 1; font-weight: 700; letter-spacing: -1px; }
-.wide .line { position: absolute; left: 434px; top: 272px; width: 480px; font-size: 38px; line-height: 48px; font-weight: 500; opacity: .88; }
+.phone { position: absolute; left: 96px; top: 420px; width: 648px; filter: drop-shadow(0 40px 80px rgb(0 0 0 / .7)); }
+.bezel { position: relative; padding: 11px; background: #0c1111; border-radius: 88px; box-shadow: inset 0 0 0 2px rgb(178 232 222 / .2); }
+.bezel img { display: block; width: 100%; border-radius: 77px; }
+.right .phone { left: auto; right: 96px; }
+
+.widgets { position: absolute; left: 96px; top: 430px; width: 680px; display: grid; gap: 56px; }
+.widgets img { display: block; width: 100%; filter: drop-shadow(0 30px 50px rgb(0 0 0 / .6)); }
+
+.facts { position: absolute; left: 96px; right: 96px; bottom: 132px; background: rgb(3 8 9 / .86); border: 2px solid rgb(178 232 222 / .16); border-radius: 44px; padding: 14px 44px; box-shadow: 0 40px 100px rgb(0 0 0 / .7); backdrop-filter: blur(24px); }
+.facts .row { display: flex; align-items: center; gap: 26px; padding: 26px 0; font-size: 42px; font-weight: 450; letter-spacing: -.01em; }
+.facts .row + .row { border-top: 2px solid rgb(255 255 255 / .07); }
+.sym { font-family: "Material Symbols Rounded"; font-size: 52px; font-variation-settings: "FILL" 0, "wght" 400; color: var(--teal); flex: none; }
+
+.wide .icon { position: absolute; left: 88px; top: 138px; width: 224px; height: 224px; border-radius: 52px; box-shadow: 0 0 0 1.5px rgb(178 232 222 / .2), 0 24px 70px rgb(0 0 0 / .7); }
+.wide .name { position: absolute; left: 360px; top: 150px; font-size: 112px; line-height: 1; font-weight: 480; font-variation-settings: "opsz" 120; letter-spacing: -.035em; }
+.wide .line { position: absolute; left: 364px; top: 290px; width: 420px; font-size: 32px; line-height: 40px; font-weight: 420; color: #c4d8d4; letter-spacing: -.005em; }
 </style>
 </head>
 <body>
@@ -62,23 +68,28 @@ const COPY = {
   feature: 'Locks your phone for a time you choose',
 };
 const FRAMES = [
-  { id: 'lock', name: 'Lock', html: () => `<div class="caption">${COPY.lock}</div>${phone('lock')}` },
-  { id: 'start', name: 'Start', html: () => `<div class="caption">${COPY.start}</div>${phone('start')}` },
-  { id: 'undo', name: 'Undo', html: () => `<div class="caption">${COPY.undo}</div>${phone('undo')}` },
-  { id: 'pause', name: 'Pause', html: () => `<div class="caption">${COPY.pause}</div>${phone('pause')}` },
-  { id: 'early', name: 'End early', html: () => `<div class="caption">${COPY.early}</div>${phone('early')}` },
-  { id: 'end', name: 'End', html: () => `<div class="caption">${COPY.end}</div>${phone('end')}` },
-  { id: 'widgets', name: 'Widgets', html: () => `<div class="caption">${COPY.widgets}</div><div class="widgets"><img src="ui/widgets-lock.png"><img src="ui/widgets-presets.png"></div>` },
-  { id: 'privacy', name: 'Privacy', html: () => `<div class="caption">${COPY.privacy}</div>${phone('settings')}
-    ${facts([['wifi_off', 'No internet access'], ['person_off', 'No account, no ads'], ['lock', 'Device admin only locks the screen']])}` },
-  { id: 'feature', name: 'Feature graphic', wide: true, html: () => `<img class="icon" src="ui/icon.png"><div class="name">Coma</div><div class="line">${COPY.feature}</div>` },
+  { id: 'lock', plate: [-420, 0], html: () => phone('lock') },
+  { id: 'start', plate: [-420, 0], html: () => phone('start') },
+  { id: 'undo', plate: [-420, 0], html: () => phone('undo') },
+  { id: 'pause', plate: [-420, 0], html: () => phone('pause') },
+  { id: 'early', plate: [-420, 0], html: () => phone('early') },
+  { id: 'end', plate: [-420, 0], html: () => phone('end') },
+  { id: 'widgets', plate: [-420, 0], html: () => `<div class="widgets"><img src="ui/widgets-lock.png"><img src="ui/widgets-presets.png"></div>` },
+  { id: 'privacy', plate: [-420, 0], html: () => `${phone('settings')}${facts([['wifi_off', 'No internet access'], ['person_off', 'No account, no ads'], ['lock', 'Device admin only locks the screen']])}` },
+  { id: 'feature', plate: [0, -262], wide: true, html: () => `<div class="dodge"></div><img class="icon" src="ui/icon.png"><div class="name">Coma</div><div class="line">${COPY.feature}</div>` },
 ];
+const shots = FRAMES.filter((f) => !f.wide);
 const query = new URLSearchParams(location.search);
 const plain = query.has('plain');
 let current = Math.max(0, FRAMES.findIndex((f) => f.id === query.get('frame')));
 let all = !plain && !query.has('frame');
 document.body.classList.toggle('plain', plain);
 
+function body(f) {
+  if (f.wide) return f.html();
+  const n = shots.indexOf(f) + 1;
+  return `<div class="dodge"></div>${f.html()}<div class="label">${String(n).padStart(2, '0')}<i></i>${String(shots.length).padStart(2, '0')}</div><div class="caption">${COPY[f.id]}</div>`;
+}
 function draw() {
   const stage = document.getElementById('stage');
   const list = all ? FRAMES : [FRAMES[current]];
@@ -86,14 +97,16 @@ function draw() {
   stage.innerHTML = list.map((f) => {
     const w = f.wide ? 1024 : 1080, h = f.wide ? 500 : 1920;
     const scale = plain ? 1 : all ? (f.wide ? 0.42 : 0.3) : Math.min(room / h, (innerWidth - 60) / w);
-    return `<div class="slot" style="width:${w * scale}px;height:${h * scale}px"><div class="frame ${f.wide ? 'wide' : ''}" style="transform:scale(${scale})">${f.html()}</div></div>`;
+    const size = f.wide ? 1024 : 1920;
+    const bg = `background-image:url(plates/${f.id}.png);background-size:${size}px ${size}px;background-position:${f.plate[0]}px ${f.plate[1]}px`;
+    return `<div class="slot" style="width:${w * scale}px;height:${h * scale}px"><div class="frame ${f.wide ? 'wide' : ''} ${f.cls || ''}" style="transform:scale(${scale});${bg}">${body(f)}<div class="grain"></div></div></div>`;
   }).join('');
   stage.querySelectorAll('.frame').forEach((frame) => {
-    const caption = frame.querySelector('.caption'), shot = frame.querySelector('.phone');
-    if (caption && shot) shot.style.top = `${caption.offsetTop + caption.offsetHeight + 96}px`;
+    const caption = frame.querySelector('.caption'), shot = frame.querySelector('.phone, .widgets');
+    if (caption && shot) shot.style.top = `${caption.offsetTop + caption.offsetHeight + 84}px`;
   });
   stage.querySelectorAll('.bezel, .bezel img').forEach((el) => squircleClip(el));
-  document.getElementById('keys').innerHTML = FRAMES.map((f, i) => `<span class="${!all && i === current ? 'on' : ''}"><kbd>${i + 1}</kbd>${f.name}</span>`).join(' ');
+  document.getElementById('keys').innerHTML = FRAMES.map((f, i) => `<span class="${!all && i === current ? 'on' : ''}"><kbd>${i + 1}</kbd>${f.id}</span>`).join(' ');
 }
 addEventListener('keydown', (e) => {
   if (e.key >= '1' && e.key <= String(FRAMES.length)) { current = +e.key - 1; all = false; }
@@ -104,6 +117,7 @@ addEventListener('keydown', (e) => {
   draw();
 });
 addEventListener('resize', draw);
+await document.fonts.ready;
 draw();
 </script>
 </body>
