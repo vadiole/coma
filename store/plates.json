@@ -7,7 +7,7 @@
   "plates": [
     {
       "name": "lock",
-      "res": 1920,
+      "res": 3840,
       "field": 2600,
       "film": {
         "seed": 7310,
@@ -21,7 +21,7 @@
     },
     {
       "name": "start",
-      "res": 1920,
+      "res": 3840,
       "field": 2600,
       "film": {
         "seed": 20417,
@@ -36,7 +36,7 @@
     },
     {
       "name": "undo",
-      "res": 1920,
+      "res": 3840,
       "field": 2600,
       "film": {
         "seed": 88123,
@@ -52,7 +52,7 @@
     },
     {
       "name": "pause",
-      "res": 1920,
+      "res": 3840,
       "field": 2600,
       "film": {
         "seed": 5150,
@@ -69,7 +69,7 @@
     },
     {
       "name": "early",
-      "res": 1920,
+      "res": 3840,
       "field": 2600,
       "film": {
         "seed": 61209,
@@ -88,7 +88,7 @@
     },
     {
       "name": "end",
-      "res": 1920,
+      "res": 3840,
       "field": 2600,
       "film": {
         "seed": 33018,
@@ -102,7 +102,7 @@
     },
     {
       "name": "widgets",
-      "res": 1920,
+      "res": 3840,
       "field": 2600,
       "film": {
         "seed": 40961,
@@ -118,7 +118,7 @@
     },
     {
       "name": "privacy",
-      "res": 1920,
+      "res": 3840,
       "field": 2600,
       "film": {
         "seed": 12873,
