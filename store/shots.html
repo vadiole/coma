@@ -54,8 +54,9 @@ body.plain .slot { border-radius: 0; }
 .center .caption { text-align: center; left: 96px; }
 .nolabel .label { display: none; }
 .phone { position: absolute; left: 96px; top: 420px; width: 648px; filter: drop-shadow(0 40px 80px rgb(0 0 0 / .7)); }
-.bezel { position: relative; padding: 11px; background: #0c1111; border-radius: 88px; box-shadow: inset 0 0 0 2px rgb(178 232 222 / .2); }
-.bezel img { display: block; width: 100%; border-radius: 77px; }
+.bezel { position: relative; padding: 11px; background: #2d3c3a; border-radius: 88px; }
+.rim { position: absolute; inset: 2px; background: #0c1111; border-radius: 86px; }
+.bezel img { position: relative; display: block; width: 100%; border-radius: 77px; }
 
 .widgets { position: absolute; left: 96px; top: 430px; width: 680px; display: grid; gap: 56px; }
 .widgets img { display: block; width: 100%; filter: drop-shadow(0 30px 50px rgb(0 0 0 / .6)); }
@@ -120,7 +121,7 @@ function body(f) {
   const n = shots.indexOf(f) + 1;
   const main = f.widgets
     ? `<div class="widgets movable"><img src="ui/widgets-lock.png" draggable="false"><img src="ui/widgets-presets.png" draggable="false"></div>`
-    : `<div class="phone movable"><div class="bezel"><img src="ui/${f.shot}.png" draggable="false"></div></div>`;
+    : `<div class="phone movable"><div class="bezel"><div class="rim"></div><img src="ui/${f.shot}.png" draggable="false"></div></div>`;
   const facts = f.facts ? `<div class="facts">${s.facts.map((t, i) => `<div class="row"><span class="sym">${FACTS[i][0]}</span><span data-k="facts" data-i="${i}"${ed}>${esc(t)}</span></div>`).join('')}</div>` : '';
   return `<div class="dodge"></div>${main}${facts}<div class="label">${String(n).padStart(2, '0')}<i></i>${String(shots.length).padStart(2, '0')}</div><div class="caption" data-k="caption"${ed}>${esc(s.caption)}</div>`;
 }
@@ -145,10 +146,10 @@ function apply(frame, f) {
   caption.style.top = state.global.label ? '' : '128px';
   main.style.width = `${s.pw}px`;
   const bezel = frame.querySelector('.bezel');
-  if (bezel) { bezel.style.borderRadius = `${s.pr}px`; bezel.firstElementChild.style.borderRadius = `${Math.max(0, s.pr - 11)}px`; }
+  if (bezel) { bezel.style.borderRadius = `${s.pr}px`; bezel.querySelector('.rim').style.borderRadius = `${Math.max(0, s.pr - 2)}px`; bezel.querySelector('img').style.borderRadius = `${Math.max(0, s.pr - 11)}px`; }
   main.style.left = `${(state.global.align === 'center' ? (w - s.pw) / 2 : 96) + s.px}px`;
   main.style.top = `${caption.offsetTop + caption.offsetHeight + 84 + s.py}px`;
-  frame.querySelectorAll('.bezel, .bezel img').forEach((el) => squircleClip(el));
+  frame.querySelectorAll('.bezel, .rim, .bezel img').forEach((el) => squircleClip(el));
 }
 function scaleOf(f) {
   const [w, h] = size(f);
