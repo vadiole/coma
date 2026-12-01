@@ -75,7 +75,7 @@
     <string name="kit_dismiss">Dismiss</string>
     <string name="kit_not_now">Not now</string>
     <string name="welcome_title">Take time away from your phone</string>
-    <string name="welcome_body_1">Lock it for a work block, a dinner or the night. Until the time is up, it locks again each time you unlock it.</string>
+    <string name="welcome_body_1">Lock it for a few hours of work, a dinner or the night. Until the time is up, it stays locked.</string>
     <string name="welcome_body_2">You can still answer calls and make emergency calls. Before each lock, you choose how often you can take an emergency pause. You can also end a lock early after a %1$s wait.</string>
     <string name="welcome_action">Choose how long</string>
 
