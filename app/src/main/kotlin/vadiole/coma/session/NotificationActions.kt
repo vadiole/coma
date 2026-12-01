@@ -5,7 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import vadiole.coma.ComaApp
-import vadiole.coma.ui.LockActivity
+import vadiole.coma.LockActivity
 
 class NotificationActions : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {

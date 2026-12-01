@@ -13,9 +13,9 @@ import android.os.SystemClock
 import android.util.Log
 import android.widget.RemoteViews
 import vadiole.coma.ComaApp
+import vadiole.coma.LockActivity
+import vadiole.coma.MainActivity
 import vadiole.coma.R
-import vadiole.coma.ui.LockActivity
-import vadiole.coma.ui.MainActivity
 import vadiole.coma.ui.common.Copy
 import vadiole.coma.ui.common.formatEnd
 import vadiole.coma.ui.common.say

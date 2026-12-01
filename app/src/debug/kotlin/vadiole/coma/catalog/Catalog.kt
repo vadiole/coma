@@ -10,31 +10,31 @@ import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.LinearLayout
 import android.widget.TextView
 import vadiole.coma.R
-import vadiole.coma.ui.kit.DurationRoller
-import vadiole.coma.ui.kit.ActionButton
-import vadiole.coma.ui.kit.Badge
-import vadiole.coma.ui.kit.ButtonGroup
-import vadiole.coma.ui.kit.Card
-import vadiole.coma.ui.kit.Colors
-import vadiole.coma.ui.kit.Cookie
-import vadiole.coma.ui.kit.HoldButton
-import vadiole.coma.ui.kit.Icon
-import vadiole.coma.ui.kit.IconButton
-import vadiole.coma.ui.kit.Link
-import vadiole.coma.ui.kit.ListGroup
-import vadiole.coma.ui.kit.ListRow
-import vadiole.coma.ui.kit.RoundDrawable
-import vadiole.coma.ui.kit.Scaffold
-import vadiole.coma.ui.kit.Screen
-import vadiole.coma.ui.kit.Sheet
-import vadiole.coma.ui.kit.StepList
-import vadiole.coma.ui.kit.TextStyle
-import vadiole.coma.ui.kit.Toggle
-import vadiole.coma.ui.kit.TopBar
-import vadiole.coma.ui.kit.Type
-import vadiole.coma.ui.kit.bolded
-import vadiole.coma.ui.kit.linked
-import vadiole.coma.ui.kit.text
+import vadiole.coma.ui.common.ActionButton
+import vadiole.coma.ui.common.Badge
+import vadiole.coma.ui.common.ButtonGroup
+import vadiole.coma.ui.common.Card
+import vadiole.coma.ui.common.Colors
+import vadiole.coma.ui.common.Cookie
+import vadiole.coma.ui.common.DurationRoller
+import vadiole.coma.ui.common.HoldButton
+import vadiole.coma.ui.common.Icon
+import vadiole.coma.ui.common.IconButton
+import vadiole.coma.ui.common.Link
+import vadiole.coma.ui.common.ListGroup
+import vadiole.coma.ui.common.ListRow
+import vadiole.coma.ui.common.RoundDrawable
+import vadiole.coma.ui.common.Scaffold
+import vadiole.coma.ui.common.Screen
+import vadiole.coma.ui.common.Sheet
+import vadiole.coma.ui.common.StepList
+import vadiole.coma.ui.common.TextStyle
+import vadiole.coma.ui.common.Toggle
+import vadiole.coma.ui.common.TopBar
+import vadiole.coma.ui.common.Type
+import vadiole.coma.ui.common.applyBold
+import vadiole.coma.ui.common.setTextWithLink
+import vadiole.coma.ui.common.text
 import kotlin.math.roundToInt
 
 private fun View.px(value: Int) = (value * resources.displayMetrics.density).roundToInt()
@@ -51,7 +51,7 @@ private fun View.pressedSample() = post { isPressed = true }
 
 private fun ListGroup.switchRow(title: Int, sub: Int): ListRow {
     lateinit var row: ListRow
-    row = row(context.getString(title), context.getString(sub), trailing = ListRow.Trailing.Switch) { row.checked = !row.checked }
+    row = row(context.getString(title), context.getString(sub), end = ListRow.End.Switch) { row.checked = !row.checked }
     return row
 }
 
@@ -263,16 +263,16 @@ class CatalogScreen(private val activity: CatalogActivity) : Screen(activity, ac
         overlay.checked = true
         add(toggles)
         val single = ListGroup(context, colors)
-        single.row(context.getString(R.string.catalog_uninstall), trailing = ListRow.Trailing.Chevron) {}
+        single.row(context.getString(R.string.catalog_uninstall), end = ListRow.End.Chevron) {}
         add(single, top = 16)
         val links = ListGroup(context, colors)
-        links.row(context.getString(R.string.catalog_privacy), trailing = ListRow.Trailing.External) {}
-        links.row(context.getString(R.string.catalog_rate), trailing = ListRow.Trailing.External) {}.pressedSample()
-        links.row(context.getString(R.string.catalog_feedback), trailing = ListRow.Trailing.External) {}
+        links.row(context.getString(R.string.catalog_privacy), end = ListRow.End.External) {}
+        links.row(context.getString(R.string.catalog_rate), end = ListRow.End.External) {}.pressedSample()
+        links.row(context.getString(R.string.catalog_feedback), end = ListRow.End.External) {}
         add(links, top = 16)
         val details = ListGroup(context, colors)
-        details.row(context.getString(R.string.catalog_until), lead = R.drawable.ic_schedule)
-        details.row(context.getString(R.string.catalog_pause), context.getString(R.string.catalog_pause_rule), lead = R.drawable.ic_pause_circle)
+        details.row(context.getString(R.string.catalog_until), startIcon = R.drawable.ic_schedule)
+        details.row(context.getString(R.string.catalog_pause), context.getString(R.string.catalog_pause_rule), startIcon = R.drawable.ic_pause_circle)
         add(details, top = 16)
     }
 
@@ -316,7 +316,7 @@ class CatalogScreen(private val activity: CatalogActivity) : Screen(activity, ac
         add(list)
         add(Link(context, colors, R.string.catalog_link) {}, params = params(WRAP_CONTENT))
         val inline = text(context, Type.bodyMedium, colors.onSurfaceVariant)
-        inline.linked(R.string.catalog_made_by, context.getString(R.string.catalog_author), colors.primary) {}
+        inline.setTextWithLink(R.string.catalog_made_by, context.getString(R.string.catalog_author), colors.primary) {}
         add(inline)
     }
 
@@ -410,7 +410,7 @@ class SetupSample(private val activity: CatalogActivity) : Screen(activity, acti
         page.column.addView(badge, params(px(72), px(72), top = px(16)))
         page.column.addView(text(context, Type.headlineLarge.emphasized(), colors.onSurface, R.string.catalog_setup_title).apply { isAccessibilityHeading = true }, params(top = px(24)))
         page.column.addView(text(context, Type.bodyLarge, colors.onSurfaceVariant, R.string.catalog_setup_body_1), params(top = px(12)))
-        page.column.addView(text(context, Type.bodyLarge, colors.onSurfaceVariant).apply { text = context.getText(R.string.catalog_setup_body_2).bolded(colors.onSurface) }, params(top = px(12)))
+        page.column.addView(text(context, Type.bodyLarge, colors.onSurfaceVariant).apply { text = context.getText(R.string.catalog_setup_body_2).applyBold(colors.onSurface) }, params(top = px(12)))
         val allow = ActionButton(context, colors, ActionButton.Kind.Filled, ActionButton.Size.Medium, R.string.catalog_open_settings)
         allow.setOnClickListener { activity.nav.push(CatalogRoute.Settings) }
         val later = ActionButton(context, colors, ActionButton.Kind.Text, ActionButton.Size.Medium, R.string.kit_not_now)
@@ -432,17 +432,17 @@ class SettingsSample(private val activity: CatalogActivity) : Screen(activity, a
         toggles.switchRow(R.string.catalog_overlay, R.string.catalog_overlay_sub)
         page.column.addView(toggles, params(top = px(8)))
         val uninstall = ListGroup(context, colors)
-        uninstall.row(context.getString(R.string.catalog_uninstall), trailing = ListRow.Trailing.Chevron) {}
+        uninstall.row(context.getString(R.string.catalog_uninstall), end = ListRow.End.Chevron) {}
         page.column.addView(uninstall, params(top = px(16)))
         val links = ListGroup(context, colors)
-        links.row(context.getString(R.string.catalog_privacy), trailing = ListRow.Trailing.External) {}
-        links.row(context.getString(R.string.catalog_rate), trailing = ListRow.Trailing.External) {}
-        links.row(context.getString(R.string.catalog_feedback), trailing = ListRow.Trailing.External) {}
+        links.row(context.getString(R.string.catalog_privacy), end = ListRow.End.External) {}
+        links.row(context.getString(R.string.catalog_rate), end = ListRow.End.External) {}
+        links.row(context.getString(R.string.catalog_feedback), end = ListRow.End.External) {}
         page.column.addView(links, params(top = px(16)))
         val made = text(context, Type.bodyMedium, colors.onSurfaceVariant).apply {
             gravity = Gravity.CENTER
             textAlignment = TEXT_ALIGNMENT_CENTER
-            linked(R.string.catalog_made_by, context.getString(R.string.catalog_author), colors.primary) {}
+            setTextWithLink(R.string.catalog_made_by, context.getString(R.string.catalog_author), colors.primary) {}
         }
         page.column.addView(made, params(top = px(24)))
         addView(page, MATCH_PARENT, MATCH_PARENT)

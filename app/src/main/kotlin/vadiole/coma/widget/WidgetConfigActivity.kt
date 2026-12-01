@@ -11,27 +11,27 @@ import android.widget.TextView
 import vadiole.coma.ComaApp
 import vadiole.coma.R
 import vadiole.coma.session.LockPlan
+import vadiole.coma.ui.common.ActionButton
+import vadiole.coma.ui.common.ButtonGroup
+import vadiole.coma.ui.common.Colors
+import vadiole.coma.ui.common.DurationRoller
+import vadiole.coma.ui.common.IconButton
+import vadiole.coma.ui.common.ListGroup
+import vadiole.coma.ui.common.ListRow
+import vadiole.coma.ui.common.Reveal
+import vadiole.coma.ui.common.Scaffold
+import vadiole.coma.ui.common.Screen
+import vadiole.coma.ui.common.TopBar
+import vadiole.coma.ui.common.Type
+import vadiole.coma.ui.common.dp
+import vadiole.coma.ui.common.edgeToEdge
 import vadiole.coma.ui.common.formatDuration
 import vadiole.coma.ui.common.formatTimeOfDay
+import vadiole.coma.ui.common.linear
 import vadiole.coma.ui.common.say
 import vadiole.coma.ui.common.sayDuration
 import vadiole.coma.ui.common.spokenDuration
-import vadiole.coma.ui.kit.ActionButton
-import vadiole.coma.ui.kit.ButtonGroup
-import vadiole.coma.ui.kit.Colors
-import vadiole.coma.ui.kit.DurationRoller
-import vadiole.coma.ui.kit.IconButton
-import vadiole.coma.ui.kit.ListGroup
-import vadiole.coma.ui.kit.ListRow
-import vadiole.coma.ui.kit.Reveal
-import vadiole.coma.ui.kit.Scaffold
-import vadiole.coma.ui.kit.Screen
-import vadiole.coma.ui.kit.TopBar
-import vadiole.coma.ui.kit.Type
-import vadiole.coma.ui.kit.dp
-import vadiole.coma.ui.kit.edgeToEdge
-import vadiole.coma.ui.kit.linear
-import vadiole.coma.ui.kit.style
+import vadiole.coma.ui.common.style
 
 class WidgetConfigActivity : Activity() {
     private var id = AppWidgetManager.INVALID_APPWIDGET_ID
@@ -153,9 +153,9 @@ class LockConfig(context: Context, colors: Colors, initial: LockPlan?, reconfigu
 
     init {
         val last = sayDuration(context, ComaApp.engine.store.lastDurationMs)
-        same = rows.row(context.getString(R.string.widget_config_same), context.say(R.string.widget_config_same_sub, last), trailing = ListRow.Trailing.Check) { pick(0) }
-        fixed = rows.row(context.getString(R.string.widget_config_for), value = "", trailing = ListRow.Trailing.Check) { pick(1) }
-        until = rows.row(context.getString(R.string.widget_config_until), value = "", trailing = ListRow.Trailing.Check) { pick(2) }
+        same = rows.row(context.getString(R.string.widget_config_same), context.say(R.string.widget_config_same_sub, last), end = ListRow.End.Check) { pick(0) }
+        fixed = rows.row(context.getString(R.string.widget_config_for), value = "", end = ListRow.End.Check) { pick(1) }
+        until = rows.row(context.getString(R.string.widget_config_until), value = "", end = ListRow.End.Check) { pick(2) }
         page.column.addView(section(R.string.widget_lock), linear())
         page.column.addView(rows, linear())
         page.column.addView(reveal, linear())
@@ -214,7 +214,7 @@ class PresetsConfig(context: Context, colors: Colors, initial: List<LockPlan>, r
     private val kind: ButtonGroup
 
     init {
-        items = plans.indices.map { index -> rows.row(describe(plans[index]), trailing = ListRow.Trailing.Check) { select(index) } }
+        items = plans.indices.map { index -> rows.row(describe(plans[index]), end = ListRow.End.Check) { select(index) } }
         kind = ButtonGroup(
             context,
             colors,

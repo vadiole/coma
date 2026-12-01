@@ -2,7 +2,7 @@ package vadiole.coma
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import vadiole.coma.ui.kit.DurationSteps
+import vadiole.coma.ui.common.DurationSteps
 
 class DurationStepsTest {
     @Test

@@ -13,7 +13,6 @@ import vadiole.coma.session.Presets
 import vadiole.coma.session.Session
 import vadiole.coma.session.SessionNotification
 import vadiole.coma.session.StartCard
-import vadiole.coma.ui.MainActivity
 
 class DebugState : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {

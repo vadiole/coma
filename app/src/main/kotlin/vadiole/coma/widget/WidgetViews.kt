@@ -19,19 +19,19 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.RemoteViews
 import vadiole.coma.ComaApp
+import vadiole.coma.LockActivity
+import vadiole.coma.MainActivity
 import vadiole.coma.R
 import vadiole.coma.session.LockPlan
 import vadiole.coma.session.NotificationActions
 import vadiole.coma.session.SessionNotification
-import vadiole.coma.ui.LockActivity
-import vadiole.coma.ui.MainActivity
 import vadiole.coma.ui.common.Copy
+import vadiole.coma.ui.common.Type
 import vadiole.coma.ui.common.formatDuration
 import vadiole.coma.ui.common.formatTime
 import vadiole.coma.ui.common.formatTimeOfDay
 import vadiole.coma.ui.common.spokenDuration
 import vadiole.coma.ui.common.units
-import vadiole.coma.ui.kit.Type
 import java.time.ZoneId
 import java.util.Locale
 

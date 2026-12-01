@@ -10,9 +10,9 @@ import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import android.util.Log
 import vadiole.coma.ComaApp
+import vadiole.coma.LockActivity
+import vadiole.coma.MainActivity
 import vadiole.coma.R
-import vadiole.coma.ui.LockActivity
-import vadiole.coma.ui.MainActivity
 import vadiole.coma.ui.common.formatEnd
 
 class LockTile : TileService() {

@@ -6,6 +6,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import vadiole.coma.session.EndReason
+import vadiole.coma.session.Gain
 import vadiole.coma.session.Interruption
 import vadiole.coma.session.LockPlan
 import vadiole.coma.session.LockState
@@ -17,7 +18,6 @@ import vadiole.coma.session.Session
 import vadiole.coma.session.StartCard
 import vadiole.coma.session.StartInfo
 import vadiole.coma.session.Totals
-import vadiole.coma.session.Gain
 import vadiole.coma.session.UndoWindow
 import java.time.LocalDateTime
 import java.time.ZoneId

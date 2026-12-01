@@ -11,8 +11,8 @@ import android.widget.RemoteViews
 import android.widget.ScrollView
 import vadiole.coma.session.EndReason
 import vadiole.coma.session.LockPlan
-import vadiole.coma.ui.kit.Colors
-import vadiole.coma.ui.kit.edgeToEdge
+import vadiole.coma.ui.common.Colors
+import vadiole.coma.ui.common.edgeToEdge
 
 class WidgetGallery : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {

@@ -19,9 +19,9 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
+import vadiole.coma.LockActivity
+import vadiole.coma.MainActivity
 import vadiole.coma.Tuning
-import vadiole.coma.ui.LockActivity
-import vadiole.coma.ui.MainActivity
 import java.time.DateTimeException
 import java.time.ZoneId
 
@@ -141,7 +141,7 @@ class SessionEngine(private val context: Context, val store: SessionStore) {
 
     fun consumeGain(): Gain? = store.takeGain()
 
-    fun retireOffer() {
+    fun markOfferDone() {
         if (fullScreenTimer) store.offerDone = true
     }
 

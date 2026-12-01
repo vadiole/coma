@@ -7,11 +7,11 @@ import android.os.Bundle
 import android.os.Parcelable
 import android.util.SparseArray
 import android.widget.FrameLayout
-import vadiole.coma.ui.kit.Back
-import vadiole.coma.ui.kit.Colors
-import vadiole.coma.ui.kit.Nav
-import vadiole.coma.ui.kit.Route
-import vadiole.coma.ui.kit.edgeToEdge
+import vadiole.coma.ui.common.Back
+import vadiole.coma.ui.common.Colors
+import vadiole.coma.ui.common.Nav
+import vadiole.coma.ui.common.Route
+import vadiole.coma.ui.common.edgeToEdge
 
 enum class CatalogRoute : Route { Catalog, Setup, Settings, Pause, Guide }
 
