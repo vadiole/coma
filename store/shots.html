@@ -97,9 +97,9 @@ const FRAMES = [
 const shots = FRAMES.filter((f) => !f.wide);
 const used = () => shots.filter((f) => !state.frames[f.id].off);
 const defaults = (f) => f.wide
-  ? { plate: 'banner', bx: 0, by: -262, bs: 1, name: 'Coma', line: 'Spend time away\nfrom your phone', lw: 640, ls: 68, lx: 72, ly: 172, la: 'left', lg: 460, icon: false, title: false }
+  ? { plate: 'banner', bx: 0, by: -262, bs: 1, name: 'Coma', line: 'Spend time away\nfrom your phone', lw: 640, ls: 68, lx: 72, ly: 172, la: 'left', lg: 460, lt: -20, icon: false, title: false }
   : { plate: f.id, bx: -420, by: 0, bs: 1, caption: f.caption, size: 92, px: 0, py: 0, pw: f.widgets ? 720 : 700, pr: 88, gap: 30, cut: 0, cutAt: 1100, pad: 0, fx: 0, fy: 0, fw: 888, fs: 42, facts: f.facts ? FACTS.map((r) => r[1]) : undefined };
-const GLOBAL = { align: 'center', label: true };
+const GLOBAL = { align: 'center', label: true, track: -22 };
 const query = new URLSearchParams(location.search);
 const plain = query.has('plain');
 let saved = {};
@@ -143,11 +143,12 @@ function apply(frame, f) {
   frame.style.backgroundImage = `url(plates/${s.plate}.png)`;
   frame.style.backgroundSize = `${base * s.bs}px ${base * s.bs}px`;
   frame.style.backgroundPosition = `${s.bx}px ${s.by}px`;
-  if (f.wide) { const line = frame.querySelector('.line'); line.style.width = `${s.lw}px`; line.style.fontSize = `${s.ls}px`; line.style.lineHeight = `${Math.round(s.ls * 1.12)}px`; line.style.left = `${s.lx}px`; line.style.top = `${s.ly}px`; line.style.textAlign = s.la; line.style.fontWeight = s.lg; return; }
+  if (f.wide) { const line = frame.querySelector('.line'); line.style.width = `${s.lw}px`; line.style.fontSize = `${s.ls}px`; line.style.lineHeight = `${Math.round(s.ls * 1.12)}px`; line.style.left = `${s.lx}px`; line.style.top = `${s.ly}px`; line.style.textAlign = s.la; line.style.fontWeight = s.lg; line.style.letterSpacing = `${s.lt / 1000}em`; return; }
   frame.classList.toggle('center', state.global.align === 'center');
   frame.classList.toggle('nolabel', !state.global.label);
   const caption = frame.querySelector('.caption'), main = frame.querySelector('.phone, .widgets');
   caption.style.fontSize = `${s.size}px`;
+  caption.style.letterSpacing = `${state.global.track / 1000}em`;
   caption.style.lineHeight = `${Math.round(s.size * 1.045)}px`;
   caption.style.top = state.global.label ? '' : '128px';
   const card = frame.querySelector('.facts');
@@ -256,7 +257,7 @@ function wire(slot, frame, f) {
     apply(frame, f); sync(); touch();
   }, { passive: false });
 }
-const RANGES = { bs: [0.5, 4, 0.01, 'Sky zoom'], bx: [-6000, 0, 1, 'Sky x'], by: [-6000, 0, 1, 'Sky y'], size: [56, 128, 1, 'Text size'], pw: [420, 960, 2, 'Size'], pr: [0, 160, 1, 'Corners'], gap: [0, 120, 1, 'Spacing'], cut: [0, 1400, 10, 'Shorten'], pad: [0, 240, 2, 'Top padding'], fw: [400, 1000, 2, 'Width'], lw: [240, 980, 2, 'Text width'], ls: [22, 120, 1, 'Text size'], lx: [-200, 1000, 1, 'Move x'], ly: [-100, 480, 1, 'Move y'], lg: [300, 800, 10, 'Weight'], fs: [28, 64, 1, 'Text size'], fx: [-300, 300, 1, 'Move x'], fy: [-1300, 200, 1, 'Move y'], cutAt: [200, 2000, 10, 'Cut at'], px: [-400, 400, 1, 'Move x'], py: [-300, 600, 1, 'Move y'] };
+const RANGES = { bs: [0.5, 4, 0.01, 'Sky zoom'], bx: [-6000, 0, 1, 'Sky x'], by: [-6000, 0, 1, 'Sky y'], size: [56, 128, 1, 'Text size'], pw: [420, 960, 2, 'Size'], pr: [0, 160, 1, 'Corners'], gap: [0, 120, 1, 'Spacing'], cut: [0, 1400, 10, 'Shorten'], pad: [0, 240, 2, 'Top padding'], fw: [400, 1000, 2, 'Width'], lw: [240, 980, 2, 'Text width'], ls: [22, 120, 1, 'Text size'], lx: [-200, 1000, 1, 'Move x'], ly: [-100, 480, 1, 'Move y'], lg: [300, 800, 10, 'Weight'], lt: [-50, 60, 1, 'Spacing'], fs: [28, 64, 1, 'Text size'], fx: [-300, 300, 1, 'Move x'], fy: [-1300, 200, 1, 'Move y'], cutAt: [200, 2000, 10, 'Cut at'], px: [-400, 400, 1, 'Move x'], py: [-300, 600, 1, 'Move y'] };
 function row(k) { const [min, max, step, label] = RANGES[k]; return `<label>${label}<input type="range" data-k="${k}" min="${min}" max="${max}" step="${step}"><output data-o="${k}"></output></label>`; }
 function sync() {
   const s = state.frames[FRAMES[current].id];
@@ -269,23 +270,23 @@ function panel() {
   el.innerHTML = `<h3>${f.id}</h3>
     ${f.wide ? '' : `<label class="two" style="grid-template-columns:auto 1fr;cursor:pointer"><input type="checkbox" data-a="use" ${s.off ? '' : 'checked'}>Include this screenshot in the set</label>`}
     <fieldset><legend>Sky</legend><label class="two">Plate<select data-k="plate">${(f.wide ? ['banner', 'feature'] : PLATES).map((p) => `<option${p === s.plate ? ' selected' : ''}>${p}</option>`).join('')}</select></label>${row('bs')}${row('bx')}${row('by')}${f.wide ? '' : '<button data-a="all-sky">Apply sky zoom and position to all</button>'}</fieldset>
-    ${f.wide ? `<fieldset><legend>Text</legend><textarea data-k="line">${esc(s.line)}</textarea>${row('ls')}${row('lg')}${row('lw')}${row('lx')}${row('ly')}<label class="two">Align<select data-k="la"><option value="left">Left</option><option value="center">Centre</option><option value="right">Right</option></select></label><div class="btns"><button data-a="mid-x">Centre across</button><button data-a="mid-y">Centre down</button></div><label class="two" style="grid-template-columns:auto 1fr;cursor:pointer"><input type="checkbox" data-t="icon" ${s.icon ? 'checked' : ''}>Show the icon</label><label class="two" style="grid-template-columns:auto 1fr;cursor:pointer"><input type="checkbox" data-t="title" ${s.title ? 'checked' : ''}>Show the name</label></fieldset>` : ''}
+    ${f.wide ? `<fieldset><legend>Text</legend><textarea data-k="line">${esc(s.line)}</textarea>${row('ls')}${row('lg')}${row('lt')}${row('lw')}${row('lx')}${row('ly')}<label class="two">Align<select data-k="la"><option value="left">Left</option><option value="center">Centre</option><option value="right">Right</option></select></label><div class="btns"><button data-a="mid-x">Centre across</button><button data-a="mid-y">Centre down</button></div><label class="two" style="grid-template-columns:auto 1fr;cursor:pointer"><input type="checkbox" data-t="icon" ${s.icon ? 'checked' : ''}>Show the icon</label><label class="two" style="grid-template-columns:auto 1fr;cursor:pointer"><input type="checkbox" data-t="title" ${s.title ? 'checked' : ''}>Show the name</label></fieldset>` : ''}
     ${f.wide ? '' : `<fieldset><legend>Text</legend><textarea data-k="caption">${esc(s.caption)}</textarea>${row('size')}<button data-a="all-text">Apply text size to all</button></fieldset>
     <fieldset><legend>${f.widgets ? 'Widgets' : 'Phone'}</legend>${row('pw')}${f.widgets ? row('gap') : row('pr') + row('pad') + row('cut') + row('cutAt')}${row('px')}${row('py')}<button data-a="all-phone">Apply size and position to all</button></fieldset>
     ${f.facts ? `<fieldset><legend>Card</legend>${s.facts.map((t, i) => `<textarea data-fact="${i}" style="min-height:34px">${esc(t)}</textarea>`).join('')}${row('fw')}${row('fs')}${row('fx')}${row('fy')}</fieldset>` : ''}
-    <fieldset><legend>All screenshots</legend><label class="two">Layout<select data-g="align"><option value="center">Centred</option><option value="left">Left</option></select></label><label class="two">Number<select data-g="label"><option value="1">Show 01 — 08</option><option value="0">Hide</option></select></label></fieldset>`}
+    <fieldset><legend>All screenshots</legend><label class="two">Layout<select data-g="align"><option value="center">Centred</option><option value="left">Left</option></select></label><label>Letters<input type="range" data-g="track" min="-50" max="60" step="1"><output data-go="track"></output></label><label class="two">Number<select data-g="label"><option value="1">Show 01 — 08</option><option value="0">Hide</option></select></label></fieldset>`}
     <div class="btns"><button data-a="save">Save</button><button data-a="reset">Reset this one</button><button data-a="revert">Discard unsaved</button><button data-a="copy">Copy settings</button><button data-a="paste">Paste settings</button></div>
     <p>Save writes shots.json, which the PNG export reads. Unsaved changes are kept in this browser.</p>`;
   const ga = el.querySelector('[data-g=align]'), gl = el.querySelector('[data-g=label]');
   const al = el.querySelector('[data-k=la]'); if (al) al.value = s.la;
-  if (ga) { ga.value = state.global.align; gl.value = state.global.label ? '1' : '0'; }
+  if (ga) { ga.value = state.global.align; gl.value = state.global.label ? '1' : '0'; const gt = el.querySelector('[data-g=track]'); gt.value = state.global.track; el.querySelector('[data-go]').textContent = state.global.track; }
   sync();
   el.addEventListener('input', (e) => {
     const t = e.target;
     if (t.dataset.t) { s[t.dataset.t] = t.checked; touch(); draw(); return; }
     if (t.dataset.k === 'line') { s.line = t.value; frame.querySelector('.line').innerText = t.value; touch(); return; }
     if (t.dataset.a === 'use') { s.off = !t.checked; touch(); draw(); return; }
-    if (t.dataset.g) { state.global[t.dataset.g] = t.dataset.g === 'label' ? t.value === '1' : t.value; }
+    if (t.dataset.g) { state.global[t.dataset.g] = t.dataset.g === 'label' ? t.value === '1' : t.dataset.g === 'track' ? +t.value : t.value; const o = el.querySelector('[data-go]'); if (o) o.textContent = state.global.track; }
     else if (t.dataset.fact) { s.facts[+t.dataset.fact] = t.value; frame.querySelector(`[data-k=facts][data-i="${t.dataset.fact}"]`).innerText = t.value; }
     else if (t.dataset.k === 'caption') { s.caption = t.value; frame.querySelector('.caption').innerText = t.value; }
     else if (t.dataset.k === 'plate' || t.dataset.k === 'la') s[t.dataset.k] = t.value;
