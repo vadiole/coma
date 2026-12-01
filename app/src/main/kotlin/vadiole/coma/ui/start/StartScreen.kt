@@ -5,9 +5,6 @@ import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
-import android.text.SpannableString
-import android.text.Spanned
-import android.text.style.RelativeSizeSpan
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -29,6 +26,7 @@ import vadiole.coma.ui.common.say
 import vadiole.coma.ui.common.sayDuration
 import vadiole.coma.ui.common.sayMinutes
 import vadiole.coma.ui.common.spokenDuration
+import vadiole.coma.ui.common.units
 import vadiole.coma.ui.kit.ActionButton
 import vadiole.coma.ui.kit.ButtonGroup
 import vadiole.coma.ui.kit.Card
@@ -210,9 +208,11 @@ class StartScreen(
         }, COUNT_DELAY_MS)
     }
 
-    fun flash(text: Int) {
+    fun flash(text: Int) = flash(context.getText(text))
+
+    fun flash(text: CharSequence) {
         removeCallbacks(hideNotice)
-        notice.setText(text)
+        notice.text = text
         notice.animate().cancel()
         notice.animate().alpha(1f).setDuration(NOTICE_IN_MS).setInterpolator(FADE).start()
         postDelayed(hideNotice, NOTICE_IN_MS + NOTICE_HOLD_MS)
@@ -260,7 +260,7 @@ class StartScreen(
 
     private fun paint() {
         val minutes = roller.value
-        hero.text = units(context.getString(R.string.start_duration, minutes / 60, minutes % 60))
+        hero.text = units(context.getString(R.string.start_duration, minutes / 60, minutes % 60), 0.5f)
         until.text = context.getString(R.string.until, endText(minutes))
         button.text = context.say(R.string.lock_for, sayMinutes(context, minutes))
         roller.stateDescription = roller.describe?.invoke(minutes)
@@ -274,12 +274,12 @@ class StartScreen(
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         paint()
-        if (hasWindowFocus() && engine.startInfo().gain != null) post { countUp() }
+        if (hasWindowFocus() && engine.hasGain) post { countUp() }
     }
 
     override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
         super.onWindowFocusChanged(hasWindowFocus)
-        if (hasWindowFocus && engine.startInfo().gain != null) post { countUp() }
+        if (hasWindowFocus && engine.hasGain) post { countUp() }
     }
 
     override fun onDetachedFromWindow() {
@@ -395,20 +395,5 @@ class StartScreen(
         const val DELTA_HOLD_MS = 2000L
         val STANDARD = PathInterpolator(0.2f, 0f, 0f, 1f)
         val FADE = PathInterpolator(0.34f, 0.8f, 0.34f, 1f)
-
-        fun units(text: String): CharSequence {
-            val spanned = SpannableString(text)
-            var i = 0
-            while (i < text.length) {
-                if (text[i].isDigit()) {
-                    i++
-                    continue
-                }
-                val from = i
-                while (i < text.length && !text[i].isDigit()) i++
-                spanned.setSpan(RelativeSizeSpan(0.5f), from, i, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            }
-            return spanned
-        }
     }
 }

@@ -101,6 +101,8 @@ class LockScreen(context: Context, private val colors: Colors, private val deleg
         kept.onSettled = { if (visibleNow) Haptics.confirm(kept) }
     }
 
+    val countdownMs: Long? get() = if (ended) null else face?.heroMs
+
     fun setVisibleNow(visible: Boolean) {
         visibleNow = visible
         kept.idle = visible && ended && entered

@@ -43,13 +43,21 @@ class PauseSheet(context: Context, colors: Colors, pause: Pause.Available, endAt
     }
 }
 
-class EndEarlySheet(context: Context, colors: Colors, waitMs: Long, endsAt: Long, endAt: Long, onEnd: () -> Unit) :
+class EndEarlySheet(context: Context, colors: Colors, private val waitMs: Long, endsAt: Long, private val endAt: Long, onEnd: () -> Unit) :
     Sheet(context, colors, R.string.lock_end_title) {
+    private var shownEnd = formatEnd(context, endsAt)
+
+    private fun body() = context.say(R.string.lock_end_body, shownEnd, sayDuration(context, waitMs), formatEnd(context, endAt))
+
+    fun update(endsAt: Long) {
+        val end = formatEnd(context, endsAt)
+        if (end == shownEnd) return
+        shownEnd = end
+        paragraph(0, body())
+    }
+
     init {
-        header(
-            context.getText(R.string.lock_end_title),
-            context.say(R.string.lock_end_body, formatEnd(context, endsAt), sayDuration(context, waitMs), formatEnd(context, endAt)),
-        )
+        header(context.getText(R.string.lock_end_title), body())
         val end = HoldButton(context, colors, context.say(R.string.lock_hold_to_end, sayDuration(context, waitMs)), { context.getString(R.string.lock_hold_end_counting, it) }) { onEnd() }
         end.accessibilityDelegate = ClickLabel(
             Button::class.java.name,

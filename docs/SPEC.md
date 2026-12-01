@@ -49,7 +49,7 @@ Chosen on Start for each lock. The hold is 3 s at every level.
 - At the end time the lock stops locking. The phone keeps its own lock screen; Coma never turns the screen on, sounds or vibrates with the screen off.
 - The end screen shows over the lock screen: the time locked and Done. It stays until Done and never times out. The time locked is from the start to the end, pauses included.
 - Its top label: none when the person watched it reach zero (the lock screen was showing with the screen on), "Ended at 21:40" whenever it was picked up later, "Ended early" after the wait.
-- With the full-screen timer on, the end screen opens at zero, behind the screen-off lock screen. Without it: if the lock screen was on top, it turns into the end screen; otherwise the lock notification becomes "1 h 35 min locked · Ended at 21:40", and its tap opens the end screen.
+- If Coma's lock screen is showing at zero, it turns into the end screen. Otherwise the lock notification becomes "1 h 35 min locked · Ended at 21:40", and its tap opens the end screen; with the full-screen timer on, the end screen also opens behind the screen-off lock screen. The notification goes when the end screen shows.
 - Done asks for the PIN if the phone is locked and closes on success; if the PIN is cancelled the end screen stays. Leaving it with Home once the phone is unlocked counts as Done. Done, or opening Coma, removes the notification.
 - One confirm haptic plays when the end screen settles, only while it is visible.
 - Start then counts its total up and shows the time added ("+1 h 35 min").
@@ -96,7 +96,7 @@ Chosen on Start for each lock. The hold is 3 s at every level.
 
 ## Uninstall
 
-- Settings has Uninstall app, reachable only when no lock runs: it removes device admin (`removeActiveAdmin`), waits until admin is inactive, then opens the system App info page (`ACTION_APPLICATION_DETAILS_SETTINGS`), where the person taps Uninstall. The app holds no `REQUEST_DELETE_PACKAGES`. If the person leaves App info without uninstalling, admin stays off and the next Lock tap asks for it again.
+- Settings has Uninstall app, reachable only when no lock runs: it opens the system App info page (`ACTION_APPLICATION_DETAILS_SETTINGS`) and changes nothing itself. There the person taps Uninstall, and Android's "Deactivate & uninstall" turns device admin off. The app holds no `REQUEST_DELETE_PACKAGES`.
 - While admin is active, uninstalling from the launcher or with `adb uninstall` fails ("Can't uninstall active device admin app"). App info > Uninstall stays enabled and opens "Device admin app" with "Deactivate & uninstall", which turns admin off and then asks to uninstall (31, 37). Coma blocks neither path.
 
 ## Open

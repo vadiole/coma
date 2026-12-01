@@ -2,6 +2,8 @@ package vadiole.coma.ui.start
 
 import android.content.Context
 import android.os.SystemClock
+import android.text.Spannable
+import android.text.Spanned
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -18,12 +20,13 @@ import vadiole.coma.ui.kit.Sheet
 import vadiole.coma.ui.kit.StepList
 import vadiole.coma.ui.kit.Type
 import vadiole.coma.ui.kit.dp
+import vadiole.coma.ui.kit.boldSpan
 import vadiole.coma.ui.kit.linear
+import vadiole.coma.ui.kit.linked
 import vadiole.coma.ui.kit.text
-import vadiole.coma.ui.kit.withBold
 import vadiole.coma.ui.setup.Maker
 
-class FullScreenTimerSheet(context: Context, colors: Colors, restricted: Boolean, onOpen: () -> Unit) : Sheet(context, colors, Maker.current.overlayTitle) {
+class FullScreenTimerSheet(context: Context, colors: Colors, restricted: Boolean, onAppInfo: () -> Unit, onOpen: () -> Unit) : Sheet(context, colors, Maker.current.overlayTitle) {
     private val mini = MiniLock(context, Colors.lock(context))
 
     init {
@@ -34,7 +37,11 @@ class FullScreenTimerSheet(context: Context, colors: Colors, restricted: Boolean
         detail.addView(steps, linear(MATCH_PARENT, WRAP_CONTENT))
         if (restricted) {
             val note = text(context, Type.bodySmall, colors.onSurfaceVariant)
-            note.text = context.withBold(R.string.overlay_restricted, context.getString(R.string.overlay_restricted_allow))
+            val allow = context.getString(R.string.overlay_restricted_allow)
+            note.linked(context.getString(R.string.overlay_restricted, "%1\$s", allow), context.getString(R.string.overlay_restricted_app_info), colors.primary, onAppInfo)
+            val shown = note.text as Spannable
+            val at = shown.indexOf(allow)
+            if (at >= 0) shown.setSpan(boldSpan(), at, at + allow.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             detail.addView(note, linear(MATCH_PARENT, WRAP_CONTENT, top = dp(12)))
         }
         actions(R.string.overlay_open, onOpen)

@@ -62,27 +62,17 @@ class Card(context: Context, private val colors: Colors, private val kind: Kind,
         private val gap = dp(8)
 
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            for (i in 0 until childCount) measureChild(getChildAt(i), widthMeasureSpec, heightMeasureSpec)
             val room = MeasureSpec.getSize(widthMeasureSpec)
-            var line = 0
-            var lineHeight = 0
-            var height = 0
-            for (i in 0 until childCount) {
-                val child = getChildAt(i)
-                measureChild(child, widthMeasureSpec, heightMeasureSpec)
-                if (line > 0 && line + gap + child.measuredWidth > room) {
-                    height += lineHeight
-                    line = 0
-                    lineHeight = 0
-                }
-                line += (if (line > 0) gap else 0) + child.measuredWidth
-                lineHeight = max(lineHeight, child.measuredHeight)
-            }
-            setMeasuredDimension(room, height + lineHeight)
+            setMeasuredDimension(room, flow(room, place = false))
         }
 
         override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+            flow(r - l, place = true)
+        }
+
+        private fun flow(room: Int, place: Boolean): Int {
             val rtl = layoutDirection == LAYOUT_DIRECTION_RTL
-            val room = r - l
             var line = 0
             var top = 0
             var lineHeight = 0
@@ -95,11 +85,14 @@ class Card(context: Context, private val colors: Colors, private val kind: Kind,
                     lineHeight = 0
                 }
                 val offset = line + (if (line > 0) gap else 0)
-                val left = if (rtl) offset else room - offset - width
-                child.layout(left, top, left + width, top + child.measuredHeight)
+                if (place) {
+                    val left = if (rtl) offset else room - offset - width
+                    child.layout(left, top, left + width, top + child.measuredHeight)
+                }
                 line = offset + width
                 lineHeight = max(lineHeight, child.measuredHeight)
             }
+            return top + lineHeight
         }
     }
 }

@@ -36,7 +36,7 @@ import vadiole.coma.ui.kit.swap
 import vadiole.coma.ui.kit.text
 import vadiole.coma.ui.start.Levels
 import java.text.NumberFormat
-import java.util.Calendar
+import java.time.ZoneId
 
 class UndoScreen(
     context: Context,
@@ -103,8 +103,8 @@ class UndoScreen(
         }
         val strict = ComaApp.engine.strict
         if (pending.preset.rules.hasPauses) {
-            val rule = Levels.rule(context, pending.preset)
-            details.row(context.getString(R.string.emergency_pause), if (strict) context.say(R.string.start_line_strict, rule) else rule, lead = R.drawable.ic_pause_circle)
+            val rule = if (strict) Levels.line(context, pending.preset, strict = true) else Levels.rule(context, pending.preset)
+            details.row(context.getString(R.string.emergency_pause), rule, lead = R.drawable.ic_pause_circle)
         } else {
             details.row(context.getString(R.string.no_emergency_pause), context.getString(if (strict) R.string.undo_calls_strict else R.string.undo_calls), lead = R.drawable.ic_pause_circle, crossed = true)
         }
@@ -124,14 +124,7 @@ class UndoScreen(
     private fun untilText(): String {
         val plan = until ?: return ""
         val now = System.currentTimeMillis()
-        val at = Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, plan.hour)
-            set(Calendar.MINUTE, plan.minute)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-            if (timeInMillis <= now) add(Calendar.DAY_OF_MONTH, 1)
-        }
-        return formatEnd(context, at.timeInMillis, now)
+        return formatEnd(context, now + plan.durationAt(now, ZoneId.systemDefault()), now)
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {

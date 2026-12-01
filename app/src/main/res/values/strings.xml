@@ -87,6 +87,8 @@
     <string name="step_screen_lock_action">Set a screen lock</string>
     <string name="step_admin_title">Lock your phone for %1$s</string>
     <string name="step_admin_body_1">The next screen asks to activate a device admin app. It allows one thing: locking the screen.</string>
+    <!-- "locked by work policy" is what Android's own lock screen says after an app locks the phone -->
+    <string name="step_admin_body_relock">During a lock, unlocking takes your PIN, pattern or password, not your fingerprint or face. Your lock screen may say the phone was locked by work policy.</string>
     <string name="step_admin_body_2">To uninstall later, use <b>Uninstall app</b> in Settings.</string>
     <string name="step_admin_action">Allow locking</string>
     <string name="step_notifications_title">Reach the emergency pause while locked</string>
@@ -129,6 +131,8 @@
     <string name="start_line_calls">%1$s. You can still answer calls.</string>
     <string name="start_notice_overlay">Full-screen timer is on</string>
     <string name="start_notice_background">Background use allowed</string>
+    <!-- %1$s is the shortest lock, e.g. 5 min, %2$s a time of day -->
+    <string name="start_notice_soon">Less than %1$s until %2$s</string>
     <!-- %1$s is how long the lock did not relock the phone, e.g. 12 min -->
     <string name="card_gap_title">Your last lock was off for %1$s</string>
     <string name="keep_running">Keep the app running</string>
@@ -142,8 +146,9 @@
     <string name="overlay_title_samsung">Appear on top</string>
     <string name="overlay_body">See a full-screen timer on your lock screen, with the emergency pause one tap away. It shows only during a lock.</string>
     <string name="overlay_open">Open Settings</string>
-    <!-- “Restricted setting” is the title of an Android dialog, "App info" is an Android settings screen. %1$s is the menu item "Allow restricted settings". Use Android's own wording for all three. -->
-    <string name="overlay_restricted">If Settings says “Restricted setting”, open App info, tap the 3 dots, then %1$s.</string>
+    <!-- “Restricted setting” is the title of an Android dialog. %1$s is the settings screen "App info", shown as a link, %2$s the menu item "Allow restricted settings". Use Android's own wording for all three. -->
+    <string name="overlay_restricted">If Settings says “Restricted setting”, open %1$s, tap the 3 dots, then %2$s.</string>
+    <string name="overlay_restricted_app_info">App info</string>
     <string name="overlay_restricted_allow">Allow restricted settings</string>
     <string name="overlay_preview">Lock timer preview</string>
     <string name="locked_until">Locked until %1$s</string>

@@ -10,9 +10,11 @@ import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.TextUtils
 import android.text.format.DateFormat
+import android.text.style.RelativeSizeSpan
 import android.text.style.TtsSpan
 import vadiole.coma.R
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Date
 import java.util.Locale
@@ -50,7 +52,25 @@ fun formatDuration(context: Context, ms: Long): String {
 private fun grouped(context: Context, number: Int): String =
     NumberFormat.getIntegerInstance(context.resources.configuration.locales[0] ?: Locale.getDefault()).format(number.toLong())
 
-fun formatMinutes(context: Context, minutes: Int): String = formatDuration(context, minutes * 60_000L)
+fun formatTimeOfDay(context: Context, minuteOfDay: Int): String =
+    formatTime(context, LocalDate.now().atTime(minuteOfDay / 60, minuteOfDay % 60).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli())
+
+fun units(text: String, ratio: Float): CharSequence {
+    val spannable = SpannableString(text)
+    var index = 0
+    while (index < text.length) {
+        val digit = Character.isDigit(text[index])
+        var end = index
+        if (digit) {
+            while (end < text.length && (Character.isDigit(text[end]) || text[end] == ':' || text[end] == ',' || text[end] == '.')) end++
+        } else {
+            while (end < text.length && !Character.isDigit(text[end])) end++
+            if (text.substring(index, end).isNotBlank()) spannable.setSpan(RelativeSizeSpan(ratio), index, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        index = maxOf(end, index + 1)
+    }
+    return spannable
+}
 
 fun sayDuration(context: Context, ms: Long): CharSequence {
     val shown = if (ms < 60_000L) ms else ms / 60_000L * 60_000L

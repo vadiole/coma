@@ -261,7 +261,6 @@ object SessionNotification {
             context,
             3,
             Intent(context, LockActivity::class.java)
-                .putExtra(LockActivity.EXTRA_END, true)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )

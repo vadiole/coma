@@ -8,7 +8,6 @@ import android.graphics.Typeface
 import android.icu.text.NumberFormat
 import android.net.Uri
 import android.os.SystemClock
-import android.text.SpannableString
 import android.text.Spanned
 import android.text.TextPaint
 import android.text.format.DateFormat
@@ -29,9 +28,10 @@ import vadiole.coma.ui.MainActivity
 import vadiole.coma.ui.common.Copy
 import vadiole.coma.ui.common.formatDuration
 import vadiole.coma.ui.common.formatTime
+import vadiole.coma.ui.common.formatTimeOfDay
 import vadiole.coma.ui.common.spokenDuration
+import vadiole.coma.ui.common.units
 import vadiole.coma.ui.kit.Type
-import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Locale
 
@@ -371,15 +371,20 @@ internal class WidgetViews(val context: Context) {
                     val design = if (rich) 28f else if (row) 18f else 20f
                     views.text(if (rich) tile.rich else tile.value, text, fit(text, design, avail, if (rich) 400 else 500), valueInk)
                     views.setViewVisibility(tile.cap, View.GONE)
-                    if (rich) views.clock(tile.sub, R.string.until, plan.durationMs, ink) else views.setViewVisibility(tile.sub, View.GONE)
+                    if (rich) {
+                        views.clock(tile.sub, R.string.until, plan.durationMs, ink)
+                        val size = WIDE_TIMES.minOf { fit(context.getString(R.string.until, formatTimeOfDay(context, it)), 13f, avail - SUB_SLACK, 400) }
+                        views.setTextViewTextSize(tile.sub, TypedValue.COMPLEX_UNIT_DIP, size)
+                    } else {
+                        views.setViewVisibility(tile.sub, View.GONE)
+                    }
                 }
                 is LockPlan.Until -> {
+                    views.text(tile.cap, context.getString(R.string.widget_until_label), null, ink)
                     if (rich) {
-                        val text = units(context.getString(R.string.until, wake(plan)), 0.5f)
+                        val text = units(wake(plan), 0.5f)
                         views.text(tile.rich, text, fit(text, 28f, avail), valueInk)
-                        views.setViewVisibility(tile.cap, View.GONE)
                     } else {
-                        views.text(tile.cap, context.getString(R.string.widget_until_label), null, ink)
                         val text = units(wake(plan), 0.7f)
                         views.text(tile.value, text, fit(text, if (row) 18f else 20f, avail, 500), valueInk)
                     }
@@ -505,10 +510,7 @@ internal class WidgetViews(val context: Context) {
         is LockPlan.Until -> context.getString(R.string.widget_lock_until, wake(plan))
     }
 
-    private fun wake(plan: LockPlan.Until): String {
-        val wall = LocalDate.now().atTime(plan.hour, plan.minute).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-        return formatTime(context, wall)
-    }
+    private fun wake(plan: LockPlan.Until): String = formatTimeOfDay(context, plan.minuteOfDay)
 
     private fun RemoteViews.text(id: Int, text: CharSequence?, sizeDp: Float?, ink: Int?) {
         if (text == null) {
@@ -603,6 +605,8 @@ internal class WidgetViews(val context: Context) {
         private const val PILL_SIDES = 48f
         private const val ROW_SIDES = 38f
         private const val MIN_TEXT = 11f
+        private const val SUB_SLACK = 6f
+        private val WIDE_TIMES = listOf(0, 10 * 60 + 8, 22 * 60 + 58)
         private const val MIN_MS = 60_000L
         private const val MAX_MS = 24 * 60 * 60_000L
         private val TILES = listOf(
@@ -618,23 +622,6 @@ internal class WidgetViews(val context: Context) {
         private fun patterns(locale: Locale): Pair<String, String> {
             val cached = patternCache?.takeIf { it.first == locale } ?: Triple(locale, DateFormat.getBestDateTimePattern(locale, "Hm"), DateFormat.getBestDateTimePattern(locale, "hm")).also { patternCache = it }
             return cached.second to cached.third
-        }
-
-        fun units(text: String, ratio: Float): CharSequence {
-            val spannable = SpannableString(text)
-            var index = 0
-            while (index < text.length) {
-                val digit = Character.isDigit(text[index])
-                var end = index
-                if (digit) {
-                    while (end < text.length && (Character.isDigit(text[end]) || text[end] == ':' || text[end] == ',' || text[end] == '.')) end++
-                } else {
-                    while (end < text.length && !Character.isDigit(text[end])) end++
-                    if (text.substring(index, end).isNotBlank()) spannable.setSpan(RelativeSizeSpan(ratio), index, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                }
-                index = maxOf(end, index + 1)
-            }
-            return spannable
         }
 
         fun lines(text: String): String = text.replace(Regex("[ \\u00A0](?=[\\u2066\\u2069]*\\p{Nd})"), "\n")

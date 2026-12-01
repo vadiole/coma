@@ -96,7 +96,7 @@ fun Context.withBold(resource: Int, argument: String, color: Int? = null): CharS
     val at = template.indexOf(token)
     if (at < 0) return template
     val result = SpannableString(template.replace(token, argument))
-    result.setSpan(TypefaceSpan(Typeface.create(Type.plain, BOLD, false)), at, at + argument.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+    result.setSpan(boldSpan(), at, at + argument.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     if (color != null) result.setSpan(ForegroundColorSpan(color), at, at + argument.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     return result
 }
@@ -109,10 +109,12 @@ fun CharSequence.bolded(color: Int): CharSequence {
         val start = result.getSpanStart(span)
         val end = result.getSpanEnd(span)
         result.removeSpan(span)
-        result.setSpan(TypefaceSpan(Typeface.create(Type.plain, BOLD, false)), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        result.setSpan(boldSpan(), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         result.setSpan(ForegroundColorSpan(color), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     }
     return result
 }
+
+fun boldSpan() = TypefaceSpan(Typeface.create(Type.plain, BOLD, false))
 
 private const val BOLD = 600

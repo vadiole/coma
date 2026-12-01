@@ -1,8 +1,6 @@
 package vadiole.coma
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import vadiole.coma.widget.IdleClock
 import java.time.LocalDateTime
@@ -50,20 +48,12 @@ class IdleClockTest {
     fun `a whole day shows the current time`() {
         val now = at(berlin, "2026-11-23T20:05:00")
         assertEquals("GMT+01:00", IdleClock.zoneId(now, 24 * hour, berlin))
-        assertTrue(IdleClock.isTomorrow(now, 24 * hour, berlin))
     }
 
     @Test
     fun `a dst change inside the lock is counted`() {
         val now = at(berlin, "2026-10-25T01:30:00")
         assertEquals(LocalDateTime.parse("2026-10-25T03:30:00").toLocalTime(), shown(now, 3 * hour, berlin).toLocalTime())
-    }
-
-    @Test
-    fun `tomorrow is when the end falls on a later date`() {
-        val now = at(berlin, "2026-11-23T22:30:00")
-        assertFalse(IdleClock.isTomorrow(now, hour, berlin))
-        assertTrue(IdleClock.isTomorrow(now, 2 * hour, berlin))
     }
 
     @Test

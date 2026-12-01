@@ -37,7 +37,7 @@ class Readiness(private val context: Context, private val engine: SessionEngine)
         Requirement.Battery -> power.isIgnoringBatteryOptimizations(context.packageName)
     }
 
-    // https://developer.android.com/about/versions/13/behavior-changes-13#restricted_settings
+    // https://android.googlesource.com/platform/packages/modules/Permission/+/refs/tags/android-15.0.0_r1/service/java/com/android/ecm/EnhancedConfirmationService.java
     val overlayRestricted: Boolean
         get() {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return false

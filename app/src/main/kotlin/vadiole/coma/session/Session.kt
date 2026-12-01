@@ -43,8 +43,6 @@ sealed interface LockState {
     data object Idle : LockState
 
     data class Finished(val endedAt: Long, val reason: EndReason, val plannedEnd: Long = endedAt, val keptMs: Long = 0L) : LockState {
-        val early: Boolean get() = reason != EndReason.Time
-
         val kind: EndKind
             get() = when (reason) {
                 EndReason.Time -> EndKind.Done

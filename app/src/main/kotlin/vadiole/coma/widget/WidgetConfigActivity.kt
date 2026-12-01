@@ -12,7 +12,7 @@ import vadiole.coma.ComaApp
 import vadiole.coma.R
 import vadiole.coma.session.LockPlan
 import vadiole.coma.ui.common.formatDuration
-import vadiole.coma.ui.common.formatTime
+import vadiole.coma.ui.common.formatTimeOfDay
 import vadiole.coma.ui.common.say
 import vadiole.coma.ui.common.sayDuration
 import vadiole.coma.ui.common.spokenDuration
@@ -32,8 +32,6 @@ import vadiole.coma.ui.kit.dp
 import vadiole.coma.ui.kit.edgeToEdge
 import vadiole.coma.ui.kit.linear
 import vadiole.coma.ui.kit.style
-import java.time.LocalDate
-import java.time.ZoneId
 
 class WidgetConfigActivity : Activity() {
     private var id = AppWidgetManager.INVALID_APPWIDGET_ID
@@ -110,7 +108,7 @@ abstract class ConfigScreen(context: Context, protected val colors: Colors, titl
 
     protected fun describe(plan: LockPlan): String = when (plan) {
         is LockPlan.For -> formatDuration(context, plan.durationMs)
-        is LockPlan.Until -> context.getString(R.string.until, wake(context, plan.minuteOfDay))
+        is LockPlan.Until -> context.getString(R.string.until, formatTimeOfDay(context, plan.minuteOfDay))
     }
 
     protected fun show(plan: LockPlan?) {
@@ -124,9 +122,9 @@ abstract class ConfigScreen(context: Context, protected val colors: Colors, titl
             }
             is LockPlan.Until -> {
                 roller.setValue(if (plan.minuteOfDay == 0) LockPlan.MINUTES_PER_DAY else plan.minuteOfDay)
-                value.text = wake(context, plan.minuteOfDay)
-                roller.describe = { m -> wake(context, m % LockPlan.MINUTES_PER_DAY) }
-                roller.stopActionLabel = { m -> context.getString(R.string.roller_set_to, wake(context, m % LockPlan.MINUTES_PER_DAY)) }
+                value.text = formatTimeOfDay(context, plan.minuteOfDay)
+                roller.describe = { m -> formatTimeOfDay(context, m % LockPlan.MINUTES_PER_DAY) }
+                roller.stopActionLabel = { m -> context.getString(R.string.roller_set_to, formatTimeOfDay(context, m % LockPlan.MINUTES_PER_DAY)) }
                 roller.contentDescription = context.getString(R.string.widget_config_until)
             }
             null -> Unit
@@ -136,13 +134,6 @@ abstract class ConfigScreen(context: Context, protected val colors: Colors, titl
 
     protected fun planOf(until: Boolean, minutes: Int): LockPlan =
         if (until) LockPlan.Until(minutes % LockPlan.MINUTES_PER_DAY) else LockPlan.For(minutes * 60_000L)
-
-    companion object {
-        fun wake(context: Context, minuteOfDay: Int): String {
-            val wall = LocalDate.now().atTime(minuteOfDay / 60, minuteOfDay % 60).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-            return formatTime(context, wall)
-        }
-    }
 }
 
 class LockConfig(context: Context, colors: Colors, initial: LockPlan?, reconfigure: Boolean, onSave: (LockPlan?) -> Unit) :
@@ -206,9 +197,9 @@ class LockConfig(context: Context, colors: Colors, initial: LockPlan?, reconfigu
         fixed.checked = mode == 1
         until.checked = mode == 2
         fixed.value(sayDuration(context, forPlan.durationMs))
-        until.value(wake(context, untilPlan.minuteOfDay))
+        until.value(formatTimeOfDay(context, untilPlan.minuteOfDay))
         current()?.let {
-            value.text = if (it is LockPlan.Until) wake(context, it.minuteOfDay) else sayDuration(context, (it as LockPlan.For).durationMs)
+            value.text = if (it is LockPlan.Until) formatTimeOfDay(context, it.minuteOfDay) else sayDuration(context, (it as LockPlan.For).durationMs)
             roller.stateDescription = roller.describe?.invoke(roller.value)
         }
     }
@@ -263,7 +254,7 @@ class PresetsConfig(context: Context, colors: Colors, initial: List<LockPlan>, r
             row.title(describe(plans[index]))
         }
         val plan = plans[selected]
-        value.text = if (plan is LockPlan.Until) wake(context, plan.minuteOfDay) else sayDuration(context, (plan as LockPlan.For).durationMs)
+        value.text = if (plan is LockPlan.Until) formatTimeOfDay(context, plan.minuteOfDay) else sayDuration(context, (plan as LockPlan.For).durationMs)
         roller.stateDescription = roller.describe?.invoke(roller.value)
     }
 }

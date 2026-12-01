@@ -48,12 +48,8 @@ class LockActivity : Activity(), LockScreen.Delegate, SessionStore.Listener {
     private var restoredAngle = 0f
     private val tick = object : Runnable {
         override fun run() {
-            val left = when (val state = render()) {
-                is LockState.Paused -> if (state.endsLock) state.leftMs else state.pauseLeftMs
-                is LockState.EndingEarly -> state.waitLeftMs
-                is LockState.Active -> state.leftMs
-                else -> return
-            }
+            val state = render() as? LockState.Active ?: return
+            val left = screen?.countdownMs ?: state.leftMs
             window.decorView.postDelayed(this, (left - 1).coerceAtLeast(0L) % 1000L + 1L)
         }
     }
@@ -65,6 +61,7 @@ class LockActivity : Activity(), LockScreen.Delegate, SessionStore.Listener {
             finish()
             return
         }
+        if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(false)
         colors = Colors.lock(this)
         edgeToEdge(colors)
         if (savedInstanceState != null) {
@@ -110,11 +107,7 @@ class LockActivity : Activity(), LockScreen.Delegate, SessionStore.Listener {
 
     private fun endSheet(): EndEarlySheet {
         val state = engine.state()
-        val endEarly = when (state) {
-            is LockState.Locked -> state.endEarly
-            is LockState.Paused -> state.endEarly
-            else -> null
-        } as? EndEarly.Available
+        val endEarly = endEarly(state)
         val endAt = (state as? LockState.Active)?.endAt ?: 0L
         return EndEarlySheet(this, colors, endEarly?.waitMs ?: 0L, endEarly?.endsAt ?: 0L, endAt) { onEndConfirmed() }
     }
@@ -286,11 +279,17 @@ class LockActivity : Activity(), LockScreen.Delegate, SessionStore.Listener {
         return state
     }
 
+    private fun endEarly(state: LockState): EndEarly.Available? = when (state) {
+        is LockState.Locked -> state.endEarly
+        is LockState.Paused -> state.endEarly
+        else -> null
+    } as? EndEarly.Available
+
     private fun syncSheets(state: LockState.Active) {
         val top = nav.current()
         val keep = when (top) {
             is PauseSheet -> state is LockState.Locked && state.pause is Pause.Available
-            is EndEarlySheet -> (state as? LockState.Locked)?.endEarly is EndEarly.Available || (state as? LockState.Paused)?.endEarly is EndEarly.Available
+            is EndEarlySheet -> endEarly(state)?.also { top.update(it.endsAt) } != null
             else -> true
         }
         if (!keep) nav.pop()
@@ -346,7 +345,6 @@ class LockActivity : Activity(), LockScreen.Delegate, SessionStore.Listener {
 
     companion object {
         const val EXTRA_LOCK = "lock"
-        const val EXTRA_END = "end"
         private const val LOCK_DELAY_MS = 300L
         private const val STATE_NAV = "nav"
         private const val STATE_ENDED = "ended"

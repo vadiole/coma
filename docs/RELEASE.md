@@ -48,7 +48,7 @@ Mark "All functionality is available without special access", then add instructi
 3. Tap "Allow locking" and activate the device admin app, then "Allow notifications". The lock starts after a 5 second countdown with Cancel.
 4. To pause: tap the notification on the lock screen, tap "Emergency pause", hold "Hold to pause" for 3 s, unlock with the PIN. The phone stays unlocked for 1 minute.
 5. To end early: on the lock screen tap "End early", then hold "Hold to end in 5 min" for 3 s. The lock ends after the 5 minute wait.
-6. To remove the app: when no lock runs, Coma's Settings > Uninstall app, then Uninstall in App info; or App info > Uninstall > Deactivate & uninstall.
+6. To remove the app: when no lock runs, Coma's Settings > Uninstall app opens App info; there Uninstall > Deactivate & uninstall.
 
 ### Health apps (App content > Health apps)
 
@@ -63,7 +63,7 @@ Answer "My app doesn't provide any health features".
 Malware policy treats an app that locks people out of their device, or uses device policy features to block its own removal, as ransomware; Unauthorized Interference bans disrupting the device without the user's consent. The listing must therefore make the consent and the limits explicit, in the short or full description, not only in screenshots:
 - Coma locks the whole phone, through the system lock screen, for a time the user picks, up to 24 hours. It starts only when the user taps "Lock for …" in the app or a Lock or Presets widget, after a 5 second chance to cancel (10 seconds with no emergency pause or for 8 hours and longer).
 - It uses device admin only to lock the screen (`force-lock`), nothing else: no wipe, no password rules, no blocking of uninstall.
-- When no lock is running, "Uninstall app" in the app's Settings turns device admin off and opens the system App info page to uninstall it. Turning device admin off during a pause ends the lock.
+- When no lock is running, "Uninstall app" in the app's Settings opens the system App info page, where Uninstall turns device admin off and removes the app. Turning device admin off during a pause ends the lock.
 - Before each lock the user chooses how often it can be paused: any time, hourly, 3 times or not at all. A lock can end early after a 5 minute wait, unless the user turned on Strict locks; with Strict locks and no emergency pause the phone stays locked until the end time.
 - Calls and emergency calls keep working during every lock.
 - No internet access, no accounts, no data collected.

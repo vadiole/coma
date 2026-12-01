@@ -18,16 +18,7 @@ import vadiole.coma.ui.common.formatEnd
 class LockTile : TileService() {
     private val engine get() = ComaApp.engine
 
-    override fun onTileAdded() {
-        engine.store.tileAdded = true
-    }
-
-    override fun onTileRemoved() {
-        engine.store.tileAdded = false
-    }
-
     override fun onStartListening() {
-        engine.store.tileAdded = true
         engine.syncService()
         render()
     }

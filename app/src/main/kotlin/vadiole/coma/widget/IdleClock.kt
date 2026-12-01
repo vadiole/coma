@@ -18,9 +18,6 @@ object IdleClock {
         return String.format(Locale.ROOT, "GMT%c%02d:%02d", sign, abs / 60, abs % 60)
     }
 
-    fun isTomorrow(now: Long, durationMs: Long, zone: ZoneId): Boolean =
-        Instant.ofEpochMilli(now + durationMs).atZone(zone).toLocalDate().isAfter(Instant.ofEpochMilli(now).atZone(zone).toLocalDate())
-
     fun nextRefresh(now: Long, durationMs: Long, zone: ZoneId): Long {
         val midnight = Instant.ofEpochMilli(now).atZone(zone).toLocalDate().plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
         val candidates = mutableListOf(midnight, midnight - durationMs)

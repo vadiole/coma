@@ -1,32 +1,24 @@
 # TODO
 
-Open issues found while recording the Play video and reviewing 1.0.0 on 2026-12-01. Emulator only (Android 17 and 13); none is confirmed on a real phone.
+Open after the fixes of 2026-12-01. Checked on the Android 17 emulator only; nothing is confirmed on a real phone.
 
-## Bugs
+## To check on a real phone
 
-- **Stale screens flash when the app is opened after a lock.** For about 0.4 s it shows the old Undo countdown ("Locking for 20 min", 1), then "Ending early 4:51", and only then the end screen. Seen in `store/video/raw/v3/t5.webm` at 12.0 to 13.4 s.
-- **The end of a lock is not consistent.** Turning the screen on after the end-early wait once showed the end screen ("Ended early, 14 min, Done") with no notification, another time the "8 min locked · Ended early at 3:10 PM" notification with no end screen. Probably depends on whether `showEnd()` manages to open the end screen.
-- **The end-early time can be a minute off.** The sheet said "ends at 2:44 PM" and the screen after the 3 s hold said "Ends at 2:45 PM". The sheet computes the time when it opens, so the minute can roll over during the hold.
-- **The lock timer sits at its start value.** Right after the Undo countdown the lock screen showed 20:00 for about 2 s before counting down.
-- **No "Paused" screen after the pause PIN.** Not checked whether that is intended.
-- **Two-row Presets widget truncates "Until 12:35 PM"** at the largest font size.
+- **Themed icon and notification icon.** Seen only in `store/glyph-tuner.html` and on the emulator.
+- **The lock timer right after Undo.** On the emulator it shows its start value for about 1.5 s: the first second is real, the rest is the emulator's slow screen-off after `lockNow()`. Nothing in the app holds it; confirm a phone turns the screen off faster.
+- **The PIN screen wording after a relock.** Android 14 and later says "For added security, device was locked by work policy", 12 and 13 "Device locked by admin"; Samsung and others may differ. Any `lockNow()` shows it and no API changes it. The device admin setup step now says so in advance.
+- **"Restricted setting" note on a file install.** The Android 15 cut-off matches AOSP (`EnhancedConfirmationService`); test with `adb install --package-source 3 <apk>` on 35 and 37, then walk the overlay and device admin steps.
 
-## To check
+## Decisions for the owner
 
-- **"Restricted setting" note.** `Readiness.overlayRestricted` shows it on Android 15 and later for installs from a file. The code review doubted the version cut-off; not verified on any device.
-- **"23 h 55 min" on the start screen** at the largest font size.
-- **Themed icon and notification icon on a real phone.** Seen only in `store/glyph-tuner.html` and on the emulator.
+- **Play review notes.** A 474 character version that adds the work policy line and drops "End early is not offered in a lock's last 5 min." is drafted; the notes in `projects-metadata/coma/play` are unchanged.
+- **Start with no emergency pause and Strict locks** reads "No emergency pause. Can’t end early."; Undo adds "You can still answer calls." Adding it on Start may wrap the line.
+- **Default on a fresh install is 1 h with Hourly** (`SessionStore`, SPEC). The Play test steps choose 20 min and "Any time", which still works.
+
+## Known limits
+
+- **Stale lock screen frame on Android 12 (expected, not tested).** Opening the lock screen from the notification, a widget or the tile can show its last frame for a moment; 13 and later show a dark blank instead (`setRecentsScreenshotEnabled`). Opening Coma from the launcher starts the lock screen fresh, checked on 17.
+- **"Display over other apps" cannot highlight Coma.** Android 11 and later ignore the package in the intent and the list has no highlight on 12 to 17; the guide keeps "Find Coma in the list".
+- **`settle()` reads about ten system values on every state read**, several times per change. Left as is before 1.0.0; a per-change cache is the fix.
 - **"45 seconds later"** in the video's pause caption was not measured.
-- **Keep the app running sheet after the review fix** (moves on only once background use is allowed) was not re-run on the emulator.
-
-## Not ours, but visible
-
-- **Android's PIN screen says "For added security, device was locked by work policy"** after each relock. The system shows it for any device admin lock. A Play reviewer could read it as a managed phone.
-- **Default lock length on a fresh install is 1 h with Hourly.** Matches `SessionStore`; the Play test steps say to choose 20 min and "Any time", which still works.
-
-## Cleanup
-
-- Strict wording is built in both `UndoScreen` and `Levels.line`.
-- `ActionRow` repeats its wrapping logic in `onMeasure` and `onLayout`.
-- `store/export/export-shots.cjs` leaves stale numbered files after a partial export.
 - `Pixel_6_Pro_API_33` emulator still has the debug app installed as a device admin.

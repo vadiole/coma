@@ -19,6 +19,7 @@ import android.view.animation.PathInterpolator
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.TextView
 import vadiole.coma.R
 import kotlin.math.abs
 import kotlin.math.min
@@ -58,6 +59,7 @@ abstract class Sheet(context: Context, protected val colors: Colors, title: Int)
         clipChildren = false
     }
     private var heading: View? = null
+    private val lines = ArrayList<TextView>()
     private var primary: View? = null
     private var secondary: View? = null
     private var bars = Insets.NONE
@@ -153,11 +155,16 @@ abstract class Sheet(context: Context, protected val colors: Colors, title: Int)
             breakStrategy = LineBreaker.BREAK_STRATEGY_BALANCED
         }
         intro.addView(heading, linear())
-        paragraphs.forEachIndexed { index, paragraph ->
+        for (paragraph in paragraphs) {
             val line = text(context, Type.bodyMedium, colors.onSurfaceVariant)
             line.text = paragraph.bolded(colors.onSurface)
             intro.addView(line, linear(top = dp(PARAGRAPH_GAP)))
+            lines.add(line)
         }
+    }
+
+    protected fun paragraph(index: Int, text: CharSequence) {
+        lines[index].text = text.bolded(colors.onSurface)
     }
 
     protected fun actions(primary: View, secondary: View?) {

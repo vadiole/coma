@@ -19,6 +19,7 @@ import android.widget.FrameLayout
 import vadiole.coma.ComaApp
 import vadiole.coma.DebugGestures
 import vadiole.coma.R
+import vadiole.coma.Tuning
 import vadiole.coma.session.LockPlan
 import vadiole.coma.session.LockState
 import vadiole.coma.session.Pending
@@ -28,6 +29,8 @@ import vadiole.coma.session.Requirement
 import vadiole.coma.session.SessionNotification
 import vadiole.coma.session.SessionStore
 import vadiole.coma.session.Route as Entry
+import vadiole.coma.ui.common.formatDuration
+import vadiole.coma.ui.common.formatEnd
 import vadiole.coma.ui.common.startCut
 import vadiole.coma.ui.kit.Back
 import vadiole.coma.ui.kit.Colors
@@ -154,7 +157,7 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
         Screens.Settings -> SettingsScreen(this, colors, this)
         Screens.Undo -> UndoScreen(this, colors, pending(), { nav.isBacking }, onCancel = { nav.popToRoot() }, onDone = ::commit)
         Screens.KeepRunning -> KeepRunningSheet(this, colors, this)
-        Screens.FullScreenTimer -> FullScreenTimerSheet(this, colors, readiness.overlayRestricted, ::enableFullScreenTimer)
+        Screens.FullScreenTimer -> FullScreenTimerSheet(this, colors, readiness.overlayRestricted, ::openAppInfo, ::enableFullScreenTimer)
         Screens.Start -> {
             val info = engine.startInfo()
             val minutes = draftMinutes.takeIf { it > 0 } ?: (info.durationMs / 60_000L).toInt()
@@ -198,7 +201,11 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
             when (engine.route()) {
                 is Entry.Lock, is Entry.Ended -> {
                     if (root == null) nav.setRoot(Screens.Start)
-                    startCut(Intent(this, LockActivity::class.java).apply { if (committing) putExtra(LockActivity.EXTRA_LOCK, true) })
+                    startCut(
+                        Intent(this, LockActivity::class.java)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                            .apply { if (committing) putExtra(LockActivity.EXTRA_LOCK, true) },
+                    )
                     return
                 }
                 Entry.Welcome -> if (root != Screens.Welcome) nav.setRoot(Screens.Welcome)
@@ -243,7 +250,12 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
 
     private fun arm(lockPlan: LockPlan, preset: Preset) {
         val durationMs = lockPlan.durationAt(System.currentTimeMillis(), ZoneId.systemDefault())
-        engine.arm(lockPlan, preset, UndoScreen.windowMs(this, durationMs, preset))
+        if (engine.arm(lockPlan, preset, UndoScreen.windowMs(this, durationMs, preset)) == null && !engine.isLockRunning) {
+            nav.popToRoot()
+            val notice = getString(R.string.start_notice_soon, formatDuration(this, Tuning.MIN_DURATION_MS), formatEnd(this, System.currentTimeMillis() + durationMs))
+            container.post { start?.flash(notice) }
+            return
+        }
         route()
     }
 
@@ -327,13 +339,13 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
         }
     }
 
-    override fun uninstall() {
-        engine.beginUninstall {
-            try {
-                startActivity(it)
-            } catch (_: ActivityNotFoundException) {
-                startActivity(Intent(Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS))
-            }
+    override fun uninstall() = openAppInfo()
+
+    private fun openAppInfo() {
+        try {
+            startActivity(engine.appInfo())
+        } catch (_: ActivityNotFoundException) {
+            startActivity(Intent(Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS))
         }
     }
 
@@ -406,6 +418,7 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
         engine.syncService()
         if (engine.isAdminActive && !store.welcomeKnown) store.adminWasActive = true
         (engine.state() as? LockState.Finished)?.let { store.finishedSeen = it.endedAt }
+        engine.retireOffer()
         route()
         noticeOverlay()
         ComaWidget.update(this)
@@ -429,7 +442,7 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
         ComaWidget.refreshPreview(this)
         if (!::nav.isInitialized) return
         if (engine.route().showsLock) {
-            if (nav.routes().firstOrNull() != Screens.Start || nav.canPop()) nav.setRoot(Screens.Start)
+            if (!isChangingConfigurations) finishAndRemoveTask()
             return
         }
         if (!isChangingConfigurations && nav.current()?.route == Screens.Undo) {

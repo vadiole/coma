@@ -121,12 +121,6 @@ class SessionStore(context: Context) {
             settings.edit().putLong(KEY_EXITS_SEEN, value).commit()
         }
 
-    var tileAdded: Boolean
-        get() = settings.getBoolean(KEY_TILE_ADDED, false)
-        set(value) {
-            if (value != tileAdded) settings.edit().putBoolean(KEY_TILE_ADDED, value).apply()
-        }
-
     var finishedSeen: Long
         get() = settings.getLong(KEY_FINISHED_SEEN, 0L)
         set(value) {
@@ -308,7 +302,6 @@ class SessionStore(context: Context) {
         const val KEY_ADMIN_WAS_ACTIVE = "admin_was_active"
         const val KEY_CRASHES = "crashes"
         const val KEY_CRASH_BOOT = "crash_boot"
-        const val KEY_TILE_ADDED = "tile_added"
         const val KEY_INTERRUPTIONS = "interruptions"
         const val KEY_EXITS_SEEN = "exits_seen"
         const val KEY_EARLY_END = "early_end"
