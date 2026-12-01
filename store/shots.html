@@ -230,9 +230,9 @@ function panel() {
   const f = FRAMES[current], s = state.frames[f.id], el = document.getElementById('panel');
   const frame = document.querySelector('.slot .frame');
   el.innerHTML = `<h3>${f.id}</h3>
-    <fieldset><legend>Sky</legend>${f.wide ? '' : `<label class="two">Plate<select data-k="plate">${PLATES.map((p) => `<option${p === s.plate ? ' selected' : ''}>${p}</option>`).join('')}</select></label>`}${row('bs')}${row('bx')}${row('by')}</fieldset>
-    ${f.wide ? '' : `<fieldset><legend>Text</legend><textarea data-k="caption">${esc(s.caption)}</textarea>${row('size')}</fieldset>
-    <fieldset><legend>${f.widgets ? 'Widgets' : 'Phone'}</legend>${row('pw')}${row('px')}${row('py')}</fieldset>
+    <fieldset><legend>Sky</legend>${f.wide ? '' : `<label class="two">Plate<select data-k="plate">${PLATES.map((p) => `<option${p === s.plate ? ' selected' : ''}>${p}</option>`).join('')}</select></label>`}${row('bs')}${row('bx')}${row('by')}${f.wide ? '' : '<button data-a="all-sky">Apply sky zoom and position to all</button>'}</fieldset>
+    ${f.wide ? '' : `<fieldset><legend>Text</legend><textarea data-k="caption">${esc(s.caption)}</textarea>${row('size')}<button data-a="all-text">Apply text size to all</button></fieldset>
+    <fieldset><legend>${f.widgets ? 'Widgets' : 'Phone'}</legend>${row('pw')}${row('px')}${row('py')}<button data-a="all-phone">Apply size and position to all</button></fieldset>
     <fieldset><legend>All screenshots</legend><label class="two">Layout<select data-g="align"><option value="center">Centred</option><option value="left">Left</option></select></label><label class="two">Number<select data-g="label"><option value="1">Show 01 — 08</option><option value="0">Hide</option></select></label></fieldset>`}
     <div class="btns"><button data-a="save">Save</button><button data-a="reset">Reset this one</button><button data-a="revert">Discard unsaved</button><button data-a="copy">Copy settings</button><button data-a="paste">Paste settings</button></div>
     <p>Save writes shots.json, which the PNG export reads. Unsaved changes are kept in this browser.</p>`;
@@ -251,6 +251,14 @@ function panel() {
   el.addEventListener('click', async (e) => {
     const a = e.target.dataset.a;
     if (a === 'save') save();
+    else if (a && a.startsWith('all-')) {
+      const keys = { 'all-text': ['size'], 'all-phone': ['px', 'py', 'pw'], 'all-sky': ['bs', 'bx', 'by'] }[a];
+      for (const o of shots) {
+        if (o === f) continue;
+        for (const k of keys) if (k !== 'pw' || !!o.widgets === !!f.widgets) state.frames[o.id][k] = s[k];
+      }
+      touch(); status('Applied to all 8 screenshots');
+    }
     else if (a === 'reset') { state.frames[f.id] = { ...defaults(f) }; touch(); draw(); }
     else if (a === 'revert') { try { localStorage.removeItem('coma-shots-draft'); } catch {} adopt(saved); dirty = false; draw(); }
     else if (a === 'copy') { const j = JSON.stringify(state, null, 2); try { await navigator.clipboard.writeText(j); status('Settings copied'); } catch { prompt('Copy settings', JSON.stringify(state)); } }
