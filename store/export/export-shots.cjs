@@ -14,7 +14,7 @@ if (!only) for (const file of fs.readdirSync(out)) if (/^coma-en-\d+-[a-z]+\.png
     for (const [index, id] of frames.entries()) {
         if (only && !only.has(id)) continue
         const wide = id === 'feature'
-        const page = await browser.newPage({ viewport: wide ? { width: 1024, height: 500 } : { width: 1080, height: 1920 }, deviceScaleFactor: 1 })
+        const page = await browser.newPage({ viewport: wide ? { width: 1024, height: 500 } : { width: 1080, height: 1920 }, deviceScaleFactor: wide ? 1 : 2 })
         await page.goto(`http://127.0.0.1:${port}/shots.html?plain&frame=${id}`)
         await page.waitForFunction(async () => {
             await Promise.all([document.fonts.load('24px "Material Symbols Rounded"'), document.fonts.load('480 92px "Google Sans Flex"'), document.fonts.load('500 26px "Google Sans Code"')])
