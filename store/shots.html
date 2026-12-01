@@ -91,7 +91,7 @@ const FRAMES = [
 const shots = FRAMES.filter((f) => !f.wide);
 const defaults = (f) => f.wide
   ? { plate: 'feature', bx: 0, by: -262, bs: 1, name: 'Coma', line: 'Locks your phone for a time you choose' }
-  : { plate: f.id, bx: -420, by: 0, bs: 1, caption: f.caption, size: 92, px: 0, py: 0, pw: f.widgets ? 720 : 700, facts: f.facts ? FACTS.map((r) => r[1]) : undefined };
+  : { plate: f.id, bx: -420, by: 0, bs: 1, caption: f.caption, size: 92, px: 0, py: 0, pw: f.widgets ? 720 : 700, pr: 88, facts: f.facts ? FACTS.map((r) => r[1]) : undefined };
 const GLOBAL = { align: 'center', label: true };
 const query = new URLSearchParams(location.search);
 const plain = query.has('plain');
@@ -144,6 +144,8 @@ function apply(frame, f) {
   caption.style.lineHeight = `${Math.round(s.size * 1.045)}px`;
   caption.style.top = state.global.label ? '' : '128px';
   main.style.width = `${s.pw}px`;
+  const bezel = frame.querySelector('.bezel');
+  if (bezel) { bezel.style.borderRadius = `${s.pr}px`; bezel.firstElementChild.style.borderRadius = `${Math.max(0, s.pr - 11)}px`; }
   main.style.left = `${(state.global.align === 'center' ? (w - s.pw) / 2 : 96) + s.px}px`;
   main.style.top = `${caption.offsetTop + caption.offsetHeight + 84 + s.py}px`;
   frame.querySelectorAll('.bezel, .bezel img').forEach((el) => squircleClip(el));
@@ -219,7 +221,7 @@ function wire(slot, frame, f) {
     apply(frame, f); sync(); touch();
   }, { passive: false });
 }
-const RANGES = { bs: [0.5, 4, 0.01, 'Sky zoom'], bx: [-6000, 0, 1, 'Sky x'], by: [-6000, 0, 1, 'Sky y'], size: [56, 128, 1, 'Text size'], pw: [420, 960, 2, 'Size'], px: [-400, 400, 1, 'Move x'], py: [-300, 600, 1, 'Move y'] };
+const RANGES = { bs: [0.5, 4, 0.01, 'Sky zoom'], bx: [-6000, 0, 1, 'Sky x'], by: [-6000, 0, 1, 'Sky y'], size: [56, 128, 1, 'Text size'], pw: [420, 960, 2, 'Size'], pr: [0, 160, 1, 'Corners'], px: [-400, 400, 1, 'Move x'], py: [-300, 600, 1, 'Move y'] };
 function row(k) { const [min, max, step, label] = RANGES[k]; return `<label>${label}<input type="range" data-k="${k}" min="${min}" max="${max}" step="${step}"><output data-o="${k}"></output></label>`; }
 function sync() {
   const s = state.frames[FRAMES[current].id];
@@ -232,7 +234,7 @@ function panel() {
   el.innerHTML = `<h3>${f.id}</h3>
     <fieldset><legend>Sky</legend>${f.wide ? '' : `<label class="two">Plate<select data-k="plate">${PLATES.map((p) => `<option${p === s.plate ? ' selected' : ''}>${p}</option>`).join('')}</select></label>`}${row('bs')}${row('bx')}${row('by')}${f.wide ? '' : '<button data-a="all-sky">Apply sky zoom and position to all</button>'}</fieldset>
     ${f.wide ? '' : `<fieldset><legend>Text</legend><textarea data-k="caption">${esc(s.caption)}</textarea>${row('size')}<button data-a="all-text">Apply text size to all</button></fieldset>
-    <fieldset><legend>${f.widgets ? 'Widgets' : 'Phone'}</legend>${row('pw')}${row('px')}${row('py')}<button data-a="all-phone">Apply size and position to all</button></fieldset>
+    <fieldset><legend>${f.widgets ? 'Widgets' : 'Phone'}</legend>${row('pw')}${f.widgets ? '' : row('pr')}${row('px')}${row('py')}<button data-a="all-phone">Apply size and position to all</button></fieldset>
     <fieldset><legend>All screenshots</legend><label class="two">Layout<select data-g="align"><option value="center">Centred</option><option value="left">Left</option></select></label><label class="two">Number<select data-g="label"><option value="1">Show 01 — 08</option><option value="0">Hide</option></select></label></fieldset>`}
     <div class="btns"><button data-a="save">Save</button><button data-a="reset">Reset this one</button><button data-a="revert">Discard unsaved</button><button data-a="copy">Copy settings</button><button data-a="paste">Paste settings</button></div>
     <p>Save writes shots.json, which the PNG export reads. Unsaved changes are kept in this browser.</p>`;
@@ -252,10 +254,10 @@ function panel() {
     const a = e.target.dataset.a;
     if (a === 'save') save();
     else if (a && a.startsWith('all-')) {
-      const keys = { 'all-text': ['size'], 'all-phone': ['px', 'py', 'pw'], 'all-sky': ['bs', 'bx', 'by'] }[a];
+      const keys = { 'all-text': ['size'], 'all-phone': ['px', 'py', 'pw', 'pr'], 'all-sky': ['bs', 'bx', 'by'] }[a];
       for (const o of shots) {
         if (o === f) continue;
-        for (const k of keys) if (k !== 'pw' || !!o.widgets === !!f.widgets) state.frames[o.id][k] = s[k];
+        for (const k of keys) if ((k !== 'pw' && k !== 'pr') || !!o.widgets === !!f.widgets) state.frames[o.id][k] = s[k];
       }
       touch(); status('Applied to all 8 screenshots');
     }
