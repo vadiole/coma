@@ -3,7 +3,12 @@ const path = require('path')
 const out = process.argv[2]
 const only = process.argv[3] && process.argv[3] !== 'all' ? new Set(process.argv[3].split(',')) : null
 const port = process.argv[4] || '8733'
-const frames = ['lock', 'start', 'undo', 'pause', 'early', 'end', 'widgets', 'privacy', 'feature']
+const fs = require('fs')
+const all = ['lock', 'start', 'undo', 'pause', 'early', 'end', 'widgets', 'privacy', 'feature']
+let settings = {}
+try { settings = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'shots.json'), 'utf8')) } catch {}
+const frames = all.filter((id) => !(settings.frames && settings.frames[id] && settings.frames[id].off))
+if (!only) for (const file of fs.readdirSync(out)) if (/^coma-en-\d+-[a-z]+\.png$/.test(file)) fs.rmSync(path.join(out, file))
 ;(async () => {
     const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH })
     for (const [index, id] of frames.entries()) {
