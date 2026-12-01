@@ -90,7 +90,6 @@
     <string name="step_admin_action">Allow locking</string>
     <string name="step_notifications_title">Reach the emergency pause while locked</string>
     <string name="step_notifications_body_1">During a lock, a notification on your lock screen shows the time left. Tap it for the timer and the emergency pause.</string>
-    <string name="step_notifications_body_2">The only other notification tells you when a lock ends early.</string>
     <string name="step_notifications_action">Allow notifications</string>
     <string name="step_lock_screen_title">Show the emergency pause while locked</string>
     <string name="step_lock_screen_body">Your lock screen hides notifications, so the timer and the emergency pause wouldn’t show during a lock.</string>
@@ -133,14 +132,14 @@
     <string name="card_gap_title">Your last lock was off for %1$s</string>
     <string name="keep_running">Keep the app running</string>
     <string name="offer_title">See the timer full screen</string>
-    <string name="offer_body">Turn on the screen during a lock and the timer is already there.</string>
+    <string name="offer_body">See a full-screen timer on your lock screen during a lock.</string>
     <string name="offer_turn_on">Turn on</string>
     <string name="offer_never">Don’t ask again</string>
     <!-- "Display over other apps" is the name of this permission page in Android settings. Use Android's own wording. -->
     <string name="overlay_title">Display over other apps</string>
     <!-- "Appear on top" is the name of this permission in Samsung settings. Use Samsung's own wording. -->
     <string name="overlay_title_samsung">Appear on top</string>
-    <string name="overlay_body">Turn on the screen during a lock and the timer is already there, with the emergency pause one tap away. It shows only during a lock.</string>
+    <string name="overlay_body">See a full-screen timer on your lock screen, with the emergency pause one tap away. It shows only during a lock.</string>
     <string name="overlay_open">Open Settings</string>
     <!-- “Restricted setting” is the title of an Android dialog, "App info" is an Android settings screen. %1$s is the menu item "Allow restricted settings". Use Android's own wording for all three. -->
     <string name="overlay_restricted">If Settings says “Restricted setting”, open App info, tap the 3 dots, then %1$s.</string>
@@ -156,7 +155,7 @@
     <string name="settings_strict">Strict locks</string>
     <string name="settings_strict_sub">Locks can’t end early.</string>
     <string name="settings_overlay">Full-screen timer</string>
-    <string name="settings_overlay_sub">Shows the timer when you turn on the screen during a lock.</string>
+    <string name="settings_overlay_sub">Shows the timer on your lock screen during a lock.</string>
     <string name="settings_uninstall">Uninstall app</string>
     <string name="settings_uninstall_sub">Turns off locking, then opens App info, where you can uninstall.</string>
     <string name="settings_privacy">Privacy policy</string>
@@ -190,7 +189,7 @@
     <string name="lock_hold_to_pause">Hold to pause</string>
     <string name="lock_end_title">End this lock early?</string>
     <!-- %1$s is when the lock will end after the wait, %2$s the wait, %3$s the end time the lock was set to -->
-    <string name="lock_end_body">After a %2$s wait, it ends at %1$s instead of %3$s. During the wait, you can still keep it locked.</string>
+    <string name="lock_end_body">After a %2$s wait, it ends at %1$s instead of %3$s.</string>
     <string name="lock_hold_to_end">Hold to end in %1$s</string>
     <string name="lock_hold_end_counting">Wait starts in %1$d</string>
     <string name="lock_hold_end_action">End in %1$s after waiting %2$s</string>

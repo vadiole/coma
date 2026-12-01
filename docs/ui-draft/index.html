@@ -914,7 +914,7 @@ function endTime(seconds) {
 const LEVEL_RULE = ['1 min, any time', '1 min, once an hour', '1 min, 3 times', 'No emergency pause']
 const EMPTY = { a: 'Your first lock', b: 'No time locked yet' }
 const OFFERS = {
-  a: ['See the timer full screen', 'Turn on the screen during a lock and the timer is already there.'],
+  a: ['See the timer full screen', 'See a full-screen timer on your lock screen during a lock.'],
   b: ['Full-screen timer', 'Shows when you turn on the screen during a lock, with the emergency pause one tap away.'],
   c: ['See the timer each time you turn on the screen', 'During a lock it opens by itself, so there’s no notification to find.'],
 }
@@ -926,7 +926,7 @@ const GUIDES = {
 const STEPS = {
   screenlock: { icon: 'password', title: 'Set a screen lock first', body: () => ['Each lock keeps your phone behind your PIN, pattern or password. Without one, a swipe would unlock it.'], action: 'Set a screen lock' },
   admin: { icon: 'lock', title: 'Lock your phone for {dur}', body: () => ['The next screen asks to activate a device admin app. It allows one thing: locking the screen.', 'To uninstall later, use <b>Uninstall app</b> in Settings.'], action: 'Allow locking' },
-  notifications: { icon: 'notifications', title: 'Reach the emergency pause while locked', body: () => ['During a lock, a notification on your lock screen shows the time left. Tap it for the timer and the emergency pause.', 'The only other notification tells you when a lock ends early.'], action: 'Allow notifications' },
+  notifications: { icon: 'notifications', title: 'Reach the emergency pause while locked', body: () => ['During a lock, a notification on your lock screen shows the time left. Tap it for the timer and the emergency pause.'], action: 'Allow notifications' },
   lockscreen: { icon: 'screen_lock_portrait', title: 'Show the emergency pause while locked', body: () => ['Your lock screen hides notifications, so the timer and the emergency pause wouldn’t show during a lock.', { steps: [GUIDES[S.phone].lockscreen] }], action: 'Open Settings' },
   background: { icon: 'battery_alert', title: 'Keep the app running', body: () => ['Battery settings restrict the app, so your phone could stop it during a lock.', { steps: GUIDES[S.phone].restricted }, { link: true }], action: 'Open App info' },
 }
@@ -1108,7 +1108,7 @@ function overlaySheet(onOpen, onLater) {
   return [
     miniLock(),
     h('h4', { class: 't-headlineMedium em' }, S.phone === 'samsung' ? 'Appear on top' : 'Display over other apps'),
-    h('p', { class: 't-bodyMedium' }, 'Turn on the screen during a lock and the timer is already there, with the emergency pause one tap away. It shows only during a lock.'),
+    h('p', { class: 't-bodyMedium' }, 'See a full-screen timer on your lock screen, with the emergency pause one tap away. It shows only during a lock.'),
     stepList(GUIDES[S.phone].overlay),
     S.sideload && h('p', { class: 't-bodySmall restricted', 'data-c': 'restricted setting note', html: 'If Settings says “Restricted setting”, open App info, tap the 3 dots, then <b>Allow restricted settings</b>.' }),
     h('div', { class: 'sacts' }, button('filled', 'Open Settings', onOpen), textSlot('Not now', onLater)),
@@ -1124,7 +1124,7 @@ function aboutScreen(hooks = {}) {
   }
   const paint = () => toggles.replaceChildren(
     listRow('Strict locks', { sub: 'Locks can’t end early.', toggle: S.strict, onClick: () => { S.strict = !S.strict; paint(); renderHud() } }),
-    listRow('Full-screen timer', { sub: 'Shows the timer when you turn on the screen during a lock.', toggle: S.overlay, onClick: () => { if (!S.overlay) return turnOn(); S.overlay = false; paint(); renderHud() } }),
+    listRow('Full-screen timer', { sub: 'Shows the timer on your lock screen during a lock.', toggle: S.overlay, onClick: () => { if (!S.overlay) return turnOn(); S.overlay = false; paint(); renderHud() } }),
   )
   paint()
   const el = h('div', { class: 'screen' },
@@ -1281,7 +1281,7 @@ function lockScreen(app, options = {}) {
     if (open) return
     open = sheet(el, 'end early sheet', [
       h('h4', { class: 't-headlineMedium em' }, 'End this lock early?'),
-      h('p', { class: 't-bodyMedium' }, `After a 5 min wait, it ends at ${at(300)} instead of ${lockEnd}. During the wait, you can still keep it locked.`),
+      h('p', { class: 't-bodyMedium' }, `After a 5 min wait, it ends at ${at(300)} instead of ${lockEnd}.`),
       h('div', { class: 'sacts' },
         holdButton(() => { if (!open || done) return; open.close(() => { waitLeft = 300; setState('waiting') }) }, 'Hold to end in 5 min', 'Wait starts in'),
         textSlot('Keep locked', () => open.close())),

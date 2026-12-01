@@ -37,7 +37,7 @@
     <string name="catalog_strict">Strict locks</string>
     <string name="catalog_strict_sub">Locks can’t end early.</string>
     <string name="catalog_overlay">Full-screen timer</string>
-    <string name="catalog_overlay_sub">Shows the timer when you turn on the screen during a lock.</string>
+    <string name="catalog_overlay_sub">Shows the timer on your lock screen during a lock.</string>
     <string name="catalog_uninstall">Uninstall Coma</string>
     <string name="catalog_privacy">Privacy policy</string>
     <string name="catalog_rate">Rate on Google Play</string>
@@ -52,7 +52,7 @@
     <string name="catalog_level_none">None</string>
 
     <string name="catalog_offer_title">See the timer full screen</string>
-    <string name="catalog_offer_body">Turn on the screen during a lock and the timer is already there.</string>
+    <string name="catalog_offer_body">See a full-screen timer on your lock screen during a lock.</string>
     <string name="catalog_turn_on">Turn on</string>
     <string name="catalog_stopped_title">Your last lock ended early</string>
     <string name="catalog_stopped_body">Your phone stopped Coma in the background.</string>
