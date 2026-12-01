@@ -97,7 +97,7 @@ const FRAMES = [
 const shots = FRAMES.filter((f) => !f.wide);
 const used = () => shots.filter((f) => !state.frames[f.id].off);
 const defaults = (f) => f.wide
-  ? { plate: 'banner', bx: 0, by: -262, bs: 1, name: 'Coma', line: 'Spend time away\nfrom your phone', lw: 640, ls: 68, lx: 72, ly: 172, icon: false, title: false }
+  ? { plate: 'banner', bx: 0, by: -262, bs: 1, name: 'Coma', line: 'Spend time away\nfrom your phone', lw: 640, ls: 68, lx: 72, ly: 172, la: 'left', lg: 460, icon: false, title: false }
   : { plate: f.id, bx: -420, by: 0, bs: 1, caption: f.caption, size: 92, px: 0, py: 0, pw: f.widgets ? 720 : 700, pr: 88, gap: 30, cut: 0, cutAt: 1100, pad: 0, fx: 0, fy: 0, fw: 888, fs: 42, facts: f.facts ? FACTS.map((r) => r[1]) : undefined };
 const GLOBAL = { align: 'center', label: true };
 const query = new URLSearchParams(location.search);
@@ -143,7 +143,7 @@ function apply(frame, f) {
   frame.style.backgroundImage = `url(plates/${s.plate}.png)`;
   frame.style.backgroundSize = `${base * s.bs}px ${base * s.bs}px`;
   frame.style.backgroundPosition = `${s.bx}px ${s.by}px`;
-  if (f.wide) { const line = frame.querySelector('.line'); line.style.width = `${s.lw}px`; line.style.fontSize = `${s.ls}px`; line.style.lineHeight = `${Math.round(s.ls * 1.12)}px`; line.style.left = `${s.lx}px`; line.style.top = `${s.ly}px`; return; }
+  if (f.wide) { const line = frame.querySelector('.line'); line.style.width = `${s.lw}px`; line.style.fontSize = `${s.ls}px`; line.style.lineHeight = `${Math.round(s.ls * 1.12)}px`; line.style.left = `${s.lx}px`; line.style.top = `${s.ly}px`; line.style.textAlign = s.la; line.style.fontWeight = s.lg; return; }
   frame.classList.toggle('center', state.global.align === 'center');
   frame.classList.toggle('nolabel', !state.global.label);
   const caption = frame.querySelector('.caption'), main = frame.querySelector('.phone, .widgets');
@@ -222,21 +222,27 @@ function wire(slot, frame, f) {
     touch();
   });
   frame.addEventListener('pointerdown', (e) => {
-    if ((e.target.closest('[contenteditable]') && !e.altKey) || e.button) return;
+    if (e.button) return;
     const move = e.target.closest('.movable'), k = scaleOf(f);
+    const editable = e.target.closest('[contenteditable]');
+    if (editable && (editable === document.activeElement || !(move && move.dataset.move === 'l'))) return;
     const card = move && move.dataset.move === 'f', text = move && move.dataset.move === 'l';
     const start = { x: e.clientX, y: e.clientY, bx: s.bx, by: s.by, px: s.px, py: s.py, fx: s.fx, fy: s.fy, lx: s.lx, ly: s.ly };
     frame.setPointerCapture(e.pointerId);
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    let moved = false;
     const drag = (ev) => {
       const dx = (ev.clientX - start.x) / k, dy = (ev.clientY - start.y) / k;
+      if (!moved && Math.hypot(ev.clientX - start.x, ev.clientY - start.y) < 4) return;
+      moved = true;
       if (text) { s.lx = Math.round(start.lx + dx); s.ly = Math.round(start.ly + dy); }
       else if (card) { s.fx = Math.round(start.fx + dx); s.fy = Math.round(start.fy + dy); }
       else if (move) { s.px = Math.round(start.px + dx); s.py = Math.round(start.py + dy); }
       else { s.bx = Math.round(start.bx + dx); s.by = Math.round(start.by + dy); }
       apply(frame, f); sync(); touch();
     };
-    const up = () => { frame.removeEventListener('pointermove', drag); frame.removeEventListener('pointerup', up); frame.removeEventListener('pointercancel', up); };
+    const up = () => { if (!moved && editable) { editable.focus(); const sel = getSelection(); sel.selectAllChildren(editable); sel.collapseToEnd(); }
+      frame.removeEventListener('pointermove', drag); frame.removeEventListener('pointerup', up); frame.removeEventListener('pointercancel', up); };
     frame.addEventListener('pointermove', drag); frame.addEventListener('pointerup', up); frame.addEventListener('pointercancel', up);
     e.preventDefault();
   });
@@ -250,7 +256,7 @@ function wire(slot, frame, f) {
     apply(frame, f); sync(); touch();
   }, { passive: false });
 }
-const RANGES = { bs: [0.5, 4, 0.01, 'Sky zoom'], bx: [-6000, 0, 1, 'Sky x'], by: [-6000, 0, 1, 'Sky y'], size: [56, 128, 1, 'Text size'], pw: [420, 960, 2, 'Size'], pr: [0, 160, 1, 'Corners'], gap: [0, 120, 1, 'Spacing'], cut: [0, 1400, 10, 'Shorten'], pad: [0, 240, 2, 'Top padding'], fw: [400, 1000, 2, 'Width'], lw: [240, 980, 2, 'Text width'], ls: [22, 120, 1, 'Text size'], lx: [0, 900, 1, 'Move x'], ly: [0, 460, 1, 'Move y'], fs: [28, 64, 1, 'Text size'], fx: [-300, 300, 1, 'Move x'], fy: [-1300, 200, 1, 'Move y'], cutAt: [200, 2000, 10, 'Cut at'], px: [-400, 400, 1, 'Move x'], py: [-300, 600, 1, 'Move y'] };
+const RANGES = { bs: [0.5, 4, 0.01, 'Sky zoom'], bx: [-6000, 0, 1, 'Sky x'], by: [-6000, 0, 1, 'Sky y'], size: [56, 128, 1, 'Text size'], pw: [420, 960, 2, 'Size'], pr: [0, 160, 1, 'Corners'], gap: [0, 120, 1, 'Spacing'], cut: [0, 1400, 10, 'Shorten'], pad: [0, 240, 2, 'Top padding'], fw: [400, 1000, 2, 'Width'], lw: [240, 980, 2, 'Text width'], ls: [22, 120, 1, 'Text size'], lx: [-200, 1000, 1, 'Move x'], ly: [-100, 480, 1, 'Move y'], lg: [300, 800, 10, 'Weight'], fs: [28, 64, 1, 'Text size'], fx: [-300, 300, 1, 'Move x'], fy: [-1300, 200, 1, 'Move y'], cutAt: [200, 2000, 10, 'Cut at'], px: [-400, 400, 1, 'Move x'], py: [-300, 600, 1, 'Move y'] };
 function row(k) { const [min, max, step, label] = RANGES[k]; return `<label>${label}<input type="range" data-k="${k}" min="${min}" max="${max}" step="${step}"><output data-o="${k}"></output></label>`; }
 function sync() {
   const s = state.frames[FRAMES[current].id];
@@ -263,7 +269,7 @@ function panel() {
   el.innerHTML = `<h3>${f.id}</h3>
     ${f.wide ? '' : `<label class="two" style="grid-template-columns:auto 1fr;cursor:pointer"><input type="checkbox" data-a="use" ${s.off ? '' : 'checked'}>Include this screenshot in the set</label>`}
     <fieldset><legend>Sky</legend><label class="two">Plate<select data-k="plate">${(f.wide ? ['banner', 'feature'] : PLATES).map((p) => `<option${p === s.plate ? ' selected' : ''}>${p}</option>`).join('')}</select></label>${row('bs')}${row('bx')}${row('by')}${f.wide ? '' : '<button data-a="all-sky">Apply sky zoom and position to all</button>'}</fieldset>
-    ${f.wide ? `<fieldset><legend>Text</legend><textarea data-k="line">${esc(s.line)}</textarea>${row('ls')}${row('lw')}${row('lx')}${row('ly')}<label class="two" style="grid-template-columns:auto 1fr;cursor:pointer"><input type="checkbox" data-t="icon" ${s.icon ? 'checked' : ''}>Show the icon</label><label class="two" style="grid-template-columns:auto 1fr;cursor:pointer"><input type="checkbox" data-t="title" ${s.title ? 'checked' : ''}>Show the name</label></fieldset>` : ''}
+    ${f.wide ? `<fieldset><legend>Text</legend><textarea data-k="line">${esc(s.line)}</textarea>${row('ls')}${row('lg')}${row('lw')}${row('lx')}${row('ly')}<label class="two">Align<select data-k="la"><option value="left">Left</option><option value="center">Centre</option><option value="right">Right</option></select></label><div class="btns"><button data-a="mid-x">Centre across</button><button data-a="mid-y">Centre down</button></div><label class="two" style="grid-template-columns:auto 1fr;cursor:pointer"><input type="checkbox" data-t="icon" ${s.icon ? 'checked' : ''}>Show the icon</label><label class="two" style="grid-template-columns:auto 1fr;cursor:pointer"><input type="checkbox" data-t="title" ${s.title ? 'checked' : ''}>Show the name</label></fieldset>` : ''}
     ${f.wide ? '' : `<fieldset><legend>Text</legend><textarea data-k="caption">${esc(s.caption)}</textarea>${row('size')}<button data-a="all-text">Apply text size to all</button></fieldset>
     <fieldset><legend>${f.widgets ? 'Widgets' : 'Phone'}</legend>${row('pw')}${f.widgets ? row('gap') : row('pr') + row('pad') + row('cut') + row('cutAt')}${row('px')}${row('py')}<button data-a="all-phone">Apply size and position to all</button></fieldset>
     ${f.facts ? `<fieldset><legend>Card</legend>${s.facts.map((t, i) => `<textarea data-fact="${i}" style="min-height:34px">${esc(t)}</textarea>`).join('')}${row('fw')}${row('fs')}${row('fx')}${row('fy')}</fieldset>` : ''}
@@ -271,6 +277,7 @@ function panel() {
     <div class="btns"><button data-a="save">Save</button><button data-a="reset">Reset this one</button><button data-a="revert">Discard unsaved</button><button data-a="copy">Copy settings</button><button data-a="paste">Paste settings</button></div>
     <p>Save writes shots.json, which the PNG export reads. Unsaved changes are kept in this browser.</p>`;
   const ga = el.querySelector('[data-g=align]'), gl = el.querySelector('[data-g=label]');
+  const al = el.querySelector('[data-k=la]'); if (al) al.value = s.la;
   if (ga) { ga.value = state.global.align; gl.value = state.global.label ? '1' : '0'; }
   sync();
   el.addEventListener('input', (e) => {
@@ -281,7 +288,7 @@ function panel() {
     if (t.dataset.g) { state.global[t.dataset.g] = t.dataset.g === 'label' ? t.value === '1' : t.value; }
     else if (t.dataset.fact) { s.facts[+t.dataset.fact] = t.value; frame.querySelector(`[data-k=facts][data-i="${t.dataset.fact}"]`).innerText = t.value; }
     else if (t.dataset.k === 'caption') { s.caption = t.value; frame.querySelector('.caption').innerText = t.value; }
-    else if (t.dataset.k === 'plate') s.plate = t.value;
+    else if (t.dataset.k === 'plate' || t.dataset.k === 'la') s[t.dataset.k] = t.value;
     else if (t.dataset.k) s[t.dataset.k] = +t.value;
     else return;
     apply(frame, f); sync(); touch();
@@ -289,6 +296,11 @@ function panel() {
   el.addEventListener('click', async (e) => {
     const a = e.target.dataset.a;
     if (a === 'use') return;
+    if (a === 'mid-x' || a === 'mid-y') {
+      const line = frame.querySelector('.line');
+      if (a === 'mid-x') s.lx = Math.round((1024 - line.offsetWidth) / 2); else s.ly = Math.round((500 - line.offsetHeight) / 2);
+      apply(frame, f); sync(); touch(); return;
+    }
     if (a === 'save') save();
     else if (a && a.startsWith('all-')) {
       const keys = { 'all-text': ['size'], 'all-phone': ['px', 'py', 'pw', 'pr'], 'all-sky': ['bs', 'bx', 'by'] }[a];
