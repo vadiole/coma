@@ -111,6 +111,12 @@ class DurationRoller(context: Context, colors: Colors) : View(context) {
         if (notify) onValueChanged?.invoke(value)
     }
 
+    fun halt() {
+        if (mode == IDLE) return
+        stop()
+        land(value, haptic = false)
+    }
+
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), resolveSize(desiredHeight, heightMeasureSpec))
     }

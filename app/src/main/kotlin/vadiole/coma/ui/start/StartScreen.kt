@@ -108,7 +108,10 @@ class StartScreen(
         roller.stopActionLabel = { m -> context.getString(R.string.roller_set_to, spokenDuration(context, m * 60_000L)) }
         roller.contentDescription = context.getString(R.string.duration)
         roller.onValueChanged = { paint() }
-        button.setOnClickListener { actions.lock(roller.value, this.preset) }
+        button.setOnClickListener {
+            roller.halt()
+            actions.lock(roller.value, this.preset)
+        }
         val page = Scaffold(context, colors, bar, fill = true)
         val column = page.column
         column.addView(slot, linear())
