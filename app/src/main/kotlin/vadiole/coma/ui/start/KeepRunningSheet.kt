@@ -7,6 +7,7 @@ import vadiole.coma.ComaApp
 import vadiole.coma.R
 import vadiole.coma.session.Requirement
 import vadiole.coma.ui.kit.ActionButton
+import vadiole.coma.ui.kit.ActionButton.Kind
 import vadiole.coma.ui.kit.Colors
 import vadiole.coma.ui.kit.Link
 import vadiole.coma.ui.kit.Sheet
@@ -27,7 +28,7 @@ class KeepRunningSheet(context: Context, colors: Colors, private val actions: Ac
     private val maker = Maker.current
     private val manual = maker.manual.isNotEmpty()
     private val steps = StepList(context, colors)
-    private var done: Boolean? = null
+    private var built = false
 
     init {
         val body = if (maker.label != 0) context.getString(R.string.keep_running_body_maker, context.getString(maker.label)) else context.getString(R.string.keep_running_body)
@@ -39,33 +40,25 @@ class KeepRunningSheet(context: Context, colors: Colors, private val actions: Ac
     }
 
     override fun refresh() {
-        val now = ComaApp.engine.readiness.isMet(Requirement.Battery)
-        if (now == done) return
-        val first = done == null
-        done = now
-        if (maker.readable) steps.done(0, now)
-        val todo = maker.readable && !now
-        val primary = ActionButton(context, colors, ActionButton.Kind.Filled, ActionButton.Size.Medium)
-        val secondary = ActionButton(context, colors, ActionButton.Kind.Text, ActionButton.Size.Medium)
-        when {
-            todo -> {
-                primary.setText(R.string.keep_running_allow)
-                primary.setOnClickListener { actions.allowBackground() }
-                secondary.setText(R.string.kit_not_now)
-                secondary.setOnClickListener { dismiss() }
-            }
-            manual -> {
-                primary.setText(maker.open)
-                primary.setOnClickListener { actions.open(maker) }
-                secondary.setText(R.string.done)
-                secondary.setOnClickListener { actions.finishGuide(manual = true) }
-            }
-            else -> {
-                primary.setText(R.string.done)
-                primary.setOnClickListener { actions.finishGuide(manual = false) }
-            }
+        if (built) return
+        built = true
+        if (maker.readable) {
+            actions(button(Kind.Filled, R.string.keep_running_allow) { actions.allowBackground() }, button(Kind.Text, R.string.kit_not_now) { dismiss() })
+        } else {
+            actions(openButton(), doneButton())
         }
-        val second = if (todo || manual) secondary else null
-        if (first) actions(primary, second) else swapActions(primary, second)
+    }
+
+    fun returned() {
+        if (manual) swapActions(openButton(), doneButton()) else if (ComaApp.engine.readiness.isMet(Requirement.Battery)) actions.finishGuide(manual = false)
+    }
+
+    private fun openButton() = button(Kind.Filled, maker.open) { actions.open(maker) }
+
+    private fun doneButton() = button(Kind.Text, R.string.done) { actions.finishGuide(manual = true) }
+
+    private fun button(kind: Kind, label: Int, onClick: () -> Unit) = ActionButton(context, colors, kind, ActionButton.Size.Medium).apply {
+        setText(label)
+        setOnClickListener { onClick() }
     }
 }

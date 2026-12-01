@@ -62,7 +62,7 @@ Settled with the owner. Reopen only with new evidence.
 - Welcome is one value screen; setup steps come at the first Lock tap, only the ones this phone needs, and the last goes straight to Undo.
 - Start's title is the total time locked; after a lock it counts up with a "+1 h 35 min" pill.
 - The full-screen timer is offered as a card on Start after the first lock, never in setup, and once more 5 locks after "Not now" (with "Don't ask again"): it's secondary and its system name sounds alarming, so it's taught in context with a preview (NN/g permission requests; Android "Request special permissions").
-- Settings: Strict locks ("Locks can't end early."), Full-screen timer, Uninstall app ("Turns off locking, then opens App info, where you can uninstall.", trailing open-in-new icon, since it leaves the app), Privacy policy, Rate on Google Play, Send feedback. Footer "Version 1.0 (1) · Made by @vadiole", @vadiole linking to https://vadiole.me. No Version row.
+- Settings: Strict locks ("Locks can't end early."), Full-screen timer, Uninstall app (no description, trailing chevron: App info is this app's own page, a continuation rather than another app), Privacy policy, Rate on Google Play, Send feedback. Footer "Version 1.0 (1) · Made by @vadiole", @vadiole linking to https://vadiole.me. No Version row.
 
 **Notification and widgets**
 - The notification mirrors the lock screen: title = the lock screen's label, line = the line under the time, the number = the big timer, one button = the state's main button. No timestamp anywhere (`setShowWhen(false)`).

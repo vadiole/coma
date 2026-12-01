@@ -263,7 +263,7 @@ class CatalogScreen(private val activity: CatalogActivity) : Screen(activity, ac
         overlay.checked = true
         add(toggles)
         val single = ListGroup(context, colors)
-        single.row(context.getString(R.string.catalog_uninstall), context.getString(R.string.settings_uninstall_sub), trailing = ListRow.Trailing.External) {}
+        single.row(context.getString(R.string.catalog_uninstall), trailing = ListRow.Trailing.Chevron) {}
         add(single, top = 16)
         val links = ListGroup(context, colors)
         links.row(context.getString(R.string.catalog_privacy), trailing = ListRow.Trailing.External) {}
@@ -314,10 +314,6 @@ class CatalogScreen(private val activity: CatalogActivity) : Screen(activity, ac
         list.step(context.getText(R.string.catalog_step_one))
         list.step(context.getText(R.string.catalog_step_two))
         add(list)
-        val done = StepList(context, colors)
-        done.step(context.getText(R.string.catalog_step_one), done = true)
-        done.step(context.getText(R.string.catalog_step_two))
-        add(done, top = 16)
         add(Link(context, colors, R.string.catalog_link) {}, params = params(WRAP_CONTENT))
         val inline = text(context, Type.bodyMedium, colors.onSurfaceVariant)
         inline.linked(R.string.catalog_made_by, context.getString(R.string.catalog_author), colors.primary) {}
@@ -436,7 +432,7 @@ class SettingsSample(private val activity: CatalogActivity) : Screen(activity, a
         toggles.switchRow(R.string.catalog_overlay, R.string.catalog_overlay_sub)
         page.column.addView(toggles, params(top = px(8)))
         val uninstall = ListGroup(context, colors)
-        uninstall.row(context.getString(R.string.catalog_uninstall), context.getString(R.string.settings_uninstall_sub), trailing = ListRow.Trailing.External) {}
+        uninstall.row(context.getString(R.string.catalog_uninstall), trailing = ListRow.Trailing.Chevron) {}
         page.column.addView(uninstall, params(top = px(16)))
         val links = ListGroup(context, colors)
         links.row(context.getString(R.string.catalog_privacy), trailing = ListRow.Trailing.External) {}
@@ -471,6 +467,6 @@ class GuideSheet(activity: CatalogActivity) : Sheet(activity, activity.colors, R
         steps.step(context.getText(R.string.catalog_step_two))
         detail.addView(steps, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         detail.addView(Link(context, colors, R.string.catalog_link) {}, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
-        actions(R.string.catalog_allow_background) { steps.done(0, true) }
+        actions(R.string.catalog_allow_background) {}
     }
 }

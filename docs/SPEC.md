@@ -86,7 +86,7 @@ Chosen on Start for each lock. The hold is 3 s at every level.
 - A lock ended this way, or by a fault, ends early. The person sees it in three places: a notification "Lock ended early at 19:12" with Keep the app running, the widgets (above), and a card on Start with Dismiss and Keep the app running.
 - Faults fail open: 3 crashes in 10 min, corrupt state or a service that can't start end the lock early.
 - Removing a requirement during a lock (screen lock, notifications or their lock-screen visibility, background use) ends it early; the next Lock tap asks for what is missing.
-- Keep the app running opens a sheet: the one-tap "Allow background use" system dialog (`ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`), then the maker's manual steps (Samsung, Xiaomi) and a link to dontkillmyapp.com.
+- Keep the app running opens a sheet: the one-tap "Allow background use" system dialog (`ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`), then the maker's manual steps (Samsung, Xiaomi) and a link to dontkillmyapp.com. The steps show no done state, because most of these settings can't be read. Coming back from the system dialog moves on: to the maker's steps, or closes the sheet when there are none. Manual steps end with Done.
 
 ## Device admin turned off
 

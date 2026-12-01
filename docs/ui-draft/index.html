@@ -469,8 +469,6 @@ body[data-theme="dark"] .w.wcard.wearly .wtitle { color: var(--error); }
 .setup-scroll h3.t-headlineLarge { margin-top: 24px; }
 .setup-scroll .steps { margin: 12px 0 8px; }
 .setup-scroll .link { display: block; margin: 0 0 0 4px; }
-.steps li.done { color: var(--onSurface); }
-.steps li.done::before { content: 'check'; font: normal 16px/24px 'Material Symbols Rounded'; background: var(--primary); color: var(--onPrimary); }
 .cards { flex: none; }
 .card { position: relative; border-radius: 24px; padding: 16px; }
 .card.offer { background: var(--secondaryContainer); color: var(--onSecondaryContainer); }
@@ -1029,11 +1027,11 @@ function startScreen(app, hooks = {}) {
     const paint = () => {
       const todo = guide.readable && !app.guideDone
       list.replaceChildren(...[
-        guide.readable && h('li', { class: app.guideDone ? 'done' : '' }, h('span', null, 'Let the app always run in the background')),
+        guide.readable && h('li', null, h('span', null, 'Let the app always run in the background')),
         ...guide.steps.map(step => h('li', null, h('span', { html: step }))),
       ].filter(Boolean))
       acts.replaceChildren(...[
-        todo ? button('filled', 'Allow background use', () => later(el, 600, () => { app.guideDone = true; swapText(acts, paint) }))
+        todo ? button('filled', 'Allow background use', () => later(el, 600, () => { if (!manual) return finish(); app.guideDone = true; swapText(acts, paint) }))
           : manual ? button('filled', guide.open) : button('filled', 'Done', finish),
         todo ? textSlot('Not now', () => open.close()) : manual ? textSlot('Done', finish) : null,
       ].filter(Boolean))
@@ -1140,7 +1138,7 @@ function aboutScreen(hooks = {}) {
     h('div', { class: 'topbar' }, iconButton('arrow_back', 'Back', hooks.onBack), h('div', { class: 'title t-titleLarge em' }, 'Settings')),
     h('div', { class: 'about' },
       toggles,
-      h('div', { class: 'lgroup' }, listRow('Uninstall app', { sub: 'Turns off locking, then opens App info, where you can uninstall.' })),
+      h('div', { class: 'lgroup' }, listRow('Uninstall app', { icon: 'chevron_right' })),
       h('div', { class: 'lgroup' },
         listRow('Privacy policy'), listRow('Rate on Google Play'), listRow('Send feedback')),
     ),
@@ -1744,7 +1742,7 @@ function renderAll() {
       frame('start-stopped-gap', 'Start: Coma was stopped and came back', () => startScreen(mkApp({ stopped: 'gap', dur: 240 }))),
       frame('start-admin-off', 'Start: locking was turned off in Settings during a lock', () => startScreen(mkApp({ stopped: 'admin', dur: 240 }))),
       frame('start-guide', 'Keep the app running', () => opened(startScreen(mkApp({ stopped: 'ended', dur: 240 })), '_openGuide'), replay),
-      frame('start-guide-done', 'Keep the app running: first step done', () => opened(startScreen(mkApp({ stopped: 'ended', dur: 240, guideDone: true })), '_openGuide'), replay),
+      frame('start-guide-done', 'Keep the app running: back from the system dialog, on phones with more steps (P: Samsung)', () => opened(startScreen(mkApp({ stopped: 'ended', dur: 240, guideDone: true })), '_openGuide'), replay),
       frame('about', 'Settings, reachable only when no lock is running. Turning on Full-screen timer opens its sheet.', () => aboutScreen()),
     ]),
     section('Undo', 'The countdown loops here; in the live phone it goes on to Lock.', [

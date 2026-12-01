@@ -111,8 +111,8 @@ class StepList(context: Context, private val colors: Colors) : LinearLayout(cont
         orientation = VERTICAL
     }
 
-    fun step(text: CharSequence, done: Boolean = false): View {
-        val step = Step(rows.size + 1, text, done)
+    fun step(text: CharSequence): View {
+        val step = Step(rows.size + 1, text)
         rows.add(step)
         addView(step, linear(top = if (childCount == 0) 0 else dp(2)))
         for ((index, each) in rows.withIndex()) {
@@ -122,11 +122,7 @@ class StepList(context: Context, private val colors: Colors) : LinearLayout(cont
         return step
     }
 
-    fun done(index: Int, value: Boolean) {
-        rows.getOrNull(index)?.done(value)
-    }
-
-    private inner class Step(number: Int, label: CharSequence, done: Boolean) : LinearLayout(context) {
+    private inner class Step(number: Int, label: CharSequence) : LinearLayout(context) {
         val fill = RoundDrawable(colors.surfaceContainerHigh)
         private val badge = FrameLayout(context)
         private val digit = text(context, Type.labelMedium, colors.onSecondaryContainer).apply {
@@ -135,30 +131,18 @@ class StepList(context: Context, private val colors: Colors) : LinearLayout(cont
             textAlignment = TEXT_ALIGNMENT_CENTER
             letterSpacing = 0f
         }
-        private val check = Icon(context, R.drawable.ic_check, colors.onPrimary)
-        private val circle = RoundDrawable(colors.secondaryContainer, dp(12f))
         private val line = text(context, Type.bodyMedium, colors.onSurfaceVariant)
-        private val source = label
 
         init {
             orientation = HORIZONTAL
             background = fill
             setPadding(dp(16), dp(12), dp(16), dp(12))
-            badge.background = circle
+            badge.background = RoundDrawable(colors.secondaryContainer, dp(12f))
             badge.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
             badge.addView(digit, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
-            badge.addView(check, FrameLayout.LayoutParams(dp(16), dp(16), Gravity.CENTER))
             addView(badge, linear(dp(24), dp(24), end = dp(12)))
             addView(line, linear(0, WRAP_CONTENT, weight = 1f))
-            done(done)
-        }
-
-        fun done(value: Boolean) {
-            circle.color = if (value) colors.primary else colors.secondaryContainer
-            digit.visibility = if (value) INVISIBLE else VISIBLE
-            check.visibility = if (value) VISIBLE else GONE
-            line.setTextColor(if (value) colors.onSurface else colors.onSurfaceVariant)
-            line.text = source.bolded(colors.onSurface)
+            line.text = label.bolded(colors.onSurface)
         }
     }
 

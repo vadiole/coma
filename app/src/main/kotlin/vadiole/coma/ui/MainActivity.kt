@@ -462,6 +462,7 @@ class MainActivity : Activity(), SessionStore.Listener, StartScreen.Actions, Set
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
         route()
+        if (requestCode == REQUEST_BATTERY) (nav.current() as? KeepRunningSheet)?.returned()
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {

@@ -49,7 +49,7 @@ class SettingsScreen(context: Context, colors: Colors, private val actions: Acti
         }
         page.column.addView(toggles, linear(top = dp(8)))
         val remove = ListGroup(context, colors)
-        remove.row(context.getString(R.string.settings_uninstall), context.getString(R.string.settings_uninstall_sub), trailing = ListRow.Trailing.External) { actions.uninstall() }
+        remove.row(context.getString(R.string.settings_uninstall), trailing = ListRow.Trailing.Chevron) { actions.uninstall() }
         page.column.addView(remove, linear(top = dp(16)))
         val links = ListGroup(context, colors)
         links.row(context.getString(R.string.settings_privacy), trailing = ListRow.Trailing.External) { actions.visit(PRIVACY_URL) }
