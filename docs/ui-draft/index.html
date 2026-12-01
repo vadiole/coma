@@ -24,6 +24,15 @@ body.commenting, body.commenting * { cursor: crosshair !important; }
 .chip { font: 500 13px/18px var(--brand); padding: 6px 12px; border-radius: 16px; border: 1px solid var(--chipLine); background: var(--chip); color: var(--pageInk); cursor: pointer; }
 .chip.on { background: var(--pageInk); color: var(--page); border-color: var(--pageInk); }
 .chip.hot { background: #ff5a1f; color: #fff; border-color: #ff5a1f; }
+.dif { border-radius: 4px; box-decoration-break: clone; -webkit-box-decoration-break: clone; cursor: help; }
+.dif.y { background: rgba(255, 176, 0, .34); box-shadow: 0 0 0 2px rgba(255, 176, 0, .34); }
+.dif.o { background: rgba(150, 110, 255, .34); box-shadow: 0 0 0 2px rgba(150, 110, 255, .34); }
+.dif.cut { display: inline-block; margin-left: 6px; padding: 0 6px; font-size: 11px; line-height: 18px; white-space: nowrap; }
+.dif.at { outline: 2px solid var(--pageText, currentColor); outline-offset: 3px; }
+#diftip { position: fixed; z-index: 400; max-width: 360px; padding: 10px 12px; border-radius: 10px; background: #111; color: #f2f2f2; font: 13px/18px system-ui, sans-serif; pointer-events: none; box-shadow: 0 6px 24px rgba(0, 0, 0, .4); }
+#diftip b { display: block; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; opacity: .6; margin-top: 6px; }
+#diftip b:first-child { margin-top: 0; }
+#hud .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin: 0 4px 0 10px; vertical-align: -1px; }
 #hud .keys { color: var(--pageMuted); font-size: 12px; line-height: 16px; margin-top: 8px; }
 
 #board { padding: 8px 24px 96px; }
@@ -2185,12 +2194,13 @@ function renderHud() {
       set('Full-screen timer', chip('Off', !S.overlay, () => setOverlay(false)), chip('On', S.overlay, () => setOverlay(true))),
       set('Installed from', chip('Google Play', !S.sideload, () => setSideload(false)), chip('A file', S.sideload, () => setSideload(true))),
       set('Motion', chip('Slow 4×', S.slow, () => { S.slow = !S.slow; document.documentElement.style.setProperty('--slow', S.slow ? 4 : 1); renderHud() })),
+      set('Copy changes', chip(DF.on ? 'Shown' : 'Hidden', DF.on, () => setDiff(!DF.on)), DF.on && [h('span', { class: 'swatch', style: 'background:rgba(255,176,0,.7)' }), h('span', { class: 'name' }, 'changed with you'), h('span', { class: 'swatch', style: 'background:rgba(150,110,255,.7)' }), h('span', { class: 'name' }, 'changed overnight, still in')]),
       set('Comments', chip(C.on ? 'Commenting: click anywhere' : 'Comment', false, () => setCommenting(!C.on), C.on ? ' hot' : ''),
         h('span', { class: 'name' }, `${open} open${C.server ? '' : ', saved in this browser only'}`),
         !C.server && C.list.length > 0 && chip('Copy all', false, () => navigator.clipboard.writeText(JSON.stringify(C.list, null, 2)))),
       h('a', { href: 'v3.html' }, 'v3'), h('a', { href: 'v2.html' }, 'v2'), h('a', { href: 'v1.html' }, 'v1'),
     ),
-    h('div', { class: 'keys' }, 'Keys: D dark, W wallpaper, P phone, S widget state, E ending early, F full-screen timer, V widget variant, X worst-case widget text, K end-of-lock version, N notification template, C comment, B back in the live phone, Esc leave comment mode'),
+    h('div', { class: 'keys' }, 'Keys: D dark, W wallpaper, P phone, S widget state, E ending early, F full-screen timer, V widget variant, X worst-case widget text, K end-of-lock version, N notification template, H copy changes, [ ] previous and next change, C comment, B back in the live phone, Esc leave comment mode'),
   )
 }
 function setTheme(value) { S.theme = value; applyTheme(); renderHud() }
@@ -2200,6 +2210,78 @@ function setStrict(value) { if (S.strict === value) return; S.strict = value; re
 function setOverlay(value) { if (S.overlay === value) return; S.overlay = value; renderHud(); renderAll() }
 function setSideload(value) { if (S.sideload === value) return; S.sideload = value; renderHud(); renderAll() }
 function setWidgets(value) { if (S.wstate === value) return; S.wstate = value; renderHud(); renderAll() }
+
+const DIFFS = [
+  ['y', 'Spend time away from your phone', 'Focus better while your phone is locked', 'Take time away from your phone'],
+  ['y', 'Lock it for a few hours of work, a dinner or the night. Until the time is up, it stays locked.', 'Lock it for a work block, a dinner or a night’s sleep. Until the time is up, it locks again each time you unlock it.', 'Lock it for a work block, a dinner or the night. Until the time is up, it locks again each time you unlock it.'],
+  ['o', 'You can still answer calls and make emergency calls. Before each lock, you choose how often you can take an emergency pause. You can also end a lock early after a 5 min wait.', 'You can still answer calls and make emergency calls. You choose how often you can take an emergency pause, and a lock can end early after a 5 min wait.'],
+  ['o', 'Each lock keeps your phone behind your PIN, pattern or password. Without one, a swipe would unlock it.', 'A lock holds your phone behind your PIN, pattern or password. Without one, a swipe would unlock it.'],
+  ['y', 'Uninstall app', 'Uninstall coma', 'Uninstall Coma'],
+  ['y', /^ in Settings\.$/, ' in coma’s Settings.', ' in Coma’s Settings.'],
+  ['y', 'Tap it for the timer and the emergency pause.', 'A second paragraph followed: The only other notification tells you when a lock ended early.', '…when a lock ends early.', 'cut'],
+  ['o', 'Open Settings', 'Open lock screen settings', null, null, 'setup-lockscreen'],
+  ['y', 'Keep the app running', 'Keep coma running', 'Keep Coma running'],
+  ['y', 'Battery settings restrict the app, so your phone could stop it during a lock.', 'Battery settings restrict coma, so your phone could stop it during a lock.', 'Battery settings restrict Coma, so…'],
+  ['y', 'Let the app always run in the background', 'Let coma always run in the background', 'Let Coma always run in the background'],
+  ['y', 'Your phone stopped the app in the background.', 'Your phone stopped coma in the background.', 'Your phone stopped Coma in the background.'],
+  ['o', 'Your last lock was off for 12 min', 'coma stopped for 12 min during your last lock'],
+  ['y', 'See a full-screen timer on your lock screen during a lock.', 'Wake the phone during a lock and the timer is already there.', 'Turn on the screen during a lock and the timer is already there.'],
+  ['y', 'See a full-screen timer on your lock screen, with the emergency pause one tap away. It shows only during a lock.', 'Wake the phone during a lock and the timer is already there, with the emergency pause one tap away. It shows only while a lock is running.', 'Turn on the screen during a lock and the timer is already there, with the emergency pause one tap away. It shows only during a lock.'],
+  ['y', 'Shows the timer on your lock screen during a lock.', 'Shows the timer when you wake the phone during a lock.', 'Shows the timer when you turn on the screen during a lock.'],
+  ['o', 'Can’t end early. You can still answer calls.', 'You can still answer calls.'],
+  ['o', /\. Can’t end early\.$/, 'The row showed only the pause rule.', null, null, 'undo'],
+  ['o', /Your phone stays unlocked for .+?, then locks again\./, 'Your phone opens for 1 min, then locks again.'],
+  ['o', /Your phone stays unlocked until the lock ends at [^.]+\./, 'Your phone opens until the lock ends at 5:00.'],
+  ['y', /After a 5 min wait, it ends at .+ instead of .+\./, 'The lock ends early, at 4:10, after a 5 min wait. It was set to end at 5:00. Until then, you can keep it locked.', 'After a 5 min wait, it ends at 4:10 instead of 5:00. During the wait, you can still keep it locked.'],
+  ['o', /\bComa\b/, 'coma'],
+]
+const DF = { on: QUERY.has('diff'), busy: false, at: -1 }
+function markDiffs() {
+  if (DF.busy) return
+  DF.busy = true
+  if (!DF.on) for (const old of document.querySelectorAll('.dif')) { const host = old.parentNode; if (old.classList.contains('cut')) old.remove(); else old.replaceWith(...old.childNodes); host.normalize() }
+  if (DF.on) for (const stage of document.querySelectorAll('.stage')) {
+    const frameId = (stage.closest('[data-frame]') || stage).dataset.frame || ''
+    const walk = document.createTreeWalker(stage, NodeFilter.SHOW_TEXT), nodes = []
+    while (walk.nextNode()) nodes.push(walk.currentNode)
+    for (const node of nodes) {
+      if (node.parentElement.closest('.ms, .dif')) continue
+      for (const [who, match, before, overnight, cut, only] of DIFFS) {
+        if (only && !frameId.startsWith(only)) continue
+        const text = node.nodeValue
+        let from = -1, size = 0
+        if (typeof match === 'string') { from = text.indexOf(match); size = match.length } else { const m = match.exec(text); if (m) { from = m.index; size = m[0].length } }
+        if (from < 0) continue
+        const range = document.createRange()
+        range.setStart(node, from); range.setEnd(node, from + size)
+        const span = h('span', { class: 'dif ' + who + (cut ? ' cut' : ''), 'data-before': before, 'data-overnight': overnight })
+        if (cut && node.nextSibling && node.nextSibling.classList && node.nextSibling.classList.contains('cut')) break
+        if (cut) { span.textContent = 'line removed'; range.collapse(false); range.insertNode(span) } else range.surroundContents(span)
+        break
+      }
+    }
+  }
+  DF.busy = false
+}
+function setDiff(value) { DF.on = value; DF.at = -1; markDiffs(); renderHud() }
+function stepDiff(by) {
+  const all = [...document.querySelectorAll('.dif')].filter(el => el.offsetParent)
+  if (!all.length) return
+  for (const el of all) el.classList.remove('at')
+  DF.at = (DF.at + by + all.length) % all.length
+  all[DF.at].classList.add('at')
+  all[DF.at].scrollIntoView({ block: 'center', behavior: 'smooth' })
+}
+new MutationObserver(() => { if (DF.on && !DF.busy) { clearTimeout(DF.timer); DF.timer = setTimeout(markDiffs, 60) } }).observe(document.body, { childList: true, subtree: true, characterData: true })
+document.addEventListener('mousemove', event => {
+  const el = event.target.closest && event.target.closest('.dif')
+  let tip = document.getElementById('diftip')
+  if (!el) { if (tip) tip.remove(); return }
+  if (!tip) { tip = h('div', { id: 'diftip' }); document.body.append(tip) }
+  tip.replaceChildren(h('b', null, el.classList.contains('y') ? 'Changed with you · before' : 'Changed overnight · before'), el.dataset.before, el.dataset.overnight && h('b', null, 'Overnight version'), el.dataset.overnight)
+  tip.style.left = Math.min(event.clientX + 14, innerWidth - 380) + 'px'
+  tip.style.top = (event.clientY + 18 + tip.offsetHeight > innerHeight ? event.clientY - tip.offsetHeight - 12 : event.clientY + 18) + 'px'
+})
 
 const C = { on: false, list: [], server: false }
 const STORE = 'brick-ui-draft-v4-comments'
@@ -2325,6 +2407,9 @@ window.addEventListener('keydown', event => {
   const key = event.key.toLowerCase()
   if (key === 'escape') { if (document.getElementById('pop')) closePop(); else if (C.on) setCommenting(false) }
   else if (key === 'c') setCommenting(!C.on)
+  else if (key === 'h') setDiff(!DF.on)
+  else if (key === '[') stepDiff(-1)
+  else if (key === ']') stepDiff(1)
   else if (key === 'd') setTheme(S.theme === 'dark' ? 'light' : 'dark')
   else if (key === 'w') setScheme(cycle(Object.keys(SCHEMES), S.scheme))
   else if (key === 'p') setPhone(cycle(PHONES, S.phone))
