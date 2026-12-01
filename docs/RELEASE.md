@@ -77,5 +77,5 @@ The listing that meets this, in the bugged layout: `~/Documents/projects-metadat
 
 ## Review notes (Play Console > Publishing overview, "Notes for review")
 
-The text to paste is `~/Documents/projects-metadata/coma/play/review-notes.txt`: plain text in short labelled sections (what the app does, how to test, device admin, ending early, permissions), because the field shows no formatting. Keep it in step with the declarations above.
+The text to paste is `~/Documents/projects-metadata/coma/play/review-notes.txt`: plain text under the field's 500 character limit: what the app does, how to test, device admin, no internet. Permission reasons go in their own declaration forms. Keep it in step with the declarations above.
 
