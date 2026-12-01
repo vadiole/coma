@@ -38,5 +38,17 @@ for name in GALLERY:
     if name in SKIP_FIRST_ROW:
         top = rows[np.flatnonzero(np.diff(rows) >= 15)[0] + 1]
     box = (cols.min() - 2, top - 2, cols.max() + 3, rows.max() + 3)
-    Image.fromarray(rgba, "RGBA").crop(box).save(out / f"widgets-{name}.png", optimize=True)
+    whole = Image.fromarray(rgba, "RGBA").crop(box)
+    whole.save(out / f"widgets-{name}.png", optimize=True)
+    filled = (np.asarray(whole)[..., 3] > 8).any(axis=1)
+    edges = np.flatnonzero(np.diff(np.concatenate([[0], filled.view(np.int8), [0]])))
+    bands = [[a, b] for a, b in zip(edges[::2], edges[1::2])]
+    merged = [bands[0]]
+    for a, b in bands[1:]:
+        if a - merged[-1][1] < 15:
+            merged[-1][1] = b
+        else:
+            merged.append([a, b])
+    for i, (a, b) in enumerate(merged, 1):
+        whole.crop((0, a, whole.width, b)).save(out / f"widgets-{name}-{i}.png", optimize=True)
     print("widgets", name)
