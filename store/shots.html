@@ -261,8 +261,9 @@ const RANGES = { bs: [0.5, 4, 0.01, 'Sky zoom'], bx: [-6000, 0, 1, 'Sky x'], by:
 function row(k) { const [min, max, step, label] = RANGES[k]; return `<label>${label}<input type="range" data-k="${k}" min="${min}" max="${max}" step="${step}"><output data-o="${k}"></output></label>`; }
 function sync() {
   const s = state.frames[FRAMES[current].id];
-  document.querySelectorAll('#panel input[type=range]').forEach((i) => { i.value = s[i.dataset.k]; });
-  document.querySelectorAll('#panel output').forEach((o) => { o.textContent = s[o.dataset.o]; });
+  document.querySelectorAll('#panel input[type=range][data-k]').forEach((i) => { i.value = s[i.dataset.k]; });
+  document.querySelectorAll('#panel output[data-o]').forEach((o) => { o.textContent = s[o.dataset.o]; });
+  const go = document.querySelector('#panel [data-go]'); if (go) go.textContent = state.global.track;
 }
 function panel() {
   const f = FRAMES[current], s = state.frames[f.id], el = document.getElementById('panel');
